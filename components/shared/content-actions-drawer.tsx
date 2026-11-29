@@ -20,6 +20,7 @@ export const DrawerOpsi = ({
   onDelete?: () => void;
 }) => {
   const matchCreator = userId === creatorId;
+  const publicPath = `/${title}/${slug}`;
 
   return (
     <DrawerContent className="p-4">
@@ -31,14 +32,14 @@ export const DrawerOpsi = ({
         <Button
           variant="ghost"
           className="h-10 justify-start gap-3"
-          onClick={() => handleCopyLink()}
+          onClick={() => handleCopyLink(publicPath)}
         >
           <IconCopy size={20} className="text-success" /> Salin Link
         </Button>
         <Button
           variant="ghost"
           className="h-10 justify-start gap-3 capitalize"
-          onClick={() => handleShare(slug)}
+          onClick={() => handleShare(slug, undefined, publicPath)}
         >
           <IconShare size={20} className="text-info" /> Share {title}
         </Button>

@@ -6,6 +6,15 @@ status: done
 
 ## Changelog
 
+### 2026-11-29 — Link share selalu memakai URL publik
+
+- `utils/copy-link.ts`: `toPublicContentPath()` menormalkan `/home/berita` → `/berita` dan `/home/acara` → `/acara`; `handleShare()` / `handleCopyLink()` menerima path opsional dan membangun URL absolut dari `window.location.origin`. Path `create`/`update` tidak dinormalisasi.
+- `components/shared/share-popover.tsx`: prop `sharePath` diteruskan ke kedua handler.
+- `features/events/acara/event-detail/index.tsx`: mengirim `sharePath={`/acara/${slug}`}`.
+- `components/shared/content-actions-drawer.tsx`: menu Opsi memakai `/${title}/${slug}`.
+- `proxy.ts` (root): guest yang membuka `/home/acara(/<slug>)` di-redirect ke `/acara(/<slug>)`; `create`/`update` tetap protected.
+- Tujuan: link acara yang dibagikan saat user sedang login tetap bisa dibuka orang yang belum login.
+
 ### 2026-11-22 — Redesign halaman detail acara
 
 - `features/events/acara/event-detail/index.tsx`: nav dobel dihapus, diganti breadcrumb ringan; hierarki eyebrow/status deadline → judul → byline + share/aksi → hero `aspect-[16/9]` → fact strip (tanggal, lokasi, kuota, deadline) → daftar peserta → artikel → CTA pendaftaran/login → acara terkait.
@@ -177,10 +186,14 @@ Validasi `batasDaftar <= date` dilakukan di `onSubmit` form (setelah `mergeTime`
 
 | URL | Access | Layout |
 |-----|--------|--------|
+| `/acara` | public | PublicLayout |
+| `/acara/[eventSlug]` | public | PublicLayout (read-only + CTA login) |
 | `/home/acara` | student | HomeLayoutComponent |
 | `/home/acara/create` | student | HomeLayoutComponent |
 | `/home/acara/[eventSlug]` | student | HomeLayoutComponent |
 | `/home/acara/update/[slug]` | student (owner) | HomeLayoutComponent |
+
+**Catatan akses guest:** `proxy.ts` mengalihkan guest di `/home/acara(/<slug>)` ke `/acara(/<slug>)`. Form `create`/`update` tidak dialihkan dan tetap mengarah ke `/login`.
 
 ---
 
@@ -199,6 +212,8 @@ Validasi `batasDaftar <= date` dilakukan di `onSubmit` form (setelah `mergeTime`
 - Server actions check `studentAccount()` — must be authenticated
 - Update/delete: ownership check (`userId === session.user.id`)
 - Event registration: prevents duplicate registration, checks capacity
+- Guest yang membuka `/home/acara(/<slug>)` di-redirect ke `/acara(/<slug>)` oleh `proxy.ts`, bukan diberi akses data protected
+- Link share/copy selalu dinormalisasi ke route publik; tidak membawa prefix `/home`
 - Environment filtering: users only see events matching their role level
 
 ## 9. Design Tokens
@@ -213,6 +228,9 @@ Same as design-guideline.md (CSS variables, Inter font, 8px grid).
 - [ ] Register for event — capacity check
 - [ ] Cancel registration
 - [ ] Unauthorized access → redirect
+- [ ] Share/salin link dari `/home/acara/[eventSlug]` menghasilkan `/acara/[eventSlug]`
+- [ ] Guest membuka `/home/acara/[eventSlug]` → redirect ke `/acara/[eventSlug]`, bukan `/login`
+- [ ] Guest membuka `/home/acara/create` / `update/[slug]` → tetap redirect ke `/login`
 - [ ] Invalid input → error messages
 - [ ] Empty state (no events) → DataKosong component
 - [ ] Pencarian judul/lokasi acara menyaring daftar & reset ke halaman 1

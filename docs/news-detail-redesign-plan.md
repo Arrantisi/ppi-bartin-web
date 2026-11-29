@@ -28,6 +28,8 @@ Tidak ada server action baru. `getNewsBySlug()` dan `getNews()` sudah tersedia.
 | `features/news/news-detail/related-news.tsx` | Baru: 3 kartu berita terkait (gambar atas, kategori, judul, tanggal) dari `useNews()`. |
 | `components/shared/navigation/nav-main-event.tsx` | Header topbar jadi `bg-transparent` tanpa blur; kapsul menu tetap `bg-surface/90 backdrop-blur-lg`. |
 
+**Update 2026-11-29:** `SharePopover` menerima `sharePath={`/berita/${slug}`}` agar tombol Bagikan/Salin Link selalu menghasilkan URL publik meski dibuka dari `/home/berita/[slug]` (`utils/copy-link.ts`). Lihat juga `docs/news-plan.md`.
+
 ## Routes
 
 | URL | Akses | Layout |
@@ -57,7 +59,7 @@ Tidak ada server action baru. `getNewsBySlug()` dan `getNews()` sudah tersedia.
 - [ ] Judul, kategori, tanggal, dan estimasi baca tampil dengan hierarki jelas
 - [ ] Hero image `aspect-[16/9]` tidak distort, `alt` memakai judul berita
 - [ ] Artikel tetap sanitized, tautan dibuka di tab baru
-- [ ] Tombol share & salin link berfungsi
+- [ ] Tombol share & salin link berfungsi dan menghasilkan `/berita/[slug]` (tanpa `/home`)
 - [ ] Aksi edit/hapus hanya muncul untuk penulis
 - [ ] 3 berita terkait tampil, tidak menyertakan artikel saat ini
 - [ ] CTA login publik tetap tampil

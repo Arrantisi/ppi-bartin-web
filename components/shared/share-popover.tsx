@@ -9,7 +9,14 @@ import {
 import { Button } from "@/components/ui/button";
 import { handleShare, handleCopyLink } from "@/utils/copy-link";
 
-export const SharePopover = ({ title }: { title?: string }) => {
+export const SharePopover = ({
+  title,
+  sharePath,
+}: {
+  title?: string;
+  /** URL publik kanonik (tanpa prefix `/home`) yang akan dibagikan. */
+  sharePath?: string;
+}) => {
   return (
     <Popover>
       <PopoverTrigger asChild>
@@ -22,14 +29,14 @@ export const SharePopover = ({ title }: { title?: string }) => {
           <Button
             variant="ghost"
             className="h-9 w-full justify-start gap-2"
-            onClick={() => handleShare(title)}
+            onClick={() => handleShare(title, undefined, sharePath)}
           >
             <IconShare size={18} /> Bagikan
           </Button>
           <Button
             variant="ghost"
             className="h-9 w-full justify-start gap-2"
-            onClick={handleCopyLink}
+            onClick={() => handleCopyLink(sharePath)}
           >
             <IconCopy size={18} /> Salin Link
           </Button>

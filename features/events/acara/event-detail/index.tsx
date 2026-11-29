@@ -273,7 +273,10 @@ export const EventDetail = ({
             </div>
 
             <div className="flex items-center gap-2">
-              <SharePopover title={data.judul} />
+              <SharePopover
+                title={data.judul}
+                sharePath={`/acara/${data.slug}`}
+              />
               {!isPublicVisitor && (
                 <Drawer open={isOpenDrawer} onOpenChange={setIsOpenDrawer}>
                   <Button

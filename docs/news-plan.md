@@ -6,6 +6,16 @@ News/Berita feature untuk PPI Bartin web. Users bisa membuat, melihat, memperbar
 
 ## Changelog
 
+### 2026-11-29 — Link share selalu memakai URL publik
+
+- `utils/copy-link.ts`: `toPublicContentPath()` menormalkan `/home/berita` → `/berita` dan `/home/acara` → `/acara`; `handleShare()` / `handleCopyLink()` menerima path opsional dan membangun URL absolut dari `window.location.origin` (bukan `window.location.href` mentah). Path `create`/`update` sengaja tidak dinormalisasi.
+- `components/shared/share-popover.tsx`: prop `sharePath` diteruskan ke kedua handler.
+- `features/news/news-detail/index.tsx`: mengirim `sharePath={`/berita/${slug}`}`.
+- `features/events/acara/event-detail/index.tsx`: mengirim `sharePath={`/acara/${slug}`}`.
+- `components/shared/content-actions-drawer.tsx`: menu Opsi memakai `/${title}/${slug}`.
+- `proxy.ts` (root): guest yang membuka `/home/berita(/<slug>)` di-redirect ke `/berita(/<slug>)`; `create`/`update` tetap protected.
+- Tujuan: link yang dibagikan saat user sedang login tetap bisa dibuka orang yang belum login.
+
 ### 2026-11-22 — Redesign halaman detail berita
 
 - `features/news/news-detail/index.tsx`: nav dobel dihapus, diganti breadcrumb ringan; hierarki eyebrow → judul → byline + share/aksi → hero `aspect-[16/9]` → artikel → CTA publik → berita terkait.
@@ -175,6 +185,8 @@ export type TcreateNewsSchema = z.infer<typeof createNewsSchema>;
 
 **Public route metadata:** `/berita/[slug]/page.tsx` generates OG metadata (title, description, OG image, article published time, Twitter card).
 
+**Catatan akses guest:** `/home/berita` dan `/home/berita/[slug]` tetap protected untuk user login, tetapi `proxy.ts` mengalihkan guest ke `/berita...` (bukan `/login`). Form `create`/`update` tidak dialihkan.
+
 ---
 
 ## Hooks
@@ -191,6 +203,8 @@ export type TcreateNewsSchema = z.infer<typeof createNewsSchema>;
 - Server actions check `studentAccount()` — must be authenticated
 - Update/delete: ownership check (`userId === session.user.id`)
 - Public routes: read-only, session opsional (detail page show login banner for non-auth)
+- Guest yang membuka `/home/berita(/<slug>)` di-redirect ke `/berita(/<slug>)` oleh `proxy.ts`, bukan diberi akses ke data protected
+- Link share/copy selalu dinormalisasi ke route publik; tidak membawa prefix `/home`
 - Environment filtering: role-based visibility
 
 ## Design Tokens
@@ -204,6 +218,9 @@ Same as design-guideline.md (CSS variables, Inter font, 8px grid).
 - [ ] Delete berita — confirmation dialog + UploadThing cleanup
 - [ ] Kategori filter — 8 tabs work correctly
 - [ ] Public routes — non-auth users can see production berita
+- [ ] Share/salin link dari `/home/berita/[slug]` menghasilkan `/berita/[slug]` (bukan `/home/...`)
+- [ ] Guest membuka `/home/berita/[slug]` → redirect ke `/berita/[slug]`, bukan `/login`
+- [ ] Guest membuka `/home/berita/create` / `update/[slug]` → tetap redirect ke `/login`
 - [ ] Environment filter — admin sees all envs, user sees production only
 - [ ] Empty state → DataKosong component
 - [ ] Loading state → skeleton
