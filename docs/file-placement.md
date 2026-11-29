@@ -19,6 +19,7 @@ prisma/           # Skema database
 schemas/          # Zod validation schemas
 public/           # Aset statis (manifest, service worker, ikon, logo)
 docs/             # Dokumentasi fitur dan panduan
+proxy.ts          # Next.js proxy: redirect guest dari /home/berita|acara ke route publik
 design-guideline.md  # Token warna, tipografi, spacing, aturan komponen UI
 __tests__/        # Unit test Vitest (finance-parser.ts, finance-dummy.ts)
 .env.example      # Template environment variables (source of truth: lib/env/index.ts)
@@ -72,6 +73,20 @@ app/
 ├── layout.tsx
 └── page.tsx
 ```
+
+---
+
+## `proxy.ts` — Request-Level Redirect
+
+File root Next.js 16 (pengganti konvensi `middleware.ts`). Hanya untuk routing
+ringan yang harus berjalan sebelum layout, misalnya mengalihkan guest dari URL
+portal `/home/berita|acara` ke URL publik `/berita|acara` supaya link yang
+dibagikan user login tetap bisa dibuka tanpa login.
+
+- Ekspor fungsi bernama `proxy` (atau default) + `config.matcher`.
+- Jangan taruh logika bisnis/DB di sini — untuk pengecekan session pakai
+  `getSessionCookie` dari `better-auth/cookies` (optimistic check), bukan query DB.
+- Form `create`/`update` dan halaman portal lain tidak boleh terkena redirect ini.
 
 ---
 
@@ -252,7 +267,7 @@ utils/
 ├── finance-parser.ts       # Parser tanggal/nominal/link, ringkasan DASHBOARD, WAJIB KAS, total BUKU BESAR KEUANGAN
 ├── slug.ts                 # Slug generation
 ├── image-url.ts            # URL image helpers
-├── copy-link.ts            # Clipboard helpers
+├── copy-link.ts            # Share/clipboard helpers + toPublicContentPath (normalkan /home/berita|acara)
 ├── get-twowords.ts         # Text helpers
 ├── meta-description.ts     # HTML rich-text -> meta/OG description
 └── news-category.ts        # getNewsCategoryTone + kelas warna token untuk label kategori berita

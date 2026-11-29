@@ -30,6 +30,8 @@ Tidak ada server action baru. `getEventBySlug()` dan `getAllEvents()` sudah ters
 
 Fungsi existing tetap dipertahankan: sanitasi DOMPurify + linkify, dialog perbesar gambar, dialog daftar peserta, `EventActionButton`, `DrawerOpsi` (edit/hapus hanya untuk pemilik), dan `AlertDEelete`.
 
+**Update 2026-11-29:** `SharePopover` menerima `sharePath={`/acara/${slug}`}` agar tombol Bagikan/Salin Link selalu menghasilkan URL publik meski dibuka dari `/home/acara/[eventSlug]` (`utils/copy-link.ts`). Lihat juga `docs/event-plan.md`.
+
 ## Routes
 
 | URL | Akses | Layout |
@@ -62,6 +64,6 @@ Fungsi existing tetap dipertahankan: sanitasi DOMPurify + linkify, dialog perbes
 - [ ] **Publik**: lokasi menampilkan pesan masuk, CTA login tampil
 - [ ] Dialog daftar peserta tetap berfungsi
 - [ ] `EventActionButton` (daftar/batalkan/berakhir/penuh) tetap berfungsi
-- [ ] Share & aksi edit/hapus hanya muncul sesuai hak akses
+- [ ] Share & aksi edit/hapus hanya muncul sesuai hak akses; link share selalu `/acara/[eventSlug]` (tanpa `/home`)
 - [ ] 3 acara terkait tampil, tidak menyertakan acara saat ini
 - [ ] `pnpm lint` dan `pnpm build` lolos

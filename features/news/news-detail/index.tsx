@@ -185,7 +185,10 @@ export const NewsDetailComponent = ({
             </div>
 
             <div className="flex items-center gap-2">
-              <SharePopover title={data.judul} />
+              <SharePopover
+                title={data.judul}
+                sharePath={`/berita/${data.slug}`}
+              />
               {!isPublicVisitor && (
                 <Drawer open={isOpenDrawer} onOpenChange={setIsOpenDrawer}>
                   <Button
