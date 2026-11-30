@@ -1,0 +1,516 @@
+# Pemilihan Ketua — Plan
+
+status: draft
+
+> Fitur baru **`pemilihan-ketua`**: memilih **ketua PPI Bartin** di web app internal,
+> **mengganti Google Form**. Saat ini hanya rencana; **belum ada kode yang ditulis**.
+> Plan file ini dibuat **sebelum** menulis kode sesuai `AGENTS.md` §1.
+
+---
+
+## Overview
+
+**Tujuan:** mengganti Google Form dengan sistem pemilihan ketua PPI Bartin berbasis app.
+Member login, melihat daftar calon, memilih **satu** kali, suara **rahasia**, hasil
+dihitung (real-count), admin mengelola pemilihan + calon + hasil + audit.
+
+**Masalah yang diselesaikan vs Google Forms:**
+
+- Tidak perlu link publik; pemilih = member login (tidak bisa orang luar / dobel email).
+- Cegah **double voting** (satu `userId` satu suara, constraint DB + transaksi).
+- Suara **anonim** (tidak ada kolom pemilih di tabel suara).
+- **Jadwal** buka/tutup otomatis + tombol admin + enforcement server-side.
+- **Hitung cepat** otomatis + turnout + rekonsiliasi + export **CSV** + audit log.
+- **Kelola calon** di app (foto, visi-misi, program kerja, proposal PDF), bukan di form/dokumen luar.
+
+### Keputusan desain (rekomendasi; konfirmasi bila beda)
+
+| Topik | Pilihan | Alasan |
+|---|---|---|
+| Tipe | `KETUA` default; `PASANGAN` (ketua+wakil) didukung | user minta "memilih ketua"; siap kalau pasangan |
+| Pemilih | member aktif + profil lengkap + `nomorSiswa` + `emailVerified` + `!banned`; scope `MEMBERS`; opsi `ElectionVoter` snapshot | konsisten `(protected)` + `checkNoSiswa` |
+| Admin | `ADMIN` saja (gate `/dashboard`); opsi `PENGURUS` panitia nanti | konsisten repo |
+| Anonim | secret ballot; `Vote` tanpa `voterId`, pisah `VoteReceipt`; satu transaksi | standar pemilihan |
+| Ubah suara | tidak; satu suara final (`resetVoterVote` ADMIN + audit untuk koreksi) | integritas + audit |
+| Kemenangan | `PLURALITY` default; `ABSOLUTE_MAJORITY` opsional; seri → TIE tanpa pemenang otomatis; `quorum` opsional | sesuai AD/ART PPI Bartin (konfirmasi) |
+| Hasil | setelah `CLOSED` lalu `PUBLISHED`; flag `resultVisibility`; admin selalu | jujur soal hasil |
+
+### Pertanyaan klarifikasi (pakai default sampai dikonfirmasi)
+
+1. Memilih **ketua saja** atau **pasangan ketua + wakil ketua**?
+2. **Siapa** boleh memilih? semua member / hanya pengurus / daftar impor?
+3. Suara **rahasia** total atau real-count transparan?
+4. Aturan **kemenangan** + prosedur **seri** + **quorum**? (sesuai AD/ART)
+5. Hasil **dipublikasikan** ke member atau hanya admin/panitia?
+6. Perlu **notifikasi** web-push (`lib/push`, `features/notifications`) buka/tutup + hasil?
+
+---
+
+## Database Model (Prisma)
+
+Postgres. Tambahkan model + enum + **back-relation di `User`**. Migration:
+`pnpm prisma migrate dev --name add_pemilihan_ketua` lalu `pnpm prisma generate`.
+
+```prisma
+model Election {
+  id                String         @id @default(uuid())
+  slug              String         @unique
+  title             String
+  description       String?
+  period            String?                 // masa jabatan, mis. "2026/2027"
+  type              ElectionType   @default(KETUA)
+  status            ElectionStatus @default(DRAFT)
+  openAt            DateTime?
+  closeAt           DateTime?
+  closedAt          DateTime?
+  resultPublishedAt DateTime?
+  voterScope        String         @default("MEMBERS")      // MEMBERS | PENGURUS | CUSTOM
+  winnerRule        String         @default("PLURALITY")    // PLURALITY | ABSOLUTE_MAJORITY
+  quorumPercent     Int?
+  resultVisibility  String         @default("AFTER_CLOSE")  // AFTER_CLOSE | ADMIN_ONLY | LIVE
+  eligibleCount     Int?
+  createdById       String
+  createdBy         User           @relation(fields: [createdById], references: [id])
+  candidates        Candidate[]
+  votes             Vote[]
+  receipts          VoteReceipt[]
+  voters            ElectionVoter[]
+  auditLogs         ElectionAuditLog[]
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+  @@map("election")
+}
+
+model Candidate {
+  id              String   @id @default(uuid())
+  electionId      String
+  election        Election @relation(fields: [electionId], references: [id], onDelete: Cascade)
+  number          Int                       // nomor urut
+  name            String                    // nama ketua
+  imageKey        String?                   // foto ketua (UploadThing fileKey)
+  wakilName       String?                   // wakil ketua (jika PASANGAN)
+  wakilImageKey   String?
+  vision          String?
+  mission         String?                   // rich text / markdown
+  program         String?                   // program kerja
+  bio             String?
+  proposalFileKey String?                   // PDF proposal
+  order           Int      @default(0)
+  votes           Vote[]
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  @@unique([electionId, number])
+  @@index([electionId])
+  @@map("candidate")
+}
+
+// Suara ANONIM. SENGAJA tidak ada kolom voterId/userId.
+model Vote {
+  id          String   @id @default(uuid())
+  electionId  String
+  election    Election @relation(fields: [electionId], references: [id], onDelete: Cascade)
+  candidateId String
+  candidate   Candidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  @@index([electionId])
+  @@index([candidateId])
+  @@map("vote")
+}
+
+// Bukti pemilih sudah memilih. TANPA kaitan ke kandidat.
+model VoteReceipt {
+  id         String   @id @default(uuid())
+  electionId String
+  election   Election @relation(fields: [electionId], references: [id], onDelete: Cascade)
+  voterId    String
+  voter      User     @relation(fields: [voterId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+  @@unique([electionId, voterId])
+  @@map("voteReceipt")
+}
+
+// Snapshot daftar pemilih (opsional; default turun dari member aktif).
+model ElectionVoter {
+  id         String   @id @default(uuid())
+  electionId String
+  election   Election @relation(fields: [electionId], references: [id], onDelete: Cascade)
+  voterId    String
+  voter      User     @relation(fields: [voterId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+  @@unique([electionId, voterId])
+  @@map("electionVoter")
+}
+
+// Audit log. JANGAN catat kombinasi voterId + candidateId untuk event vote.
+model ElectionAuditLog {
+  id         String   @id @default(uuid())
+  electionId String
+  election   Election @relation(fields: [electionId], references: [id], onDelete: Cascade)
+  actorId    String?                       // admin; null untuk sistem
+  action     String                        // OPEN, CLOSE, PUBLISH_RESULTS, ADD_CANDIDATE, ...
+  meta       String?                        // JSON string (tanpa data pilihan pemilih)
+  createdAt  DateTime @default(now())
+  @@index([electionId])
+  @@map("electionAuditLog")
+}
+
+enum ElectionType   { KETUA PASANGAN }
+enum ElectionStatus { DRAFT SCHEDULED OPEN CLOSED PUBLISHED ARCHIVED }
+```
+
+**Back-relation di `User` (tambahkan):**
+```prisma
+electionsCreated Election[]      // untuk Election.createdBy
+voteReceipts     VoteReceipt[]   // untuk VoteReceipt.voter
+electionVoters   ElectionVoter[] // untuk ElectionVoter.voter
+```
+`Vote` tidak punya relasi ke `User`. Beri `@relation("name", ...)` bila ambigu.
+
+**Anonimitas & integritas (jujur):** pemisahan `Vote` (tanpa pemilih) + `VoteReceipt`
+(tanpa kandidat) mencegah linking di level aplikasi; insert keduanya dalam satu `$transaction`.
+**Tidak** diklaim cryptographic verifiable voting. Operator DB secara teori bisa korelasi
+timestamp/urutan insert (`createdAt` sama); skala PPI Bartin diterima. Hardening future:
+random delay, blind token, hitung di luar DB utama. Tidak simpan IP/UA vote; audit log tidak
+catat kombinasi pemilih+kandidat.
+
+---
+
+## Server Actions
+
+`server/actions/pemilihan-ketua.ts`, `"use server"`, return **`TServerPrompt<T>`** (`@/types`).
+Semua action `try/catch`, **auth di awal**, **Zod safeParse server-side**, **role/ownership check**,
+**tidak expose data sensitif**. Admin = `getCurrentUserRole()==="ADMIN"`. Pemilih = `studentAccount()`
++ `(protected)` + eligibility. **Jangan `safeDb` di jalur auth/vote.**
+
+### Admin (`ADMIN`)
+
+| Action | Path | Input | Output | Auth |
+|---|---|---|---|---|
+| `createElection` | `server/actions/pemilihan-ketua.ts` | `createElectionSchema` | `TServerPrompt<{ id; slug }>` | ADMIN |
+| `updateElection` | `server/actions/pemilihan-ketua.ts` | `id` + `updateElectionSchema` | `TServerPrompt` | ADMIN |
+| `setElectionStatus` | `server/actions/pemilihan-ketua.ts` | `id`, `to`, opsi | `TServerPrompt` | ADMIN + validasi transisi |
+| `deleteElection` | `server/actions/pemilihan-ketua.ts` | `id` | `TServerPrompt` | ADMIN + hanya DRAFT/tanpa vote |
+| `createCandidate` | `server/actions/pemilihan-ketua.ts` | `electionId` + `candidateSchema` | `TServerPrompt<Candidate>` | ADMIN |
+| `updateCandidate` | `server/actions/pemilihan-ketua.ts` | `id` + `candidateSchema` | `TServerPrompt` | ADMIN |
+| `deleteCandidate` | `server/actions/pemilihan-ketua.ts` | `id` | `TServerPrompt` | ADMIN + tolak bila OPEN/CLOSED/punya vote |
+| `addElectionVoters` | `server/actions/pemilihan-ketua.ts` | `electionId`, `voterIds[]` | `TServerPrompt<{ added }>` | ADMIN |
+| `removeElectionVoter` | `server/actions/pemilihan-ketua.ts` | `electionId`, `voterId` | `TServerPrompt` | ADMIN |
+| `publishResults` | `server/actions/pemilihan-ketua.ts` | `id` | `TServerPrompt` | ADMIN + CLOSED + hitung selesai |
+| `resetVoterVote` | `server/actions/pemilihan-ketua.ts` | `electionId`, `voterId` | `TServerPrompt` | ADMIN + audit (koreksi) |
+
+### Pemilih (member)
+
+| Action | Path | Input | Output | Auth |
+|---|---|---|---|---|
+| `castVote` | `server/actions/pemilihan-ketua.ts` | `castVoteSchema` (`electionId`, `candidateId`) | `TServerPrompt<{ receiptId }>` | member + eligible + OPEN + belum memilih + transaksi atomik + unique backstop + tidak log pilihan |
+| `getMyVoteStatus` | `server/actions/pemilihan-ketua.ts` | `electionId` | `TServerPrompt<{ voted }>` | member (lihat SENDIRI saja) |
+
+### `castVote` — transaksi inti
+
+```ts
+// auth: const session = await studentAccount();
+// parsed = castVoteSchema.safeParse(input); if (!parsed.success) ...
+await prisma.$transaction(async (tx) => {
+  const election = await tx.election.findUnique({ where: { id } });
+  // status==="OPEN" && now>=openAt && now<=closeAt
+  // kandidat ada && kandidat.electionId===election.id
+  // eligible (scope/snapshot + profile + !banned + emailVerified + nomorSiswa)
+  // existing = await tx.voteReceipt.findUnique({ where: { electionId_voterId } }); if (existing) throw
+  await tx.voteReceipt.create({ data: { electionId, voterId } });  // TANPA candidateId
+  await tx.vote.create({ data: { electionId, candidateId } });     // TANPA voterId
+});
+// catch Prisma P2002 -> { success:false, error:"Anda sudah memilih" }; jangan catat pilihan ke log
+```
+
+### Server data (`server/data/pemilihan-ketua.ts`, `React.cache`, `safeDb` hanya non-kritis)
+
+| Fungsi | Deskripsi |
+|---|---|
+| `getElections()` / `getElectionBySlug(slug)` | daftar/detail; **tidak** memuat voter info ke klien member |
+| `getCandidates(electionId)` | calon terurut `number/order` |
+| `getMyElectionState(electionId, userId)` | `{ eligible, voted, canVote }` user saat ini |
+| `getResults(electionId)` | agregat `Vote.groupBy` + total + turnout; **hanya** panggil bila boleh dilihat |
+| `getTurnout(electionId)` | `receipts / eligible`; tidak bocorkan pemilih |
+| `getEligibleVoters(electionId)` | ADMIN only; voter id/name; **tidak** join kandidat |
+| `getAuditLog(electionId)` | ADMIN only |
+
+### Schemas (`schemas/pemilihan-ketua.ts`, tanpa barrel, Zod 4)
+
+- `createElectionSchema`, `updateElectionSchema`, `candidateSchema`, `castVoteSchema`.
+- `castVoteSchema` hanya `electionId` + `candidateId`; **tidak ada field pemilih**.
+- Validasi lintas-field `openAt < closeAt` di **server**.
+
+---
+
+## Client Components
+
+Feature **`features/pemilihan-ketua/`** (aturan repo: **tidak ada** `hooks/`/`types/`/`utils/`
+di dalam feature).
+
+```
+features/pemilihan-ketua/
+  pemilihan-page.tsx            # /home/pemilihan list + banner
+  pemilihan-detail-page.tsx     # detail + daftar calon
+  candidate-card.tsx            # kartu calon
+  candidate-profile.tsx         # profil calon + unduh proposal
+  vote-dialog.tsx               # AlertDialog konfirmasi (a11y focus trap)
+  vote-status-badge.tsx         # status outline + teks
+  voting-countdown.tsx          # countdown
+  hasil-page.tsx                # real-count + turnout + pemenang + seri
+  terima-kasih-page.tsx
+  admin-election-list.tsx       # /dashboard/pemilihan
+  admin-election-form.tsx       # TanStack Form + components/ui/field + Zod
+  admin-candidate-form.tsx      # + UploadThing foto/PDF
+  admin-candidate-list.tsx
+  admin-voter-list.tsx          # siapa sudah memilih (tanpa pilihan)
+  admin-results.tsx             # hitung + rekonsiliasi + export CSV
+  admin-audit-log.tsx
+```
+
+**Root (wajib repo):**
+- `hooks/use-pemilihan-ketua.ts` — TanStack Query (`useElections`, `useElection`, `useCandidates`,
+  `useMyVoteStatus`, `useResults`, `useCastVote`, admin mutations; `useMutation` + invalidate + `sonner`).
+- `types/pemilihan-ketua.ts` — `TElection`, `TCandidate`, `TElectionStatus`, `TElectionResult`, `TTurnout`.
+- `utils/pemilihan-ketua.ts` — pure: `isVotingOpen`, `computeResults`, `tallyWinner`, `calcTurnout`,
+  `formatSisaWaktu`. → test `__tests__/pemilihan-ketua.test.ts` (Vitest).
+
+**Pola:** `@tanstack/react-form` + `components/ui/field`; Server Components fetching; TanStack Query
+klien; `next/dynamic` komponen berat; **tidak barrel schemas**; icons Lucide existing; error `sonner`;
+skeleton `components/skeletons/`; empty state `text-disabled` + satu CTA. `TServerPrompt` dari `@/types`.
+
+**UploadThing** `app/api/uploadthing/core.ts`: tambah `onOploadCandidate` (image 2MB, **ADMIN check**)
++ `onOploadCandidatePdf` (PDF); simpan **`fileKey`**, bukan URL penuh.
+
+**Admin nav:** item "Pemilihan Ketua" di `components/sidebar/app-sidebar.tsx`; member `/home/pemilihan`
+di `components/shared/navigation/nav-main-event.tsx` (kalau cocok). **Dashboard `/dashboard/*`
+sudah gate `role!=="ADMIN"→redirect("/home")`.**
+
+---
+
+## Routes
+
+### Member — `(protected)`, `HomeLayoutComponent`
+
+| URL | Akses | Layout |
+|---|---|---|
+| `/home/pemilihan` | member (protected) | `HomeLayoutComponent` |
+| `/home/pemilihan/[slug]` | member (protected) | `HomeLayoutComponent` |
+| `/home/pemilihan/[slug]/calon/[id]` | member (protected) | `HomeLayoutComponent` |
+| `/home/pemilihan/[slug]/terima-kasih` | member (protected) | `HomeLayoutComponent` |
+| `/home/pemilihan/[slug]/hasil` | member (protected); konten setelah `PUBLISHED`/flag | `HomeLayoutComponent` |
+
+`(protected)/layout.tsx` redirect `/login`, `/register-profile`, `/complete-profile`. Route ini
+memanggil session/`headers()` → **wajib dinamis; jangan `generateStaticParams`/`revalidate`**
+(lihat `docs/file-placement.md`).
+
+### Admin — `(protected)/dashboard`, `ADMIN`
+
+| URL | Akses | Layout |
+|---|---|---|
+| `/dashboard/pemilihan` | ADMIN | Dashboard + `AppSidebar` |
+| `/dashboard/pemilihan/create` | ADMIN | — |
+| `/dashboard/pemilihan/[id]` | ADMIN | — |
+| `/dashboard/pemilihan/[id]/hasil` | ADMIN | — |
+| `/dashboard/pemilihan/[id]/pemilih` | ADMIN | — |
+
+---
+
+## Security
+
+Checklist wajib repo §8 + spesifik pemilihan:
+
+- **Auth di server action**; jangan percaya client. Member `studentAccount()`; admin `ADMIN`.
+- `(protected)` + profil lengkap + `nomorSiswa` + `emailVerified` + `!banned` (+ `banExpires`) pemilih.
+- **Role/ownership** — hanya ADMIN kelola election/calon/hasil; pemilih hanya status sendiri (`voted`);
+  **`getMyVoteStatus` hanya self**; `getEligibleVoters`/`getAuditLog` ADMIN-only.
+- **Validasi server** Zod + re-check status/window/eligible/candidate di `castVote`. `openAt<=now<=closeAt`
+  + `status==="OPEN"`; jam server UTC, tampilkan WIB. Candidate `electionId` cocok.
+- **Satu suara** `@@unique([electionId, voterId])` + `$transaction` + `P2002`; cegah race/double-submit;
+  tidak edit/undo (kecuali `resetVoterVote` ADMIN + audit). 
+- **Anonimitas** `Vote` tanpa `voterId`; pisah `VoteReceipt`; tidak log kombinasi; tidak expose
+  pemilih→pilihan; tidak simpan IP/UA; hasil hanya agregat. Lihat catatan §Database.
+- **Hasil tidak dispoof** hitung server dari DB; `resultVisibility` + `resultPublishedAt`.
+- **Audit** `ElectionAuditLog`; tidak catat kombinasi pemilih+kandidat.
+- **Tidak expose data sensitif** return field spesifik; `email`/`nomorSiswa` tidak ke klien member.
+- **Route gating** `/dashboard/pemilihan*` ADMIN; `/home/pemilihan*` protected; proxy optimistic,
+  pengecekan sebenarnya server. `proxy.ts` tidak taruh logika DB.
+- **Env** tidak ada env baru; **dilarang `process.env.X`** di luar `lib/env/index.ts`; kalau perlu tambah
+  Zod + `.env.example`. (`DATABASE_URL`, `BETTER_AUTH_*`, `UPLOADTHING_TOKEN` sudah ada.)
+- **`safeDb`** hanya non-kritis; **tidak** auth/vote/hasil; `Vote`/`VoteReceipt` tidak dikembalikan mentah.
+
+---
+
+## Workflow
+
+### Admin / Panitia (`/dashboard/pemilihan`, `ADMIN`)
+
+```
+DRAFT -> (calon + jadwal + syarat + review) -> SCHEDULED (notif) ->
+OPEN (auto openAt / manual; memilih sampai closeAt) ->
+CLOSED (auto closeAt / manual; suara dikunci) ->
+[hitung + rekonsiliasi #Vote==#VoteReceipt + turnout + quorum + seri + winnerRule + export CSV] ->
+PUBLISHED (notif) -> ARCHIVED
+```
+- Transisi divalidasi **server**. `DRAFT` sembunyi dari member.
+- `OPEN` auto saat `openAt` (cek lazy) atau tombol; `CLOSED` auto saat `closeAt` lewat atau manual.
+- Audit tiap aksi admin + buka/tutup + publish + reset.
+
+### Member (pemilih)
+
+```
+login(member, profil lengkap) -> /home/pemilihan (+banner) ->
+detail [slug] (jadwal WIB + countdown + syarat + calon) ->
+profil calon -> PILIH 1 -> dialog KONFIRMASI -> castVote (server validasi + transaksi + anonim) ->
+terima kasih (tidak tampil pilihan; "Sudah memilih"; tidak bisa lagi) ->
+hasil (setelah PUBLISHED + flag; agregat + turnout; tidak tahu siapa memilih apa)
+```
+
+---
+
+## Userflow
+
+### Member
+
+| # | Layar/aksi | Catatan |
+|---|---|---|
+| U0 | `/login` | harus login; `(protected)` redirect; profil lengkap |
+| U1 | banner `/home` | hanya bila ada election SCHEDULED/OPEN relevan |
+| U2 | `/home/pemilihan` | empty state + 1 CTA; skeleton |
+| U3 | `/home/pemilihan/[slug]` | status, jadwal WIB, countdown, syarat, daftar calon |
+| U4 | `/.../calon/[id]` | foto, nomor, visi, misi, program, bio, wakil, proposal; "Pilih ini" |
+| U5 | dialog konfirmasi | ringkasan + "tidak bisa diubah" + Batal/Konfirmasi; `aria` focus trap |
+| U6 | submit | tombol disabled + `aria-busy`; `sonner`; **tidak** optimistic vote |
+| U7 | `/.../terima-kasih` | "Suara Anda tercatat", rahasia, tidak tampil pilihan |
+| U8 | `/.../hasil` | setelah `PUBLISHED`; tabel; total; turnout; pemenang; seri |
+| E* | edge | belum login→login; profil→complete-profile; belum eligible→pesan; belum buka→countdown; sudah tutup→hasil; **sudah memilih→tolak**; **race 2 tab→unique+transaksi**; kandidat invalid→tolak; kosong→empty |
+
+### Admin
+
+`/dashboard/pemilihan` list + status + turnout + aksi; `create` form; `[id]` kelola calon + upload +
+jadwal + Buka/Tutup + pemilih + preview; `[id]/hasil` hitung + rekonsiliasi + seri + CSV + publish +
+audit; `[id]/pemilih` siapa sudah memilih (**tanpa pilihan**) + export partisipasi.
+
+---
+
+## Design Tokens
+
+- **CSS variables only**, tidak hardcode hex/rgb. `--primary`, `--muted`, `--foreground`, `--background`,
+  `--border`, `--success`, `--warning`, `--danger`, `--info`, dll. (token di `app/globals.css`.)
+- Status **outline** (tidak fill): `--success/--warning/--danger/--info`; **warna bukan satu-satunya
+  indikator** (teks/icon). 
+- **Spacing 8px grid.** Font **Inter (sans)** + **JetBrains Mono (data)**. Type scale guideline.
+- **Button 4 variant**: `primary`, `outline`, `ghost`, `destructive`. Tidak ada colored fill / shadow static.
+- **Cards** A (vertical/image-led) / B (horizontal/content-led). Kartu calon image-led.
+- **Empty state** `text-disabled` centered + satu CTA. **Loading** skeleton. **Error** `sonner`.
+- **Aksesibilitas:** keyboard; `<button>` bukan `<div onClick>`; `<nav/<main/<section`; label
+  `htmlFor`/`aria-label`; `alt` deskriptif / `alt=""`; `aria-live` status; `aria-busy`; `role="status"`;
+  focus mgmt dialog; `sr-only`; kontras; tidak mengandalkan warna.
+- **Catatan repo:** `AGENTS.md` merujuk `design-guideline.md`, tapi file itu **tidak ada** saat ini;
+  pakai token di `app/globals.css`, dan buat/update `design-guideline.md`. Update `docs/file-placement.md`.
+
+---
+
+## Performance (`docs/performance-plan.md`, Vercel React Best Practices)
+
+- **Server Components** fetching; klien hanya interaktivitas (vote dialog, countdown, upload, admin filter).
+- **`React.cache()`** dedup query; **TanStack React Query** klien (bukan fetch manual `useEffect`).
+- **`next/dynamic`** komponen berat (Tiptap, UploadThing, date picker); `useMemo/useCallback`.
+- **`safeDb(op, fallback, ctx)`** hanya non-kritis; `safeStaticParams`; **dilarang `generateStaticParams`
+  di route session**; route dinamis. **Tidak barrel import schemas.**
+
+---
+
+## Testing Checklist
+
+Repo tidak mewajibkan unit test semua; **server action punya manual checklist di plan file**.
+**Vitest** untuk pure fn `__tests__/pemilihan-ketua.test.ts`; **tidak** test komponen UI kecuali diminta.
+
+### Template wajib repo
+
+- [ ] Happy path
+- [ ] Unauthorized access -> redirect
+- [ ] Input invalid -> error message muncul
+- [ ] Empty state -> tampil dengan benar
+
+### `castVote` + admin
+
+- [ ] Happy: member eligible + OPEN + 1 calon -> `Vote`+`VoteReceipt` +1; **tidak ada `voterId` di `Vote`**.
+- [ ] Unauthorized (tidak login) -> tolak/redirect; profil belum lengkap -> redirect; tidak ada vote.
+- [ ] Belum eligible -> error jelas; tidak ada vote.
+- [ ] Input invalid (`electionId`/`candidateId` kosong/salah) -> error + `fieldErrors`; tidak ada vote.
+- [ ] Sebelum `openAt` / sesudah `closeAt` / status bukan OPEN -> tolak; tidak ada vote.
+- [ ] **Double vote** (2x termasuk paralel) -> hanya 1; `P2002` -> "sudah memilih".
+- [ ] Calon bukan punya election ini -> tolak.
+- [ ] `castVote` tidak bocorkan pilihan; `getMyVoteStatus` hanya `voted` self.
+- [ ] Admin non-ADMIN -> tolak; `/dashboard/pemilihan*` redirect `/home`; `/home/pemilihan*` redirect `/login`.
+- [ ] Hasil member hanya setelah `PUBLISHED`/flag; agregat benar; **total `Vote` == total `VoteReceipt`**.
+- [ ] Turnout + quorum; seri -> TIE; winnerRule benar; tidak ada pemenang otomatis saat seri.
+- [ ] Empty (tidak ada election / tidak ada calon) + skeleton + toast error.
+- [ ] Audit log admin tercatat; vote event tidak kombinasi pemilih+kandidat; `resetVoterVote` ADMIN + audit.
+
+### Pure utils (`__tests__/pemilihan-ketua.test.ts`)
+
+- [ ] `isVotingOpen`, `computeResults`, `tallyWinner`, `calcTurnout` benar (+seri +kosong).
+
+---
+
+## Verifikasi wajib (repo §12) — setelah kode ditulis
+
+```bash
+pnpm prisma migrate dev --name add_pemilihan_ketua
+pnpm prisma generate
+pnpm lint     # ESLint, tidak ada error
+pnpm build    # atau npx next build; TypeScript + Next build sukses   (URUTAN WAJIB)
+```
+Jangan lanjut kalau error. Tambahan: `pnpm vitest run __tests__/pemilihan-ketua.test.ts`.
+**Dokumen ini saat ini belum diimplementasi; tidak menjalankan lint/build.**
+
+---
+
+## Files yang dibuat / diupdate
+
+**Baru:** `schemas/pemilihan-ketua.ts`, `server/actions/pemilihan-ketua.ts`,
+`server/data/pemilihan-ketua.ts`, `types/pemilihan-ketua.ts`, `hooks/use-pemilihan-ketua.ts`,
+`utils/pemilihan-ketua.ts`, `features/pemilihan-ketua/...`, routes §Routes, `__tests__/pemilihan-ketua.test.ts`,
+migration `prisma/migrations/*_add_pemilihan_ketua/`. **Diupdate:** `prisma/schema.prisma`,
+`app/api/uploadthing/core.ts`, `app/(protected)/dashboard/layout.tsx` (nav), `components/sidebar/app-sidebar.tsx`,
+`components/shared/navigation/nav-main-event.tsx`, `docs/file-placement.md`, `docs/pemilihan-ketua-plan.md`,
+`design-guideline.md` (buat jika belum), `.env.example`+`lib/env/index.ts` (kalau env baru).
+
+---
+
+## Commit convention (repo §13)
+
+Conventional Commits; scope `pemilihan-ketua`; satu commit = satu concern; deskripsi singkat (ID boleh).
+```
+feat(pemilihan-ketua): tambah model Prisma election/candidate/vote
+feat(pemilihan-ketua): tambah server action castVote + admin election
+feat(pemilihan-ketua): halaman pemilihan & profil calon member
+feat(pemilihan-ketua): dashboard admin + hasil + export CSV
+docs(pemilihan-ketua): update plan + file-placement
+```
+Commit setelah `pnpm lint` + `pnpm build` hijau. **Commit ini hanya untuk plan file.**
+
+---
+
+## Non-goal fase 1 & future hardening
+
+**Non-goal:** verifiable/blind-signature voting; multi-round otomatis; realtime websocket hasil; suara
+fisik/hybrid; i18n; `PENGURUS` panitia; seri otomatis putaran kedua. **Future:** anonimitas lebih kuat
+(random delay/blind token); `resultVisibility=LIVE`; notifikasi web-push; impor `ElectionVoter` CSV;
+auto-close; seri→putaran kedua; `allowAdminEntry`.
+
+---
+
+## Mapping Google Forms -> app ini
+
+| Google Forms | Fitur ini |
+|---|---|
+| Link publik | Hanya member login + eligibility + profil lengkap |
+| Double-submit / email beda | `@@unique([electionId, voterId])` + transaksi + satu suara |
+| Tidak tahu siapa sudah memilih | `VoteReceipt` + admin pemilih (tanpa pilihan) + turnout |
+| Jawaban dengan identitas | Suara **anonim** terpisah receipt |
+| Hitung manual spreadsheet | Real-count + rekonsiliasi + **CSV** |
+| Calon di deskripsi form | Kelola calon + foto + visi-misi + proposal |
+| Jadwal manual | `openAt/closeAt` + status + cek server |
+| Tidak ada audit | `ElectionAuditLog` |
