@@ -1,0 +1,674 @@
+"use server";
+/* eslint-disable @typescript-eslint/no-explicit-any */
+
+import { revalidatePath } from "next/cache";
+
+import { prisma } from "@/lib/db";
+import { Prisma } from "@/lib/generated/prisma/client";
+import { studentAccount, getCurrentUserRole } from "@/server/actions/account";
+import { deleteUploadedFile } from "./delete-upload";
+import { sendPushToAll } from "@/lib/push/server";
+import { createSlug } from "@/utils/slug";
+
+import {
+  createElectionSchema,
+  updateElectionSchema,
+  candidateSchema,
+  castVoteSchema,
+  setElectionStatusSchema,
+  addElectionVotersSchema,
+} from "@/schemas/pemilihan-ketua";
+import type { TcreateElectionSchema, TcandidateSchema } from "@/schemas/pemilihan-ketua";
+
+
+import type { TServerPrompt } from "@/types";
+import type { TCastVoteResult } from "@/types/pemilihan-ketua";
+
+const UNAUTH = { success: false, error: "Unauthorized" } as const;
+
+async function requireAdmin() {
+  const role = await getCurrentUserRole();
+  if (role !== "ADMIN") return null;
+  let session = null;
+  try {
+    session = await studentAccount();
+  } catch {
+    return null;
+  }
+  return session;
+}
+
+async function audit(electionId: string, actorId: string | null, action: string, meta?: unknown) {
+  try {
+    await prisma.electionAuditLog.create({
+      data: {
+        electionId,
+        actorId: actorId ?? undefined,
+        action,
+        meta: meta ? JSON.stringify(meta) : undefined,
+      },
+    });
+  } catch (e) {
+    console.error("audit error", e);
+  }
+}
+
+function isEligibleUser(u: {
+  nomorSiswa: string | null;
+  emailVerified: boolean;
+  banned: boolean | null;
+  banExpires: Date | null;
+  role: string;
+}) {
+  const now = new Date();
+  if (!u.nomorSiswa || !u.emailVerified || u.banned) return false;
+  if (u.banExpires && u.banExpires > now) return false;
+  return true;
+}
+
+// ---------- Admin: Election ----------
+
+export async function createElection(
+  input: TcreateElectionSchema,
+): Promise<TServerPrompt<{ id: string; slug: string }>> {
+  try {
+    const session = await requireAdmin();
+    if (!session) return UNAUTH;
+
+    const parsed = createElectionSchema.safeParse(input);
+    if (!parsed.success) {
+      return {
+        success: false,
+        error: "Validasi gagal",
+        fieldErrors: parsed.error.flatten().fieldErrors,
+      };
+    }
+    const data = parsed.data;
+
+    let slug = data.slug?.trim();
+    if (!slug) slug = createSlug(data.title);
+
+    // validate dates
+    if (data.openAt && data.closeAt) {
+      const o = new Date(data.openAt);
+      const c = new Date(data.closeAt);
+      if (!(o < c)) {
+        return { success: false, error: "Batas buka harus sebelum batas tutup" };
+      }
+    }
+
+    const election = await prisma.election.create({
+      data: {
+        title: data.title,
+        slug,
+        description: data.description,
+        period: data.period,
+        type: data.type,
+        openAt: data.openAt ? new Date(data.openAt) : null,
+        closeAt: data.closeAt ? new Date(data.closeAt) : null,
+        voterScope: data.voterScope,
+        winnerRule: data.winnerRule,
+        quorumPercent: data.quorumPercent ?? null,
+        resultVisibility: data.resultVisibility,
+        createdById: session.user.id,
+      },
+    });
+
+    await audit(election.id, session.user.id, "CREATE_ELECTION", { slug });
+
+    revalidatePath("/dashboard/pemilihan");
+    return { success: true, data: { id: election.id, slug: election.slug } };
+  } catch (e) {
+    console.error("createElection", e);
+    return { success: false, error: "Terjadi kesalahan server" };
+  }
+}
+
+export async function updateElection(
+  id: string,
+  input: Partial<TcreateElectionSchema> & { status?: string },
+): Promise<TServerPrompt> {
+  try {
+    const session = await requireAdmin();
+    if (!session) return UNAUTH;
+
+    const parsed = updateElectionSchema.safeParse(input);
+    if (!parsed.success) {
+      return {
+        success: false,
+        error: "Validasi gagal",
+        fieldErrors: parsed.error.flatten().fieldErrors,
+      };
+    }
+    const data = parsed.data;
+
+    const existing = await prisma.election.findUnique({ where: { id } });
+    if (!existing) return { success: false, error: "Pemilihan tidak ditemukan" };
+
+    if (data.openAt && data.closeAt) {
+      const o = new Date(data.openAt);
+      const c = new Date(data.closeAt);
+      if (!(o < c)) {
+        return { success: false, error: "Batas buka harus sebelum batas tutup" };
+      }
+    }
+
+    await prisma.election.update({
+      where: { id },
+      data: {
+        title: data.title,
+        slug: data.slug,
+        description: data.description,
+        period: data.period,
+        type: data.type,
+        status: data.status as any,
+        openAt: data.openAt === undefined ? undefined : data.openAt === null ? null : new Date(data.openAt),
+        closeAt: data.closeAt === undefined ? undefined : data.closeAt === null ? null : new Date(data.closeAt),
+        voterScope: data.voterScope,
+        winnerRule: data.winnerRule,
+        quorumPercent: data.quorumPercent === undefined ? undefined : data.quorumPercent,
+        resultVisibility: data.resultVisibility,
+      },
+    });
+
+    await audit(id, session.user.id, "UPDATE_ELECTION", { fields: Object.keys(data) });
+
+    revalidatePath("/dashboard/pemilihan");
+    revalidatePath(`/dashboard/pemilihan/${id}`);
+    return { success: true, data: undefined, message: "Pemilihan diperbarui" };
+  } catch (e) {
+    console.error("updateElection", e);
+    return { success: false, error: "Terjadi kesalahan server" };
+  }
+}
+
+export async function setElectionStatus(
+  input: { electionId: string; to: string },
+): Promise<TServerPrompt> {
+  try {
+    const session = await requireAdmin();
+    if (!session) return UNAUTH;
+
+    const parsed = setElectionStatusSchema.safeParse(input);
+    if (!parsed.success) {
+      return { success: false, error: "Validasi gagal", fieldErrors: parsed.error.flatten().fieldErrors };
+    }
+    const { electionId, to } = parsed.data;
+
+    const election = await prisma.election.findUnique({
+      where: { id: electionId },
+      include: { _count: { select: { candidates: true } } },
+    });
+    if (!election) return { success: false, error: "Pemilihan tidak ditemukan" };
+
+    const now = new Date();
+
+    // validate transitions
+    if (to === "SCHEDULED") {
+      if (election._count.candidates < 1) {
+        return { success: false, error: "Minimal 1 calon sebelum dipublikasikan" };
+      }
+      if (!election.openAt || !election.closeAt) {
+        return { success: false, error: "Jadwal buka & tutup wajib diisi" };
+      }
+      if (!(election.openAt < election.closeAt)) {
+        return { success: false, error: "Batas buka harus sebelum batas tutup" };
+      }
+    }
+    if (to === "OPEN" && election.status !== "SCHEDULED" && election.status !== "DRAFT") {
+      return { success: false, error: "Transisi status tidak valid" };
+    }
+    if (to === "CLOSED" && election.status !== "OPEN") {
+      return { success: false, error: "Hanya pemilihan OPEN yang bisa ditutup" };
+    }
+    if (to === "PUBLISHED" && election.status !== "CLOSED") {
+      return { success: false, error: "Publikasikan hasil setelah pemilihan ditutup" };
+    }
+
+    const data: any = { status: to };
+    if (to === "OPEN" && !election.openAt) data.openAt = now;
+    if (to === "CLOSED") data.closedAt = now;
+    if (to === "PUBLISHED") data.resultPublishedAt = now;
+
+    await prisma.election.update({ where: { id: electionId }, data });
+
+    await audit(electionId, session.user.id, `SET_STATUS_${to}`, { from: election.status });
+
+    if (to === "OPEN") {
+      try {
+        await sendPushToAll({
+          title: "Pemilihan Ketua PPI Bartin dibuka",
+          message: `Pemilihan "${election.title}" sudah dibuka. Yuk gunakan hak suaramu!`,
+          url: `/home/pemilihan/${election.slug}`,
+        });
+      } catch (e) {
+        console.error("push open", e);
+      }
+    }
+    if (to === "PUBLISHED") {
+      try {
+        await sendPushToAll({
+          title: "Hasil Pemilihan Ketua PPI Bartin",
+          message: `Hasil "${election.title}" sudah dipublikasikan.`,
+          url: `/home/pemilihan/${election.slug}/hasil`,
+        });
+      } catch (e) {
+        console.error("push publish", e);
+      }
+    }
+
+    revalidatePath("/dashboard/pemilihan");
+    revalidatePath(`/dashboard/pemilihan/${electionId}`);
+    revalidatePath(`/home/pemilihan/${election.slug}`);
+    return { success: true, data: undefined, message: `Status diubah ke ${to}` };
+  } catch (e) {
+    console.error("setElectionStatus", e);
+    return { success: false, error: "Terjadi kesalahan server" };
+  }
+}
+
+export async function deleteElection(id: string): Promise<TServerPrompt> {
+  try {
+    const session = await requireAdmin();
+    if (!session) return UNAUTH;
+
+    const election = await prisma.election.findUnique({
+      where: { id },
+      include: { _count: { select: { receipts: true, candidates: true } } },
+    });
+    if (!election) return { success: false, error: "Pemilihan tidak ditemukan" };
+    if (election.status !== "DRAFT") {
+      return { success: false, error: "Hanya pemilihan DRAFT yang bisa dihapus" };
+    }
+    if (election._count.receipts > 0) {
+      return { success: false, error: "Pemilihan sudah memiliki suara, tidak bisa dihapus" };
+    }
+
+    await prisma.election.delete({ where: { id } });
+
+    revalidatePath("/dashboard/pemilihan");
+    return { success: true, data: undefined, message: "Pemilihan dihapus" };
+  } catch (e) {
+    console.error("deleteElection", e);
+    return { success: false, error: "Terjadi kesalahan server" };
+  }
+}
+
+// ---------- Admin: Candidate ----------
+
+export async function createCandidate(
+  electionId: string,
+  input: TcandidateSchema,
+): Promise<TServerPrompt> {
+  try {
+    const session = await requireAdmin();
+    if (!session) return UNAUTH;
+
+    const election = await prisma.election.findUnique({ where: { id: electionId } });
+    if (!election) return { success: false, error: "Pemilihan tidak ditemukan" };
+    if (election.status !== "DRAFT" && election.status !== "SCHEDULED") {
+      return { success: false, error: "Calon hanya bisa ditambah saat DRAFT/SCHEDULED" };
+    }
+
+    const parsed = candidateSchema.safeParse(input);
+    if (!parsed.success) {
+      return { success: false, error: "Validasi gagal", fieldErrors: parsed.error.flatten().fieldErrors };
+    }
+    const d = parsed.data;
+
+    const cand = await prisma.candidate.create({
+      data: {
+        electionId,
+        number: d.number,
+        name: d.name,
+        imageKey: d.imageKey,
+        wakilName: d.wakilName,
+        wakilImageKey: d.wakilImageKey,
+        vision: d.vision,
+        mission: d.mission,
+        program: d.program,
+        bio: d.bio,
+        proposalFileKey: d.proposalFileKey,
+      },
+    });
+
+    await audit(electionId, session.user.id, "ADD_CANDIDATE", { candidateId: cand.id, number: d.number });
+
+    revalidatePath(`/dashboard/pemilihan/${electionId}`);
+    revalidatePath(`/home/pemilihan/${election.slug}`);
+    return { success: true, data: undefined, message: "Calon ditambahkan" };
+  } catch (e: any) {
+    if (e?.code === "P2002") {
+      return { success: false, error: "Nomor urut sudah dipakai" };
+    }
+    console.error("createCandidate", e);
+    return { success: false, error: "Terjadi kesalahan server" };
+  }
+}
+
+export async function updateCandidate(
+  id: string,
+  input: TcandidateSchema,
+): Promise<TServerPrompt> {
+  try {
+    const session = await requireAdmin();
+    if (!session) return UNAUTH;
+
+    const cand = await prisma.candidate.findUnique({
+      where: { id },
+      include: { election: true },
+    });
+    if (!cand) return { success: false, error: "Calon tidak ditemukan" };
+    if (cand.election.status !== "DRAFT" && cand.election.status !== "SCHEDULED") {
+      return { success: false, error: "Calon hanya bisa diubah saat DRAFT/SCHEDULED" };
+    }
+
+    const parsed = candidateSchema.safeParse(input);
+    if (!parsed.success) {
+      return { success: false, error: "Validasi gagal", fieldErrors: parsed.error.flatten().fieldErrors };
+    }
+    const d = parsed.data;
+
+    // delete replaced uploads
+    if (cand.imageKey && cand.imageKey !== d.imageKey) await deleteUploadedFile(cand.imageKey);
+    if (cand.wakilImageKey && cand.wakilImageKey !== d.wakilImageKey) await deleteUploadedFile(cand.wakilImageKey);
+    if (cand.proposalFileKey && cand.proposalFileKey !== d.proposalFileKey) await deleteUploadedFile(cand.proposalFileKey);
+
+    await prisma.candidate.update({
+      where: { id },
+      data: {
+        number: d.number,
+        name: d.name,
+        imageKey: d.imageKey,
+        wakilName: d.wakilName,
+        wakilImageKey: d.wakilImageKey,
+        vision: d.vision,
+        mission: d.mission,
+        program: d.program,
+        bio: d.bio,
+        proposalFileKey: d.proposalFileKey,
+      },
+    });
+
+    await audit(cand.electionId, session.user.id, "UPDATE_CANDIDATE", { candidateId: id });
+
+    revalidatePath(`/dashboard/pemilihan/${cand.electionId}`);
+    revalidatePath(`/home/pemilihan/${cand.election.slug}`);
+    return { success: true, data: undefined, message: "Calon diperbarui" };
+  } catch (e: any) {
+    if (e?.code === "P2002") {
+      return { success: false, error: "Nomor urut sudah dipakai" };
+    }
+    console.error("updateCandidate", e);
+    return { success: false, error: "Terjadi kesalahan server" };
+  }
+}
+
+export async function deleteCandidate(id: string): Promise<TServerPrompt> {
+  try {
+    const session = await requireAdmin();
+    if (!session) return UNAUTH;
+
+    const cand = await prisma.candidate.findUnique({
+      where: { id },
+      include: { election: true, _count: { select: { votes: true } } },
+    });
+    if (!cand) return { success: false, error: "Calon tidak ditemukan" };
+    if (cand.election.status !== "DRAFT" && cand.election.status !== "SCHEDULED") {
+      return { success: false, error: "Calon hanya bisa dihapus saat DRAFT/SCHEDULED" };
+    }
+    if (cand._count.votes > 0) {
+      return { success: false, error: "Calon sudah memiliki suara" };
+    }
+
+    await prisma.candidate.delete({ where: { id } });
+    if (cand.imageKey) await deleteUploadedFile(cand.imageKey);
+    if (cand.wakilImageKey) await deleteUploadedFile(cand.wakilImageKey);
+    if (cand.proposalFileKey) await deleteUploadedFile(cand.proposalFileKey);
+
+    await audit(cand.electionId, session.user.id, "DELETE_CANDIDATE", { candidateId: id });
+
+    revalidatePath(`/dashboard/pemilihan/${cand.electionId}`);
+    return { success: true, data: undefined, message: "Calon dihapus" };
+  } catch (e) {
+    console.error("deleteCandidate", e);
+    return { success: false, error: "Terjadi kesalahan server" };
+  }
+}
+
+// ---------- Admin: voters ----------
+
+export async function addElectionVoters(
+  input: { electionId: string; voterIds: string[] },
+): Promise<TServerPrompt<{ added: number }>> {
+  try {
+    const session = await requireAdmin();
+    if (!session) return UNAUTH;
+
+    const parsed = addElectionVotersSchema.safeParse(input);
+    if (!parsed.success) {
+      return { success: false, error: "Validasi gagal", fieldErrors: parsed.error.flatten().fieldErrors };
+    }
+    const { electionId, voterIds } = parsed.data;
+
+    const election = await prisma.election.findUnique({ where: { id: electionId } });
+    if (!election) return { success: false, error: "Pemilihan tidak ditemukan" };
+
+    const res = await prisma.electionVoter.createMany({
+      data: voterIds.map((voterId) => ({ electionId, voterId })),
+      skipDuplicates: true,
+    });
+
+    await prisma.election.update({
+      where: { id: electionId },
+      data: { voterScope: "CUSTOM" },
+    });
+
+    await audit(electionId, session.user.id, "ADD_VOTERS", { count: res.count });
+
+    revalidatePath(`/dashboard/pemilihan/${electionId}`);
+    return { success: true, data: { added: res.count }, message: `${res.count} pemilih ditambahkan` };
+  } catch (e) {
+    console.error("addElectionVoters", e);
+    return { success: false, error: "Terjadi kesalahan server" };
+  }
+}
+
+export async function removeElectionVoter(
+  electionId: string,
+  voterId: string,
+): Promise<TServerPrompt> {
+  try {
+    const session = await requireAdmin();
+    if (!session) return UNAUTH;
+
+    await prisma.electionVoter.delete({
+      where: { electionId_voterId: { electionId, voterId } },
+    });
+
+    await audit(electionId, session.user.id, "REMOVE_VOTER", { voterId });
+
+    revalidatePath(`/dashboard/pemilihan/${electionId}`);
+    return { success: true, data: undefined, message: "Pemilih dihapus" };
+  } catch (e) {
+    console.error("removeElectionVoter", e);
+    return { success: false, error: "Terjadi kesalahan server" };
+  }
+}
+
+export async function publishResults(id: string): Promise<TServerPrompt> {
+  try {
+    const session = await requireAdmin();
+    if (!session) return UNAUTH;
+
+    const election = await prisma.election.findUnique({ where: { id } });
+    if (!election) return { success: false, error: "Pemilihan tidak ditemukan" };
+    if (election.status !== "CLOSED") {
+      return { success: false, error: "Publikasikan setelah pemilihan ditutup" };
+    }
+
+    await prisma.election.update({
+      where: { id },
+      data: { status: "PUBLISHED", resultPublishedAt: new Date() },
+    });
+
+    await audit(id, session.user.id, "PUBLISH_RESULTS", {});
+
+    try {
+      await sendPushToAll({
+        title: "Hasil Pemilihan Ketua PPI Bartin",
+        message: `Hasil "${election.title}" sudah dipublikasikan.`,
+        url: `/home/pemilihan/${election.slug}/hasil`,
+      });
+    } catch (e) {
+      console.error("push publish", e);
+    }
+
+    revalidatePath(`/dashboard/pemilihan/${id}`);
+    revalidatePath(`/home/pemilihan/${election.slug}/hasil`);
+    return { success: true, data: undefined, message: "Hasil dipublikasikan" };
+  } catch (e) {
+    console.error("publishResults", e);
+    return { success: false, error: "Terjadi kesalahan server" };
+  }
+}
+
+export async function resetVoterVote(
+  electionId: string,
+  voterId: string,
+): Promise<TServerPrompt> {
+  try {
+    const session = await requireAdmin();
+    if (!session) return UNAUTH;
+
+    // Hapus receipt agar pemilih bisa memilih ulang.
+    // Catatan: suara anonim (Vote) tidak bisa diidentifikasi/dihapus per pemilih,
+    // sehingga reset ini hanya membuka kembali hak pilih; hasil mungkin bias.
+    await prisma.voteReceipt.delete({
+      where: { electionId_voterId: { electionId, voterId } },
+    });
+
+    await audit(electionId, session.user.id, "RESET_VOTER_VOTE", { voterId });
+
+    revalidatePath(`/dashboard/pemilihan/${electionId}`);
+    return {
+      success: true,
+      data: undefined,
+      message: "Hak pilih pemilih dibuka kembali (suara anonim sebelumnya tidak bisa dihapus)",
+    };
+  } catch (e) {
+    console.error("resetVoterVote", e);
+    return { success: false, error: "Terjadi kesalahan server" };
+  }
+}
+
+// ---------- Voter ----------
+
+export async function castVote(
+  input: { electionId: string; candidateId: string },
+): Promise<TServerPrompt<TCastVoteResult>> {
+  let session;
+  try {
+    session = await studentAccount();
+  } catch {
+    return { success: false, error: "Unauthorized" };
+  }
+
+  const parsed = castVoteSchema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      success: false,
+      error: "Validasi gagal",
+      fieldErrors: parsed.error.flatten().fieldErrors,
+    };
+  }
+  const { electionId, candidateId } = parsed.data;
+
+  try {
+    const result = await prisma.$transaction(async (tx) => {
+      const election = await tx.election.findUnique({
+        where: { id: electionId },
+        select: { id: true, slug: true, status: true, openAt: true, closeAt: true, voterScope: true },
+      });
+      if (!election) throw new Error("ELECTION_NOT_FOUND");
+      const now = new Date();
+      if (election.status !== "OPEN") throw new Error("NOT_OPEN");
+      if (election.openAt && now < election.openAt) throw new Error("NOT_OPEN");
+      if (election.closeAt && now > election.closeAt) throw new Error("CLOSED");
+
+      const candidate = await tx.candidate.findUnique({
+        where: { id: candidateId },
+        select: { id: true, electionId: true },
+      });
+      if (!candidate || candidate.electionId !== electionId) throw new Error("INVALID_CANDIDATE");
+
+      const user = await tx.user.findUnique({
+        where: { id: session.user.id },
+        select: {
+          nomorSiswa: true,
+          emailVerified: true,
+          banned: true,
+          banExpires: true,
+          role: true,
+        },
+      });
+      if (!user || !isEligibleUser(user)) throw new Error("NOT_ELIGIBLE");
+
+      if (election.voterScope === "CUSTOM") {
+        const snap = await tx.electionVoter.findUnique({
+          where: { electionId_voterId: { electionId, voterId: session.user.id } },
+        });
+        if (!snap) throw new Error("NOT_ELIGIBLE");
+      } else if (election.voterScope === "PENGURUS") {
+        if (user.role !== "PENGURUS" && user.role !== "ADMIN") throw new Error("NOT_ELIGIBLE");
+      }
+
+      const existing = await tx.voteReceipt.findUnique({
+        where: { electionId_voterId: { electionId, voterId: session.user.id } },
+      });
+      if (existing) throw new Error("ALREADY_VOTED");
+
+      const receipt = await tx.voteReceipt.create({
+        data: { electionId, voterId: session.user.id },
+      });
+      await tx.vote.create({
+        data: { electionId, candidateId },
+      });
+
+      return { receiptId: receipt.id, slug: election.slug };
+    });
+
+    // revalidate (no voter->candidate logging)
+    try {
+      revalidatePath(`/home/pemilihan/${result.slug}`);
+      revalidatePath(`/home/pemilihan/${result.slug}/hasil`);
+    } catch {}
+
+    return { success: true, data: { receiptId: result.receiptId }, message: "Suara Anda tercatat" };
+  } catch (e: any) {
+    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
+      return { success: false, error: "Anda sudah memilih" };
+    }
+    const msg = String(e?.message ?? "");
+    if (msg === "ELECTION_NOT_FOUND") return { success: false, error: "Pemilihan tidak ditemukan" };
+    if (msg === "NOT_OPEN") return { success: false, error: "Pemilihan belum dibuka / sudah ditutup" };
+    if (msg === "CLOSED") return { success: false, error: "Pemilihan sudah ditutup" };
+    if (msg === "INVALID_CANDIDATE") return { success: false, error: "Calon tidak valid" };
+    if (msg === "NOT_ELIGIBLE") return { success: false, error: "Anda tidak termasuk daftar pemilih" };
+    if (msg === "ALREADY_VOTED") return { success: false, error: "Anda sudah memilih" };
+    console.error("castVote", e);
+    return { success: false, error: "Terjadi kesalahan server" };
+  }
+}
+
+export async function getMyVoteStatus(electionId: string): Promise<TServerPrompt<{ voted: boolean }>> {
+  try {
+    const session = await studentAccount();
+    const receipt = await prisma.voteReceipt.findUnique({
+      where: { electionId_voterId: { electionId, voterId: session.user.id } },
+    });
+    return { success: true, data: { voted: !!receipt } };
+  } catch {
+    return { success: false, error: "Unauthorized" };
+  }
+}

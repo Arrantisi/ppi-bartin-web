@@ -1,6 +1,6 @@
 # Pemilihan Ketua — Plan
 
-status: draft
+status: done
 
 > Fitur baru **`pemilihan-ketua`**: memilih **ketua PPI Bartin** di web app internal,
 > **mengganti Google Form**. Saat ini hanya rencana; **belum ada kode yang ditulis**.

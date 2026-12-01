@@ -1,0 +1,196 @@
+"use client";
+/* eslint-disable @typescript-eslint/no-explicit-any */
+
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+
+import {
+  getElections,
+  getElectionBySlug,
+  getElectionById,
+  getCandidates,
+  getMyElectionState,
+  getResults,
+  getEligibleVoters,
+  getVotedVoters,
+  getAuditLog,
+} from "@/server/data/pemilihan-ketua";
+
+import {
+  createElection,
+  updateElection,
+  setElectionStatus,
+  deleteElection,
+  createCandidate,
+  updateCandidate,
+  deleteCandidate,
+  addElectionVoters,
+  removeElectionVoter,
+  publishResults,
+  resetVoterVote,
+  castVote,
+  getMyVoteStatus,
+} from "@/server/actions/pemilihan-ketua";
+
+export const useElections = (options?: { includeDrafts?: boolean }) =>
+  useQuery({
+    queryKey: ["pemilihan-elections", options?.includeDrafts ?? false],
+    queryFn: () => getElections({ includeDrafts: options?.includeDrafts }),
+  });
+
+export const useElectionBySlug = (slug: string) =>
+  useQuery({
+    queryKey: ["pemilihan-election", slug],
+    queryFn: () => getElectionBySlug(slug),
+    enabled: !!slug && slug !== "undefined",
+  });
+
+export const useElectionById = (id: string) =>
+  useQuery({
+    queryKey: ["pemilihan-election-id", id],
+    queryFn: () => getElectionById(id),
+    enabled: !!id && id !== "undefined",
+  });
+
+export const useCandidates = (electionId: string) =>
+  useQuery({
+    queryKey: ["pemilihan-candidates", electionId],
+    queryFn: () => getCandidates(electionId),
+    enabled: !!electionId,
+  });
+
+export const useMyElectionState = (electionId: string) =>
+  useQuery({
+    queryKey: ["pemilihan-my-state", electionId],
+    queryFn: () => getMyElectionState(electionId),
+    enabled: !!electionId,
+  });
+
+export const useElectionResults = (electionId: string) =>
+  useQuery({
+    queryKey: ["pemilihan-results", electionId],
+    queryFn: () => getResults(electionId),
+    enabled: !!electionId,
+  });
+
+export const useEligibleVoters = (electionId: string) =>
+  useQuery({
+    queryKey: ["pemilihan-eligible", electionId],
+    queryFn: () => getEligibleVoters(electionId),
+    enabled: !!electionId,
+  });
+
+export const useVotedVoters = (electionId: string) =>
+  useQuery({
+    queryKey: ["pemilihan-voted", electionId],
+    queryFn: () => getVotedVoters(electionId),
+    enabled: !!electionId,
+  });
+
+export const useAuditLog = (electionId: string) =>
+  useQuery({
+    queryKey: ["pemilihan-audit", electionId],
+    queryFn: () => getAuditLog(electionId),
+    enabled: !!electionId,
+  });
+
+function useAdminAction<TInput>(
+  mutationFn: (input: TInput) => Promise<any>,
+  fallback: string,
+  invalidateKeys: string[][] = [],
+) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn,
+    onSuccess: (result: any) => {
+      if (result?.success) {
+        toast.success(result.message ?? fallback);
+        for (const key of invalidateKeys) {
+          void qc.invalidateQueries({ queryKey: key });
+        }
+        return;
+      }
+      const first = Object.values(result?.fieldErrors ?? {}).flat()[0] as string | undefined;
+      toast.error(first ? `${result?.error}: ${first}` : (result?.error ?? "Gagal"));
+    },
+    onError: () => toast.error("Terjadi kesalahan server"),
+  });
+}
+
+export const useCreateElection = () =>
+  useAdminAction(createElection, "Pemilihan dibuat", [["pemilihan-elections"]]);
+
+export const useUpdateElection = () =>
+  useAdminAction(
+    (vars: { id: string; input: any }) => updateElection(vars.id, vars.input),
+    "Pemilihan diperbarui",
+    [["pemilihan-elections"]],
+  );
+
+export const useSetElectionStatus = () =>
+  useAdminAction(setElectionStatus, "Status diubah", [["pemilihan-elections"], ["pemilihan-election"]]);
+
+export const useDeleteElection = () =>
+  useAdminAction(deleteElection, "Pemilihan dihapus", [["pemilihan-elections"]]);
+
+export const useCreateCandidate = () =>
+  useAdminAction(
+    (vars: { electionId: string; input: any }) => createCandidate(vars.electionId, vars.input),
+    "Calon ditambahkan",
+    [["pemilihan-candidates"], ["pemilihan-election"]],
+  );
+
+export const useUpdateCandidate = () =>
+  useAdminAction(
+    (vars: { id: string; input: any }) => updateCandidate(vars.id, vars.input),
+    "Calon diperbarui",
+    [["pemilihan-candidates"], ["pemilihan-election"]],
+  );
+
+export const useDeleteCandidate = () =>
+  useAdminAction(deleteCandidate, "Calon dihapus", [["pemilihan-candidates"], ["pemilihan-election"]]);
+
+export const useAddElectionVoters = () =>
+  useAdminAction(addElectionVoters, "Pemilih ditambahkan", [["pemilihan-eligible"], ["pemilihan-election"]]);
+
+export const useRemoveElectionVoter = () =>
+  useAdminAction(
+    (vars: { electionId: string; voterId: string }) => removeElectionVoter(vars.electionId, vars.voterId),
+    "Pemilih dihapus",
+    [["pemilihan-eligible"], ["pemilihan-election"]],
+  );
+
+export const usePublishResults = () =>
+  useAdminAction(publishResults, "Hasil dipublikasikan", [["pemilihan-results"], ["pemilihan-election"], ["pemilihan-elections"]]);
+
+export const useResetVoterVote = () =>
+  useAdminAction(
+    (vars: { electionId: string; voterId: string }) => resetVoterVote(vars.electionId, vars.voterId),
+    "Hak pilih dibuka",
+    [["pemilihan-voted"], ["pemilihan-results"]],
+  );
+
+export const useCastVote = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: castVote,
+    onSuccess: (result: any) => {
+      if (result?.success) {
+        toast.success(result.message ?? "Suara tercatat");
+        void qc.invalidateQueries({ queryKey: ["pemilihan-my-state"] });
+        void qc.invalidateQueries({ queryKey: ["pemilihan-results"] });
+        return;
+      }
+      const first = Object.values(result?.fieldErrors ?? {}).flat()[0] as string | undefined;
+      toast.error(first ? `${result?.error}: ${first}` : (result?.error ?? "Gagal"));
+    },
+    onError: () => toast.error("Terjadi kesalahan server"),
+  });
+};
+
+export const useMyVoteStatus = (electionId: string) =>
+  useQuery({
+    queryKey: ["pemilihan-my-vote-status", electionId],
+    queryFn: () => getMyVoteStatus(electionId),
+    enabled: !!electionId,
+  });

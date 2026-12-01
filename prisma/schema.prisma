@@ -41,6 +41,9 @@ model User {
   notificationSubscriptions NotificationSubscription[]
    participants              Participants[]
   calendarEntries           CalendarEntry[]
+  electionsCreated          Election[]      @relation("electionCreatedBy")
+  voteReceipts              VoteReceipt[]
+  electionVoters            ElectionVoter[]
   sessions                  Session[]
 
   @@map("user")
@@ -227,6 +230,118 @@ model CalendarEntry {
 
   @@index([userId])
   @@map("calendarEntry")
+}
+
+model Election {
+  id                String         @id @default(uuid())
+  slug              String         @unique
+  title             String
+  description       String?
+  period            String?
+  type              ElectionType   @default(KETUA)
+  status            ElectionStatus @default(DRAFT)
+  openAt            DateTime?
+  closeAt           DateTime?
+  closedAt          DateTime?
+  resultPublishedAt DateTime?
+  voterScope        String         @default("MEMBERS")
+  winnerRule        String         @default("PLURALITY")
+  quorumPercent     Int?
+  resultVisibility  String         @default("AFTER_CLOSE")
+  eligibleCount     Int?
+  createdById       String
+  createdBy         User           @relation("electionCreatedBy", fields: [createdById], references: [id])
+  candidates        Candidate[]
+  votes             Vote[]
+  receipts          VoteReceipt[]
+  voters            ElectionVoter[]
+  auditLogs         ElectionAuditLog[]
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+  @@map("election")
+}
+
+model Candidate {
+  id              String    @id @default(uuid())
+  electionId      String
+  election        Election  @relation(fields: [electionId], references: [id], onDelete: Cascade)
+  number          Int
+  name            String
+  imageKey        String?
+  wakilName       String?
+  wakilImageKey   String?
+  vision          String?
+  mission         String?
+  program         String?
+  bio             String?
+  proposalFileKey String?
+  order           Int       @default(0)
+  votes           Vote[]
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  @@unique([electionId, number])
+  @@index([electionId])
+  @@map("candidate")
+}
+
+model Vote {
+  id          String    @id @default(uuid())
+  electionId  String
+  election    Election  @relation(fields: [electionId], references: [id], onDelete: Cascade)
+  candidateId String
+  candidate   Candidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  createdAt   DateTime  @default(now())
+  @@index([electionId])
+  @@index([candidateId])
+  @@map("vote")
+}
+
+model VoteReceipt {
+  id         String   @id @default(uuid())
+  electionId String
+  election   Election @relation(fields: [electionId], references: [id], onDelete: Cascade)
+  voterId    String
+  voter      User     @relation(fields: [voterId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+  @@unique([electionId, voterId])
+  @@map("voteReceipt")
+}
+
+model ElectionVoter {
+  id         String   @id @default(uuid())
+  electionId String
+  election   Election @relation(fields: [electionId], references: [id], onDelete: Cascade)
+  voterId    String
+  voter      User     @relation(fields: [voterId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+  @@unique([electionId, voterId])
+  @@map("electionVoter")
+}
+
+model ElectionAuditLog {
+  id         String   @id @default(uuid())
+  electionId String
+  election   Election @relation(fields: [electionId], references: [id], onDelete: Cascade)
+  actorId    String?
+  action     String
+  meta       String?
+  createdAt  DateTime @default(now())
+  @@index([electionId])
+  @@map("electionAuditLog")
+}
+
+enum ElectionType {
+  KETUA
+  PASANGAN
+}
+
+enum ElectionStatus {
+  DRAFT
+  SCHEDULED
+  OPEN
+  CLOSED
+  PUBLISHED
+  ARCHIVED
 }
 
 enum Role {

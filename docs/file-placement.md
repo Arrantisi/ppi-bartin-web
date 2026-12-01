@@ -445,3 +445,19 @@ curl -s -o /dev/null -w '%{http_code}\n' http://localhost:3111/acara/<slug-asli>
 ```
 
 `pnpm dev` tidak akan menunjukkan masalah ini karena dev server tidak melakukan prerender.
+
+---
+
+## Fitur `pemilihan-ketua` (Pemilihan Ketua PPI Bartin)
+
+- `features/pemilihan-ketua/` — komponen spesifik fitur (member + admin)
+- `schemas/pemilihan-ketua.ts` — Zod schemas
+- `server/actions/pemilihan-ketua.ts` — server actions ("use server")
+- `server/data/pemilihan-ketua.ts` — data fetching ("use server", React.cache)
+- `types/pemilihan-ketua.ts` — types per domain
+- `hooks/use-pemilihan-ketua.ts` — TanStack Query hooks
+- `utils/pemilihan-ketua.ts` — pure functions
+- Routes: `app/(protected)/home/pemilihan/...`, `app/(protected)/dashboard/pemilihan/...`
+- UploadThing: `app/api/uploadthing/core.ts` (route `onOploadCandidate`, `onOploadCandidatePdf`)
+- Prisma: model `Election`, `Candidate`, `Vote`, `VoteReceipt`, `ElectionVoter`, `ElectionAuditLog`
+- Docs: `docs/pemilihan-ketua-plan.md`

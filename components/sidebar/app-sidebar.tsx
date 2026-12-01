@@ -17,6 +17,7 @@ import Image from "next/image";
 
 import {
   IconCalendarEvent,
+  IconCrown,
   IconLayoutDashboard,
   IconNews,
   IconSettings,
@@ -98,6 +99,12 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                 { title: "Buku Besar", url: "/dashboard/finance#buku-besar" },
                 { title: "Wajib Kas", url: "/dashboard/finance#wajib-kas" },
               ],
+            },
+            {
+              title: "Pemilihan Ketua",
+              url: "/dashboard/pemilihan",
+              matchPrefixes: ["/dashboard/pemilihan"],
+              icon: IconCrown,
             },
             {
               title: "Settings",
