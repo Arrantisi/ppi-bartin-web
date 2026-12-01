@@ -4,7 +4,6 @@
 import { HomeLayoutComponent } from "@/components/layout/home-layout";
 import { useElections } from "@/hooks/use-pemilihan-ketua";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import Link from "next/link";
 import { format } from "date-fns";
@@ -25,16 +24,16 @@ const PemilihanPage = () => {
     <HomeLayoutComponent>
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-semibold">Pemilihan Ketua PPI Bartin</h1>
-          <p className="text-sm text-muted-foreground">
+          <h1 className="text-2xl font-semibold text-text-primary">Pemilihan Ketua PPI Bartin</h1>
+          <p className="text-sm text-text-secondary">
             Gunakan hak suara Anda. Satu akun, satu suara.
           </p>
         </div>
 
-        {isLoading && <p className="text-muted-foreground">Memuat...</p>}
+        {isLoading && <p className="text-text-secondary">Memuat...</p>}
 
         {!isLoading && (!elections || elections.length === 0) && (
-          <div className="text-center text-muted-foreground py-12">
+          <div className="text-center text-text-secondary py-12">
             Belum ada pemilihan yang tersedia.
           </div>
         )}
@@ -49,9 +48,9 @@ const PemilihanPage = () => {
                 </div>
               </CardHeader>
               <CardContent className="space-y-3">
-                {e.period && <p className="text-sm text-muted-foreground">Periode: {e.period}</p>}
+                {e.period && <p className="text-sm text-text-secondary">Periode: {e.period}</p>}
                 {e.description && <p className="text-sm line-clamp-3">{e.description}</p>}
-                <div className="text-xs text-muted-foreground">
+                <div className="text-xs text-text-secondary">
                   {e.openAt && <div>Buka: {format(new Date(e.openAt), "dd MMM yyyy HH:mm")}</div>}
                   {e.closeAt && <div>Tutup: {format(new Date(e.closeAt), "dd MMM yyyy HH:mm")}</div>}
                   <div>Calon: {e._count?.candidates ?? 0}</div>

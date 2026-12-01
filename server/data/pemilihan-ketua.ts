@@ -3,7 +3,6 @@
 import { cache } from "react";
 
 import { prisma } from "@/lib/db";
-import { safeDb } from "@/lib/db/safe";
 import { studentAccount } from "@/server/actions/account";
 import { computeResults } from "@/utils/pemilihan-ketua";
 import type { TElectionResult, TElectionMyState } from "@/types/pemilihan-ketua";

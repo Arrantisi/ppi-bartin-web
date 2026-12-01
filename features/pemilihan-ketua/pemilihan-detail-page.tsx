@@ -44,14 +44,14 @@ const PemilihanDetailPage = () => {
   if (isLoading) {
     return (
       <HomeLayoutComponent>
-        <p className="text-muted-foreground">Memuat...</p>
+        <p className="text-text-secondary">Memuat...</p>
       </HomeLayoutComponent>
     );
   }
   if (!election) {
     return (
       <HomeLayoutComponent>
-        <p className="text-muted-foreground">Pemilihan tidak ditemukan.</p>
+        <p className="text-text-secondary">Pemilihan tidak ditemukan.</p>
       </HomeLayoutComponent>
     );
   }
@@ -76,16 +76,16 @@ const PemilihanDetailPage = () => {
     <HomeLayoutComponent>
       <div className="space-y-6">
         <div>
-          <Link href="/home/pemilihan" className="text-sm text-muted-foreground hover:underline">
+          <Link href="/home/pemilihan" className="text-sm text-text-secondary hover:underline">
             ← Kembali
           </Link>
-          <h1 className="text-2xl font-semibold mt-2">{election.title}</h1>
+          <h1 className="text-2xl font-semibold text-text-primary mt-2">{election.title}</h1>
           <div className="flex flex-wrap gap-2 mt-2">
             <Badge variant="outline">{statusLabel[election.status] ?? election.status}</Badge>
             {election.period && <Badge variant="secondary">{election.period}</Badge>}
           </div>
           {election.description && <p className="mt-3 text-sm">{election.description}</p>}
-          <div className="mt-3 text-xs text-muted-foreground space-y-1">
+          <div className="mt-3 text-xs text-text-secondary space-y-1">
             {election.openAt && <div>Buka: {format(new Date(election.openAt), "dd MMM yyyy HH:mm")}</div>}
             {election.closeAt && <div>Tutup: {format(new Date(election.closeAt), "dd MMM yyyy HH:mm")}</div>}
             <div>Syarat: {election.voterScope === "MEMBERS" ? "Semua member aktif" : election.voterScope}</div>
@@ -125,7 +125,7 @@ const PemilihanDetailPage = () => {
                         {c.number}. {c.name}
                       </CardTitle>
                       {c.wakilName && (
-                        <p className="text-xs text-muted-foreground">Wakil: {c.wakilName}</p>
+                        <p className="text-xs text-text-secondary">Wakil: {c.wakilName}</p>
                       )}
                     </div>
                   </div>
@@ -134,25 +134,25 @@ const PemilihanDetailPage = () => {
                   {c.vision && (
                     <div>
                       <p className="font-medium">Visi</p>
-                      <p className="text-muted-foreground whitespace-pre-wrap">{c.vision}</p>
+                      <p className="text-text-secondary whitespace-pre-wrap">{c.vision}</p>
                     </div>
                   )}
                   {c.mission && (
                     <div>
                       <p className="font-medium">Misi</p>
-                      <p className="text-muted-foreground whitespace-pre-wrap">{c.mission}</p>
+                      <p className="text-text-secondary whitespace-pre-wrap">{c.mission}</p>
                     </div>
                   )}
                   {c.program && (
                     <div>
                       <p className="font-medium">Program Kerja</p>
-                      <p className="text-muted-foreground whitespace-pre-wrap">{c.program}</p>
+                      <p className="text-text-secondary whitespace-pre-wrap">{c.program}</p>
                     </div>
                   )}
                   {c.bio && (
                     <div>
                       <p className="font-medium">Latar Belakang</p>
-                      <p className="text-muted-foreground whitespace-pre-wrap">{c.bio}</p>
+                      <p className="text-text-secondary whitespace-pre-wrap">{c.bio}</p>
                     </div>
                   )}
                   {c.proposalFileKey && (
@@ -199,7 +199,7 @@ const PemilihanDetailPage = () => {
               <CardTitle>Hasil</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
-              <p className="text-sm text-muted-foreground">
+              <p className="text-sm text-text-secondary">
                 Total suara: {results.totalVotes} / Pemilih: {results.eligibleCount} (turnout{" "}
                 {(results.turnout * 100).toFixed(1)}%)
               </p>

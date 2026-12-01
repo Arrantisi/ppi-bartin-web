@@ -55,7 +55,7 @@ const AdminElectionVoters = () => {
             <CardTitle>Daftar Pemilih ({eligible?.length ?? 0})</CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-text-secondary">
               Untuk scope CUSTOM, tambahkan pemilih dari daftar di bawah. Scope MEMBERS/PENGURUS otomatis.
             </p>
             <div className="max-h-80 overflow-auto space-y-1">
@@ -67,7 +67,7 @@ const AdminElectionVoters = () => {
                     onChange={() => toggle(u.id)}
                   />
                   <span>{u.name ?? u.username ?? u.email}</span>
-                  <span className="text-xs text-muted-foreground">{u.nomorSiswa}</span>
+                  <span className="text-xs text-text-secondary">{u.nomorSiswa}</span>
                 </label>
               ))}
             </div>
@@ -82,7 +82,7 @@ const AdminElectionVoters = () => {
             <CardTitle>Sudah Memilih ({voted?.length ?? 0})</CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-text-secondary">
               Menampilkan siapa yang sudah memilih (tanpa pilihan). Aksi reset membuka hak pilih kembali,
               namun suara anonim sebelumnya tidak bisa dihapus.
             </p>
@@ -91,7 +91,7 @@ const AdminElectionVoters = () => {
                 <div key={u.id} className="flex items-center justify-between text-sm">
                   <span>
                     {u.name ?? u.username ?? u.email}{" "}
-                    <span className="text-xs text-muted-foreground">{u.nomorSiswa}</span>
+                    <span className="text-xs text-text-secondary">{u.nomorSiswa}</span>
                   </span>
                   <Button
                     size="sm"

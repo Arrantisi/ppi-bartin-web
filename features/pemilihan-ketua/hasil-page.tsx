@@ -15,14 +15,14 @@ const HasilPage = () => {
   return (
     <HomeLayoutComponent>
       <div className="space-y-6">
-        <Link href={`/home/pemilihan/${slug}`} className="text-sm text-muted-foreground hover:underline">
+        <Link href={`/home/pemilihan/${slug}`} className="text-sm text-text-secondary hover:underline">
           ← Kembali
         </Link>
-        <h1 className="text-2xl font-semibold">Hasil Pemilihan</h1>
-        {isLoading && <p className="text-muted-foreground">Memuat...</p>}
-        {!isLoading && !results && <p className="text-muted-foreground">Hasil belum tersedia.</p>}
+        <h1 className="text-2xl font-semibold text-text-primary">Hasil Pemilihan</h1>
+        {isLoading && <p className="text-text-secondary">Memuat...</p>}
+        {!isLoading && !results && <p className="text-text-secondary">Hasil belum tersedia.</p>}
         {results && !results.published && (
-          <p className="text-muted-foreground">Hasil belum dipublikasikan.</p>
+          <p className="text-text-secondary">Hasil belum dipublikasikan.</p>
         )}
         {results && results.published && (
           <Card>
@@ -30,7 +30,7 @@ const HasilPage = () => {
               <CardTitle>{results.title}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
-              <p className="text-sm text-muted-foreground">
+              <p className="text-sm text-text-secondary">
                 Total suara: {results.totalVotes} / Pemilih: {results.eligibleCount} (turnout{" "}
                 {(results.turnout * 100).toFixed(1)}%)
               </p>

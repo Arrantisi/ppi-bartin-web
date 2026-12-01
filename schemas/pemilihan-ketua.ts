@@ -39,12 +39,19 @@ const electionStatusSchema = z.enum([
 ]);
 
 const nullableDateSchema = z
-  .union([z.date(), z.string().datetime(), z.null()])
+  .union([z.date(), z.string().datetime(), z.string(), z.null()])
   .optional()
   .transform((v) => {
     if (v === null || v === undefined) return null;
+    if (typeof v === "string") {
+      const t = v.trim();
+      if (t === "") return null;
+      const d = new Date(t);
+      if (isNaN(d.getTime())) return null;
+      return d;
+    }
     if (v instanceof Date) return v;
-    return new Date(v);
+    return null;
   });
 
 const candidateNumberSchema = z

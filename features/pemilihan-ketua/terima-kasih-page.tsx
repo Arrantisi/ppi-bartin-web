@@ -3,7 +3,6 @@
 import { useParams } from "next/navigation";
 import { HomeLayoutComponent } from "@/components/layout/home-layout";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
 
 const TerimaKasihPage = () => {
   const params = useParams<{ slug: string }>();
@@ -11,8 +10,8 @@ const TerimaKasihPage = () => {
   return (
     <HomeLayoutComponent>
       <div className="max-w-xl mx-auto text-center space-y-4 py-12">
-        <h1 className="text-2xl font-semibold">Suara Anda tercatat</h1>
-        <p className="text-muted-foreground">
+        <h1 className="text-2xl font-semibold text-text-primary">Suara Anda tercatat</h1>
+        <p className="text-text-secondary">
           Terima kasih telah berpartisipasi. Suara bersifat rahasia dan tidak dapat diubah.
         </p>
         <div className="flex gap-2 justify-center">

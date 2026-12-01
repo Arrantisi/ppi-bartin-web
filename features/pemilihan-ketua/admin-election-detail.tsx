@@ -81,7 +81,7 @@ const AdminElectionDetail = () => {
   if (!election) {
     return (
       <AdminManagementShell title="Pemilihan" description="Memuat...">
-        <p className="text-muted-foreground">Memuat...</p>
+        <p className="text-text-secondary">Memuat...</p>
       </AdminManagementShell>
     );
   }
@@ -131,7 +131,7 @@ const AdminElectionDetail = () => {
           </CardHeader>
           <CardContent className="space-y-3">
             {(candidates ?? []).length === 0 && (
-              <p className="text-sm text-muted-foreground">Belum ada calon.</p>
+              <p className="text-sm text-text-secondary">Belum ada calon.</p>
             )}
             {(candidates ?? []).map((c: any) => (
               <div key={c.id} className="flex items-start justify-between gap-3 rounded-md border p-3">
@@ -139,7 +139,7 @@ const AdminElectionDetail = () => {
                   <p className="font-medium">
                     {c.number}. {c.name}
                   </p>
-                  {c.wakilName && <p className="text-xs text-muted-foreground">Wakil: {c.wakilName}</p>}
+                  {c.wakilName && <p className="text-xs text-text-secondary">Wakil: {c.wakilName}</p>}
                   {c.vision && <p className="text-xs mt-1 line-clamp-2">{c.vision}</p>}
                 </div>
                 {editable && (

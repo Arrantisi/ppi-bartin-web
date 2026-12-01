@@ -36,7 +36,7 @@ const AdminElectionResults = () => {
   if (!election) {
     return (
       <AdminManagementShell title="Hasil" description="Memuat...">
-        <p className="text-muted-foreground">Memuat...</p>
+        <p className="text-text-secondary">Memuat...</p>
       </AdminManagementShell>
     );
   }
@@ -57,7 +57,7 @@ const AdminElectionResults = () => {
         )}
       </div>
 
-      {!results && <p className="text-muted-foreground">Memuat...</p>}
+      {!results && <p className="text-text-secondary">Memuat...</p>}
 
       {results && (
         <Card>
@@ -65,7 +65,7 @@ const AdminElectionResults = () => {
             <CardTitle>Rekapitulasi</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
-            <p className="text-sm text-muted-foreground">
+            <p className="text-sm text-text-secondary">
               Status: {election.status} · Total suara: {results.totalVotes} · Pemilih:{" "}
               {results.eligibleCount} · Turnout: {(results.turnout * 100).toFixed(1)}%
             </p>
@@ -88,7 +88,7 @@ const AdminElectionResults = () => {
                 </div>
               ))}
             </div>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-text-secondary">
               Rekonsiliasi: {results.totalVotes} suara (Vote) harus sama dengan jumlah VoteReceipt.
             </p>
           </CardContent>

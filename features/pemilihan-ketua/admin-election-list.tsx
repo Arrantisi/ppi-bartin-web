@@ -28,7 +28,7 @@ const AdminElectionList = () => {
         <Link href="/dashboard/pemilihan/create" className="inline-flex items-center justify-center rounded-md border px-3 py-1.5 text-sm hover:bg-accent">Buat Pemilihan</Link>
       </div>
 
-      {isLoading && <p className="text-muted-foreground">Memuat...</p>}
+      {isLoading && <p className="text-text-secondary">Memuat...</p>}
 
       <div className="space-y-3">
         {(elections ?? []).map((e: any) => (
@@ -39,7 +39,7 @@ const AdminElectionList = () => {
                   <p className="font-medium">{e.title}</p>
                   <Badge variant="outline">{statusLabel[e.status] ?? e.status}</Badge>
                 </div>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-xs text-text-secondary">
                   {e.period ?? "-"} · Calon: {e._count?.candidates ?? 0} · Suara: {e._count?.receipts ?? 0}
                 </p>
               </div>
