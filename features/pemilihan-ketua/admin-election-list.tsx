@@ -26,6 +26,7 @@ import {
   useSetElectionStatus,
 } from "@/hooks/use-pemilihan-ketua";
 import { AdminManagementShell } from "@/features/dashboard/components/admin-management-shell";
+import { ConfirmStatusDialog } from "@/features/pemilihan-ketua/confirm-status-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -403,55 +404,94 @@ const AdminElectionList = () => {
                       e.status === "CLOSED") && (
                       <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
                         {e.status === "DRAFT" && (
-                          <Button
-                            size="sm"
-                            disabled={setStatus.isPending}
-                            onClick={() =>
-                              setStatus.mutate({
-                                electionId: e.id,
-                                to: "SCHEDULED",
-                              })
-                            }
-                          >
-                            <IconCalendar className="size-4" />
-                            Jadwalkan
-                          </Button>
+                          <div className="flex items-center gap-1">
+                            <ConfirmStatusDialog
+                              title="Jadwalkan pemilihan ini?"
+                              description={
+                                "Menjadwalkan memindahkan status dari Draft ke Terjadwal. Setelah ini tidak bisa kembali ke Draft, dan voting bisa dibuka sesuai jadwal. Pastikan calon dan jadwal sudah benar."
+                              }
+                              triggerLabel="Jadwalkan"
+                              triggerIcon={<IconCalendar className="size-4" />}
+                              confirmLabel="Ya, jadwalkan"
+                              isPending={setStatus.isPending}
+                              onConfirm={() =>
+                                setStatus.mutate({
+                                  electionId: e.id,
+                                  to: "SCHEDULED",
+                                })
+                              }
+                            />
+                            <p className=" text-xs text-text-secondary">
+                              Jadwalkan pemilihan → status <b>Terjadwal</b>;
+                              tidak bisa kembali ke Draft.
+                            </p>
+                          </div>
                         )}
                         {e.status === "SCHEDULED" && (
-                          <Button
-                            size="sm"
-                            disabled={setStatus.isPending}
-                            onClick={() =>
-                              setStatus.mutate({ electionId: e.id, to: "OPEN" })
-                            }
-                          >
-                            Buka voting
-                          </Button>
+                          <div className="flex items-center gap-1">
+                            <ConfirmStatusDialog
+                              title="Buka voting sekarang?"
+                              description={
+                                "Membuka voting memindahkan status ke Dibuka dan memberitahu anggota. Setelah ini tidak bisa kembali ke Terjadwal; untuk mengakhiri harus menutup voting. Pastikan calon, jadwal, dan daftar pemilih sudah benar."
+                              }
+                              triggerLabel="Buka voting"
+                              confirmLabel="Ya, buka voting"
+                              isPending={setStatus.isPending}
+                              onConfirm={() =>
+                                setStatus.mutate({
+                                  electionId: e.id,
+                                  to: "OPEN",
+                                })
+                              }
+                            />
+                            <p className=" text-xs text-text-secondary">
+                              Buka voting → status <b>Dibuka</b> + notifikasi
+                              anggota; tidak bisa kembali ke Terjadwal.
+                            </p>
+                          </div>
                         )}
                         {e.status === "OPEN" && (
-                          <Button
-                            size="sm"
-                            variant="secondary"
-                            disabled={setStatus.isPending}
-                            onClick={() =>
-                              setStatus.mutate({
-                                electionId: e.id,
-                                to: "CLOSED",
-                              })
-                            }
-                          >
-                            Tutup voting
-                          </Button>
+                          <div className="flex items-center gap-1">
+                            <ConfirmStatusDialog
+                              title="Tutup voting sekarang?"
+                              description={
+                                "Menutup voting memindahkan status ke Ditutup dan menghentikan semua pemilih. Setelah ini tidak bisa membuka voting kembali; untuk hasil harus mempublikasikan hasil. Pastikan semua suara sudah masuk."
+                              }
+                              triggerLabel="Tutup voting"
+                              triggerVariant="secondary"
+                              confirmLabel="Ya, tutup voting"
+                              isPending={setStatus.isPending}
+                              onConfirm={() =>
+                                setStatus.mutate({
+                                  electionId: e.id,
+                                  to: "CLOSED",
+                                })
+                              }
+                            />
+                            <p className=" text-xs text-text-secondary">
+                              Tutup voting → status <b>Ditutup</b> + hentikan
+                              pemilih; tidak bisa membuka voting lagi.
+                            </p>
+                          </div>
                         )}
                         {e.status === "CLOSED" && (
-                          <Button
-                            size="sm"
-                            disabled={publish.isPending}
-                            onClick={() => publish.mutate(e.id)}
-                          >
-                            <IconTrophy className="size-4" />
-                            Publikasikan hasil
-                          </Button>
+                          <div className="flex items-center gap-1">
+                            <ConfirmStatusDialog
+                              title="Publikasikan hasil pemilihan?"
+                              description={
+                                "Memublikasikan hasil memindahkan status pemilihan ke Dipublikasikan dan mengirim notifikasi ke semua anggota. Status tidak bisa dikembalikan ke Ditutup. Pastikan rekapitulasi sudah benar."
+                              }
+                              triggerLabel="Publikasikan hasil"
+                              triggerIcon={<IconTrophy className="size-4" />}
+                              confirmLabel="Ya, publikasikan"
+                              isPending={publish.isPending}
+                              onConfirm={() => publish.mutate(e.id)}
+                            />
+                            <p className=" text-xs text-text-secondary">
+                              Publikasikan hasil → status <b>Dipublikasikan</b>{" "}
+                              + notifikasi; tidak bisa kembali ke Ditutup.
+                            </p>
+                          </div>
                         )}
 
                         {e.status === "DRAFT" && (
@@ -489,9 +529,7 @@ function DeleteElectionDialog({
 
   return (
     <AlertDialog open={open} onOpenChange={(next) => setOpen(next)}>
-      <AlertDialogTrigger
-        render={<Button size="sm" variant="destructive" />}
-      >
+      <AlertDialogTrigger render={<Button size="sm" variant="destructive" />}>
         <IconTrash className="size-4" />
         Hapus
       </AlertDialogTrigger>

@@ -461,7 +461,7 @@ curl -s -o /dev/null -w '%{http_code}\n' http://localhost:3111/acara/<slug-asli>
 - `types/pemilihan-ketua.ts` — types per domain
 - `hooks/use-pemilihan-ketua.ts` — TanStack Query hooks
 - `utils/pemilihan-ketua.ts` — pure functions
-- Routes: `app/(protected)/home/pemilihan/...`, `app/(protected)/dashboard/pemilihan/...`
+- Routes: `app/(protected)/home/pemilihan/...`, `app/(protected)/dashboard/pemilihan/...` (admin `[slug]`, `[slug]/edit`, `[slug]/pemilih`, `[slug]/hasil`, `create`)
 - UploadThing: `app/api/uploadthing/core.ts` (route `onOploadCandidate`, `onOploadCandidatePdf`)
 - Prisma: model `Election`, `Candidate`, `Vote`, `VoteReceipt`, `ElectionVoter`, `ElectionAuditLog`
 - Docs: `docs/pemilihan-ketua-plan.md`

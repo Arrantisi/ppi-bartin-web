@@ -218,8 +218,22 @@ export async function setElectionStatus(
 
     const now = new Date();
 
+    // status final tidak bisa dibatalkan kembali
+    if (election.status === "ARCHIVED") {
+      return { success: false, error: "Pemilihan yang diarsipkan tidak bisa diubah statusnya" };
+    }
+    if (election.status === "PUBLISHED" && to !== "ARCHIVED") {
+      return { success: false, error: "Pemilihan dipublikasikan hanya bisa diarsipkan" };
+    }
+    if (to === "DRAFT") {
+      return { success: false, error: "Tidak bisa kembali ke status Draft" };
+    }
+
     // validate transitions
     if (to === "SCHEDULED") {
+      if (election.status !== "DRAFT") {
+        return { success: false, error: "Hanya pemilihan Draft yang bisa dijadwalkan" };
+      }
       if (election._count.candidates < 1) {
         return { success: false, error: "Minimal 1 calon sebelum dipublikasikan" };
       }

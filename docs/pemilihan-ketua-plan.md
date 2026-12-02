@@ -4,6 +4,19 @@ status: done
 
 ## Changelog
 
+### 2026-12-02 — Konfirmasi aksi status irreversible
+- Komponen baru `features/pemilihan-ketua/confirm-status-dialog.tsx` (`ConfirmStatusDialog`): shadcn `AlertDialog`, trigger + title + description + Batal/Konfirmasi, `isPending`.
+- `features/pemilihan-ketua/admin-election-detail.tsx`: semua transisi status dibungkus `ConfirmStatusDialog` dengan penjelasan dampak — **Jadwalkan pemilihan**, **Buka voting**, **Tutup voting**, **Publikasikan hasil**, **Arsipkan**. Arsipkan memakai `IconArchive`. Aksi `confirm()` native tidak dipakai.
+- `features/pemilihan-ketua/admin-election-list.tsx`: tombol status di daftar juga dibungkus `ConfirmStatusDialog` + caption di bawah tombol; aksi `confirm()` native tidak dipakai.
+- `server/actions/pemilihan-ketua.ts` `setElectionStatus` diperketat: status `ARCHIVED` final, `PUBLISHED` hanya bisa → `ARCHIVED`, tidak bisa kembali ke `DRAFT`, dan `SCHEDULED` hanya dari `DRAFT`.
+- Catatan kuorum: mengosongkan quorum lewat form edit belum menyetel `null` (server `updateElection` menganggap `undefined` = tidak berubah).
+
+### 2026-12-02 — Tombol edit pemilihan + arsip status
+- `features/pemilihan-ketua/admin-election-form.tsx`: form kini mendukung `mode="edit"` + `election`, memakai `updateElection` + `updateElectionSchema`, prefill nilai, tombol "Simpan perubahan", dan router kembali ke detail. `AdminElectionForm` diekspor.
+- Komponen baru `features/pemilihan-ketua/admin-election-edit-form.tsx` + route `app/(protected)/dashboard/pemilihan/[slug]/edit/page.tsx`.
+- `features/pemilihan-ketua/admin-election-detail.tsx`: tombol **Edit pemilihan** (Draft/Terjadwal) + **Arsipkan** (Dipublikasikan → ARCHIVED).
+- Status update sudah ada; kini juga transisi → ARCHIVED.
+
 ### 2026-12-02 — Konfirmasi hapus pakai shadcn AlertDialog
 - Komponen baru `components/ui/alert-dialog.tsx` (shadcn style di atas `@base-ui/react/alert-dialog`): `AlertDialog`, `AlertDialogTrigger`, `AlertDialogContent`, `AlertDialogHeader`, `AlertDialogFooter`, `AlertDialogTitle`, `AlertDialogDescription`, `AlertDialogAction`, `AlertDialogCancel`.
 - Hapus pemilihan di `features/pemilihan-ketua/admin-election-list.tsx` tidak lagi memakai `window.confirm`; memakai `AlertDialog` terkontrol (`DeleteElectionDialog`) dengan judul, penjelasan dampak, tombol Batal + Hapus, dan pending state.

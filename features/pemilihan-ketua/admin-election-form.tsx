@@ -7,8 +7,12 @@ import { toast } from "sonner";
 import { useForm } from "@tanstack/react-form";
 import Link from "next/link";
 
-import { createElection } from "@/server/actions/pemilihan-ketua";
-import { createElectionSchema } from "@/schemas/pemilihan-ketua";
+import { createElection, updateElection } from "@/server/actions/pemilihan-ketua";
+import {
+  createElectionSchema,
+  updateElectionSchema,
+} from "@/schemas/pemilihan-ketua";
+import type { TElection } from "@/types/pemilihan-ketua";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -57,24 +61,33 @@ const SectionHeading = ({
   </div>
 );
 
-const AdminElectionForm = () => {
+export type TAdminElectionFormProps = {
+  mode?: "create" | "edit";
+  election?: TElection | null;
+};
+
+const AdminElectionForm = ({
+  mode = "create",
+  election,
+}: TAdminElectionFormProps) => {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
+  const isEdit = mode === "edit" && !!election;
 
   const form = useForm({
     defaultValues: {
-      title: "",
-      description: "",
-      period: "",
-      type: "KETUA" as "KETUA" | "PASANGAN",
-      openAt: null as Date | null,
-      closeAt: null as Date | null,
-      voterScope: "MEMBERS" as "MEMBERS" | "PENGURUS" | "CUSTOM",
-      winnerRule: "PLURALITY" as "PLURALITY" | "ABSOLUTE_MAJORITY",
-      quorumPercent: "",
-      resultVisibility: "AFTER_CLOSE" as "AFTER_CLOSE" | "ADMIN_ONLY" | "LIVE",
+      title: election?.title ?? "",
+      description: election?.description ?? "",
+      period: election?.period ?? "",
+      type: (election?.type ?? "KETUA") as "KETUA" | "PASANGAN",
+      openAt: (election?.openAt ? new Date(election.openAt) : null) as Date | null,
+      closeAt: (election?.closeAt ? new Date(election.closeAt) : null) as Date | null,
+      voterScope: (election?.voterScope ?? "MEMBERS") as "MEMBERS" | "PENGURUS" | "CUSTOM",
+      winnerRule: (election?.winnerRule ?? "PLURALITY") as "PLURALITY" | "ABSOLUTE_MAJORITY",
+      quorumPercent: election?.quorumPercent != null ? String(election.quorumPercent) : "",
+      resultVisibility: (election?.resultVisibility ?? "AFTER_CLOSE") as "AFTER_CLOSE" | "ADMIN_ONLY" | "LIVE",
     },
-    validators: { onSubmit: createElectionSchema as any },
+    validators: { onSubmit: (isEdit ? updateElectionSchema : createElectionSchema) as any },
     onSubmit: async ({ value }: any) => {
       setIsLoading(true);
       const payload: any = {
@@ -89,11 +102,19 @@ const AdminElectionForm = () => {
         quorumPercent: value.quorumPercent ? Number(value.quorumPercent) : null,
         resultVisibility: value.resultVisibility,
       };
-      const res: any = await createElection(payload);
+      const res: any = isEdit
+        ? await updateElection(election!.id, payload)
+        : await createElection(payload);
       setIsLoading(false);
       if (res?.success) {
-        toast.success("Pemilihan dibuat");
-        router.push(`/dashboard/pemilihan/${res.data.slug}`);
+        if (isEdit) {
+          toast.success("Pemilihan diperbarui");
+          router.push(`/dashboard/pemilihan/${election!.slug}`);
+          router.refresh();
+        } else {
+          toast.success("Pemilihan dibuat");
+          router.push(`/dashboard/pemilihan/${res.data.slug}`);
+        }
       } else {
         toast.error(res?.error ?? "Gagal");
       }
@@ -428,13 +449,17 @@ const AdminElectionForm = () => {
 
         <div className="flex flex-col-reverse gap-2 border-t border-border pt-4 sm:flex-row sm:justify-end">
           <Link
-            href="/dashboard/pemilihan"
+            href={isEdit ? `/dashboard/pemilihan/${election!.slug}` : "/dashboard/pemilihan"}
             className={buttonVariants({ variant: "outline" })}
           >
             Batal
           </Link>
           <Button type="submit" disabled={isLoading}>
-            {isLoading ? "Menyimpan..." : "Buat Pemilihan"}
+            {isLoading
+              ? "Menyimpan..."
+              : isEdit
+                ? "Simpan perubahan"
+                : "Buat Pemilihan"}
           </Button>
         </div>
       </form>
@@ -465,3 +490,4 @@ const AdminElectionFormContent = () => {
 };
 
 export default AdminElectionFormContent;
+export { AdminElectionForm };

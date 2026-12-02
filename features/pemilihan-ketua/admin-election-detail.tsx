@@ -19,6 +19,7 @@ import {
   useUpdateCandidate,
 } from "@/hooks/use-pemilihan-ketua";
 import { AdminManagementShell } from "@/features/dashboard/components/admin-management-shell";
+import { ConfirmStatusDialog } from "@/features/pemilihan-ketua/confirm-status-dialog";
 import {
   UploadCandidateImage,
   UploadCandidatePdf,
@@ -31,6 +32,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import {
+  IconArchive,
   IconArrowLeft,
   IconCalendar,
   IconCheck,
@@ -382,44 +384,67 @@ const AdminElectionDetail = () => {
             </CardHeader>
             <CardContent className="flex flex-col gap-2">
               {canSchedule && (
-                <Button
-                  size="sm"
-                  disabled={setStatus.isPending}
-                  onClick={() =>
-                    setStatus.mutate({ electionId, to: "SCHEDULED" })
+                <ConfirmStatusDialog
+                  title="Jadwalkan pemilihan ini?"
+                  description={
+                    "Menjadwalkan memindahkan status dari Draft ke Terjadwal. Setelah ini tidak bisa kembali ke Draft, dan voting bisa dibuka sesuai jadwal. Pastikan calon dan jadwal sudah benar."
                   }
-                >
-                  <IconCalendar className="size-4" />
-                  Jadwalkan pemilihan
-                </Button>
+                  triggerLabel="Jadwalkan pemilihan"
+                  triggerIcon={<IconCalendar className="size-4" />}
+                  confirmLabel="Ya, jadwalkan"
+                  isPending={setStatus.isPending}
+                  onConfirm={() => setStatus.mutate({ electionId, to: "SCHEDULED" })}
+                />
               )}
               {election.status === "SCHEDULED" && (
-                <Button
-                  size="sm"
-                  disabled={setStatus.isPending}
-                  onClick={() => setStatus.mutate({ electionId, to: "OPEN" })}
-                >
-                  Buka voting
-                </Button>
+                <ConfirmStatusDialog
+                  title="Buka voting sekarang?"
+                  description={
+                    "Membuka voting memindahkan status ke Dibuka dan memberitahu anggota. Setelah ini tidak bisa kembali ke Terjadwal; untuk mengakhiri harus menutup voting. Pastikan calon, jadwal, dan daftar pemilih sudah benar."
+                  }
+                  triggerLabel="Buka voting"
+                  confirmLabel="Ya, buka voting"
+                  isPending={setStatus.isPending}
+                  onConfirm={() => setStatus.mutate({ electionId, to: "OPEN" })}
+                />
               )}
               {election.status === "OPEN" && (
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  disabled={setStatus.isPending}
-                  onClick={() => setStatus.mutate({ electionId, to: "CLOSED" })}
-                >
-                  Tutup voting
-                </Button>
+                <ConfirmStatusDialog
+                  title="Tutup voting sekarang?"
+                  description={
+                    "Menutup voting memindahkan status ke Ditutup dan menghentikan semua pemilih. Setelah ini tidak bisa membuka voting kembali; untuk hasil harus mempublikasikan hasil. Pastikan semua suara sudah masuk."
+                  }
+                  triggerLabel="Tutup voting"
+                  triggerVariant="secondary"
+                  confirmLabel="Ya, tutup voting"
+                  isPending={setStatus.isPending}
+                  onConfirm={() => setStatus.mutate({ electionId, to: "CLOSED" })}
+                />
               )}
               {election.status === "CLOSED" && (
-                <Button
-                  size="sm"
-                  disabled={publish.isPending}
-                  onClick={() => publish.mutate(electionId)}
-                >
-                  Publikasikan hasil
-                </Button>
+                <ConfirmStatusDialog
+                  title="Publikasikan hasil pemilihan?"
+                  description={
+                    "Memublikasikan hasil memindahkan status pemilihan ke Dipublikasikan dan mengirim notifikasi ke semua anggota. Status tidak bisa dikembalikan ke Ditutup. Pastikan rekapitulasi sudah benar."
+                  }
+                  triggerLabel="Publikasikan hasil"
+                  confirmLabel="Ya, publikasikan"
+                  isPending={publish.isPending}
+                  onConfirm={() => publish.mutate(electionId)}
+                />
+              )}
+              {election.status === "PUBLISHED" && (
+                <ConfirmStatusDialog
+                  title="Arsipkan pemilihan ini?"
+                  description={
+                    "Mengarsipkan memindahkan status pemilihan ke Arsip. Pemilihan tidak bisa dibuka kembali atau dikembalikan ke status sebelumnya, dan anggota tidak bisa memilih lagi. Hasil tetap bisa dilihat. Lanjutkan?"
+                  }
+                  triggerLabel="Arsipkan"
+                  triggerIcon={<IconArchive className="size-4" />}
+                  confirmLabel="Ya, arsipkan"
+                  isPending={setStatus.isPending}
+                  onConfirm={() => setStatus.mutate({ electionId, to: "ARCHIVED" })}
+                />
               )}
               <Link
                 href={`/dashboard/pemilihan/${slug}/hasil`}
@@ -435,6 +460,15 @@ const AdminElectionDetail = () => {
                 <IconUsers className="size-4" />
                 Kelola pemilih
               </Link>
+              {editable && (
+                <Link
+                  href={`/dashboard/pemilihan/${slug}/edit`}
+                  className={buttonVariants({ variant: "outline", size: "sm" })}
+                >
+                  <IconPencil className="size-4" />
+                  Edit pemilihan
+                </Link>
+              )}
               {editable && (
                 <Button
                   size="sm"
