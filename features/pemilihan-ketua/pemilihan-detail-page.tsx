@@ -56,10 +56,7 @@ const PemilihanDetailPage = () => {
     );
   }
 
-  const showResults =
-    election.status === "PUBLISHED" ||
-    election.resultVisibility === "LIVE" ||
-    election.resultVisibility === "AFTER_CLOSE";
+  const showResults = !!results?.published;
 
   const handleVote = async () => {
     if (!selected) return;

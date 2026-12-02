@@ -4,6 +4,12 @@ status: done
 
 ## Changelog
 
+### 2026-12-02 — Redesign halaman hasil admin
+- `features/pemilihan-ketua/admin-election-results.tsx`: redesign mengikuti halaman detail/pemilih — breadcrumb + badge status/visibilitas, stat cards (total suara, pemilih, turnout, quorum), banner hasil (pemenang/sementara/seri/tanpa suara), kartu perolehan suara dengan bar, foto calon, badge pemenang, dan rekonsiliasi `Vote` vs `VoteReceipt`, panel aksi (publikasi + konfirmasi, export CSV, link halaman hasil), serta kartu aturan & status (aturan menang, quorum, visibilitas, waktu tutup).
+- `server/data/pemilihan-ketua.ts`: flag `published` pada `getResults` diperbaiki — `AFTER_CLOSE` hanya dianggap terlihat setelah status `CLOSED`/`PUBLISHED`/`ARCHIVED`, `LIVE` hanya saat `OPEN`/final, dan `ADMIN_ONLY` tidak pernah terlihat oleh anggota. Sebelumnya hasil ber-visibilitas `AFTER_CLOSE` (default) sudah dianggap terlihat meski voting masih dibuka.
+- `features/pemilihan-ketua/pemilihan-detail-page.tsx`: `showResults` memakai `results.published` dari server, bukan mengecek `resultVisibility` sendiri, agar konsisten dengan halaman hasil.
+- `docs/file-placement.md` tidak berubah karena tidak ada file/komponen baru.
+
 ### 2026-12-02 — Edit calon + perbaikan cakupan pemilih
 - `features/pemilihan-ketua/admin-election-detail.tsx`: tombol edit (ikon pensil) di setiap kartu calon membuka form yang sudah terisi (`startEdit`), lalu submit memakai `useUpdateCandidate`. Upload foto/proposal saat edit tidak menghapus file lama (`deleteOnRemove={false}`), hanya mengganti key bila admin memilih file baru. Judul form berubah menjadi "Edit calon" dan tombol menjadi "Simpan perubahan".
 - `server/data/pemilihan-ketua.ts`: `getEligibleVoters` diganti dua fungsi yang lebih jelas — `getVoterPool(electionId)` (seluruh user yang bisa dipilih + `inSnapshot`/`hasVoted`, untuk CUSTOM pool tetap berisi member aktif) dan `getElectionVoters(electionId)` (isi snapshot kustom + `hasVoted`). `getEligibleCount` sekarang murni mengikuti `voterScope` (tidak lagi menebak dari jumlah snapshot), sehingga MEMBERS/PENGURUS tidak salah menampilkan hint kustom.

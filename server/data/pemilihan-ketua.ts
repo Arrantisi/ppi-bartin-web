@@ -156,10 +156,16 @@ export const getResults = cache(async (electionId: string): Promise<TElectionRes
   }
 
   const eligibleCount = await getEligibleCount(electionId);
+  const isFinal =
+    election.status === "CLOSED" ||
+    election.status === "PUBLISHED" ||
+    election.status === "ARCHIVED";
   const published =
     election.status === "PUBLISHED" ||
-    election.resultVisibility === "LIVE" ||
-    election.resultVisibility === "AFTER_CLOSE";
+    election.status === "ARCHIVED" ||
+    (election.resultVisibility === "LIVE" &&
+      (election.status === "OPEN" || isFinal)) ||
+    (election.resultVisibility === "AFTER_CLOSE" && isFinal);
 
   return computeResults({
     electionId: election.id,
