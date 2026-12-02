@@ -4,6 +4,10 @@ status: done
 
 ## Changelog
 
+### 2026-12-02 — Redesign halaman daftar pemilihan admin
+- `features/pemilihan-ketua/admin-election-list.tsx`: redesign mengikuti standar halaman detail/pemilih/hasil — stat cards (total, sedang dibuka, menunggu, suara masuk), pencarian + filter status, kartu pemilihan dengan badge status/taipe, info jadwal, cakupan, aturan, quorum, count calon/suara/pemilih, link ke Kelola/Pemilih/Hasil, aksi status cepat, empty state, skeleton loading, dan tombol "Buat pemilihan".
+- Aksi status dari list memakai `usePublishResults` untuk CLOSED→PUBLISHED agar notifikasi ikut terkirim, konsisten dengan halaman hasil.
+
 ### 2026-12-02 — Redesign halaman hasil admin
 - `features/pemilihan-ketua/admin-election-results.tsx`: redesign mengikuti halaman detail/pemilih — breadcrumb + badge status/visibilitas, stat cards (total suara, pemilih, turnout, quorum), banner hasil (pemenang/sementara/seri/tanpa suara), kartu perolehan suara dengan bar, foto calon, badge pemenang, dan rekonsiliasi `Vote` vs `VoteReceipt`, panel aksi (publikasi + konfirmasi, export CSV, link halaman hasil), serta kartu aturan & status (aturan menang, quorum, visibilitas, waktu tutup).
 - `server/data/pemilihan-ketua.ts`: flag `published` pada `getResults` diperbaiki — `AFTER_CLOSE` hanya dianggap terlihat setelah status `CLOSED`/`PUBLISHED`/`ARCHIVED`, `LIVE` hanya saat `OPEN`/final, dan `ADMIN_ONLY` tidak pernah terlihat oleh anggota. Sebelumnya hasil ber-visibilitas `AFTER_CLOSE` (default) sudah dianggap terlihat meski voting masih dibuka.
