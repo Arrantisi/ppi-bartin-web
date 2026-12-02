@@ -20,6 +20,18 @@ export const ourFileRouter = {
   }).onUploadComplete(async ({ file }) => {
     return { key: file.key, url: file.ufsUrl, name: file.name };
   }),
+
+  onOploadCandidate: f({
+    image: { maxFileSize: "2MB", maxFileCount: 1 },
+  }).onUploadComplete(async ({ file }) => {
+    return { key: file.key, url: file.ufsUrl, name: file.name };
+  }),
+
+  onOploadCandidatePdf: f({
+    blob: { maxFileSize: "8MB", maxFileCount: 1 },
+  }).onUploadComplete(async ({ file }) => {
+    return { key: file.key, url: file.ufsUrl, name: file.name };
+  }),
 } satisfies FileRouter;
 
 export type OurFileRouter = typeof ourFileRouter;

@@ -10,7 +10,9 @@ export default defineConfig({
     path: "prisma/migrations",
   },
   datasource: {
-    url: env.DATABASE_URL,
+    // Gunakan koneksi langsung (bukan pooler/pgbouncer) untuk operasi CLI (db push/migrate).
+    // Pooler (DATABASE_URL) dipakai runtime aplikasi.
+    url: env.DIRECT_URL ?? env.DATABASE_URL,
     shadowDatabaseUrl: env.SHADOW_DATABASE_URL,
   },
 });

@@ -96,7 +96,7 @@ Hanya komponen yang bisa dipakai ulang lintas fitur. Jangan taruh komponen spesi
 
 ```
 components/
-├── ui/               # Atomic: button, input, dialog, select, card, badge, table, sidebar, collapsible, dll.
+├── ui/               # Atomic: button, input, dialog, alert-dialog, select, card, badge, table, sidebar, collapsible, dll.
 ├── layout/           # Layout wrappers: home-layout, responsive-page-container, content-form-shell (shell form 2 kolom)
 ├── shared/           # Cross-cutting: share-popover, delete-dialog, nav-main-event, finance-sheet-link, content-search, content-pagination, content-page-header (header editorial daftar), news-editorial (hero + sidebar + grid daftar berita)
 ├── cards/            # Reusable cards: card-event, card-news
@@ -106,7 +106,7 @@ components/
 ├── skeletons/        # Loading skeletons (finance, admin-* per halaman /dashboard)
 ├── sidebar/          # App sidebar: nav-main (submenu collapsible), nav-user, app-sidebar
 ├── dashboard/        # Dashboard: data-table, columns
-├── dates/            # Date picker
+├── dates/            # Date picker: date-picker-future, date-time-picker (tanggal + jam)
 ├── animate-ui/       # Animated: dialog, alert-dialog, tooltip
 └── kokonutui/        # Third-party patterns
 ```
@@ -184,6 +184,10 @@ features/
 │   ├── finance-info-hint.tsx   # Client: tooltip tanda tanya untuk penjelasan tiap kartu
 │   └── home-page.tsx
 ├── uploads/
+│   ├── upload-candidate-asset.tsx   # Drag-drop foto calon + proposal PDF (UploadThing)
+│   ├── upload-event-news.tsx        # Drag-drop foto berita/acara
+│   ├── upload-photo-profile.tsx     # Ganti foto profil
+│   └── index.ts
 ├── dashboard/
 │   ├── admin-dashboard-page.tsx     # Server component: role gate + agregasi snapshot
 │   ├── settings-page.tsx            # Halaman pengaturan admin
@@ -445,3 +449,19 @@ curl -s -o /dev/null -w '%{http_code}\n' http://localhost:3111/acara/<slug-asli>
 ```
 
 `pnpm dev` tidak akan menunjukkan masalah ini karena dev server tidak melakukan prerender.
+
+---
+
+## Fitur `pemilihan-ketua` (Pemilihan Ketua PPI Bartin)
+
+- `features/pemilihan-ketua/` — komponen spesifik fitur (member + admin); `pemilihan-home-banner.tsx` banner kondisional di `/home`
+- `schemas/pemilihan-ketua.ts` — Zod schemas
+- `server/actions/pemilihan-ketua.ts` — server actions ("use server")
+- `server/data/pemilihan-ketua.ts` — data fetching ("use server", React.cache)
+- `types/pemilihan-ketua.ts` — types per domain
+- `hooks/use-pemilihan-ketua.ts` — TanStack Query hooks
+- `utils/pemilihan-ketua.ts` — pure functions
+- Routes: `app/(protected)/home/pemilihan/...`, `app/(protected)/dashboard/pemilihan/...` (admin `[slug]`, `[slug]/edit`, `[slug]/pemilih`, `[slug]/hasil`, `create`)
+- UploadThing: `app/api/uploadthing/core.ts` (route `onOploadCandidate`, `onOploadCandidatePdf`)
+- Prisma: model `Election`, `Candidate`, `Vote`, `VoteReceipt`, `ElectionVoter`, `ElectionAuditLog`
+- Docs: `docs/pemilihan-ketua-plan.md`
