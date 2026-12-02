@@ -4,6 +4,9 @@ status: done
 
 ## Changelog
 
+### 2026-12-02 — Banner pemilihan di home
+- Komponen baru `features/pemilihan-ketua/pemilihan-home-banner.tsx`: banner `/home/pemilihan`, tidak bergantung user canVote; render `null` saat memuat/error/kosong; muncul `SCHEDULED`, tetap `OPEN`/`CLOSED`/`PUBLISHED`, hilang `DRAFT`/`ARCHIVED`; CTA `/home/pemilihan`. Di-render di `features/home/home-page.tsx`.
+
 ### 2026-12-02 — Konfirmasi aksi status irreversible
 - Komponen baru `features/pemilihan-ketua/confirm-status-dialog.tsx` (`ConfirmStatusDialog`): shadcn `AlertDialog`, trigger + title + description + Batal/Konfirmasi, `isPending`.
 - `features/pemilihan-ketua/admin-election-detail.tsx`: semua transisi status dibungkus `ConfirmStatusDialog` dengan penjelasan dampak — **Jadwalkan pemilihan**, **Buka voting**, **Tutup voting**, **Publikasikan hasil**, **Arsipkan**. Arsipkan memakai `IconArchive`. Aksi `confirm()` native tidak dipakai.

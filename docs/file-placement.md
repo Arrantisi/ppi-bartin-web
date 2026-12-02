@@ -454,7 +454,7 @@ curl -s -o /dev/null -w '%{http_code}\n' http://localhost:3111/acara/<slug-asli>
 
 ## Fitur `pemilihan-ketua` (Pemilihan Ketua PPI Bartin)
 
-- `features/pemilihan-ketua/` — komponen spesifik fitur (member + admin)
+- `features/pemilihan-ketua/` — komponen spesifik fitur (member + admin); `pemilihan-home-banner.tsx` banner kondisional di `/home`
 - `schemas/pemilihan-ketua.ts` — Zod schemas
 - `server/actions/pemilihan-ketua.ts` — server actions ("use server")
 - `server/data/pemilihan-ketua.ts` — data fetching ("use server", React.cache)
