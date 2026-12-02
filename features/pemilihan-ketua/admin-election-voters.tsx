@@ -1,35 +1,205 @@
 "use client";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
+import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
+import {
+  IconArrowLeft,
+  IconCheck,
+  IconClock,
+  IconSearch,
+  IconUserMinus,
+  IconUserPlus,
+  IconUsers,
+} from "@tabler/icons-react";
 
 import {
-  useEligibleVoters,
-  useVotedVoters,
   useAddElectionVoters,
+  useElectionBySlug,
+  useElectionVoters,
+  useRemoveElectionVoter,
   useResetVoterVote,
+  useSetElectionVoterScope,
+  useVotedVoters,
+  useVoterPool,
 } from "@/hooks/use-pemilihan-ketua";
 import { AdminManagementShell } from "@/features/dashboard/components/admin-management-shell";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import Link from "next/link";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { cn } from "@/lib/utils";
+
+const scopeLabel: Record<string, string> = {
+  MEMBERS: "Semua member aktif",
+  PENGURUS: "Pengurus & admin",
+  CUSTOM: "Daftar pemilih kustom",
+};
+
+const scopeBadgeClass: Record<string, string> = {
+  MEMBERS: "border-success/40 text-success",
+  PENGURUS: "border-info/40 text-info",
+  CUSTOM: "border-warning/40 text-warning",
+};
+
+const scopeDescription: Record<string, string> = {
+  MEMBERS:
+    "Semua member aktif yang sudah verifikasi otomatis menjadi pemilih. Member baru ikut otomatis tanpa perlu ditambahkan.",
+  PENGURUS:
+    "Hanya pengurus dan admin yang bisa memilih. Member biasa tidak masuk daftar pemilih.",
+  CUSTOM:
+    "Hanya orang yang dipilih manual di daftar kustom yang bisa memilih. Member lain tidak bisa memilih meskipun aktif.",
+};
+
+const initials = (name?: string | null) =>
+  (name?.trim()?.[0] ?? "?").toUpperCase();
+
+const matchesSearch = (user: any, query: string) => {
+  const q = query.trim().toLowerCase();
+  if (!q) return true;
+  return [user.name, user.username, user.email, user.nomorSiswa]
+    .filter(Boolean)
+    .some((v: string) => v.toLowerCase().includes(q));
+};
+
+function StatCard({
+  label,
+  value,
+  hint,
+  icon,
+}: {
+  label: string;
+  value: string | number;
+  hint?: string;
+  icon: React.ReactNode;
+}) {
+  return (
+    <div className="rounded-xl border border-border bg-card p-4">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-xs font-medium tracking-wide text-text-secondary uppercase">
+          {label}
+        </p>
+        <span className="text-accent">{icon}</span>
+      </div>
+      <p className="mt-2 font-mono text-2xl font-semibold text-text-primary">
+        {value}
+      </p>
+      {hint && <p className="mt-1 text-xs text-text-secondary">{hint}</p>}
+    </div>
+  );
+}
+
+function VoterRow({
+  user,
+  badge,
+  action,
+}: {
+  user: any;
+  badge?: React.ReactNode;
+  action?: React.ReactNode;
+}) {
+  return (
+    <div className="flex items-center gap-3 rounded-xl border border-border bg-surface px-3 py-2.5">
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-border bg-card font-mono text-sm text-text-secondary">
+        {initials(user.name ?? user.username)}
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm font-medium text-text-primary">
+          {user.name ?? user.username ?? user.email}
+        </p>
+        <p className="truncate text-xs text-text-secondary">
+          {[user.nomorSiswa, user.statusPelajar].filter(Boolean).join(" · ") ||
+            user.email}
+        </p>
+      </div>
+      {badge}
+      {action}
+    </div>
+  );
+}
+
+function EmptyState({ title, description }: { title: string; description: string }) {
+  return (
+    <div className="rounded-xl border border-dashed border-border p-8 text-center">
+      <p className="text-sm font-medium text-text-secondary">{title}</p>
+      <p className="mt-1 text-xs text-text-disabled">{description}</p>
+    </div>
+  );
+}
 
 const AdminElectionVoters = () => {
-  const params = useParams<{ id: string }>();
-  const id = params?.id ?? "";
-  const { data: eligible } = useEligibleVoters(id);
-  const { data: voted } = useVotedVoters(id);
+  const params = useParams<{ slug: string }>();
+  const slug = params?.slug ?? "";
+  const { data: election, isLoading } = useElectionBySlug(slug);
+  const electionId = election?.id ?? "";
+
+  const { data: pool } = useVoterPool(electionId);
+  const { data: snapshot } = useElectionVoters(electionId);
+  const { data: voted } = useVotedVoters(electionId);
+
+  const setScope = useSetElectionVoterScope();
   const addVoters = useAddElectionVoters();
+  const removeVoter = useRemoveElectionVoter();
   const resetVote = useResetVoterVote();
 
   const [selected, setSelected] = useState<string[]>([]);
+  const [searchList, setSearchList] = useState("");
+  const [searchAdd, setSearchAdd] = useState("");
+  const [tab, setTab] = useState("daftar");
 
-  const toggle = (uid: string) => {
+  const scope = election?.voterScope ?? "MEMBERS";
+  const isCustom = scope === "CUSTOM";
+  const activeTab = isCustom
+    ? tab === "daftar"
+      ? (snapshot?.length ?? 0) === 0
+        ? "tambah"
+        : "kustom"
+      : tab
+    : tab === "kustom" || tab === "tambah"
+      ? "daftar"
+      : tab;
+
+  const canEditScope =
+    election?.status === "DRAFT" || election?.status === "SCHEDULED";
+
+  const eligibleCount = isCustom ? (snapshot?.length ?? 0) : (pool?.length ?? 0);
+  const votedCount = voted?.length ?? 0;
+  const remaining = Math.max(eligibleCount - votedCount, 0);
+  const turnout =
+    eligibleCount > 0 ? Math.min((votedCount / eligibleCount) * 100, 100) : 0;
+
+  const filteredList = useMemo(() => {
+    const users = isCustom ? (snapshot ?? []) : (pool ?? []);
+    return users.filter((u: any) => matchesSearch(u, searchList));
+  }, [isCustom, snapshot, pool, searchList]);
+
+  const availableUsers = useMemo(
+    () =>
+      (pool ?? []).filter(
+        (u: any) => !u.inSnapshot && matchesSearch(u, searchAdd),
+      ),
+    [pool, searchAdd],
+  );
+
+  const toggle = (uid: string) =>
     setSelected((prev) =>
-      prev.includes(uid) ? prev.filter((x) => x !== uid) : [...prev, uid],
+      prev.includes(uid) ? prev.filter((id) => id !== uid) : [...prev, uid],
     );
+
+  const selectAllVisible = () => {
+    const ids = availableUsers.map((u: any) => u.id);
+    setSelected((prev) => Array.from(new Set([...prev, ...ids])));
   };
 
   const handleAdd = async () => {
@@ -37,76 +207,412 @@ const AdminElectionVoters = () => {
       toast.error("Pilih minimal 1 pemilih");
       return;
     }
-    await addVoters.mutateAsync({ electionId: id, voterIds: selected });
-    setSelected([]);
+    const res: any = await addVoters.mutateAsync({
+      electionId,
+      voterIds: selected,
+    });
+    if (res?.success) setSelected([]);
   };
 
-  return (
-    <AdminManagementShell title="Pemilih" description="Kelola daftar pemilih dan partisipasi.">
-      <div className="mb-4">
-        <Link href={`/dashboard/pemilihan/${id}`} className="inline-flex items-center justify-center rounded-md border px-2.5 py-1 text-xs hover:bg-accent">
-          Kembali
-        </Link>
-      </div>
+  if (isLoading) {
+    return (
+      <AdminManagementShell title="Pemilih" description="Memuat data pemilih...">
+        <p className="text-text-secondary">Memuat...</p>
+      </AdminManagementShell>
+    );
+  }
 
-      <div className="grid gap-6 lg:grid-cols-2">
+  if (!election) {
+    return (
+      <AdminManagementShell
+        title="Pemilih"
+        description="Pemilihan tidak ditemukan."
+      >
+        <Link
+          href="/dashboard/pemilihan"
+          className="inline-flex items-center gap-1.5 text-sm text-text-secondary transition-colors hover:text-text-primary"
+        >
+          <IconArrowLeft className="size-4" aria-hidden />
+          Kembali ke daftar pemilihan
+        </Link>
+      </AdminManagementShell>
+    );
+  }
+
+  return (
+    <AdminManagementShell
+      title={`Pemilih: ${election.title}`}
+      description="Kelola siapa yang berhak memilih dan pantau partisipasinya."
+    >
+      <div className="space-y-6">
+        <Link
+          href={`/dashboard/pemilihan/${slug}`}
+          className="inline-flex items-center gap-1.5 text-sm text-text-secondary transition-colors hover:text-text-primary"
+        >
+          <IconArrowLeft className="size-4" aria-hidden />
+          Kembali ke detail pemilihan
+        </Link>
+
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <StatCard
+            label="Total pemilih"
+            value={eligibleCount}
+            hint={scopeLabel[scope] ?? scope}
+            icon={<IconUsers className="size-4" />}
+          />
+          <StatCard
+            label="Sudah memilih"
+            value={votedCount}
+            hint="Suara sudah tercatat"
+            icon={<IconCheck className="size-4" />}
+          />
+          <StatCard
+            label="Belum memilih"
+            value={remaining}
+            hint="Masih punya hak pilih"
+            icon={<IconClock className="size-4" />}
+          />
+          <StatCard
+            label="Turnout"
+            value={`${turnout.toFixed(1)}%`}
+            hint="Partisipasi pemilih"
+            icon={<IconUsers className="size-4" />}
+          />
+        </div>
+
         <Card>
           <CardHeader>
-            <CardTitle>Daftar Pemilih ({eligible?.length ?? 0})</CardTitle>
+            <CardTitle>Cakupan pemilih</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-2">
-            <p className="text-xs text-text-secondary">
-              Untuk scope CUSTOM, tambahkan pemilih dari daftar di bawah. Scope MEMBERS/PENGURUS otomatis.
-            </p>
-            <div className="max-h-80 overflow-auto space-y-1">
-              {(eligible ?? []).map((u: any) => (
-                <label key={u.id} className="flex items-center gap-2 text-sm">
-                  <input
-                    type="checkbox"
-                    checked={selected.includes(u.id)}
-                    onChange={() => toggle(u.id)}
-                  />
-                  <span>{u.name ?? u.username ?? u.email}</span>
-                  <span className="text-xs text-text-secondary">{u.nomorSiswa}</span>
-                </label>
-              ))}
+          <CardContent className="space-y-3">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+              <div className="space-y-2">
+                <Badge
+                  variant="outline"
+                  className={cn(scopeBadgeClass[scope])}
+                >
+                  {scopeLabel[scope] ?? scope}
+                </Badge>
+                <p className="max-w-2xl text-sm text-text-secondary">
+                  {scopeDescription[scope]}
+                </p>
+              </div>
+              <Select
+                value={scope}
+                onValueChange={(value) =>
+                  setScope.mutate({ electionId, scope: value as any })
+                }
+                disabled={!canEditScope || setScope.isPending}
+              >
+                <SelectTrigger
+                  className="w-full sm:w-56"
+                  aria-label="Ubah cakupan pemilih"
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="MEMBERS">Semua member aktif</SelectItem>
+                  <SelectItem value="PENGURUS">Pengurus & admin</SelectItem>
+                  <SelectItem value="CUSTOM">Daftar pemilih kustom</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
-            <Button size="sm" onClick={handleAdd} disabled={addVoters.isPending}>
-              {addVoters.isPending ? "Menyimpan..." : "Tambahkan ke daftar"}
-            </Button>
+            {!canEditScope && (
+              <p className="text-xs text-text-disabled">
+                Cakupan pemilih hanya bisa diubah saat status Draft atau
+                Terjadwal.
+              </p>
+            )}
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Sudah Memilih ({voted?.length ?? 0})</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2">
-            <p className="text-xs text-text-secondary">
-              Menampilkan siapa yang sudah memilih (tanpa pilihan). Aksi reset membuka hak pilih kembali,
-              namun suara anonim sebelumnya tidak bisa dihapus.
-            </p>
-            <div className="max-h-80 overflow-auto space-y-1">
-              {(voted ?? []).map((u: any) => (
-                <div key={u.id} className="flex items-center justify-between text-sm">
-                  <span>
-                    {u.name ?? u.username ?? u.email}{" "}
-                    <span className="text-xs text-text-secondary">{u.nomorSiswa}</span>
-                  </span>
+        <Tabs value={activeTab} onValueChange={setTab}>
+          <TabsList variant="line">
+            {isCustom ? (
+              <>
+                <TabsTrigger value="kustom">
+                  Pemilih terpilih ({snapshot?.length ?? 0})
+                </TabsTrigger>
+                <TabsTrigger value="tambah">
+                  Tambah pemilih
+                  {availableUsers.length > 0 && ` (${availableUsers.length})`}
+                </TabsTrigger>
+              </>
+            ) : (
+              <TabsTrigger value="daftar">
+                Daftar pemilih ({eligibleCount})
+              </TabsTrigger>
+            )}
+            <TabsTrigger value="sudah">
+              Sudah memilih ({votedCount})
+            </TabsTrigger>
+          </TabsList>
+
+          {isCustom ? (
+            <>
+              <TabsContent value="kustom" className="space-y-3 pt-2">
+                <div className="relative">
+                  <IconSearch
+                    className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-text-disabled"
+                    aria-hidden
+                  />
+                  <Input
+                    value={searchList}
+                    onChange={(e) => setSearchList(e.target.value)}
+                    placeholder="Cari nama, username, atau nomor siswa..."
+                    className="pl-9"
+                    aria-label="Cari pemilih terpilih"
+                  />
+                </div>
+
+                {filteredList.length === 0 ? (
+                  <EmptyState
+                    title={
+                      (snapshot?.length ?? 0) === 0
+                        ? "Belum ada pemilih terpilih"
+                        : "Tidak ada hasil"
+                    }
+                    description={
+                      (snapshot?.length ?? 0) === 0
+                        ? "Buka tab Tambah pemilih untuk memilih siapa saja yang boleh memilih."
+                        : "Coba kata kunci lain."
+                    }
+                  />
+                ) : (
+                  <div className="space-y-2">
+                    {filteredList.map((u: any) => (
+                      <VoterRow
+                        key={u.id}
+                        user={u}
+                        badge={
+                          u.hasVoted ? (
+                            <Badge
+                              variant="outline"
+                              className="border-success/40 text-success"
+                            >
+                              Sudah memilih
+                            </Badge>
+                          ) : (
+                            <Badge variant="outline">Belum memilih</Badge>
+                          )
+                        }
+                        action={
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            aria-label={`Hapus ${u.name ?? u.email} dari daftar pemilih`}
+                            disabled={
+                              removeVoter.isPending || !canEditScope
+                            }
+                            onClick={() => {
+                              if (
+                                confirm(
+                                  `Hapus ${u.name ?? u.email} dari daftar pemilih?`,
+                                )
+                              ) {
+                                removeVoter.mutate({
+                                  electionId,
+                                  voterId: u.id,
+                                });
+                              }
+                            }}
+                          >
+                            <IconUserMinus className="size-4 text-destructive" />
+                          </Button>
+                        }
+                      />
+                    ))}
+                  </div>
+                )}
+              </TabsContent>
+
+              <TabsContent value="tambah" className="space-y-3 pt-2">
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                  <div className="relative flex-1">
+                    <IconSearch
+                      className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-text-disabled"
+                      aria-hidden
+                    />
+                    <Input
+                      value={searchAdd}
+                      onChange={(e) => setSearchAdd(e.target.value)}
+                      placeholder="Cari member aktif..."
+                      className="pl-9"
+                      aria-label="Cari member untuk ditambahkan"
+                    />
+                  </div>
                   <Button
-                    size="sm"
+                    type="button"
                     variant="outline"
-                    onClick={() => {
-                      if (confirm("Reset hak pilih pemilih ini?")) resetVote.mutate({ electionId: id, voterId: u.id });
-                    }}
+                    size="sm"
+                    onClick={selectAllVisible}
+                    disabled={availableUsers.length === 0}
                   >
-                    Reset
+                    Pilih semua hasil
                   </Button>
                 </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
+
+                {availableUsers.length === 0 ? (
+                  <EmptyState
+                    title="Tidak ada member yang bisa ditambahkan"
+                    description={
+                      searchAdd
+                        ? "Coba kata kunci lain."
+                        : "Semua member aktif sudah masuk daftar pemilih kustom."
+                    }
+                  />
+                ) : (
+                  <div className="max-h-96 space-y-2 overflow-auto pr-1">
+                    {availableUsers.map((u: any) => (
+                      <label
+                        key={u.id}
+                        className="flex cursor-pointer items-center gap-3 rounded-xl border border-border bg-surface px-3 py-2.5"
+                      >
+                        <Checkbox
+                          checked={selected.includes(u.id)}
+                          onCheckedChange={() => toggle(u.id)}
+                          aria-label={`Pilih ${u.name ?? u.email}`}
+                        />
+                        <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-border bg-card font-mono text-sm text-text-secondary">
+                          {initials(u.name ?? u.username)}
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-sm font-medium text-text-primary">
+                            {u.name ?? u.username ?? u.email}
+                          </span>
+                          <span className="block truncate text-xs text-text-secondary">
+                            {[u.nomorSiswa, u.statusPelajar]
+                              .filter(Boolean)
+                              .join(" · ") || u.email}
+                          </span>
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                )}
+
+                <div className="flex items-center justify-between gap-3 border-t border-border pt-3">
+                  <p className="text-xs text-text-secondary">
+                    {selected.length} dipilih
+                  </p>
+                  <Button
+                    size="sm"
+                    onClick={handleAdd}
+                    disabled={
+                      selected.length === 0 ||
+                      addVoters.isPending ||
+                      !canEditScope
+                    }
+                  >
+                    <IconUserPlus className="size-4" />
+                    {addVoters.isPending
+                      ? "Menambahkan..."
+                      : `Tambahkan${selected.length > 0 ? ` (${selected.length})` : ""}`}
+                  </Button>
+                </div>
+              </TabsContent>
+            </>
+          ) : (
+            <TabsContent value="daftar" className="space-y-3 pt-2">
+              <div className="relative">
+                <IconSearch
+                  className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-text-disabled"
+                  aria-hidden
+                />
+                <Input
+                  value={searchList}
+                  onChange={(e) => setSearchList(e.target.value)}
+                  placeholder="Cari nama, username, atau nomor siswa..."
+                  className="pl-9"
+                  aria-label="Cari pemilih"
+                />
+              </div>
+
+              {filteredList.length === 0 ? (
+                <EmptyState
+                  title="Tidak ada pemilih"
+                  description={
+                    searchList
+                      ? "Coba kata kunci lain."
+                      : "Belum ada member aktif yang memenuhi syarat."
+                  }
+                />
+              ) : (
+                <div className="max-h-96 space-y-2 overflow-auto pr-1">
+                  {filteredList.map((u: any) => (
+                    <VoterRow
+                      key={u.id}
+                      user={u}
+                      badge={
+                        u.hasVoted ? (
+                          <Badge
+                            variant="outline"
+                            className="border-success/40 text-success"
+                          >
+                            Sudah memilih
+                          </Badge>
+                        ) : (
+                          <Badge variant="outline">Belum memilih</Badge>
+                        )
+                      }
+                    />
+                  ))}
+                </div>
+              )}
+              <p className="text-xs text-text-secondary">
+                Pemilih pada cakupan ini ditentukan otomatis. Untuk memilih
+                orang tertentu saja, ubah cakupan ke Daftar pemilih kustom.
+              </p>
+            </TabsContent>
+          )}
+
+          <TabsContent value="sudah" className="space-y-3 pt-2">
+            {(voted?.length ?? 0) === 0 ? (
+              <EmptyState
+                title="Belum ada yang memilih"
+                description="Daftar ini akan terisi saat pemilih mulai memberikan suara."
+              />
+            ) : (
+              <div className="max-h-96 space-y-2 overflow-auto pr-1">
+                {(voted ?? []).map((u: any) => (
+                  <VoterRow
+                    key={u.id}
+                    user={u}
+                    badge={
+                      <Badge
+                        variant="outline"
+                        className="border-success/40 text-success"
+                      >
+                        Sudah memilih
+                      </Badge>
+                    }
+                    action={
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={resetVote.isPending}
+                        onClick={() => {
+                          if (confirm("Reset hak pilih pemilih ini?")) {
+                            resetVote.mutate({
+                              electionId,
+                              voterId: u.id,
+                            });
+                          }
+                        }}
+                      >
+                        Reset
+                      </Button>
+                    }
+                  />
+                ))}
+              </div>
+            )}
+            <p className="text-xs text-text-secondary">
+              Reset membuka kembali hak pilih, tetapi suara anonim yang sudah
+              masuk tidak bisa dihapus per pemilih.
+            </p>
+          </TabsContent>
+        </Tabs>
       </div>
     </AdminManagementShell>
   );

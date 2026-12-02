@@ -6,16 +6,22 @@ const electionTitleSchema = z
   .max(120, "Judul terlalu panjang");
 
 const electionSlugSchema = z
-  .string()
-  .min(3, "Slug minimal 3 karakter")
-  .max(120, "Slug terlalu panjang")
-  .regex(/^[a-z0-9-]+$/, "Slug hanya huruf kecil, angka, dan tanda -");
+  .union([
+    z
+      .string()
+      .min(3, "Slug minimal 3 karakter")
+      .max(120, "Slug terlalu panjang")
+      .regex(/^[a-z0-9-]+$/, "Slug hanya huruf kecil, angka, dan tanda -"),
+    z.literal(""),
+  ])
+  .optional();
 
 const electionPeriodSchema = z
   .string()
   .min(3, "Masa jabatan minimal 3 karakter")
   .max(40, "Masa jabatan terlalu panjang")
-  .optional();
+  .optional()
+  .or(z.literal("").transform(() => undefined));
 
 const electionTypeSchema = z.enum(["KETUA", "PASANGAN"]);
 
@@ -80,13 +86,10 @@ export const createElectionSchema = z.object({
   closeAt: nullableDateSchema,
   voterScope: electionVoterScopeSchema.default("MEMBERS"),
   winnerRule: electionWinnerRuleSchema.default("PLURALITY"),
-  quorumPercent: z
-    .number()
-    .int()
-    .min(0)
-    .max(100)
-    .optional()
-    .nullable(),
+  quorumPercent: z.preprocess(
+    (v) => (v === "" || v === null || v === undefined ? undefined : Number(v)),
+    z.number().int().min(0).max(100).optional(),
+  ),
   resultVisibility: electionResultVisibilitySchema.default("AFTER_CLOSE"),
 });
 
@@ -133,6 +136,15 @@ export const addElectionVotersSchema = z.object({
 });
 
 export type TaddElectionVotersSchema = z.infer<typeof addElectionVotersSchema>;
+
+export const setElectionVoterScopeSchema = z.object({
+  electionId: z.string().min(1),
+  scope: electionVoterScopeSchema,
+});
+
+export type TsetElectionVoterScopeSchema = z.infer<
+  typeof setElectionVoterScopeSchema
+>;
 
 export const resetVoterVoteSchema = z.object({
   electionId: z.string().min(1),

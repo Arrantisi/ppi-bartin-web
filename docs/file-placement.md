@@ -106,7 +106,7 @@ components/
 ├── skeletons/        # Loading skeletons (finance, admin-* per halaman /dashboard)
 ├── sidebar/          # App sidebar: nav-main (submenu collapsible), nav-user, app-sidebar
 ├── dashboard/        # Dashboard: data-table, columns
-├── dates/            # Date picker
+├── dates/            # Date picker: date-picker-future, date-time-picker (tanggal + jam)
 ├── animate-ui/       # Animated: dialog, alert-dialog, tooltip
 └── kokonutui/        # Third-party patterns
 ```
@@ -184,6 +184,10 @@ features/
 │   ├── finance-info-hint.tsx   # Client: tooltip tanda tanya untuk penjelasan tiap kartu
 │   └── home-page.tsx
 ├── uploads/
+│   ├── upload-candidate-asset.tsx   # Drag-drop foto calon + proposal PDF (UploadThing)
+│   ├── upload-event-news.tsx        # Drag-drop foto berita/acara
+│   ├── upload-photo-profile.tsx     # Ganti foto profil
+│   └── index.ts
 ├── dashboard/
 │   ├── admin-dashboard-page.tsx     # Server component: role gate + agregasi snapshot
 │   ├── settings-page.tsx            # Halaman pengaturan admin

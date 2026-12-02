@@ -31,7 +31,7 @@ export const getElectionBySlug = cache(async (slug: string) => {
     where: { slug },
     include: {
       candidates: { orderBy: [{ number: "asc" }, { order: "asc" }] },
-      _count: { select: { receipts: true } },
+      _count: { select: { receipts: true, candidates: true } },
     },
   });
 });
@@ -126,18 +126,16 @@ export const getMyElectionState = cache(
 export const getEligibleCount = cache(async (electionId: string): Promise<number> => {
   const election = await prisma.election.findUnique({
     where: { id: electionId },
-    select: { voterScope: true, eligibleCount: true },
+    select: { voterScope: true },
   });
   if (!election) return 0;
-  if (election.eligibleCount && election.eligibleCount > 0) return election.eligibleCount;
 
-  const snapCount = await prisma.electionVoter.count({ where: { electionId } });
-  if (snapCount > 0) return snapCount;
-
+  if (election.voterScope === "CUSTOM") {
+    return prisma.electionVoter.count({ where: { electionId } });
+  }
   if (election.voterScope === "PENGURUS") {
     return prisma.user.count({ where: { role: { in: ["PENGURUS", "ADMIN"] }, ...ELIGIBLE_WHERE } });
   }
-  if (election.voterScope === "CUSTOM") return 0;
   return prisma.user.count({ where: ELIGIBLE_WHERE });
 });
 
@@ -182,61 +180,78 @@ export const getResults = cache(async (electionId: string): Promise<TElectionRes
   }) as TElectionResult;
 });
 
-export const getEligibleVoters = cache(async (electionId: string) => {
+const VOTER_SELECT = {
+  id: true,
+  name: true,
+  username: true,
+  email: true,
+  nomorSiswa: true,
+  statusPelajar: true,
+  image: true,
+} as const;
+
+const PENGURUS_ROLES = ["PENGURUS", "ADMIN"] as const;
+
+/**
+ * Semua user yang bisa dipilih sebagai pemilih pada scope aktif.
+ * Untuk CUSTOM, pool tetap berisi seluruh member aktif agar admin bisa
+ * menambah/menghapus dari daftar kustom.
+ */
+export const getVoterPool = cache(async (electionId: string) => {
   const election = await prisma.election.findUnique({
     where: { id: electionId },
     select: { voterScope: true },
   });
   if (!election) return [];
 
-  const snap = await prisma.electionVoter.findMany({
-    where: { electionId },
-    include: {
-      voter: {
-        select: {
-          id: true,
-          name: true,
-          username: true,
-          email: true,
-          nomorSiswa: true,
-          statusPelajar: true,
-          image: true,
-        },
-      },
-    },
-  });
-  if (snap.length > 0) {
-    return snap.map((s) => ({ ...s.voter, inSnapshot: true }));
-  }
+  const [users, snapshot, receipts] = await Promise.all([
+    prisma.user.findMany({
+      where:
+        election.voterScope === "PENGURUS"
+          ? { role: { in: [...PENGURUS_ROLES] }, ...ELIGIBLE_WHERE }
+          : ELIGIBLE_WHERE,
+      select: VOTER_SELECT,
+      orderBy: { name: "asc" },
+    }),
+    prisma.electionVoter.findMany({
+      where: { electionId },
+      select: { voterId: true },
+    }),
+    prisma.voteReceipt.findMany({
+      where: { electionId },
+      select: { voterId: true },
+    }),
+  ]);
 
-  if (election.voterScope === "PENGURUS") {
-    return prisma.user.findMany({
-      where: { role: { in: ["PENGURUS", "ADMIN"] }, ...ELIGIBLE_WHERE },
-      select: {
-        id: true,
-        name: true,
-        username: true,
-        email: true,
-        nomorSiswa: true,
-        statusPelajar: true,
-        image: true,
-      },
-    });
-  }
-  if (election.voterScope === "CUSTOM") return [];
+  const inSnapshot = new Set(snapshot.map((s) => s.voterId));
+  const hasVoted = new Set(receipts.map((r) => r.voterId));
 
-  return prisma.user.findMany({
-    where: ELIGIBLE_WHERE,
-    select: {
-      id: true,
-      name: true,
-      username: true,
-      email: true,
-      nomorSiswa: true,
-      statusPelajar: true,
-      image: true,
-    },
-  });
+  return users.map((u) => ({
+    ...u,
+    inSnapshot: inSnapshot.has(u.id),
+    hasVoted: hasVoted.has(u.id),
+  }));
+});
+
+/** Isi daftar pemilih kustom (snapshot ElectionVoter). */
+export const getElectionVoters = cache(async (electionId: string) => {
+  const [rows, receipts] = await Promise.all([
+    prisma.electionVoter.findMany({
+      where: { electionId },
+      include: { voter: { select: VOTER_SELECT } },
+      orderBy: { createdAt: "asc" },
+    }),
+    prisma.voteReceipt.findMany({
+      where: { electionId },
+      select: { voterId: true },
+    }),
+  ]);
+  const hasVoted = new Set(receipts.map((r) => r.voterId));
+  return rows.map((r) => ({
+    ...r.voter,
+    addedAt: r.createdAt,
+    hasVoted: hasVoted.has(r.voterId),
+  }));
 });
 
 export const getVotedVoters = cache(async (electionId: string) => {

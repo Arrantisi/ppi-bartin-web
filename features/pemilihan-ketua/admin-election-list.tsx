@@ -44,10 +44,10 @@ const AdminElectionList = () => {
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
-                <Link href={`/dashboard/pemilihan/${e.id}`} className="inline-flex items-center justify-center rounded-md border px-2.5 py-1 text-xs hover:bg-accent">
+                <Link href={`/dashboard/pemilihan/${e.slug}`} className="inline-flex items-center justify-center rounded-md border px-2.5 py-1 text-xs hover:bg-accent">
                   Kelola
                 </Link>
-                <Link href={`/dashboard/pemilihan/${e.id}/hasil`} className="inline-flex items-center justify-center rounded-md border px-2.5 py-1 text-xs hover:bg-accent">
+                <Link href={`/dashboard/pemilihan/${e.slug}/hasil`} className="inline-flex items-center justify-center rounded-md border px-2.5 py-1 text-xs hover:bg-accent">
                   Hasil
                 </Link>
                 {e.status === "DRAFT" && (

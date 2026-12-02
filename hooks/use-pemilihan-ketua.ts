@@ -11,7 +11,8 @@ import {
   getCandidates,
   getMyElectionState,
   getResults,
-  getEligibleVoters,
+  getVoterPool,
+  getElectionVoters,
   getVotedVoters,
   getAuditLog,
 } from "@/server/data/pemilihan-ketua";
@@ -24,6 +25,7 @@ import {
   createCandidate,
   updateCandidate,
   deleteCandidate,
+  setElectionVoterScope,
   addElectionVoters,
   removeElectionVoter,
   publishResults,
@@ -73,10 +75,17 @@ export const useElectionResults = (electionId: string) =>
     enabled: !!electionId,
   });
 
-export const useEligibleVoters = (electionId: string) =>
+export const useVoterPool = (electionId: string) =>
   useQuery({
-    queryKey: ["pemilihan-eligible", electionId],
-    queryFn: () => getEligibleVoters(electionId),
+    queryKey: ["pemilihan-voter-pool", electionId],
+    queryFn: () => getVoterPool(electionId),
+    enabled: !!electionId,
+  });
+
+export const useElectionVoters = (electionId: string) =>
+  useQuery({
+    queryKey: ["pemilihan-election-voters", electionId],
+    queryFn: () => getElectionVoters(electionId),
     enabled: !!electionId,
   });
 
@@ -150,14 +159,32 @@ export const useUpdateCandidate = () =>
 export const useDeleteCandidate = () =>
   useAdminAction(deleteCandidate, "Calon dihapus", [["pemilihan-candidates"], ["pemilihan-election"]]);
 
+export const useSetElectionVoterScope = () =>
+  useAdminAction(setElectionVoterScope, "Cakupan pemilih diubah", [
+    ["pemilihan-voter-pool"],
+    ["pemilihan-election-voters"],
+    ["pemilihan-voted"],
+    ["pemilihan-election"],
+  ]);
+
 export const useAddElectionVoters = () =>
-  useAdminAction(addElectionVoters, "Pemilih ditambahkan", [["pemilihan-eligible"], ["pemilihan-election"]]);
+  useAdminAction(addElectionVoters, "Pemilih ditambahkan", [
+    ["pemilihan-voter-pool"],
+    ["pemilihan-election-voters"],
+    ["pemilihan-voted"],
+    ["pemilihan-election"],
+  ]);
 
 export const useRemoveElectionVoter = () =>
   useAdminAction(
     (vars: { electionId: string; voterId: string }) => removeElectionVoter(vars.electionId, vars.voterId),
     "Pemilih dihapus",
-    [["pemilihan-eligible"], ["pemilihan-election"]],
+    [
+      ["pemilihan-voter-pool"],
+      ["pemilihan-election-voters"],
+      ["pemilihan-voted"],
+      ["pemilihan-election"],
+    ],
   );
 
 export const usePublishResults = () =>
@@ -167,7 +194,13 @@ export const useResetVoterVote = () =>
   useAdminAction(
     (vars: { electionId: string; voterId: string }) => resetVoterVote(vars.electionId, vars.voterId),
     "Hak pilih dibuka",
-    [["pemilihan-voted"], ["pemilihan-results"]],
+    [
+      ["pemilihan-voted"],
+      ["pemilihan-voter-pool"],
+      ["pemilihan-election-voters"],
+      ["pemilihan-results"],
+      ["pemilihan-election"],
+    ],
   );
 
 export const useCastVote = () => {

@@ -2,6 +2,35 @@
 
 status: done
 
+## Changelog
+
+### 2026-12-02 — Edit calon + perbaikan cakupan pemilih
+- `features/pemilihan-ketua/admin-election-detail.tsx`: tombol edit (ikon pensil) di setiap kartu calon membuka form yang sudah terisi (`startEdit`), lalu submit memakai `useUpdateCandidate`. Upload foto/proposal saat edit tidak menghapus file lama (`deleteOnRemove={false}`), hanya mengganti key bila admin memilih file baru. Judul form berubah menjadi "Edit calon" dan tombol menjadi "Simpan perubahan".
+- `server/data/pemilihan-ketua.ts`: `getEligibleVoters` diganti dua fungsi yang lebih jelas — `getVoterPool(electionId)` (seluruh user yang bisa dipilih + `inSnapshot`/`hasVoted`, untuk CUSTOM pool tetap berisi member aktif) dan `getElectionVoters(electionId)` (isi snapshot kustom + `hasVoted`). `getEligibleCount` sekarang murni mengikuti `voterScope` (tidak lagi menebak dari jumlah snapshot), sehingga MEMBERS/PENGURUS tidak salah menampilkan hint kustom.
+- `server/actions/pemilihan-ketua.ts`: `addElectionVoters` tidak lagi diam-diam mengubah scope ke CUSTOM. Scope hanya berubah lewat action baru `setElectionVoterScope` (Draft/Terjadwal saja). Pindah ke CUSTOM tidak menyalin member secara otomatis — daftar dimulai dari snapshot yang ada (biasanya kosong), lalu admin memilih lewat tab "Tambah pemilih". `addElectionVoters`/`removeElectionVoter` menolak jika scope bukan CUSTOM. `resetVoterVote` memakai slug untuk `revalidatePath`.
+- `features/pemilihan-ketua/admin-election-voters.tsx`: redesign — stat cards (total, sudah, belum, turnout), kartu cakupan dengan penjelasan per scope + selector, tab kontekstual (daftar otomatis vs pemilih terpilih + tambah pemilih), pencarian, pilih semua hasil, badge sudah/belum memilih, aksi hapus/reset, dan empty state.
+- `hooks/use-pemilihan-ketua.ts`: hook baru `useVoterPool`, `useElectionVoters`, `useSetElectionVoterScope`; invalidasi query diperluas agar daftar & badge ikut segar setelah tambah/hapus/reset.
+
+### 2026-12-02 — Upload calon pakai drag & drop (bukan input key)
+- Form tambah calon di `features/pemilihan-ketua/admin-election-detail.tsx` tidak lagi meminta admin mengetik `fileKey`. Foto ketua, foto wakil, dan proposal PDF kini diunggah lewat komponen drag & drop.
+- Komponen baru `features/uploads/upload-candidate-asset.tsx` (`UploadCandidateImage`, `UploadCandidatePdf`): `react-dropzone` + `useUploadThing` endpoint `onOploadCandidate` (gambar, maks 2 MB) dan `onOploadCandidatePdf` (PDF, maks 8 MB), lengkap dengan progress, validasi tipe/ukuran, pratinjau, tombol ganti/hapus, dan toast.
+- Key hasil upload tetap yang disimpan ke `imageKey`/`wakilImageKey`/`proposalFileKey`; tidak ada perubahan schema/server action.
+
+### 2026-12-02 — Detail pemilihan pakai slug + redesign halaman admin
+- Route admin diubah dari `/dashboard/pemilihan/[id]` menjadi `/dashboard/pemilihan/[slug]` (termasuk `hasil` dan `pemilih`). Semua link list, form create, dan redirect setelah create memakai `election.slug`.
+- `features/pemilihan-ketua/admin-election-detail.tsx`: redesign total — stat cards (calon, suara masuk, pemilih, aturan), kartu informasi pemilihan, panel aksi status, grid kartu calon dengan foto/visi/misi/program/proposal, form tambah calon memakai `Field`/`FieldDescription`, dan timeline riwayat aktivitas. Data diambil via `useElectionBySlug(slug)`.
+- `features/pemilihan-ketua/admin-election-results.tsx` dan `admin-election-voters.tsx`: ikut memakai `[slug]`, resolve `electionId` dari `useElectionBySlug`, lalu query hasil/pemilih dengan id tersebut.
+- `server/data/pemilihan-ketua.ts`: `getElectionBySlug` kini menyertakan `_count.candidates` agar kartu statistik detail tidak perlu query tambahan.
+
+### 2026-12-01 — Redesign form create pemilihan (shadcn + date picker + back button)
+- `features/pemilihan-ketua/admin-election-form.tsx`: form dibangun ulang dengan komponen `Field`/`FieldLabel`/`FieldError` dari `components/ui/field`.
+- Input tanggal buka/tutup diganti dari `Input type="datetime-local"` menjadi `DateTimePicker` (`components/dates/date-time-picker.tsx`), mengadaptasi contoh ReUI `@reui/c-calendar-27`: Popover + Calendar + input jam dalam satu panel.
+- Ditambah tombol "Kembali" ke `/dashboard/pemilihan` di atas form dan "Batal" di footer.
+- Form dipecah menjadi 3 section (Informasi pemilihan, Aturan & peserta, Jadwal voting) dengan `SectionHeading` dan `FieldDescription` di setiap field, mengikuti pola `components/field/news-form.tsx` dan `event-form.tsx`.
+- Slug tidak lagi ditampilkan di form create; server men-generate dari judul memakai `createSlug()` (slugify) dan menambahkan suffix `-2`, `-3`, dst. bila slug sudah dipakai. `schemas/pemilihan-ketua.ts` tetap menerima slug opsional untuk kompatibilitas. `period` dan `quorumPercent` menerima string kosong (di-transform ke `undefined`) supaya submit tidak gagal saat field opsional dibiarkan kosong.
+- Setiap field kini menampilkan `FieldError` saat validasi gagal (termasuk select, tanggal, dan quorum) sehingga penyebab submit gagal terlihat.
+- Tidak ada perubahan pada `openAt`/`closeAt`; keduanya tetap `Date | null`.
+
 > Fitur baru **`pemilihan-ketua`**: memilih **ketua PPI Bartin** di web app internal,
 > **mengganti Google Form**. Saat ini hanya rencana; **belum ada kode yang ditulis**.
 > Plan file ini dibuat **sebelum** menulis kode sesuai `AGENTS.md` §1.
@@ -309,9 +338,9 @@ memanggil session/`headers()` → **wajib dinamis; jangan `generateStaticParams`
 |---|---|---|
 | `/dashboard/pemilihan` | ADMIN | Dashboard + `AppSidebar` |
 | `/dashboard/pemilihan/create` | ADMIN | — |
-| `/dashboard/pemilihan/[id]` | ADMIN | — |
-| `/dashboard/pemilihan/[id]/hasil` | ADMIN | — |
-| `/dashboard/pemilihan/[id]/pemilih` | ADMIN | — |
+| `/dashboard/pemilihan/[slug]` | ADMIN | — |
+| `/dashboard/pemilihan/[slug]/hasil` | ADMIN | — |
+| `/dashboard/pemilihan/[slug]/pemilih` | ADMIN | — |
 
 ---
 
@@ -386,9 +415,9 @@ hasil (setelah PUBLISHED + flag; agregat + turnout; tidak tahu siapa memilih apa
 
 ### Admin
 
-`/dashboard/pemilihan` list + status + turnout + aksi; `create` form; `[id]` kelola calon + upload +
-jadwal + Buka/Tutup + pemilih + preview; `[id]/hasil` hitung + rekonsiliasi + seri + CSV + publish +
-audit; `[id]/pemilih` siapa sudah memilih (**tanpa pilihan**) + export partisipasi.
+`/dashboard/pemilihan` list + status + turnout + aksi; `create` form; `[slug]` kelola calon + upload +
+jadwal + Buka/Tutup + pemilih + preview; `[slug]/hasil` hitung + rekonsiliasi + seri + CSV + publish +
+audit; `[slug]/pemilih` siapa sudah memilih (**tanpa pilihan**) + export partisipasi.
 
 ---
 

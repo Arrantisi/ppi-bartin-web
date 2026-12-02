@@ -17,6 +17,7 @@ import {
   castVoteSchema,
   setElectionStatusSchema,
   addElectionVotersSchema,
+  setElectionVoterScopeSchema,
 } from "@/schemas/pemilihan-ketua";
 import type { TcreateElectionSchema, TcandidateSchema } from "@/schemas/pemilihan-ketua";
 
@@ -25,6 +26,12 @@ import type { TServerPrompt } from "@/types";
 import type { TCastVoteResult } from "@/types/pemilihan-ketua";
 
 const UNAUTH = { success: false, error: "Unauthorized" } as const;
+
+const SCOPE_LABEL: Record<string, string> = {
+  MEMBERS: "semua member aktif",
+  PENGURUS: "pengurus",
+  CUSTOM: "daftar kustom",
+};
 
 async function requireAdmin() {
   const role = await getCurrentUserRole();
@@ -87,6 +94,14 @@ export async function createElection(
 
     let slug = data.slug?.trim();
     if (!slug) slug = createSlug(data.title);
+
+    // pastikan slug unik; tambahkan suffix angka bila sudah dipakai
+    const baseSlug = slug;
+    let counter = 2;
+    while (await prisma.election.findUnique({ where: { slug } })) {
+      slug = `${baseSlug}-${counter}`;
+      counter += 1;
+    }
 
     // validate dates
     if (data.openAt && data.closeAt) {
@@ -174,7 +189,7 @@ export async function updateElection(
     await audit(id, session.user.id, "UPDATE_ELECTION", { fields: Object.keys(data) });
 
     revalidatePath("/dashboard/pemilihan");
-    revalidatePath(`/dashboard/pemilihan/${id}`);
+    revalidatePath(`/dashboard/pemilihan/${existing.slug}`);
     return { success: true, data: undefined, message: "Pemilihan diperbarui" };
   } catch (e) {
     console.error("updateElection", e);
@@ -258,7 +273,7 @@ export async function setElectionStatus(
     }
 
     revalidatePath("/dashboard/pemilihan");
-    revalidatePath(`/dashboard/pemilihan/${electionId}`);
+    revalidatePath(`/dashboard/pemilihan/${election.slug}`);
     revalidatePath(`/home/pemilihan/${election.slug}`);
     return { success: true, data: undefined, message: `Status diubah ke ${to}` };
   } catch (e) {
@@ -334,7 +349,7 @@ export async function createCandidate(
 
     await audit(electionId, session.user.id, "ADD_CANDIDATE", { candidateId: cand.id, number: d.number });
 
-    revalidatePath(`/dashboard/pemilihan/${electionId}`);
+    revalidatePath(`/dashboard/pemilihan/${election.slug}`);
     revalidatePath(`/home/pemilihan/${election.slug}`);
     return { success: true, data: undefined, message: "Calon ditambahkan" };
   } catch (e: any) {
@@ -392,7 +407,7 @@ export async function updateCandidate(
 
     await audit(cand.electionId, session.user.id, "UPDATE_CANDIDATE", { candidateId: id });
 
-    revalidatePath(`/dashboard/pemilihan/${cand.electionId}`);
+    revalidatePath(`/dashboard/pemilihan/${cand.election.slug}`);
     revalidatePath(`/home/pemilihan/${cand.election.slug}`);
     return { success: true, data: undefined, message: "Calon diperbarui" };
   } catch (e: any) {
@@ -428,7 +443,7 @@ export async function deleteCandidate(id: string): Promise<TServerPrompt> {
 
     await audit(cand.electionId, session.user.id, "DELETE_CANDIDATE", { candidateId: id });
 
-    revalidatePath(`/dashboard/pemilihan/${cand.electionId}`);
+    revalidatePath(`/dashboard/pemilihan/${cand.election.slug}`);
     return { success: true, data: undefined, message: "Calon dihapus" };
   } catch (e) {
     console.error("deleteCandidate", e);
@@ -437,6 +452,58 @@ export async function deleteCandidate(id: string): Promise<TServerPrompt> {
 }
 
 // ---------- Admin: voters ----------
+
+export async function setElectionVoterScope(input: {
+  electionId: string;
+  scope: "MEMBERS" | "PENGURUS" | "CUSTOM";
+}): Promise<TServerPrompt> {
+  try {
+    const session = await requireAdmin();
+    if (!session) return UNAUTH;
+
+    const parsed = setElectionVoterScopeSchema.safeParse(input);
+    if (!parsed.success) {
+      return {
+        success: false,
+        error: "Validasi gagal",
+        fieldErrors: parsed.error.flatten().fieldErrors,
+      };
+    }
+    const { electionId, scope } = parsed.data;
+
+    const election = await prisma.election.findUnique({ where: { id: electionId } });
+    if (!election) return { success: false, error: "Pemilihan tidak ditemukan" };
+    if (election.status !== "DRAFT" && election.status !== "SCHEDULED") {
+      return {
+        success: false,
+        error: "Cakupan pemilih hanya bisa diubah saat status Draft atau Terjadwal",
+      };
+    }
+    if (election.voterScope === scope) {
+      return { success: true, data: undefined, message: "Cakupan tidak berubah" };
+    }
+
+    // Pindah ke CUSTOM tidak menyalin siapa pun secara otomatis: admin memilih
+    // sendiri lewat tab "Tambah pemilih". Snapshot lama (jika ada) dibiarkan
+    // supaya daftar kustom sebelumnya tidak hilang saat scope diubah bolak-balik.
+    await prisma.election.update({
+      where: { id: electionId },
+      data: { voterScope: scope },
+    });
+
+    await audit(electionId, session.user.id, "SET_VOTER_SCOPE", { scope });
+
+    revalidatePath(`/dashboard/pemilihan/${election.slug}`);
+    return {
+      success: true,
+      data: undefined,
+      message: `Cakupan pemilih diubah ke ${SCOPE_LABEL[scope] ?? scope}`,
+    };
+  } catch (e) {
+    console.error("setElectionVoterScope", e);
+    return { success: false, error: "Terjadi kesalahan server" };
+  }
+}
 
 export async function addElectionVoters(
   input: { electionId: string; voterIds: string[] },
@@ -453,20 +520,24 @@ export async function addElectionVoters(
 
     const election = await prisma.election.findUnique({ where: { id: electionId } });
     if (!election) return { success: false, error: "Pemilihan tidak ditemukan" };
+    if (election.status !== "DRAFT" && election.status !== "SCHEDULED") {
+      return { success: false, error: "Pemilih hanya bisa diubah saat status Draft atau Terjadwal" };
+    }
+    if (election.voterScope !== "CUSTOM") {
+      return {
+        success: false,
+        error: "Ubah cakupan pemilih ke daftar kustom terlebih dahulu",
+      };
+    }
 
     const res = await prisma.electionVoter.createMany({
       data: voterIds.map((voterId) => ({ electionId, voterId })),
       skipDuplicates: true,
     });
 
-    await prisma.election.update({
-      where: { id: electionId },
-      data: { voterScope: "CUSTOM" },
-    });
-
     await audit(electionId, session.user.id, "ADD_VOTERS", { count: res.count });
 
-    revalidatePath(`/dashboard/pemilihan/${electionId}`);
+    revalidatePath(`/dashboard/pemilihan/${election.slug}`);
     return { success: true, data: { added: res.count }, message: `${res.count} pemilih ditambahkan` };
   } catch (e) {
     console.error("addElectionVoters", e);
@@ -482,13 +553,28 @@ export async function removeElectionVoter(
     const session = await requireAdmin();
     if (!session) return UNAUTH;
 
-    await prisma.electionVoter.delete({
-      where: { electionId_voterId: { electionId, voterId } },
+    const election = await prisma.election.findUnique({ where: { id: electionId } });
+    if (!election) return { success: false, error: "Pemilihan tidak ditemukan" };
+    if (election.status !== "DRAFT" && election.status !== "SCHEDULED") {
+      return { success: false, error: "Pemilih hanya bisa diubah saat status Draft atau Terjadwal" };
+    }
+    if (election.voterScope !== "CUSTOM") {
+      return {
+        success: false,
+        error: "Ubah cakupan pemilih ke daftar kustom terlebih dahulu",
+      };
+    }
+
+    const deleted = await prisma.electionVoter.deleteMany({
+      where: { electionId, voterId },
     });
+    if (deleted.count === 0) {
+      return { success: false, error: "Pemilih tidak ada di daftar kustom" };
+    }
 
     await audit(electionId, session.user.id, "REMOVE_VOTER", { voterId });
 
-    revalidatePath(`/dashboard/pemilihan/${electionId}`);
+    revalidatePath(`/dashboard/pemilihan/${election.slug}`);
     return { success: true, data: undefined, message: "Pemilih dihapus" };
   } catch (e) {
     console.error("removeElectionVoter", e);
@@ -524,7 +610,7 @@ export async function publishResults(id: string): Promise<TServerPrompt> {
       console.error("push publish", e);
     }
 
-    revalidatePath(`/dashboard/pemilihan/${id}`);
+    revalidatePath(`/dashboard/pemilihan/${election.slug}`);
     revalidatePath(`/home/pemilihan/${election.slug}/hasil`);
     return { success: true, data: undefined, message: "Hasil dipublikasikan" };
   } catch (e) {
@@ -550,7 +636,11 @@ export async function resetVoterVote(
 
     await audit(electionId, session.user.id, "RESET_VOTER_VOTE", { voterId });
 
-    revalidatePath(`/dashboard/pemilihan/${electionId}`);
+    const election = await prisma.election.findUnique({
+      where: { id: electionId },
+      select: { slug: true },
+    });
+    if (election) revalidatePath(`/dashboard/pemilihan/${election.slug}`);
     return {
       success: true,
       data: undefined,
