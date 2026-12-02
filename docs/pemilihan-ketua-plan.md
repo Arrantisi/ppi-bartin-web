@@ -4,6 +4,9 @@ status: done
 
 ## Changelog
 
+### 2026-12-02 — Redesign halaman member /home/pemilihan
+- `features/pemilihan-ketua/pemilihan-page.tsx`: redesign — header + hitungan, pencarian + filter status, kartu pemilihan dengan badge status, fase, periode, deskripsi, jadwal, jumlah calon, CTA `Lihat pemilihan`, empty/loading/error state, urutan yang bisa ditindaklanjuti.
+
 ### 2026-12-02 — Banner pemilihan di home
 - Komponen baru `features/pemilihan-ketua/pemilihan-home-banner.tsx`: banner `/home/pemilihan`, tidak bergantung user canVote; render `null` saat memuat/error/kosong; muncul `SCHEDULED`, tetap `OPEN`/`CLOSED`/`PUBLISHED`, hilang `DRAFT`/`ARCHIVED`; CTA `/home/pemilihan`. Di-render di `features/home/home-page.tsx`.
 
