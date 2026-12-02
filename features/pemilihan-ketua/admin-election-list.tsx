@@ -31,6 +31,17 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -85,7 +96,9 @@ const STATUS_FILTERS = [
 ];
 
 const formatDate = (date?: Date | string | null) =>
-  date ? format(new Date(date), "d MMM yyyy · HH:mm", { locale: idLocale }) : "-";
+  date
+    ? format(new Date(date), "d MMM yyyy · HH:mm", { locale: idLocale })
+    : "-";
 
 function StatCard({
   label,
@@ -117,7 +130,6 @@ function StatCard({
 const AdminElectionList = () => {
   const { data, isLoading } = useElections({ includeDrafts: true });
   const elections = useMemo(() => data ?? [], [data]);
-  const deleteElection = useDeleteElection();
   const setStatus = useSetElectionStatus();
   const publish = usePublishResults();
 
@@ -142,8 +154,7 @@ const AdminElectionList = () => {
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return elections.filter((e) => {
-      const matchStatus =
-        statusFilter === "SEMUA" || e.status === statusFilter;
+      const matchStatus = statusFilter === "SEMUA" || e.status === statusFilter;
       const matchSearch =
         !q ||
         [e.title, e.period, e.slug]
@@ -201,38 +212,36 @@ const AdminElectionList = () => {
           />
         </div>
 
-        <Card>
-          <CardContent className="flex flex-col gap-2 p-3 sm:flex-row sm:items-center">
-            <div className="relative flex-1">
-              <IconSearch
-                className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-text-disabled"
-                aria-hidden
-              />
-              <Input
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Cari judul, masa jabatan, atau slug..."
-                className="pl-9"
-                aria-label="Cari pemilihan"
-              />
-            </div>
-            <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger
-                className="w-full sm:w-52"
-                aria-label="Filter status"
-              >
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {STATUS_FILTERS.map((f) => (
-                  <SelectItem key={f.value} value={f.value}>
-                    {f.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </CardContent>
-        </Card>
+        <div className="flex flex-col gap-2 p-3 sm:flex-row sm:items-center">
+          <div className="relative flex-1">
+            <IconSearch
+              className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-text-disabled"
+              aria-hidden
+            />
+            <Input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Cari judul, masa jabatan, atau slug..."
+              className="pl-9"
+              aria-label="Cari pemilihan"
+            />
+          </div>
+          <Select value={statusFilter} onValueChange={setStatusFilter}>
+            <SelectTrigger
+              className="w-full sm:w-52"
+              aria-label="Filter status"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {STATUS_FILTERS.map((f) => (
+                <SelectItem key={f.value} value={f.value}>
+                  {f.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
 
         {isLoading ? (
           <div className="space-y-3">
@@ -336,7 +345,9 @@ const AdminElectionList = () => {
                             </p>
                           </div>
                           <div className="rounded-lg border border-border bg-surface px-3 py-2">
-                            <p className="text-xs text-text-secondary">Pemilih</p>
+                            <p className="text-xs text-text-secondary">
+                              Pemilih
+                            </p>
                             <p className="font-mono text-sm font-semibold text-text-primary">
                               {e.eligibleCount ?? "—"}
                             </p>
@@ -444,18 +455,12 @@ const AdminElectionList = () => {
                         )}
 
                         {e.status === "DRAFT" && (
-                          <Button
-                            size="sm"
-                            variant="destructive"
-                            className="ml-auto"
-                            onClick={() => {
-                              if (confirm(`Hapus pemilihan "${e.title}"?`))
-                                deleteElection.mutate(e.id);
-                            }}
-                          >
-                            <IconTrash className="size-4" />
-                            Hapus
-                          </Button>
+                          <div className="ml-auto">
+                            <DeleteElectionDialog
+                              electionId={e.id}
+                              electionTitle={e.title}
+                            />
+                          </div>
                         )}
                       </div>
                     )}
@@ -471,3 +476,45 @@ const AdminElectionList = () => {
 };
 
 export default AdminElectionList;
+
+function DeleteElectionDialog({
+  electionId,
+  electionTitle,
+}: {
+  electionId: string;
+  electionTitle: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const deleteElection = useDeleteElection();
+
+  return (
+    <AlertDialog open={open} onOpenChange={(next) => setOpen(next)}>
+      <AlertDialogTrigger
+        render={<Button size="sm" variant="destructive" />}
+      >
+        <IconTrash className="size-4" />
+        Hapus
+      </AlertDialogTrigger>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Hapus pemilihan ini?</AlertDialogTitle>
+          <AlertDialogDescription>
+            Pemilihan &ldquo;{electionTitle}&rdquo; akan dihapus permanen
+            bersama calon, pemilih, dan suara. Aksi ini tidak bisa dibatalkan.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel disabled={deleteElection.isPending}>
+            Batal
+          </AlertDialogCancel>
+          <AlertDialogAction
+            onClick={() => deleteElection.mutate(electionId)}
+            disabled={deleteElection.isPending}
+          >
+            {deleteElection.isPending ? "Menghapus..." : "Hapus"}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}

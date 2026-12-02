@@ -96,7 +96,7 @@ Hanya komponen yang bisa dipakai ulang lintas fitur. Jangan taruh komponen spesi
 
 ```
 components/
-├── ui/               # Atomic: button, input, dialog, select, card, badge, table, sidebar, collapsible, dll.
+├── ui/               # Atomic: button, input, dialog, alert-dialog, select, card, badge, table, sidebar, collapsible, dll.
 ├── layout/           # Layout wrappers: home-layout, responsive-page-container, content-form-shell (shell form 2 kolom)
 ├── shared/           # Cross-cutting: share-popover, delete-dialog, nav-main-event, finance-sheet-link, content-search, content-pagination, content-page-header (header editorial daftar), news-editorial (hero + sidebar + grid daftar berita)
 ├── cards/            # Reusable cards: card-event, card-news

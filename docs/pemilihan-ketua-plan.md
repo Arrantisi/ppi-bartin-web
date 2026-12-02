@@ -4,6 +4,11 @@ status: done
 
 ## Changelog
 
+### 2026-12-02 — Konfirmasi hapus pakai shadcn AlertDialog
+- Komponen baru `components/ui/alert-dialog.tsx` (shadcn style di atas `@base-ui/react/alert-dialog`): `AlertDialog`, `AlertDialogTrigger`, `AlertDialogContent`, `AlertDialogHeader`, `AlertDialogFooter`, `AlertDialogTitle`, `AlertDialogDescription`, `AlertDialogAction`, `AlertDialogCancel`.
+- Hapus pemilihan di `features/pemilihan-ketua/admin-election-list.tsx` tidak lagi memakai `window.confirm`; memakai `AlertDialog` terkontrol (`DeleteElectionDialog`) dengan judul, penjelasan dampak, tombol Batal + Hapus, dan pending state.
+- `docs/file-placement.md`: `components/ui/` kini menyebut `alert-dialog`.
+
 ### 2026-12-02 — Redesign halaman daftar pemilihan admin
 - `features/pemilihan-ketua/admin-election-list.tsx`: redesign mengikuti standar halaman detail/pemilih/hasil — stat cards (total, sedang dibuka, menunggu, suara masuk), pencarian + filter status, kartu pemilihan dengan badge status/taipe, info jadwal, cakupan, aturan, quorum, count calon/suara/pemilih, link ke Kelola/Pemilih/Hasil, aksi status cepat, empty state, skeleton loading, dan tombol "Buat pemilihan".
 - Aksi status dari list memakai `usePublishResults` untuk CLOSED→PUBLISHED agar notifikasi ikut terkirim, konsisten dengan halaman hasil.
