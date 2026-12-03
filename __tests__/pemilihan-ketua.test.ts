@@ -33,7 +33,7 @@ describe("isVotingOpen", () => {
     ).toBe(false);
   });
 
-  it("false bila sebelum openAt", () => {
+  it("true saat OPEN meski openAt masih di masa depan", () => {
     const now = new Date("2026-12-01T08:00:00Z");
     expect(
       isVotingOpen(
@@ -44,7 +44,7 @@ describe("isVotingOpen", () => {
         },
         now,
       ),
-    ).toBe(false);
+    ).toBe(true);
   });
 
   it("false bila setelah closeAt", () => {

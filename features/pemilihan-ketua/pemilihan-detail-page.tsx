@@ -1,42 +1,499 @@
 "use client";
-/* eslint-disable @typescript-eslint/no-explicit-any */
 
-import { useParams, useRouter } from "next/navigation";
-import { HomeLayoutComponent } from "@/components/layout/home-layout";
-import {
-  useElectionBySlug,
-  useCandidates,
-  useMyElectionState,
-  useCastVote,
-  useElectionResults,
-} from "@/hooks/use-pemilihan-ketua";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { useState } from "react";
-import { format } from "date-fns";
-import Link from "next/link";
 import Image from "next/image";
+import Link from "next/link";
+import { useParams, useRouter } from "next/navigation";
+import { format } from "date-fns";
+import { id as idLocale } from "date-fns/locale";
+import {
+  IconAlertTriangle,
+  IconArchive,
+  IconArrowLeft,
+  IconCalendarEvent,
+  IconChartBar,
+  IconCheck,
+  IconChecklist,
+  IconCircleCheck,
+  IconClock,
+  IconDownload,
+  IconFileText,
+  IconLock,
+  IconSend,
+  IconTrophy,
+  IconUserCheck,
+  IconUsers,
+} from "@tabler/icons-react";
+import type { Icon } from "@tabler/icons-react";
+import { useState } from "react";
+import type { ReactNode } from "react";
 
-const statusLabel: Record<string, string> = {
-  DRAFT: "Draft",
-  SCHEDULED: "Segera dibuka",
-  OPEN: "Dibuka",
-  CLOSED: "Ditutup",
-  PUBLISHED: "Hasil tersedia",
-  ARCHIVED: "Arsip",
+import { HomeLayoutComponent } from "@/components/layout/home-layout";
+import { Badge } from "@/components/ui/badge";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { ConfirmStatusDialog } from "@/features/pemilihan-ketua/confirm-status-dialog";
+import {
+  useCastVote,
+  useElectionBySlug,
+  useElectionResults,
+  useMyElectionState,
+} from "@/hooks/use-pemilihan-ketua";
+import { cn } from "@/lib/utils";
+import type { TCandidate, TElectionResult } from "@/types/pemilihan-ketua";
+
+const STATUS_META: Record<
+  string,
+  { label: string; icon: Icon; className: string }
+> = {
+  DRAFT: {
+    label: "Draft",
+    icon: IconFileText,
+    className: "border-warning/40 text-warning",
+  },
+  SCHEDULED: {
+    label: "Terjadwal",
+    icon: IconCalendarEvent,
+    className: "border-info/40 text-info",
+  },
+  OPEN: {
+    label: "Dibuka",
+    icon: IconCircleCheck,
+    className: "border-success/40 text-success",
+  },
+  CLOSED: {
+    label: "Ditutup",
+    icon: IconLock,
+    className: "border-border text-text-secondary",
+  },
+  PUBLISHED: {
+    label: "Hasil tersedia",
+    icon: IconTrophy,
+    className: "border-info/40 text-info",
+  },
+  ARCHIVED: {
+    label: "Arsip",
+    icon: IconArchive,
+    className: "border-border text-text-disabled",
+  },
 };
+
+const SCOPE_LABEL: Record<string, string> = {
+  MEMBERS: "Semua member aktif",
+  PENGURUS: "Pengurus dan admin",
+  CUSTOM: "Daftar pemilih kustom",
+};
+
+const formatDateTime = (value?: Date | string | null) =>
+  value
+    ? format(new Date(value), "d MMM yyyy, HH:mm", { locale: idLocale })
+    : null;
+
+const percent = (value: number) => `${(value * 100).toFixed(1)}%`;
+
+type TPanelTone = "success" | "warning" | "info" | "neutral" | "danger";
+
+const PANEL_TONE: Record<TPanelTone, { border: string; icon: string }> = {
+  success: {
+    border: "border-success/40",
+    icon: "border-success/40 text-success",
+  },
+  warning: {
+    border: "border-warning/40",
+    icon: "border-warning/40 text-warning",
+  },
+  info: { border: "border-info/40", icon: "border-info/40 text-info" },
+  neutral: {
+    border: "border-border",
+    icon: "border-border text-text-secondary",
+  },
+  danger: { border: "border-danger/40", icon: "border-danger/40 text-danger" },
+};
+
+function StatePanel({
+  tone,
+  icon,
+  title,
+  description,
+  action,
+}: {
+  tone: TPanelTone;
+  icon: ReactNode;
+  title: string;
+  description: ReactNode;
+  action?: ReactNode;
+}) {
+  const styles = PANEL_TONE[tone];
+
+  return (
+    <section className={cn("rounded-xl border bg-surface p-4", styles.border)}>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div className="flex min-w-0 flex-1 items-start gap-3">
+          <span
+            className={cn(
+              "flex size-10 shrink-0 items-center justify-center rounded-full border",
+              styles.icon,
+            )}
+          >
+            {icon}
+          </span>
+          <div className="min-w-0">
+            <p className="text-sm font-semibold text-text-primary">{title}</p>
+            <div className="mt-1 text-sm text-text-secondary">
+              {description}
+            </div>
+          </div>
+        </div>
+        {action && <div className="shrink-0 sm:self-center">{action}</div>}
+      </div>
+    </section>
+  );
+}
+
+function MetaItem({
+  icon,
+  label,
+  value,
+}: {
+  icon: ReactNode;
+  label: string;
+  value: ReactNode;
+}) {
+  return (
+    <div className="rounded-lg border border-border bg-background px-3 py-2.5">
+      <div className="flex items-center gap-2 text-text-disabled">
+        {icon}
+        <span className="subheadline">{label}</span>
+      </div>
+      <div className="mt-1 text-sm font-medium text-text-primary">{value}</div>
+    </div>
+  );
+}
+
+function UnavailableState({
+  title,
+  description,
+}: {
+  title: string;
+  description: string;
+}) {
+  return (
+    <Card>
+      <CardContent className="space-y-3 p-10 text-center">
+        <span className="mx-auto flex size-12 items-center justify-center rounded-full border border-border bg-surface text-text-secondary">
+          <IconLock className="size-5" aria-hidden />
+        </span>
+        <p className="text-sm font-medium text-text-primary">{title}</p>
+        <p className="text-xs text-text-disabled">{description}</p>
+        <Link
+          href="/home/pemilihan"
+          className={cn(
+            buttonVariants({ size: "sm", variant: "outline" }),
+            "mt-1",
+          )}
+        >
+          <IconArrowLeft className="size-4" aria-hidden />
+          Kembali ke daftar pemilihan
+        </Link>
+      </CardContent>
+    </Card>
+  );
+}
+
+function CandidateCard({
+  candidate,
+  selected,
+  canVote,
+  onSelect,
+}: {
+  candidate: TCandidate;
+  selected: boolean;
+  canVote: boolean;
+  onSelect: () => void;
+}) {
+  const details = [
+    { label: "Visi", value: candidate.vision },
+    { label: "Misi", value: candidate.mission },
+    { label: "Program kerja", value: candidate.program },
+    { label: "Latar belakang", value: candidate.bio },
+  ].filter((item) => !!item.value);
+
+  return (
+    <Card
+      size="sm"
+      className={cn(
+        "transition-colors",
+        selected ? "border-text-primary" : "border-border",
+      )}
+    >
+      <CardContent className="space-y-4">
+        <div className="flex flex-wrap items-start gap-4">
+          {candidate.imageKey ? (
+            <Image
+              src={
+                candidate.imageKey.startsWith("http")
+                  ? candidate.imageKey
+                  : `https://utfs.io/f/${candidate.imageKey}`
+              }
+              alt={`Foto ${candidate.name}`}
+              width={72}
+              height={72}
+              className="size-16 shrink-0 rounded-full border border-border object-cover"
+            />
+          ) : (
+            <span className="flex size-16 shrink-0 items-center justify-center rounded-full border border-border bg-surface font-mono text-lg text-text-secondary">
+              {(candidate.name.trim()[0] ?? "?").toUpperCase()}
+            </span>
+          )}
+
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="flex size-7 shrink-0 items-center justify-center rounded-md border border-border bg-surface font-mono text-xs text-text-secondary">
+                {candidate.number}
+              </span>
+              <h3 className="text-lg font-semibold leading-snug text-text-primary">
+                {candidate.name}
+              </h3>
+            </div>
+            {candidate.wakilName && (
+              <p className="mt-1 text-sm text-text-secondary">
+                Wakil: {candidate.wakilName}
+              </p>
+            )}
+          </div>
+
+          {canVote && (
+            <Button
+              size="sm"
+              variant={selected ? "default" : "outline"}
+              aria-pressed={selected}
+              onClick={onSelect}
+              className="self-center"
+            >
+              {selected && <IconCheck className="size-4" aria-hidden />}
+              {selected ? "Dipilih" : "Pilih calon"}
+            </Button>
+          )}
+        </div>
+
+        {details.length > 0 ? (
+          <div className="grid items-start gap-4 border-t border-border pt-4 sm:grid-cols-2">
+            {details.map((item) => (
+              <div key={item.label}>
+                <h4 className="subheadline">{item.label}</h4>
+                <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-text-secondary">
+                  {item.value}
+                </p>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="border-t border-border pt-4 text-sm text-text-disabled">
+            Belum ada visi, misi, atau program yang diunggah.
+          </p>
+        )}
+
+        {candidate.proposalFileKey && (
+          <div className="border-t border-border pt-3">
+            <a
+              href={
+                candidate.proposalFileKey.startsWith("http")
+                  ? candidate.proposalFileKey
+                  : `https://utfs.io/f/${candidate.proposalFileKey}`
+              }
+              target="_blank"
+              rel="noreferrer"
+              aria-label={`Unduh proposal ${candidate.name}`}
+              className={buttonVariants({ size: "sm", variant: "outline" })}
+            >
+              <IconDownload className="size-4" aria-hidden />
+              Unduh proposal
+            </a>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+function ResultsSection({
+  results,
+  slug,
+}: {
+  results: TElectionResult;
+  slug: string;
+}) {
+  const winner = results.tallies.find(
+    (tally) => tally.candidateId === results.winnerId,
+  );
+  const final =
+    results.status === "CLOSED" ||
+    results.status === "PUBLISHED" ||
+    results.status === "ARCHIVED";
+
+  const headline = !results.totalVotes
+    ? "Belum ada suara masuk"
+    : winner
+      ? final
+        ? `${winner.name} memenangkan pemilihan`
+        : `${winner.name} sementara unggul`
+      : results.isTie
+        ? "Hasil seri"
+        : "Belum ada pemenang";
+
+  const description = !results.totalVotes
+    ? "Hasil akan tampil setelah pemilih mulai memberikan suara."
+    : winner
+      ? `${winner.votes} suara (${percent(winner.percent)} dari ${results.totalVotes} suara sah).`
+      : results.isTie
+        ? "Dua calon atau lebih memperoleh suara tertinggi yang sama. Tidak ada pemenang otomatis."
+        : `Tidak ada calon yang melewati 50% suara sah dari ${results.totalVotes} suara.`;
+
+  return (
+    <Card>
+      <CardHeader className="border-b border-border pb-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <CardTitle>Hasil pemilihan</CardTitle>
+          <Badge variant="outline" className="border-info/40 text-info">
+            <IconChartBar className="size-3" aria-hidden />
+            {final ? "Hasil akhir" : "Hasil sementara"}
+          </Badge>
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-4 pt-1">
+        <div className="grid gap-3 sm:grid-cols-3">
+          <div className="rounded-lg border border-border bg-surface px-3 py-2">
+            <p className="subheadline">Total suara</p>
+            <p className="mt-1 font-mono text-xl font-semibold text-text-primary">
+              {results.totalVotes}
+            </p>
+          </div>
+          <div className="rounded-lg border border-border bg-surface px-3 py-2">
+            <p className="subheadline">Pemilih</p>
+            <p className="mt-1 font-mono text-xl font-semibold text-text-primary">
+              {results.eligibleCount}
+            </p>
+          </div>
+          <div className="rounded-lg border border-border bg-surface px-3 py-2">
+            <p className="subheadline">Turnout</p>
+            <p className="mt-1 font-mono text-xl font-semibold text-text-primary">
+              {percent(results.turnout)}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-surface p-3">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-border text-text-secondary">
+            {winner ? (
+              <IconTrophy className="size-5" aria-hidden />
+            ) : results.isTie ? (
+              <IconAlertTriangle className="size-5" aria-hidden />
+            ) : (
+              <IconChartBar className="size-5" aria-hidden />
+            )}
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-semibold text-text-primary">
+              {headline}
+            </p>
+            <p className="text-sm text-text-secondary">{description}</p>
+          </div>
+        </div>
+
+        <div className="space-y-4">
+          {results.tallies.map((tally) => {
+            const isWinner = results.winnerId === tally.candidateId;
+            return (
+              <div key={tally.candidateId} className="space-y-2">
+                <div className="flex items-center gap-3">
+                  <span className="flex size-7 shrink-0 items-center justify-center rounded-md border border-border bg-surface font-mono text-xs text-text-secondary">
+                    {tally.number}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-text-primary">
+                      <span className="truncate">{tally.name}</span>
+                      {isWinner && (
+                        <Badge
+                          variant="outline"
+                          className="border-success/40 text-success"
+                        >
+                          <IconTrophy className="size-3" aria-hidden />
+                          Pemenang
+                        </Badge>
+                      )}
+                    </p>
+                  </div>
+                  <div className="text-right">
+                    <p className="font-mono text-sm font-semibold text-text-primary">
+                      {tally.votes}
+                    </p>
+                    <p className="text-xs text-text-secondary">
+                      {percent(tally.percent)}
+                    </p>
+                  </div>
+                </div>
+                <div className="h-2 overflow-hidden rounded-full bg-muted">
+                  <div
+                    className={cn(
+                      "h-full rounded-full transition-all",
+                      isWinner ? "bg-success" : "bg-text-disabled",
+                    )}
+                    style={{ width: percent(tally.percent) }}
+                  />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {results.quorumMet === false && (
+          <div className="flex items-center gap-2 rounded-lg border border-warning/40 bg-surface px-3 py-2 text-xs text-warning">
+            <IconAlertTriangle className="size-4 shrink-0" aria-hidden />
+            <span>
+              Quorum {results.quorumPercent}% belum tercapai. Turnout saat ini{" "}
+              {percent(results.turnout)}.
+            </span>
+          </div>
+        )}
+
+        <Link
+          href={`/home/pemilihan/${slug}/hasil`}
+          className={cn(
+            buttonVariants({ size: "sm", variant: "outline" }),
+            "w-fit",
+          )}
+        >
+          <IconChartBar className="size-4" aria-hidden />
+          Buka halaman hasil
+        </Link>
+      </CardContent>
+    </Card>
+  );
+}
 
 const PemilihanDetailPage = () => {
   const params = useParams<{ slug: string }>();
   const slug = params?.slug ?? "";
   const router = useRouter();
 
-  const { data: election, isLoading } = useElectionBySlug(slug);
-  const electionId = election?.id ?? "";
-  const { data: candidates } = useCandidates(electionId);
-  const { data: myState } = useMyElectionState(electionId);
-  const { data: results } = useElectionResults(electionId);
+  const {
+    data: election,
+    isLoading,
+    isError,
+    refetch: refetchElection,
+  } = useElectionBySlug(slug);
+
+  const visible = !!election && election.status !== "DRAFT";
+  const activeElectionId = visible ? election.id : "";
+
+  const {
+    data: myState,
+    isLoading: isMyStateLoading,
+    isError: isMyStateError,
+    refetch: refetchMyState,
+  } = useMyElectionState(activeElectionId);
+
+  const { data: results } = useElectionResults(activeElectionId);
   const castVote = useCastVote();
 
   const [selected, setSelected] = useState<string | null>(null);
@@ -44,185 +501,408 @@ const PemilihanDetailPage = () => {
   if (isLoading) {
     return (
       <HomeLayoutComponent>
-        <p className="text-text-secondary">Memuat...</p>
-      </HomeLayoutComponent>
-    );
-  }
-  if (!election) {
-    return (
-      <HomeLayoutComponent>
-        <p className="text-text-secondary">Pemilihan tidak ditemukan.</p>
+        <div className="space-y-4">
+          <Skeleton className="h-8 w-40" />
+          <Skeleton className="h-48 w-full" />
+          <Skeleton className="h-24 w-full" />
+          <Skeleton className="h-64 w-full" />
+        </div>
       </HomeLayoutComponent>
     );
   }
 
+  if (isError) {
+    return (
+      <HomeLayoutComponent>
+        <div className="space-y-4">
+          <Link
+            href="/home/pemilihan"
+            className="inline-flex items-center gap-1.5 text-sm text-text-secondary transition-colors hover:text-text-primary"
+          >
+            <IconArrowLeft className="size-4" aria-hidden />
+            Kembali ke daftar pemilihan
+          </Link>
+          <Card>
+            <CardContent className="space-y-3 p-10 text-center">
+              <p className="text-sm font-medium text-text-primary">
+                Gagal memuat pemilihan
+              </p>
+              <p className="text-xs text-text-disabled">
+                Periksa koneksi, lalu coba lagi.
+              </p>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => void refetchElection()}
+              >
+                Coba lagi
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+      </HomeLayoutComponent>
+    );
+  }
+
+  if (!election || election.status === "DRAFT") {
+    return (
+      <HomeLayoutComponent>
+        <div className="space-y-4">
+          <Link
+            href="/home/pemilihan"
+            className="inline-flex items-center gap-1.5 text-sm text-text-secondary transition-colors hover:text-text-primary"
+          >
+            <IconArrowLeft className="size-4" aria-hidden />
+            Kembali ke daftar pemilihan
+          </Link>
+          <UnavailableState
+            title="Pemilihan tidak tersedia"
+            description="Pemilihan ini belum dibuka untuk anggota atau tidak ditemukan."
+          />
+        </div>
+      </HomeLayoutComponent>
+    );
+  }
+
+  const candidates = election.candidates;
+  const candidateCount = election._count?.candidates ?? candidates.length;
+  const status = STATUS_META[election.status] ?? {
+    label: election.status,
+    icon: IconFileText,
+    className: "border-border text-text-secondary",
+  };
+  const StatusIcon = status.icon;
   const showResults = !!results?.published;
+  const canVote = !!myState?.canVote && candidates.length > 0;
+  const selectedCandidate = candidates.find((c) => c.id === selected);
+  const closeAt = formatDateTime(election.closeAt);
+  const openAt = formatDateTime(election.openAt);
+  const closedAt = formatDateTime(election.closedAt);
+
+  const scheduleValue =
+    election.status === "SCHEDULED"
+      ? [openAt && `Mulai ${openAt}`, closeAt && `Tutup ${closeAt}`]
+          .filter(Boolean)
+          .join(" · ")
+      : election.status === "OPEN"
+        ? closeAt
+          ? `Tutup ${closeAt}`
+          : "Tanpa batas waktu"
+        : closedAt
+          ? `Ditutup ${closedAt}`
+          : closeAt
+            ? `Jadwal tutup ${closeAt}`
+            : "Selesai";
 
   const handleVote = async () => {
     if (!selected) return;
-    const res: any = await castVote.mutateAsync({
-      electionId: election.id,
-      candidateId: selected,
-    });
-    if (res?.success) {
-      router.push(`/home/pemilihan/${slug}/terima-kasih`);
+    try {
+      const result = await castVote.mutateAsync({
+        electionId: election.id,
+        candidateId: selected,
+      });
+      if (result.success) {
+        router.push(`/home/pemilihan/${slug}/terima-kasih`);
+      }
+    } catch {
+      // Notifikasi error sudah ditangani oleh useCastVote.
     }
   };
+
+  const resultLink = showResults ? (
+    <Link
+      href={`/home/pemilihan/${slug}/hasil`}
+      className={buttonVariants({ size: "sm", variant: "outline" })}
+    >
+      <IconChartBar className="size-4" aria-hidden />
+      Lihat hasil
+    </Link>
+  ) : null;
+
+  const voteState = (() => {
+    if (isMyStateLoading) {
+      return <Skeleton className="h-24 w-full" />;
+    }
+
+    if (isMyStateError || !myState) {
+      return (
+        <StatePanel
+          tone="warning"
+          icon={<IconAlertTriangle className="size-5" aria-hidden />}
+          title="Gagal memeriksa status pemilih"
+          description="Status hak pilih kamu belum bisa dipastikan. Coba muat ulang."
+          action={
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => void refetchMyState()}
+            >
+              Coba lagi
+            </Button>
+          }
+        />
+      );
+    }
+
+    if (myState.voted) {
+      return (
+        <StatePanel
+          tone="success"
+          icon={<IconCircleCheck className="size-5" aria-hidden />}
+          title="Suara kamu sudah tercatat"
+          description="Terima kasih sudah menggunakan hak suaramu. Suara bersifat rahasia dan tidak bisa diubah."
+          action={resultLink}
+        />
+      );
+    }
+
+    if (!myState.eligible) {
+      return (
+        <StatePanel
+          tone="warning"
+          icon={<IconUserCheck className="size-5" aria-hidden />}
+          title="Kamu belum terdaftar sebagai pemilih"
+          description={
+            <>
+              {myState.reason}. Pastikan NIM dan email sudah terverifikasi. Jika
+              kamu merasa seharusnya terdaftar, hubungi pengurus.
+            </>
+          }
+          action={
+            <Link
+              href="/home/profile"
+              className={buttonVariants({ size: "sm", variant: "outline" })}
+            >
+              Lengkapi profil
+            </Link>
+          }
+        />
+      );
+    }
+
+    if (canVote) {
+      return (
+        <StatePanel
+          tone="success"
+          icon={<IconChecklist className="size-5" aria-hidden />}
+          title="Voting sedang dibuka"
+          description={
+            closeAt
+              ? `Pilih satu calon di bawah sebelum ${closeAt}. Suara tidak bisa diubah setelah dikirim.`
+              : "Pilih satu calon di bawah. Suara tidak bisa diubah setelah dikirim."
+          }
+        />
+      );
+    }
+
+    if (election.status === "SCHEDULED") {
+      return (
+        <StatePanel
+          tone="info"
+          icon={<IconCalendarEvent className="size-5" aria-hidden />}
+          title="Voting belum dibuka"
+          description={
+            openAt
+              ? `Dijadwalkan mulai ${openAt}. Voting baru bisa dilakukan setelah pengurus membuka pemilihan.`
+              : "Jadwal buka belum ditentukan. Voting baru bisa dilakukan setelah pengurus membuka pemilihan."
+          }
+        />
+      );
+    }
+
+    if (election.status === "OPEN") {
+      return (
+        <StatePanel
+          tone="warning"
+          icon={<IconClock className="size-5" aria-hidden />}
+          title="Waktu voting sudah berakhir"
+          description={
+            closeAt
+              ? `Batas waktu voting berakhir pada ${closeAt}. Menunggu pengurus menutup pemilihan.`
+              : "Waktu voting sudah berakhir. Menunggu pengurus menutup pemilihan."
+          }
+        />
+      );
+    }
+
+    if (election.status === "PUBLISHED" || election.status === "ARCHIVED") {
+      return (
+        <StatePanel
+          tone="neutral"
+          icon={<IconTrophy className="size-5" aria-hidden />}
+          title={
+            election.status === "PUBLISHED"
+              ? "Hasil pemilihan sudah dipublikasikan"
+              : "Pemilihan sudah diarsipkan"
+          }
+          description="Voting sudah selesai. Kamu bisa melihat rekapitulasi suara pada halaman hasil."
+          action={resultLink}
+        />
+      );
+    }
+
+    return (
+      <StatePanel
+        tone="neutral"
+        icon={<IconLock className="size-5" aria-hidden />}
+        title="Voting sudah ditutup"
+        description={
+          showResults
+            ? "Voting sudah selesai. Rekapitulasi suara sudah tersedia."
+            : "Voting sudah selesai. Hasil akan tersedia setelah dipublikasikan."
+        }
+        action={resultLink}
+      />
+    );
+  })();
 
   return (
     <HomeLayoutComponent>
       <div className="space-y-6">
-        <div>
-          <Link href="/home/pemilihan" className="text-sm text-text-secondary hover:underline">
-            ← Kembali
-          </Link>
-          <h1 className="text-2xl font-semibold text-text-primary mt-2">{election.title}</h1>
-          <div className="flex flex-wrap gap-2 mt-2">
-            <Badge variant="outline">{statusLabel[election.status] ?? election.status}</Badge>
-            {election.period && <Badge variant="secondary">{election.period}</Badge>}
-          </div>
-          {election.description && <p className="mt-3 text-sm">{election.description}</p>}
-          <div className="mt-3 text-xs text-text-secondary space-y-1">
-            {election.openAt && <div>Buka: {format(new Date(election.openAt), "dd MMM yyyy HH:mm")}</div>}
-            {election.closeAt && <div>Tutup: {format(new Date(election.closeAt), "dd MMM yyyy HH:mm")}</div>}
-            <div>Syarat: {election.voterScope === "MEMBERS" ? "Semua member aktif" : election.voterScope}</div>
-          </div>
-        </div>
+        <Link
+          href="/home/pemilihan"
+          className="inline-flex items-center gap-1.5 text-sm text-text-secondary transition-colors hover:text-text-primary"
+        >
+          <IconArrowLeft className="size-4" aria-hidden />
+          Kembali ke daftar pemilihan
+        </Link>
 
-        {myState && !myState.eligible && (
-          <div className="rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm">
-            Anda tidak termasuk daftar pemilih. {myState.reason}
+        <section className="rounded-xl border border-border bg-surface p-5">
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge variant="outline" className={status.className}>
+                <StatusIcon className="size-3" aria-hidden />
+                {status.label}
+              </Badge>
+              {election.period && (
+                <Badge variant="secondary">{election.period}</Badge>
+              )}
+              {showResults && (
+                <Badge variant="outline" className="border-info/40 text-info">
+                  <IconChartBar className="size-3" aria-hidden />
+                  Hasil tersedia
+                </Badge>
+              )}
+            </div>
+
+            <div>
+              <h1 className="title-satu">{election.title}</h1>
+              {election.description && (
+                <p className="body mt-2 max-w-3xl">{election.description}</p>
+              )}
+            </div>
+          </div>
+
+          <div className="mt-5 grid gap-3 sm:grid-cols-3">
+            <MetaItem
+              icon={<IconCalendarEvent className="size-4" aria-hidden />}
+              label="Jadwal"
+              value={scheduleValue}
+            />
+            <MetaItem
+              icon={<IconUsers className="size-4" aria-hidden />}
+              label="Pemilih"
+              value={SCOPE_LABEL[election.voterScope] ?? election.voterScope}
+            />
+            <MetaItem
+              icon={<IconUserCheck className="size-4" aria-hidden />}
+              label="Calon"
+              value={`${candidateCount} calon`}
+            />
+          </div>
+        </section>
+
+        {voteState}
+
+        {canVote && (
+          <div className="sticky top-4 z-30 rounded-xl border border-border bg-surface p-3 md:top-20">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0" aria-live="polite">
+                <p className="subheadline">Pilihan kamu</p>
+                <p className="mt-1 text-sm font-medium text-text-primary">
+                  {selectedCandidate
+                    ? `No. ${selectedCandidate.number} ${selectedCandidate.name}`
+                    : "Belum ada calon dipilih"}
+                </p>
+                <p className="footnote mt-0.5">
+                  Pilih satu calon, lalu kirim suara. Pilihan tidak bisa diubah.
+                </p>
+              </div>
+
+              <ConfirmStatusDialog
+                title="Kirim suara sekarang?"
+                description={
+                  selectedCandidate
+                    ? `Kamu memilih No. ${selectedCandidate.number} ${selectedCandidate.name}. Suara tidak bisa diubah setelah dikirim.`
+                    : "Pilih satu calon terlebih dahulu."
+                }
+                triggerLabel={
+                  castVote.isPending ? "Mengirim..." : "Kirim suara"
+                }
+                triggerIcon={<IconSend className="size-4" aria-hidden />}
+                confirmLabel="Ya, kirim suara"
+                isPending={castVote.isPending}
+                disabled={!selected}
+                onConfirm={handleVote}
+              />
+            </div>
           </div>
         )}
-        {myState?.voted && (
-          <div className="rounded-md border border-emerald-500/40 bg-emerald-500/10 p-3 text-sm">
-            Anda sudah memilih. Terima kasih. Suara bersifat rahasia.
+
+        <section className="space-y-4" aria-labelledby="calon-heading">
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <h2 id="calon-heading" className="title-tiga">
+                Calon ketua
+              </h2>
+              <p className="footnote mt-1">
+                {candidateCount} calon terdaftar pada pemilihan ini.
+              </p>
+            </div>
+            {canVote && (
+              <p className="footnote">
+                Pilih satu calon, lalu tekan Kirim suara.
+              </p>
+            )}
           </div>
-        )}
 
-        <div className="grid gap-4 md:grid-cols-2">
-          {(candidates ?? []).map((c: any) => {
-            const isSelected = selected === c.id;
-            const canVote = !!myState?.canVote;
-            return (
-              <Card key={c.id} className={isSelected ? "ring-2 ring-primary" : ""}>
-                <CardHeader>
-                  <div className="flex items-center gap-3">
-                    {c.imageKey && (
-                      <Image
-                        src={c.imageKey.startsWith("http") ? c.imageKey : `https://utfs.io/f/${c.imageKey}`}
-                        alt={c.name}
-                        width={56}
-                        height={56}
-                        className="rounded-full object-cover"
-                      />
-                    )}
-                    <div>
-                      <CardTitle className="text-base">
-                        {c.number}. {c.name}
-                      </CardTitle>
-                      {c.wakilName && (
-                        <p className="text-xs text-text-secondary">Wakil: {c.wakilName}</p>
-                      )}
-                    </div>
-                  </div>
-                </CardHeader>
-                <CardContent className="space-y-2 text-sm">
-                  {c.vision && (
-                    <div>
-                      <p className="font-medium">Visi</p>
-                      <p className="text-text-secondary whitespace-pre-wrap">{c.vision}</p>
-                    </div>
+          {candidates.length === 0 ? (
+            <Card>
+              <CardContent className="space-y-2 p-10 text-center">
+                <p className="text-sm font-medium text-text-secondary">
+                  Belum ada calon
+                </p>
+                <p className="text-xs text-text-disabled">
+                  Pengurus belum menambahkan calon pada pemilihan ini.
+                </p>
+                <Link
+                  href="/home/pemilihan"
+                  className={cn(
+                    buttonVariants({ size: "sm", variant: "outline" }),
+                    "mt-1",
                   )}
-                  {c.mission && (
-                    <div>
-                      <p className="font-medium">Misi</p>
-                      <p className="text-text-secondary whitespace-pre-wrap">{c.mission}</p>
-                    </div>
-                  )}
-                  {c.program && (
-                    <div>
-                      <p className="font-medium">Program Kerja</p>
-                      <p className="text-text-secondary whitespace-pre-wrap">{c.program}</p>
-                    </div>
-                  )}
-                  {c.bio && (
-                    <div>
-                      <p className="font-medium">Latar Belakang</p>
-                      <p className="text-text-secondary whitespace-pre-wrap">{c.bio}</p>
-                    </div>
-                  )}
-                  {c.proposalFileKey && (
-                    <a
-                      href={c.proposalFileKey.startsWith("http") ? c.proposalFileKey : `https://utfs.io/f/${c.proposalFileKey}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-primary underline text-xs"
-                    >
-                      Unduh proposal
-                    </a>
-                  )}
-                  {canVote && (
-                    <Button
-                      size="sm"
-                      variant={isSelected ? "default" : "outline"}
-                      onClick={() => setSelected(c.id)}
-                    >
-                      {isSelected ? "Dipilih" : "Pilih"}
-                    </Button>
-                  )}
-                </CardContent>
-              </Card>
-            );
-          })}
-        </div>
-
-        {myState?.canVote && selected && (
-          <Button
-            onClick={() => {
-              if (window.confirm("Suara Anda tidak dapat diubah setelah dikirim. Lanjutkan?")) {
-                handleVote();
-              }
-            }}
-            disabled={castVote.isPending}
-          >
-            {castVote.isPending ? "Mengirim..." : "Kirim suara"}
-          </Button>
-        )}
+                >
+                  Kembali ke daftar pemilihan
+                </Link>
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="grid gap-4">
+              {candidates.map((candidate) => (
+                <CandidateCard
+                  key={candidate.id}
+                  candidate={candidate}
+                  selected={selected === candidate.id}
+                  canVote={canVote}
+                  onSelect={() => setSelected(candidate.id)}
+                />
+              ))}
+            </div>
+          )}
+        </section>
 
         {showResults && results && (
-          <Card>
-            <CardHeader>
-              <CardTitle>Hasil</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <p className="text-sm text-text-secondary">
-                Total suara: {results.totalVotes} / Pemilih: {results.eligibleCount} (turnout{" "}
-                {(results.turnout * 100).toFixed(1)}%)
-              </p>
-              {results.isTie && <p className="text-sm text-amber-600">Hasil seri.</p>}
-              {results.winnerId && (
-                <p className="text-sm font-medium">
-                  Pemenang: {results.tallies.find((t) => t.candidateId === results.winnerId)?.name}
-                </p>
-              )}
-              <div className="space-y-2">
-                {results.tallies.map((t) => (
-                  <div key={t.candidateId} className="flex items-center justify-between text-sm">
-                    <span>
-                      {t.number}. {t.name}
-                    </span>
-                    <span>
-                      {t.votes} ({(t.percent * 100).toFixed(1)}%)
-                    </span>
-                  </div>
-                ))}
-              </div>
-              {results.quorumMet === false && (
-                <p className="text-xs text-destructive">Quorum tidak tercapai.</p>
-              )}
-            </CardContent>
-          </Card>
+          <ResultsSection results={results} slug={slug} />
         )}
       </div>
     </HomeLayoutComponent>

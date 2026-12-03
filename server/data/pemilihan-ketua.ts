@@ -61,16 +61,22 @@ export const getMyElectionState = cache(
     try {
       session = await studentAccount();
     } catch {
-      return { eligible: false, voted: false, canVote: false, reason: "Harus login" };
+      return { eligible: false, voted: false, open: false, canVote: false, reason: "Harus login" };
     }
     const userId = session.user.id;
 
     const election = await prisma.election.findUnique({
       where: { id: electionId },
-      select: { id: true, status: true, openAt: true, closeAt: true, voterScope: true },
+      select: { id: true, status: true, closeAt: true, voterScope: true },
     });
     if (!election) {
-      return { eligible: false, voted: false, canVote: false, reason: "Pemilihan tidak ditemukan" };
+      return {
+        eligible: false,
+        voted: false,
+        open: false,
+        canVote: false,
+        reason: "Pemilihan tidak ditemukan",
+      };
     }
 
     const user = await prisma.user.findUnique({
@@ -107,19 +113,21 @@ export const getMyElectionState = cache(
     });
     const voted = !!receipt;
 
-    const open =
-      election.status === "OPEN" &&
-      (!election.openAt || now >= election.openAt) &&
-      (!election.closeAt || now <= election.closeAt);
+    // Status OPEN adalah sumber kebenaran bahwa voting sudah dibuka.
+    // closeAt tetap menjadi batas akhir otomatis.
+    const closePassed = !!election.closeAt && now > election.closeAt;
+    const open = election.status === "OPEN" && !closePassed;
 
     const canVote = eligible && !voted && open;
 
     let reason: string | undefined;
     if (!eligible) reason = "Anda tidak termasuk daftar pemilih";
     else if (voted) reason = "Anda sudah memilih";
-    else if (!open) reason = "Pemilihan belum dibuka / sudah ditutup";
+    else if (election.status === "SCHEDULED") reason = "Voting belum dibuka";
+    else if (election.status === "OPEN" && closePassed) reason = "Waktu voting sudah berakhir";
+    else if (election.status !== "OPEN") reason = "Voting sudah ditutup";
 
-    return { eligible, voted, canVote, reason };
+    return { eligible, voted, open, canVote, reason };
   },
 );
 

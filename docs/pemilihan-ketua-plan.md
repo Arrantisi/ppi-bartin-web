@@ -4,6 +4,16 @@ status: done
 
 ## Changelog
 
+### 2026-12-03 — Redesign detail pemilih + voting OPEN
+
+- `features/pemilihan-ketua/pemilihan-detail-page.tsx`: redesign total. Hero status/jadwal/pemilih/calon, panel state kontekstual (belum login, belum eligible, sudah memilih, terjadwal, dibuka, waktu habis, ditutup, arsip), kartu calon dengan nomor/foto/wakil/visi/misi/program/bio/proposal, panel pilihan sticky saat bisa memilih, konfirmasi kirim suara memakai `ConfirmStatusDialog` (bukan `window.confirm`), dan ringkasan hasil bila sudah terlihat.
+- `server/data/pemilihan-ketua.ts` + `server/actions/pemilihan-ketua.ts`: status `OPEN` kini menjadi sumber kebenaran bahwa voting dibuka. `openAt` hanya catatan jadwal dan tidak lagi menahan voting, sehingga pemilihan berstatus Dibuka selalu menampilkan tombol pilih. `closeAt` tetap ditegakkan di `getMyElectionState` dan `castVote`; setelah `closeAt` lewat suara ditolak sambil menunggu admin menutup.
+- `setElectionStatus` ke `OPEN` mengisi `openAt = now` (waktu buka sebenarnya) dan menolak bila `closeAt` sudah lewat agar tidak membuka voting yang langsung kedaluwarsa.
+- `types/pemilihan-ketua.ts` + `TElectionMyState`: tambah flag `open` (status OPEN dan masih di dalam `closeAt`) untuk membedakan "belum dibuka" dan "waktu habis".
+- `utils/pemilihan-ketua.ts` + `__tests__/pemilihan-ketua.test.ts`: `isVotingOpen` mengikuti semantik baru (OPEN + `closeAt`, `openAt` tidak menahan).
+- `features/pemilihan-ketua/pemilihan-page.tsx`: kartu status `OPEN` hanya menampilkan batas tutup, bukan jadwal buka lama yang bisa sudah lewat.
+- Penyebab bug tombol tidak muncul: election `OPEN` dengan `openAt` di masa depan. UI lama menyembunyikan tombol tanpa penjelasan; sekarang status OPEN langsung bisa dipilih dan setiap kondisi punya panel penjelasan.
+
 ### 2026-12-02 — Redesign halaman member /home/pemilihan
 - `features/pemilihan-ketua/pemilihan-page.tsx`: redesign — header + hitungan, pencarian + filter status, kartu pemilihan dengan badge status, fase, periode, deskripsi, jadwal, jumlah calon, CTA `Lihat pemilihan`, empty/loading/error state, urutan yang bisa ditindaklanjuti.
 
@@ -82,7 +92,7 @@ dihitung (real-count), admin mengelola pemilihan + calon + hasil + audit.
 - Tidak perlu link publik; pemilih = member login (tidak bisa orang luar / dobel email).
 - Cegah **double voting** (satu `userId` satu suara, constraint DB + transaksi).
 - Suara **anonim** (tidak ada kolom pemilih di tabel suara).
-- **Jadwal** buka/tutup otomatis + tombol admin + enforcement server-side.
+- **Jadwal** status `OPEN` + batas `closeAt` + tombol admin + enforcement server-side.
 - **Hitung cepat** otomatis + turnout + rekonsiliasi + export **CSV** + audit log.
 - **Kelola calon** di app (foto, visi-misi, program kerja, proposal PDF), bukan di form/dokumen luar.
 
@@ -275,7 +285,7 @@ Semua action `try/catch`, **auth di awal**, **Zod safeParse server-side**, **rol
 // parsed = castVoteSchema.safeParse(input); if (!parsed.success) ...
 await prisma.$transaction(async (tx) => {
   const election = await tx.election.findUnique({ where: { id } });
-  // status==="OPEN" && now>=openAt && now<=closeAt
+  // status==="OPEN" && now<=closeAt (openAt hanya catatan jadwal)
   // kandidat ada && kandidat.electionId===election.id
   // eligible (scope/snapshot + profile + !banned + emailVerified + nomorSiswa)
   // existing = await tx.voteReceipt.findUnique({ where: { electionId_voterId } }); if (existing) throw
@@ -291,7 +301,7 @@ await prisma.$transaction(async (tx) => {
 |---|---|
 | `getElections()` / `getElectionBySlug(slug)` | daftar/detail; **tidak** memuat voter info ke klien member |
 | `getCandidates(electionId)` | calon terurut `number/order` |
-| `getMyElectionState(electionId, userId)` | `{ eligible, voted, canVote }` user saat ini |
+| `getMyElectionState(electionId, userId)` | `{ eligible, voted, open, canVote }` user saat ini |
 | `getResults(electionId)` | agregat `Vote.groupBy` + total + turnout; **hanya** panggil bila boleh dilihat |
 | `getTurnout(electionId)` | `receipts / eligible`; tidak bocorkan pemilih |
 | `getEligibleVoters(electionId)` | ADMIN only; voter id/name; **tidak** join kandidat |
@@ -386,8 +396,8 @@ Checklist wajib repo §8 + spesifik pemilihan:
 - `(protected)` + profil lengkap + `nomorSiswa` + `emailVerified` + `!banned` (+ `banExpires`) pemilih.
 - **Role/ownership** — hanya ADMIN kelola election/calon/hasil; pemilih hanya status sendiri (`voted`);
   **`getMyVoteStatus` hanya self**; `getEligibleVoters`/`getAuditLog` ADMIN-only.
-- **Validasi server** Zod + re-check status/window/eligible/candidate di `castVote`. `openAt<=now<=closeAt`
-  + `status==="OPEN"`; jam server UTC, tampilkan WIB. Candidate `electionId` cocok.
+- **Validasi server** Zod + re-check status/eligible/candidate di `castVote`. `status==="OPEN"` dan
+  `now<=closeAt`; `openAt` hanya catatan jadwal. Jam server UTC, tampilkan waktu lokal. Candidate `electionId` cocok.
 - **Satu suara** `@@unique([electionId, voterId])` + `$transaction` + `P2002`; cegah race/double-submit;
   tidak edit/undo (kecuali `resetVoterVote` ADMIN + audit). 
 - **Anonimitas** `Vote` tanpa `voterId`; pisah `VoteReceipt`; tidak log kombinasi; tidak expose
@@ -409,13 +419,13 @@ Checklist wajib repo §8 + spesifik pemilihan:
 
 ```
 DRAFT -> (calon + jadwal + syarat + review) -> SCHEDULED (notif) ->
-OPEN (auto openAt / manual; memilih sampai closeAt) ->
-CLOSED (auto closeAt / manual; suara dikunci) ->
+OPEN (manual; openAt diisi waktu buka; memilih sampai closeAt) ->
+CLOSED (manual; suara dikunci) ->
 [hitung + rekonsiliasi #Vote==#VoteReceipt + turnout + quorum + seri + winnerRule + export CSV] ->
 PUBLISHED (notif) -> ARCHIVED
 ```
 - Transisi divalidasi **server**. `DRAFT` sembunyi dari member.
-- `OPEN` auto saat `openAt` (cek lazy) atau tombol; `CLOSED` auto saat `closeAt` lewat atau manual.
+- `OPEN` terjadi lewat tombol admin; `openAt` diisi `now` saat dibuka. Setelah `closeAt` lewat suara otomatis ditolak meski status masih `OPEN`; admin tetap perlu menutup untuk publikasi.
 - Audit tiap aksi admin + buka/tutup + publish + reset.
 
 ### Member (pemilih)
@@ -437,11 +447,11 @@ hasil (setelah PUBLISHED + flag; agregat + turnout; tidak tahu siapa memilih apa
 | # | Layar/aksi | Catatan |
 |---|---|---|
 | U0 | `/login` | harus login; `(protected)` redirect; profil lengkap |
-| U1 | banner `/home` | hanya bila ada election SCHEDULED/OPEN relevan |
-| U2 | `/home/pemilihan` | empty state + 1 CTA; skeleton |
-| U3 | `/home/pemilihan/[slug]` | status, jadwal WIB, countdown, syarat, daftar calon |
-| U4 | `/.../calon/[id]` | foto, nomor, visi, misi, program, bio, wakil, proposal; "Pilih ini" |
-| U5 | dialog konfirmasi | ringkasan + "tidak bisa diubah" + Batal/Konfirmasi; `aria` focus trap |
+| U1 | banner `/home` | tampil bila ada election SCHEDULED/OPEN/CLOSED/PUBLISHED |
+| U2 | `/home/pemilihan` | pencarian + filter status; empty state + 1 CTA; skeleton |
+| U3 | `/home/pemilihan/[slug]` | status, jadwal, syarat, panel state, daftar calon lengkap + pilih |
+| U4 | kartu calon | foto, nomor, visi, misi, program, bio, wakil, proposal; tombol "Pilih calon" |
+| U5 | dialog konfirmasi | ringkasan calon + "tidak bisa diubah" + Batal/Konfirmasi; `aria` focus trap |
 | U6 | submit | tombol disabled + `aria-busy`; `sonner`; **tidak** optimistic vote |
 | U7 | `/.../terima-kasih` | "Suara Anda tercatat", rahasia, tidak tampil pilihan |
 | U8 | `/.../hasil` | setelah `PUBLISHED`; tabel; total; turnout; pemenang; seri |
@@ -501,7 +511,7 @@ Repo tidak mewajibkan unit test semua; **server action punya manual checklist di
 - [ ] Unauthorized (tidak login) -> tolak/redirect; profil belum lengkap -> redirect; tidak ada vote.
 - [ ] Belum eligible -> error jelas; tidak ada vote.
 - [ ] Input invalid (`electionId`/`candidateId` kosong/salah) -> error + `fieldErrors`; tidak ada vote.
-- [ ] Sebelum `openAt` / sesudah `closeAt` / status bukan OPEN -> tolak; tidak ada vote.
+- [ ] Status bukan OPEN / sesudah `closeAt` -> tolak; tidak ada vote. OPEN meski `openAt` di masa depan -> boleh (status sumber kebenaran).
 - [ ] **Double vote** (2x termasuk paralel) -> hanya 1; `P2002` -> "sudah memilih".
 - [ ] Calon bukan punya election ini -> tolak.
 - [ ] `castVote` tidak bocorkan pilihan; `getMyVoteStatus` hanya `voted` self.
@@ -575,5 +585,5 @@ auto-close; seri→putaran kedua; `allowAdminEntry`.
 | Jawaban dengan identitas | Suara **anonim** terpisah receipt |
 | Hitung manual spreadsheet | Real-count + rekonsiliasi + **CSV** |
 | Calon di deskripsi form | Kelola calon + foto + visi-misi + proposal |
-| Jadwal manual | `openAt/closeAt` + status + cek server |
+| Jadwal manual | status OPEN + `closeAt` + cek server; `openAt` catatan waktu buka |
 | Tidak ada audit | `ElectionAuditLog` |

@@ -48,13 +48,13 @@ export type TComputeResultsOutput = {
 };
 
 export function isVotingOpen(
-  election: { status: string; openAt: Date | string | null; closeAt: Date | string | null },
+  election: { status: string; openAt?: Date | string | null; closeAt: Date | string | null },
   now: Date = new Date(),
 ): boolean {
+  // Status OPEN berarti admin sudah membuka voting. openAt hanya catatan
+  // jadwal dan tidak lagi menahan voting. closeAt tetap menjadi batas akhir.
   if (election.status !== "OPEN") return false;
-  const open = election.openAt ? new Date(election.openAt) : null;
   const close = election.closeAt ? new Date(election.closeAt) : null;
-  if (open && now < open) return false;
   if (close && now > close) return false;
   return true;
 }

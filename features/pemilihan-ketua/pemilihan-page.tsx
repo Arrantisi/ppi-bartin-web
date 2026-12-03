@@ -241,7 +241,7 @@ function ElectionCard({ election: e }: { election: TElectionListItem }) {
 
         <div className="mt-auto space-y-3">
           <div className="rounded-lg border border-border bg-surface px-3 py-2 text-xs text-text-secondary">
-            {openAt && <div>Buka: {openAt}</div>}
+            {openAt && e.status !== "OPEN" && <div>Buka: {openAt}</div>}
             {closeAt && <div>Tutup: {closeAt}</div>}
             <div>Calon: {candidates}</div>
           </div>

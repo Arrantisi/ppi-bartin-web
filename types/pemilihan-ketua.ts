@@ -59,6 +59,8 @@ export type TElectionResult = {
 export type TElectionMyState = {
   eligible: boolean;
   voted: boolean;
+  /** Status OPEN dan masih di dalam batas closeAt. */
+  open: boolean;
   canVote: boolean;
   reason?: string;
 };
