@@ -4,6 +4,15 @@ status: done
 
 ## Changelog
 
+### 2026-12-03 — Ringkasan hasil di home + daftar pemilihan
+
+- `features/pemilihan-ketua/pemilihan-home-banner.tsx`: banner punya mode hasil. Saat pemilihan sudah final dan hasilnya boleh dilihat anggota, banner menampilkan pemenang, suara, persentase, turnout, dan CTA **Lihat hasil** ke halaman hasil resmi. Pemilihan dengan `resultVisibility = ADMIN_ONLY` tidak pernah menampilkan pemenang dan statusnya disebut "Selesai", bukan "Hasil tersedia".
+- `features/pemilihan-ketua/pemilihan-page.tsx`: kartu pemilihan menampilkan ringkasan pemenang/seri/belum ada suara untuk status `CLOSED`/`PUBLISHED`/`ARCHIVED` yang hasilnya terlihat, plus CTA **Lihat hasil** dan **Detail pemilihan**. Kartu `PUBLISHED` + `ADMIN_ONLY` diberi label "Selesai" agar tidak menjanjikan hasil yang terkunci.
+- `types/pemilihan-ketua.ts`: `TElectionListItem` menambah `resultVisibility` agar UI bisa membedakan hasil publik dan hasil khusus pengurus.
+- `features/pemilihan-ketua/pemilihan-detail-page.tsx`: pemilihan `PUBLISHED` + `ADMIN_ONLY` menampilkan label "Selesai" dan penjelasan bahwa hasil hanya untuk pengurus, bukan tautan hasil yang tidak bisa dibuka.
+- `hooks/use-pemilihan-ketua.ts`: perubahan status election ikut menginvalidasi cache hasil, sehingga banner/kartu langsung mengikuti hasil yang baru dibuka atau ditutup.
+- Ringkasan di home/daftar hanya tampilan; sumber kebenaran tetap `getResults` dan halaman `/home/pemilihan/[slug]/hasil`.
+
 ### 2026-12-03 — Redesign terima kasih + halaman hasil
 
 - `features/pemilihan-ketua/terima-kasih-page.tsx`: redesign. Konfirmasi suara tercatat dengan status pemilihan, penjelasan anonimitas, status hasil (tersedia, hanya pengurus, atau menunggu publikasi), tombol lihat hasil daftar pemilihan, serta state gagal muat / suara tidak ditemukan / pemilihan tidak tersedia.
@@ -454,8 +463,8 @@ hasil (setelah PUBLISHED + flag; agregat + turnout; tidak tahu siapa memilih apa
 | # | Layar/aksi | Catatan |
 |---|---|---|
 | U0 | `/login` | harus login; `(protected)` redirect; profil lengkap |
-| U1 | banner `/home` | tampil bila ada election SCHEDULED/OPEN/CLOSED/PUBLISHED |
-| U2 | `/home/pemilihan` | pencarian + filter status; empty state + 1 CTA; skeleton |
+| U1 | banner `/home` | tampil bila ada election SCHEDULED/OPEN/CLOSED/PUBLISHED; ringkasan pemenang saat hasil terlihat |
+| U2 | `/home/pemilihan` | pencarian + filter status; kartu menampilkan pemenang bila hasil terlihat; empty state + 1 CTA; skeleton |
 | U3 | `/home/pemilihan/[slug]` | status, jadwal, syarat, panel state, daftar calon lengkap + pilih |
 | U4 | kartu calon | foto, nomor, visi, misi, program, bio, wakil, proposal; tombol "Pilih calon" |
 | U5 | dialog konfirmasi | ringkasan calon + "tidak bisa diubah" + Batal/Konfirmasi; `aria` focus trap |

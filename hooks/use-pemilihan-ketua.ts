@@ -137,7 +137,11 @@ export const useUpdateElection = () =>
   );
 
 export const useSetElectionStatus = () =>
-  useAdminAction(setElectionStatus, "Status diubah", [["pemilihan-elections"], ["pemilihan-election"]]);
+  useAdminAction(setElectionStatus, "Status diubah", [
+    ["pemilihan-elections"],
+    ["pemilihan-election"],
+    ["pemilihan-results"],
+  ]);
 
 export const useDeleteElection = () =>
   useAdminAction(deleteElection, "Pemilihan dihapus", [["pemilihan-elections"]]);

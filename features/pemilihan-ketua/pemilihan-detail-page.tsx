@@ -573,6 +573,7 @@ const PemilihanDetailPage = () => {
   };
   const StatusIcon = status.icon;
   const showResults = !!results?.published;
+  const resultsAdminOnly = election.resultVisibility === "ADMIN_ONLY";
   const canVote = !!myState?.canVote && candidates.length > 0;
   const selectedCandidate = candidates.find((c) => c.id === selected);
   const closeAt = formatDateTime(election.closeAt);
@@ -742,11 +743,17 @@ const PemilihanDetailPage = () => {
           tone="neutral"
           icon={<IconTrophy className="size-5" aria-hidden />}
           title={
-            election.status === "PUBLISHED"
-              ? "Hasil pemilihan sudah dipublikasikan"
-              : "Pemilihan sudah diarsipkan"
+            election.status === "ARCHIVED"
+              ? "Pemilihan sudah diarsipkan"
+              : resultsAdminOnly
+                ? "Pemilihan sudah selesai"
+                : "Hasil pemilihan sudah dipublikasikan"
           }
-          description="Voting sudah selesai. Kamu bisa melihat rekapitulasi suara pada halaman hasil."
+          description={
+            resultsAdminOnly
+              ? "Voting sudah selesai. Hasil pemilihan ini hanya dapat dilihat oleh pengurus."
+              : "Voting sudah selesai. Kamu bisa melihat rekapitulasi suara pada halaman hasil."
+          }
           action={resultLink}
         />
       );
@@ -760,7 +767,9 @@ const PemilihanDetailPage = () => {
         description={
           showResults
             ? "Voting sudah selesai. Rekapitulasi suara sudah tersedia."
-            : "Voting sudah selesai. Hasil akan tersedia setelah dipublikasikan."
+            : resultsAdminOnly
+              ? "Voting sudah selesai. Hasil pemilihan ini hanya dapat dilihat oleh pengurus."
+              : "Voting sudah selesai. Hasil akan tersedia setelah dipublikasikan."
         }
         action={resultLink}
       />
@@ -781,9 +790,18 @@ const PemilihanDetailPage = () => {
         <section className="rounded-xl border border-border bg-surface p-5">
           <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="outline" className={status.className}>
+              <Badge
+                variant="outline"
+                className={
+                  resultsAdminOnly && election.status === "PUBLISHED"
+                    ? "border-border text-text-secondary"
+                    : status.className
+                }
+              >
                 <StatusIcon className="size-3" aria-hidden />
-                {status.label}
+                {resultsAdminOnly && election.status === "PUBLISHED"
+                  ? "Selesai"
+                  : status.label}
               </Badge>
               {election.period && (
                 <Badge variant="secondary">{election.period}</Badge>
