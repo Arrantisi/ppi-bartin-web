@@ -4,9 +4,17 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { format } from "date-fns";
 import { id as idLocale } from "date-fns/locale";
+import {
+  IconAlertTriangle,
+  IconChartBar,
+  IconTrophy,
+} from "@tabler/icons-react";
 
 import { HomeLayoutComponent } from "@/components/layout/home-layout";
-import { useElections } from "@/hooks/use-pemilihan-ketua";
+import {
+  useElectionResults,
+  useElections,
+} from "@/hooks/use-pemilihan-ketua";
 import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -67,10 +75,14 @@ const STATUS_ORDER: Record<string, number> = {
   DRAFT: 5,
 };
 
+const RESULT_STATUSES = new Set(["CLOSED", "PUBLISHED", "ARCHIVED"]);
+
 const formatDate = (date?: Date | string | null) =>
   date
     ? format(new Date(date), "d MMM yyyy, HH:mm", { locale: idLocale })
     : null;
+
+const percent = (value: number) => `${(value * 100).toFixed(1)}%`;
 
 const PemilihanPage = () => {
   const { data, isLoading, isError } = useElections();
@@ -208,7 +220,62 @@ function ElectionCard({ election: e }: { election: TElectionListItem }) {
   const openAt = formatDate(e.openAt);
   const closeAt = formatDate(e.closeAt);
   const candidates = e._count?.candidates ?? 0;
-  const phrase = STATUS_PHRASE[e.status] ?? e.status;
+  const resultAdminOnly =
+    e.status === "PUBLISHED" && e.resultVisibility === "ADMIN_ONLY";
+  const phrase = resultAdminOnly
+    ? "Pemilihan selesai"
+    : STATUS_PHRASE[e.status] ?? e.status;
+  const badgeLabel = resultAdminOnly
+    ? "Selesai"
+    : statusLabel[e.status] ?? e.status;
+
+  const canLoadResults =
+    RESULT_STATUSES.has(e.status) && e.resultVisibility !== "ADMIN_ONLY";
+  const { data: results, isLoading: isResultsLoading } = useElectionResults(
+    canLoadResults ? e.id : "",
+  );
+
+  const publishedResults =
+    canLoadResults && results?.published ? results : undefined;
+  const winner = publishedResults
+    ? publishedResults.tallies.find(
+        (tally) => tally.candidateId === publishedResults.winnerId,
+      )
+    : undefined;
+  const noVotes = publishedResults ? publishedResults.totalVotes === 0 : false;
+  const tie = publishedResults ? publishedResults.isTie : false;
+  const unresolved = !!publishedResults && !winner && !tie && !noVotes;
+
+  const resultHeadline = !publishedResults
+    ? null
+    : winner
+      ? `${winner.name} memenangkan pemilihan`
+      : tie
+        ? "Hasil berakhir seri"
+        : noVotes
+          ? "Belum ada suara masuk"
+          : "Belum ada pemenang";
+
+  const resultDescription = !publishedResults
+    ? null
+    : winner
+      ? `${winner.votes} suara (${percent(winner.percent)}) · Turnout ${percent(publishedResults.turnout)}`
+      : tie
+        ? `Dua calon atau lebih meraih suara tertinggi yang sama dari ${publishedResults.totalVotes} suara sah.`
+        : noVotes
+          ? "Belum ada suara sah yang masuk pada pemilihan ini."
+          : `Tidak ada calon yang melewati ambang kemenangan dari ${publishedResults.totalVotes} suara sah.`;
+
+  const resultTone = winner
+    ? "border-success/40"
+    : tie || unresolved
+      ? "border-warning/40"
+      : "border-border";
+  const resultIconTone = winner
+    ? "border-success/40 text-success"
+    : tie || unresolved
+      ? "border-warning/40 text-warning"
+      : "border-border text-text-secondary";
 
   return (
     <Card
@@ -224,7 +291,7 @@ function ElectionCard({ election: e }: { election: TElectionListItem }) {
             variant="outline"
             className={cn("shrink-0", statusClass[e.status])}
           >
-            {statusLabel[e.status] ?? e.status}
+            {badgeLabel}
           </Badge>
         </div>
       </CardHeader>
@@ -239,21 +306,80 @@ function ElectionCard({ election: e }: { election: TElectionListItem }) {
           </p>
         )}
 
+        {canLoadResults &&
+          (isResultsLoading ? (
+            <Skeleton className="h-16 w-full" />
+          ) : publishedResults ? (
+            <div
+              className={cn(
+                "rounded-lg border bg-background px-3 py-2",
+                resultTone,
+              )}
+            >
+              <div className="flex items-start gap-2">
+                <span
+                  className={cn(
+                    "flex size-8 shrink-0 items-center justify-center rounded-full border",
+                    resultIconTone,
+                  )}
+                >
+                  {winner ? (
+                    <IconTrophy className="size-4" aria-hidden />
+                  ) : tie || unresolved ? (
+                    <IconAlertTriangle className="size-4" aria-hidden />
+                  ) : (
+                    <IconChartBar className="size-4" aria-hidden />
+                  )}
+                </span>
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-text-primary">
+                    {resultHeadline}
+                  </p>
+                  <p className="footnote mt-0.5">{resultDescription}</p>
+                </div>
+              </div>
+            </div>
+          ) : null)}
+
         <div className="mt-auto space-y-3">
           <div className="rounded-lg border border-border bg-surface px-3 py-2 text-xs text-text-secondary">
-            {openAt && <div>Buka: {openAt}</div>}
+            {openAt && e.status !== "OPEN" && <div>Buka: {openAt}</div>}
             {closeAt && <div>Tutup: {closeAt}</div>}
             <div>Calon: {candidates}</div>
           </div>
-          <Link
-            href={`/home/pemilihan/${e.slug}`}
-            className={cn(
-              buttonVariants({ variant: "default", size: "sm" }),
-              "w-full",
-            )}
-          >
-            Lihat pemilihan
-          </Link>
+
+          {publishedResults ? (
+            <div className="flex flex-col gap-2">
+              <Link
+                href={`/home/pemilihan/${e.slug}/hasil`}
+                className={cn(
+                  buttonVariants({ variant: "default", size: "sm" }),
+                  "w-full",
+                )}
+              >
+                Lihat hasil
+              </Link>
+              <Link
+                href={`/home/pemilihan/${e.slug}`}
+                className={cn(
+                  buttonVariants({ variant: "outline", size: "sm" }),
+                  "w-full",
+                )}
+              >
+                Detail pemilihan
+              </Link>
+            </div>
+          ) : (
+            <Link
+              href={`/home/pemilihan/${e.slug}`}
+              className={cn(
+                buttonVariants({ variant: "default", size: "sm" }),
+                "w-full",
+              )}
+            >
+              Lihat pemilihan
+            </Link>
+          )}
         </div>
       </CardContent>
     </Card>

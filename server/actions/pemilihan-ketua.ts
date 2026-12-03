@@ -254,8 +254,16 @@ export async function setElectionStatus(
       return { success: false, error: "Publikasikan hasil setelah pemilihan ditutup" };
     }
 
+    if (to === "OPEN" && election.closeAt && election.closeAt <= now) {
+      return {
+        success: false,
+        error: "Jadwal tutup sudah lewat. Perbarui jadwal sebelum membuka voting.",
+      };
+    }
+
     const data: any = { status: to };
-    if (to === "OPEN" && !election.openAt) data.openAt = now;
+    // Buka voting berarti voting dimulai sekarang, bukan menunggu openAt lama.
+    if (to === "OPEN") data.openAt = now;
     if (to === "CLOSED") data.closedAt = now;
     if (to === "PUBLISHED") data.resultPublishedAt = now;
 
@@ -692,12 +700,11 @@ export async function castVote(
     const result = await prisma.$transaction(async (tx) => {
       const election = await tx.election.findUnique({
         where: { id: electionId },
-        select: { id: true, slug: true, status: true, openAt: true, closeAt: true, voterScope: true },
+        select: { id: true, slug: true, status: true, closeAt: true, voterScope: true },
       });
       if (!election) throw new Error("ELECTION_NOT_FOUND");
       const now = new Date();
       if (election.status !== "OPEN") throw new Error("NOT_OPEN");
-      if (election.openAt && now < election.openAt) throw new Error("NOT_OPEN");
       if (election.closeAt && now > election.closeAt) throw new Error("CLOSED");
 
       const candidate = await tx.candidate.findUnique({

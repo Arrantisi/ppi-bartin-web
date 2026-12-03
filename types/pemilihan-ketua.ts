@@ -25,7 +25,17 @@ export type TElectionWithCandidates = Election & {
 
 export type TElectionListItem = Pick<
   Election,
-  "id" | "slug" | "title" | "description" | "period" | "type" | "status" | "openAt" | "closeAt" | "resultPublishedAt"
+  | "id"
+  | "slug"
+  | "title"
+  | "description"
+  | "period"
+  | "type"
+  | "status"
+  | "openAt"
+  | "closeAt"
+  | "resultPublishedAt"
+  | "resultVisibility"
 > & {
   _count?: { candidates: number; receipts: number };
 };
@@ -59,6 +69,8 @@ export type TElectionResult = {
 export type TElectionMyState = {
   eligible: boolean;
   voted: boolean;
+  /** Status OPEN dan masih di dalam batas closeAt. */
+  open: boolean;
   canVote: boolean;
   reason?: string;
 };
