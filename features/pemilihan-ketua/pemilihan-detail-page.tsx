@@ -680,6 +680,17 @@ const PemilihanDetailPage = () => {
       );
     }
 
+    if (candidates.length === 0) {
+      return (
+        <StatePanel
+          tone="neutral"
+          icon={<IconUsers className="size-5" aria-hidden />}
+          title="Belum ada calon"
+          description="Pengurus belum menambahkan calon pada pemilihan ini. Voting baru bisa dilakukan setelah daftar calon tersedia."
+        />
+      );
+    }
+
     if (canVote) {
       return (
         <StatePanel
@@ -849,44 +860,24 @@ const PemilihanDetailPage = () => {
           </div>
         )}
 
-        <section className="space-y-4" aria-labelledby="calon-heading">
-          <div className="flex flex-wrap items-end justify-between gap-2">
-            <div>
-              <h2 id="calon-heading" className="title-tiga">
-                Calon ketua
-              </h2>
-              <p className="footnote mt-1">
-                {candidateCount} calon terdaftar pada pemilihan ini.
-              </p>
+        {candidates.length > 0 && (
+          <section className="space-y-4" aria-labelledby="calon-heading">
+            <div className="flex flex-wrap items-end justify-between gap-2">
+              <div>
+                <h2 id="calon-heading" className="title-tiga">
+                  Calon ketua
+                </h2>
+                <p className="footnote mt-1">
+                  {candidateCount} calon terdaftar pada pemilihan ini.
+                </p>
+              </div>
+              {canVote && (
+                <p className="footnote">
+                  Pilih satu calon, lalu tekan Kirim suara.
+                </p>
+              )}
             </div>
-            {canVote && (
-              <p className="footnote">
-                Pilih satu calon, lalu tekan Kirim suara.
-              </p>
-            )}
-          </div>
 
-          {candidates.length === 0 ? (
-            <Card>
-              <CardContent className="space-y-2 p-10 text-center">
-                <p className="text-sm font-medium text-text-secondary">
-                  Belum ada calon
-                </p>
-                <p className="text-xs text-text-disabled">
-                  Pengurus belum menambahkan calon pada pemilihan ini.
-                </p>
-                <Link
-                  href="/home/pemilihan"
-                  className={cn(
-                    buttonVariants({ size: "sm", variant: "outline" }),
-                    "mt-1",
-                  )}
-                >
-                  Kembali ke daftar pemilihan
-                </Link>
-              </CardContent>
-            </Card>
-          ) : (
             <div className="grid gap-4">
               {candidates.map((candidate) => (
                 <CandidateCard
@@ -898,8 +889,8 @@ const PemilihanDetailPage = () => {
                 />
               ))}
             </div>
-          )}
-        </section>
+          </section>
+        )}
 
         {showResults && results && (
           <ResultsSection results={results} slug={slug} />

@@ -169,11 +169,13 @@ export const getResults = cache(async (electionId: string): Promise<TElectionRes
     election.status === "PUBLISHED" ||
     election.status === "ARCHIVED";
   const published =
-    election.status === "PUBLISHED" ||
-    election.status === "ARCHIVED" ||
-    (election.resultVisibility === "LIVE" &&
-      (election.status === "OPEN" || isFinal)) ||
-    (election.resultVisibility === "AFTER_CLOSE" && isFinal);
+    election.resultVisibility === "ADMIN_ONLY"
+      ? false
+      : election.status === "PUBLISHED" ||
+        election.status === "ARCHIVED" ||
+        (election.resultVisibility === "LIVE" &&
+          (election.status === "OPEN" || isFinal)) ||
+        (election.resultVisibility === "AFTER_CLOSE" && isFinal);
 
   return computeResults({
     electionId: election.id,

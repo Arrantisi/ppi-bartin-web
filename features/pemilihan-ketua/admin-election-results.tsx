@@ -29,6 +29,7 @@ import {
   IconTrophy,
   IconUsers,
 } from "@tabler/icons-react";
+import { ConfirmStatusDialog } from "./confirm-status-dialog";
 
 const statusLabel: Record<string, string> = {
   DRAFT: "Draft",
@@ -195,11 +196,12 @@ const AdminElectionResults = () => {
   const published =
     election.status === "PUBLISHED" || election.status === "ARCHIVED";
   const visibleToMembers =
-    published ||
-    (election.resultVisibility === "LIVE" &&
-      (election.status === "OPEN" || election.status === "CLOSED")) ||
-    (election.resultVisibility === "AFTER_CLOSE" &&
-      election.status === "CLOSED");
+    election.resultVisibility !== "ADMIN_ONLY" &&
+    (published ||
+      (election.resultVisibility === "LIVE" &&
+        (election.status === "OPEN" || election.status === "CLOSED")) ||
+      (election.resultVisibility === "AFTER_CLOSE" &&
+        election.status === "CLOSED"));
   const quorumValue =
     results?.quorumPercent == null
       ? "—"
@@ -211,13 +213,23 @@ const AdminElectionResults = () => {
       ? "Tanpa quorum"
       : `Target ${results.quorumPercent}% · turnout ${percent(turnout)}`;
 
-  const bannerTone = !results || totalVotes === 0
-    ? { border: "border-border", icon: "border-border text-text-secondary" }
-    : winner
-      ? { border: "border-success/40", icon: "border-success/40 text-success" }
-      : results.isTie
-        ? { border: "border-warning/40", icon: "border-warning/40 text-warning" }
-        : { border: "border-border", icon: "border-border text-text-secondary" };
+  const bannerTone =
+    !results || totalVotes === 0
+      ? { border: "border-border", icon: "border-border text-text-secondary" }
+      : winner
+        ? {
+            border: "border-success/40",
+            icon: "border-success/40 text-success",
+          }
+        : results.isTie
+          ? {
+              border: "border-warning/40",
+              icon: "border-warning/40 text-warning",
+            }
+          : {
+              border: "border-border",
+              icon: "border-border text-text-secondary",
+            };
 
   const bannerTitle =
     totalVotes === 0
@@ -321,16 +333,17 @@ const AdminElectionResults = () => {
               <p className="text-lg font-semibold text-text-primary">
                 {bannerTitle}
               </p>
-              <p className="text-sm text-text-secondary">
-                {bannerDescription}
-              </p>
+              <p className="text-sm text-text-secondary">{bannerDescription}</p>
             </div>
             {published ? (
               <Badge variant="outline" className="border-info/40 text-info">
                 Dipublikasikan
               </Badge>
             ) : (
-              <Badge variant="outline" className="border-warning/40 text-warning">
+              <Badge
+                variant="outline"
+                className="border-warning/40 text-warning"
+              >
                 Belum dipublikasikan
               </Badge>
             )}
@@ -465,23 +478,16 @@ const AdminElectionResults = () => {
               </CardHeader>
               <CardContent className="flex flex-col gap-3">
                 {canPublish ? (
-                  <Button
-                    disabled={publish.isPending}
-                    onClick={() => {
-                      if (
-                        confirm(
-                          "Publikasikan hasil? Anggota akan menerima notifikasi dan hasil bisa dilihat di halaman pemilihan.",
-                        )
-                      ) {
-                        publish.mutate(electionId);
-                      }
-                    }}
-                  >
-                    <IconCheck className="size-4" />
-                    {publish.isPending
-                      ? "Mempublikasikan..."
-                      : "Publikasikan hasil"}
-                  </Button>
+                  <ConfirmStatusDialog
+                    title="Publikasikan hasil pemilihan?"
+                    description={
+                      "Memublikasikan hasil memindahkan status pemilihan ke Dipublikasikan dan mengirim notifikasi ke semua anggota. Status tidak bisa dikembalikan ke Ditutup. Pastikan rekapitulasi sudah benar."
+                    }
+                    triggerLabel="Publikasikan hasil"
+                    confirmLabel="Ya, publikasikan"
+                    isPending={publish.isPending}
+                    onConfirm={() => publish.mutate(electionId)}
+                  />
                 ) : published ? (
                   <div className="rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text-secondary">
                     Hasil sudah dipublikasikan

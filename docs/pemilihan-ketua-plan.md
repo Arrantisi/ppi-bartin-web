@@ -4,6 +4,13 @@ status: done
 
 ## Changelog
 
+### 2026-12-03 — Redesign terima kasih + halaman hasil
+
+- `features/pemilihan-ketua/terima-kasih-page.tsx`: redesign. Konfirmasi suara tercatat dengan status pemilihan, penjelasan anonimitas, status hasil (tersedia, hanya pengurus, atau menunggu publikasi), tombol lihat hasil daftar pemilihan, serta state gagal muat / suara tidak ditemukan / pemilihan tidak tersedia.
+- `features/pemilihan-ketua/hasil-page.tsx`: redesign. Hero status/periode/aturan menang/pemilih/batas voting, banner pemenang atau seri, stat cards (suara, pemilih, turnout, quorum), bar perolehan per calon dengan foto, catatan anonimitas, serta loading/error/locked state per kondisi visibilitas hasil.
+- `server/data/pemilihan-ketua.ts` `getResults`: `resultVisibility = ADMIN_ONLY` kini selalu `published: false`, sehingga halaman member tidak lagi menampilkan hasil yang seharusnya hanya untuk admin.
+- `features/pemilihan-ketua/admin-election-results.tsx`: badge "Terlihat oleh anggota" ikut mempertimbangkan `ADMIN_ONLY`, konsisten dengan `published` server.
+
 ### 2026-12-03 — Redesign detail pemilih + voting OPEN
 
 - `features/pemilihan-ketua/pemilihan-detail-page.tsx`: redesign total. Hero status/jadwal/pemilih/calon, panel state kontekstual (belum login, belum eligible, sudah memilih, terjadwal, dibuka, waktu habis, ditutup, arsip), kartu calon dengan nomor/foto/wakil/visi/misi/program/bio/proposal, panel pilihan sticky saat bisa memilih, konfirmasi kirim suara memakai `ConfirmStatusDialog` (bukan `window.confirm`), dan ringkasan hasil bila sudah terlihat.
