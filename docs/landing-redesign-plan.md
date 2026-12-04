@@ -21,6 +21,7 @@ Block yang dipakai sebagai referensi (free, style `base-luma`, ikon Tabler). Kod
 | Hero | `hero-3` |
 | Fitur | `features-1` |
 | Berita | `blogs-2` |
+| FAQ | `faqs-1` |
 | CTA | `cta-3` |
 | Footer | `footer-2` |
 
@@ -48,8 +49,10 @@ Tidak ada server action baru.
 | `components/sections/features-section.tsx` | Baru dari `features-1`: empat fitur dengan pemisah grid. |
 | `components/sections/news-events-section.tsx` | Baru: berita live via `FrameNews`, agenda ringkas via data event, skeleton, dan empty state. |
 | `components/sections/finance-section.tsx` | Restyle mengikuti frame editorial; isi dan tautan sheet tetap. |
+| `components/sections/faq-section.tsx` | Baru dari `faqs-1`: accordion FAQ anggota, konten disesuaikan ke PPI Bartın. |
 | `components/sections/cta-section.tsx` | Baru dari `cta-3`: CTA berbingkai dengan `DecorIcon`. |
 | `components/sections/footer.tsx` | Rewrite dari `footer-2`: logo, deskripsi, Instagram, kolom tautan, theme toggle. |
+| `components/ui/accordion.tsx` | Komponen accordion (Base UI + Tabler chevron) untuk section FAQ. |
 | `components/efferd/decor-icon.tsx` | Satu-satunya helper Efferd yang dipakai; helper `portal`/`grid-filler`/`full-width-divider` dihapus karena tidak dipakai. |
 | `hooks/use-scroll.ts` | State scroll dengan hysteresis untuk border/bg header sticky. |
 
@@ -85,4 +88,5 @@ Tidak ada server action baru.
 - [x] Mobile: menu nav bisa dibuka/tutup via tombol; tombol memiliki `aria-expanded` dan `aria-controls`.
 - [x] Unauthorized: `/home` tetap diproteksi layout `(protected)`.
 - [x] Tautan sheet keuangan membuka tab baru dengan `rel="noopener noreferrer"`.
+- [x] FAQ accordion bisa dibuka/tutup, keyboard-accessible, dan konten sesuai portal PPI Bartın.
 - [x] `pnpm lint` dan `pnpm build` lolos.

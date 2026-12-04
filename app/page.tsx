@@ -1,4 +1,5 @@
 import { CtaSection } from "@/components/sections/cta-section";
+import { FaqSection } from "@/components/sections/faq-section";
 import { FeaturesSection } from "@/components/sections/features-section";
 import { FinanceSection } from "@/components/sections/finance-section";
 import { Footer } from "@/components/sections/footer";
@@ -18,6 +19,7 @@ export default function PublicHomePage() {
         <FeaturesSection />
         <NewsEventsSection />
         <FinanceSection />
+        <FaqSection />
         <CtaSection />
       </div>
 

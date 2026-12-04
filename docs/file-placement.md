@@ -129,6 +129,7 @@ membuat frame sendiri. Section memakai helper visual Efferd dari
 | `sections/features-section.tsx` | Empat fitur dengan pemisah grid |
 | `sections/news-events-section.tsx` | Berita & agenda live dari React Query |
 | `sections/finance-section.tsx` | Transparansi keuangan + tautan Google Sheets |
+| `sections/faq-section.tsx` | FAQ accordion (block Efferd `faqs-1`, konten PPI Bartın) |
 | `sections/cta-section.tsx` | CTA masuk portal berbingkai |
 | `sections/footer.tsx` | Footer publik + theme toggle |
 
