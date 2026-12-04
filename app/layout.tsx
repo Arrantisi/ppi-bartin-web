@@ -5,18 +5,22 @@ import { TanstackProvider } from "@/components/providers/tanstack";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Toaster } from "@/components/ui/sonner";
 import { PWAInstallTourProviderLayer } from "@/components/pwa-install-tour-provider";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+// Font di-self-host supaya build tidak bergantung pada fetch Google Fonts.
+// Ref: https://github.com/vercel/next.js/issues/99114
+const inter = localFont({
+  src: "../public/fonts/inter-latin-var.woff2",
+  weight: "400 700",
+  style: "normal",
   display: "swap",
   variable: "--font-inter",
 });
 
-const mono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
+const mono = localFont({
+  src: "../public/fonts/jetbrains-mono-latin-var.woff2",
+  weight: "400 500",
+  style: "normal",
   display: "swap",
   variable: "--font-mono",
 });
