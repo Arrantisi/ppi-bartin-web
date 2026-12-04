@@ -4,6 +4,14 @@ status: done
 
 ## Changelog
 
+### 2026-12-04 — Notifikasi push untuk semua perubahan status
+
+- `server/actions/pemilihan-ketua.ts`: `setElectionStatus` kini mengirim push untuk `SCHEDULED` dan `CLOSED`; `OPEN` dan `PUBLISHED` tetap seperti sebelumnya. Pesan `SCHEDULED` memuat jadwal buka–tutup dalam WIB; pesan `CLOSED` mengarah ke halaman detail (bukan `/hasil`, karena hasil belum tentu sudah bisa dilihat member).
+- `utils/date-format.ts`: tambah `formatWibDateTime()` memakai `Intl.DateTimeFormat` + `timeZone: "Asia/Jakarta"`, karena server berjalan di UTC.
+- `__tests__/date-format.test.ts`: unit test konversi UTC→WIB dan pergantian hari.
+- Setiap push tetap dibungkus `try/catch` sendiri; kegagalan push tidak membatalkan perubahan status. `DRAFT` dan `ARCHIVED` sengaja tanpa push.
+- `publishResults` tetap mengirim push `PUBLISHED`; tidak ada push ganda karena transisi status divalidasi server.
+
 ### 2026-12-03 — Ringkasan hasil di home + daftar pemilihan
 
 - `features/pemilihan-ketua/pemilihan-home-banner.tsx`: banner punya mode hasil. Saat pemilihan sudah final dan hasilnya boleh dilihat anggota, banner menampilkan pemenang, suara, persentase, turnout, dan CTA **Lihat hasil** ke halaman hasil resmi. Pemilihan dengan `resultVisibility = ADMIN_ONLY` tidak pernah menampilkan pemenang dan statusnya disebut "Selesai", bukan "Hasil tersedia".
@@ -441,6 +449,7 @@ CLOSED (manual; suara dikunci) ->
 PUBLISHED (notif) -> ARCHIVED
 ```
 - Transisi divalidasi **server**. `DRAFT` sembunyi dari member.
+- Push notification dikirim ke semua subscriber web-push (kecuali admin yang melakukan aksi) saat `SCHEDULED`, `OPEN`, `CLOSED`, dan `PUBLISHED`. `SCHEDULED` menyertakan jadwal WIB; `CLOSED` mengarah ke detail.
 - `OPEN` terjadi lewat tombol admin; `openAt` diisi `now` saat dibuka. Setelah `closeAt` lewat suara otomatis ditolak meski status masih `OPEN`; admin tetap perlu menutup untuk publikasi.
 - Audit tiap aksi admin + buka/tutup + publish + reset.
 
@@ -586,7 +595,7 @@ Commit setelah `pnpm lint` + `pnpm build` hijau. **Commit ini hanya untuk plan f
 
 **Non-goal:** verifiable/blind-signature voting; multi-round otomatis; realtime websocket hasil; suara
 fisik/hybrid; i18n; `PENGURUS` panitia; seri otomatis putaran kedua. **Future:** anonimitas lebih kuat
-(random delay/blind token); `resultVisibility=LIVE`; notifikasi web-push; impor `ElectionVoter` CSV;
+(random delay/blind token); `resultVisibility=LIVE`; notifikasi in-app (bell/inbox); impor `ElectionVoter` CSV;
 auto-close; seri→putaran kedua; `allowAdminEntry`.
 
 ---

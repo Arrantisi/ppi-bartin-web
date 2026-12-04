@@ -9,6 +9,7 @@ import { studentAccount, getCurrentUserRole } from "@/server/actions/account";
 import { deleteUploadedFile } from "./delete-upload";
 import { sendPushToAll } from "@/lib/push/server";
 import { createSlug } from "@/utils/slug";
+import { formatWibDateTime } from "@/utils/date-format";
 
 import {
   createElectionSchema,
@@ -271,6 +272,17 @@ export async function setElectionStatus(
 
     await audit(electionId, session.user.id, `SET_STATUS_${to}`, { from: election.status });
 
+    if (to === "SCHEDULED" && election.openAt && election.closeAt) {
+      try {
+        await sendPushToAll({
+          title: "Pemilihan Ketua PPI Bartin dijadwalkan",
+          message: `Pemilihan "${election.title}" dijadwalkan ${formatWibDateTime(election.openAt)} WIB sampai ${formatWibDateTime(election.closeAt)} WIB.`,
+          url: `/home/pemilihan/${election.slug}`,
+        });
+      } catch (e) {
+        console.error("push scheduled", e);
+      }
+    }
     if (to === "OPEN") {
       try {
         await sendPushToAll({
@@ -280,6 +292,17 @@ export async function setElectionStatus(
         });
       } catch (e) {
         console.error("push open", e);
+      }
+    }
+    if (to === "CLOSED") {
+      try {
+        await sendPushToAll({
+          title: "Voting Pemilihan Ketua ditutup",
+          message: `Voting "${election.title}" sudah ditutup. Hasil menunggu publikasi.`,
+          url: `/home/pemilihan/${election.slug}`,
+        });
+      } catch (e) {
+        console.error("push closed", e);
       }
     }
     if (to === "PUBLISHED") {
