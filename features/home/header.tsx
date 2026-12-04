@@ -58,7 +58,7 @@ const ProfileHome = () => {
 
         <div className="flex flex-wrap gap-2">
           <Link
-            href="/home/acara/create"
+            href="/home/acara"
             className={buttonVariants({ size: "sm", variant: "outline" })}
           >
             <IconCalendarPlus aria-hidden />
