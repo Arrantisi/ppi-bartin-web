@@ -291,12 +291,31 @@ export const ThemeToggle = () => {
   );
 };
 
-export const ButtonPreviusePage = () => {
+export const ButtonPreviusePage = ({
+  label = "Kembali",
+  fallbackHref = "/",
+  className,
+  variant = "default",
+}: {
+  label?: string;
+  fallbackHref?: string;
+  className?: string;
+  variant?: React.ComponentProps<typeof Button>["variant"];
+}) => {
   const router = useRouter();
 
+  const handleBack = () => {
+    if (typeof window !== "undefined" && window.history.length > 1) {
+      router.back();
+      return;
+    }
+
+    router.push(fallbackHref);
+  };
+
   return (
-    <Button onClick={() => router.back()}>
-      <IconArrowLeftDashed /> Kembali
+    <Button className={className} onClick={handleBack} variant={variant}>
+      <IconArrowLeftDashed aria-hidden /> {label}
     </Button>
   );
 };
