@@ -32,3 +32,17 @@ export function mergeTime(date: Date, time?: string): Date {
 export function formatDateTime(date: Date): string {
   return format(date, "E, LLL dd, y · HH:mm", { locale: id });
 }
+
+// Dipakai di server (mis. isi push notification) yang berjalan di UTC,
+// supaya jadwal selalu tampil dalam WIB berapa pun timezone servernya.
+export function formatWibDateTime(date: Date): string {
+  return new Intl.DateTimeFormat("id-ID", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Asia/Jakarta",
+  }).format(date);
+}
