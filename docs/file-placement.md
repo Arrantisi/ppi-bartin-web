@@ -40,7 +40,9 @@ app/
 ├── (public)/
 │   ├── acara/
 │   ├── berita/
-│   └── login/
+│   ├── login/
+│   └── not-found.tsx          # 404 konten-saja di dalam layout publik
+├── not-found.tsx              # 404 global: navbar + footer + konten
 ├── (protected)/
 │   ├── dashboard/               # Panel ADMIN (role gate di layout)
 │   │   ├── layout.tsx
@@ -98,11 +100,12 @@ Hanya komponen yang bisa dipakai ulang lintas fitur. Jangan taruh komponen spesi
 components/
 ├── ui/               # Atomic: button, input, dialog, alert-dialog, select, card, badge, table, sidebar, collapsible, dll.
 ├── layout/           # Layout wrappers: home-layout, responsive-page-container, content-form-shell (shell form 2 kolom)
-├── shared/           # Cross-cutting: share-popover, delete-dialog, nav-main-event, finance-sheet-link, content-search, content-pagination, content-page-header (header editorial daftar), news-editorial (hero + sidebar + grid daftar berita)
+├── shared/           # Cross-cutting: share-popover, delete-dialog, nav-main-event, finance-sheet-link, content-search, content-pagination, content-page-header (header editorial daftar), news-editorial (hero + sidebar + grid daftar berita), not-found-content (panel 404 reusable)
 ├── cards/            # Reusable cards: card-event, card-news
 ├── field/            # Form fields: event-form, calendar-event-form, news-form, create-bantuan (Bantuan/CS form sederhana tanpa upload)
 ├── providers/        # React context: realtime, tanstack-query, theme
-├── sections/         # Landing page: navbar, hero, features, footer
+├── sections/         # Landing & public shell: navbar, hero, story, features, news-events, finance, cta, footer
+├── efferd/           # Helper visual from Efferd registry: decor-icon
 ├── skeletons/        # Loading skeletons (finance, admin-* per halaman /dashboard)
 ├── sidebar/          # App sidebar: nav-main (submenu collapsible), nav-user, app-sidebar
 ├── dashboard/        # Dashboard: data-table, columns
@@ -110,6 +113,28 @@ components/
 ├── animate-ui/       # Animated: dialog, alert-dialog, tooltip
 └── kokonutui/        # Third-party patterns
 ```
+
+### Landing page (`app/page.tsx`)
+
+Landing page disusun dari section terpisah di `components/sections/`. Frame
+editorial (`max-w-5xl` + border vertikal) ada di `app/page.tsx`; section tidak
+membuat frame sendiri. Section memakai helper visual Efferd dari
+`components/efferd/` (mis. `DecorIcon`), bukan copy block remote langsung.
+
+| File | Isi |
+| --- | --- |
+| `sections/navbar.tsx` | Header sticky publik: nav, theme toggle, CTA masuk, menu mobile inline |
+| `sections/hero.tsx` | Hero + preview portal lokal |
+| `sections/story-section.tsx` | Cerita singkat dua kolom |
+| `sections/features-section.tsx` | Empat fitur dengan pemisah grid |
+| `sections/news-events-section.tsx` | Berita & agenda live dari React Query |
+| `sections/finance-section.tsx` | Transparansi keuangan + tautan Google Sheets |
+| `sections/cta-section.tsx` | CTA masuk portal berbingkai |
+| `sections/footer.tsx` | Footer publik + theme toggle |
+
+> Navbar dan footer juga dipakai `app/(public)/layout.tsx` untuk `/berita`,
+> `/acara`, dan `/login`. Navbar bersifat sticky (bukan fixed), jadi layout
+> publik tidak menambahkan padding atas.
 
 ---
 
@@ -233,6 +258,7 @@ hooks/
 ├── use-users.ts
 ├── use-customer-service.ts
 ├── use-mobile.ts
+├── use-scroll.ts            # Hysteresis scroll state untuk header sticky
 ├── use-client-list.ts        # Filter + pagination client-side (search + halaman daftar berita/acara)
 ├── use-construct-url.ts
 ├── use-push-notifications.ts

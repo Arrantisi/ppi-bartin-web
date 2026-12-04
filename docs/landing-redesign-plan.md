@@ -1,0 +1,88 @@
+# Landing Page Redesign — Plan
+
+status: done
+
+## Overview
+
+Halaman utama `/` sebelumnya memakai satu hero besar yang menggabungkan lima section, dengan gaya yang belum konsisten dengan frame editorial. Redesign ini memakai block gratis dari registry `@efferd` dengan arah **Editorial bersih**: frame `max-w-5xl`, border vertikal, pemisah antar-section, tipografi tenang, dan aksen warna hanya pada status.
+
+Tujuan:
+
+- Menyusun ulang landing page menjadi section yang jelas dan mudah dirawat.
+- Memakai block efferd sebagai titik awal, lalu menyesuaikannya ke design token project.
+- Mempertahankan seluruh fungsi: berita, agenda, transparansi keuangan, login, dan theme toggle.
+- Menghapus ketergantungan pada gambar remote efferd dan ikon/brand efferd.
+
+Block yang dipakai sebagai referensi (free, style `base-luma`, ikon Tabler). Kode block diadaptasi, tidak disalin mentah; aset remote dan logo efferd tidak dipakai.
+
+| Section | Block referensi |
+| --- | --- |
+| Header | `header-1` |
+| Hero | `hero-3` |
+| Fitur | `features-1` |
+| Berita | `blogs-2` |
+| CTA | `cta-3` |
+| Footer | `footer-2` |
+
+## Database Model (Prisma)
+
+Tidak ada perubahan schema. Landing page tetap memakai query berita/acara yang sudah ada dan tautan Google Sheets untuk keuangan.
+
+## Server Actions
+
+Tidak ada server action baru.
+
+| Action | Path | Input | Output | Auth |
+| --- | --- | --- | --- | --- |
+| - | - | - | - | - |
+
+## Client Components
+
+| File | Perubahan |
+| --- | --- |
+| `app/page.tsx` | Komposisi baru: navbar, frame editorial `max-w-5xl`, section berurutan, footer. |
+| `app/(public)/layout.tsx` | Hapus `pt-16` karena navbar sekarang sticky dan sudah berada di alur halaman. |
+| `components/sections/navbar.tsx` | Rewrite dari `header-1`: logo PPI, nav publik, theme toggle, CTA masuk, menu mobile inline (bukan portal). |
+| `components/sections/hero.tsx` | Rewrite dari `hero-3`: hero kiri-aligned, badge, dua CTA, preview portal lokal tanpa angka keuangan palsu. |
+| `components/sections/story-section.tsx` | Baru: dua kolom editorial untuk cerita "Dibuat oleh mahasiswa". |
+| `components/sections/features-section.tsx` | Baru dari `features-1`: empat fitur dengan pemisah grid. |
+| `components/sections/news-events-section.tsx` | Baru: berita live via `FrameNews`, agenda ringkas via data event, skeleton, dan empty state. |
+| `components/sections/finance-section.tsx` | Restyle mengikuti frame editorial; isi dan tautan sheet tetap. |
+| `components/sections/cta-section.tsx` | Baru dari `cta-3`: CTA berbingkai dengan `DecorIcon`. |
+| `components/sections/footer.tsx` | Rewrite dari `footer-2`: logo, deskripsi, Instagram, kolom tautan, theme toggle. |
+| `components/efferd/decor-icon.tsx` | Satu-satunya helper Efferd yang dipakai; helper `portal`/`grid-filler`/`full-width-divider` dihapus karena tidak dipakai. |
+| `hooks/use-scroll.ts` | State scroll dengan hysteresis untuk border/bg header sticky. |
+
+## Routes
+
+| URL | Akses | Layout |
+| --- | --- | --- |
+| `/` | publik | `app/layout.tsx` + navbar/footer landing |
+| `/berita`, `/acara`, `/login` | publik | `app/(public)/layout.tsx` (navbar/footer ikut diperbarui) |
+
+## Security
+
+- Tidak ada data sensitif baru yang dikirim ke client.
+- Berita/acara publik tetap memakai hook yang sudah ada; tidak ada data admin.
+- Tautan Google Sheets tetap `target="_blank"` + `rel="noopener noreferrer"`, dibaca lewat `env.NEXT_PUBLIC_FINANCE_SHEET_URL`.
+- Tidak ada perubahan auth. Link masuk tetap `/home` dan dilindungi layout protected.
+
+## Design Tokens
+
+- `--bg`, `--surface`, `--surface-hover`, `--border`, `--text-primary`, `--text-secondary`, `--text-disabled`.
+- Aksen: `--success`, `--warning`, `--danger` hanya untuk status/ikon.
+- Radius: `--radius-card` (`rounded-[10px]`), `--radius-control`, `--radius-chip`.
+- Tanpa shadow pada elemen statis. Tanpa hardcode hex/rgb baru.
+- Font: Inter (`--font-sans`) + JetBrains Mono (`--font-mono`).
+- Ikon: `@tabler/icons-react`.
+
+## Testing Checklist
+
+- [x] Happy path: hero tampil, CTA masuk berfungsi, berita/acara live tampil.
+- [x] Loading state berita/acara menampilkan skeleton (cek dev log query 2–3 dtk + render skeleton).
+- [x] Empty state berita/acara tersedia dengan CTA ke halaman daftar.
+- [x] Dark mode: seluruh section tetap terbaca (screenshot light + dark).
+- [x] Mobile: menu nav bisa dibuka/tutup via tombol; tombol memiliki `aria-expanded` dan `aria-controls`.
+- [x] Unauthorized: `/home` tetap diproteksi layout `(protected)`.
+- [x] Tautan sheet keuangan membuka tab baru dengan `rel="noopener noreferrer"`.
+- [x] `pnpm lint` dan `pnpm build` lolos.

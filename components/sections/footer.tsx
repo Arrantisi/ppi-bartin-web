@@ -1,99 +1,100 @@
-import Link from "next/link";
-import { ThemeToggle } from "../shared";
 import Image from "next/image";
+import Link from "next/link";
+import { IconBrandInstagram } from "@tabler/icons-react";
+import { ThemeToggle } from "@/components/buttons";
+
+const footerGroups = [
+  {
+    title: "Layanan",
+    links: [
+      { label: "Berita", href: "/berita" },
+      { label: "Acara", href: "/acara" },
+      { label: "Transparansi keuangan", href: "/#finance" },
+    ],
+  },
+  {
+    title: "Organisasi",
+    links: [
+      { label: "Tentang kami", href: "/#about" },
+      { label: "Portal anggota", href: "/login" },
+      { label: "Masuk", href: "/home" },
+    ],
+  },
+];
 
 export const Footer = () => {
   return (
-    <footer className="bg-background border-t border-border pt-16 pb-8">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
-          <div className="col-span-1 md:col-span-2">
-            <div className="flex items-center gap-2 mb-6">
-              <div className="size-8 bg-surface-hover rounded-lg flex items-center justify-center">
-                <Image
-                  src={"/logo-ppi-webp.webp"}
-                  alt="logo-ppi-bartin"
-                  width={20}
-                  height={20}
-                />
-              </div>
-              <span className="title-satu uppercase w-full">
-                Portal Digital PPI Bartın
-              </span>
-              <span className="flex items-center text-sm text-text-secondary">
-                Tema
-                <ThemeToggle />
-              </span>
-            </div>
-            <p className="body max-w-sm">
-              Platform digital Persatuan Pelajar Indonesia di Bartın,
-              Turki. Berdedikasi untuk transparansi dan kemudahan akses data
-              anggota.
-            </p>
-          </div>
+    <footer className="relative mx-auto w-full max-w-5xl border-x border-t border-border bg-bg">
+      <div className="grid gap-8 p-4 sm:p-6 md:grid-cols-[1.6fr_1fr_1fr]">
+        <div>
+          <Link
+            href="/"
+            aria-label="Beranda PPI Bartın"
+            className="flex w-fit items-center gap-2.5"
+          >
+            <span className="flex size-8 items-center justify-center rounded-lg border border-border bg-surface">
+              <Image
+                src="/logo-ppi-webp.webp"
+                alt=""
+                width={18}
+                height={18}
+                className="size-[18px] object-contain"
+              />
+            </span>
+            <span className="text-sm font-semibold tracking-[-0.01em] text-text-primary">
+              PPI Bartın
+            </span>
+          </Link>
 
-          <div>
-            <h5 className="subheadline mb-6 text-text-primary">
-              Layanan
-            </h5>
-            <ul className="space-y-4 body">
-              <li>
-                <Link href="/berita" className="hover:text-text-primary transition-colors">
-                  Berita Organisasi
-                </Link>
-              </li>
-              <li>
-                <Link href="/acara" className="hover:text-text-primary transition-colors">
-                  Acara dan Kegiatan
-                </Link>
-              </li>
-              <li>
-                <Link href="/#finance" className="hover:text-text-primary transition-colors">
-                  Transparansi Keuangan
-                </Link>
-              </li>
-            </ul>
-          </div>
+          <p className="mt-4 max-w-xs text-balance text-xs leading-relaxed text-text-secondary sm:text-sm">
+            Portal digital Persatuan Pelajar Indonesia di Bartın, Türkiye.
+            Dibuat untuk memudahkan akses informasi dan kegiatan anggota.
+          </p>
 
-          <div>
-            <h5 className="subheadline mb-6 text-text-primary">
-              Organisasi
-            </h5>
-            <ul className="space-y-4 body">
-              <li>
-                <Link href="/#about" className="hover:text-text-primary transition-colors">
-                  Tentang Kami
-                </Link>
-              </li>
-              <li>
-                <Link href="/login" className="hover:text-text-primary transition-colors">
-                  Portal Anggota
-                </Link>
-              </li>
-              <li>
-                <Link href="/home" className="hover:text-text-primary transition-colors">
-                  Masuk
-                </Link>
-              </li>
-            </ul>
+          <div className="mt-4 flex items-center gap-2">
+            <a
+              aria-label="Instagram PPI Bartın (buka di tab baru)"
+              className="inline-flex size-7 items-center justify-center rounded-md border border-border text-text-secondary transition-colors hover:bg-surface-hover hover:text-text-primary focus-visible:outline-2 focus-visible:outline-ring"
+              href="https://www.instagram.com/ppibartin/"
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              <IconBrandInstagram aria-hidden className="size-4" />
+            </a>
+            <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-text-disabled">
+              @ppibartin
+            </span>
           </div>
         </div>
 
-        <div className="pt-8 border-t border-border flex flex-col md:flex-row justify-between items-center gap-4">
-          <p className="footnote italic text-center md:text-left">
-            © 2026 PPI Bartın. Dikembangkan dengan ♥ di Turki.
-          </p>
-          <div className="flex gap-8 subheadline text-text-disabled">
-            <Link href="#" className="hover:text-text-primary">
-              Privacy
-            </Link>
-            <Link href="#" className="hover:text-text-primary">
-              Terms
-            </Link>
-            <Link href="#" className="hover:text-text-primary">
-              Cookies
-            </Link>
+        {footerGroups.map((group) => (
+          <div key={group.title}>
+            <h2 className="font-mono text-[10px] uppercase tracking-[0.12em] text-text-disabled">
+              {group.title}
+            </h2>
+            <ul className="mt-3 space-y-2">
+              {group.links.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    className="text-xs text-text-secondary transition-colors hover:text-text-primary sm:text-sm"
+                    href={link.href}
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
+        ))}
+      </div>
+
+      <div className="flex flex-col gap-3 border-t border-border px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-text-disabled">
+          © 2026 PPI Bartın · Bartın, Türkiye
+        </p>
+        <div className="flex items-center gap-2">
+          <span className="text-[11px] text-text-disabled">Tema</span>
+          <ThemeToggle />
         </div>
       </div>
     </footer>
