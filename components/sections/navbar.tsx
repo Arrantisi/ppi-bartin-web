@@ -14,6 +14,7 @@ const navLinks = [
   { label: "Berita", href: "/berita" },
   { label: "Acara", href: "/acara" },
   { label: "Keuangan", href: "/#finance" },
+  { label: "Kontak", href: "/#contact" },
 ];
 
 export const Navbar = () => {

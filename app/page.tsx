@@ -1,3 +1,4 @@
+import { ContactSection } from "@/components/sections/contact-section";
 import { CtaSection } from "@/components/sections/cta-section";
 import { FaqSection } from "@/components/sections/faq-section";
 import { FeaturesSection } from "@/components/sections/features-section";
@@ -20,6 +21,7 @@ export default function PublicHomePage() {
         <NewsEventsSection />
         <FinanceSection />
         <FaqSection />
+        <ContactSection />
         <CtaSection />
       </div>
 
