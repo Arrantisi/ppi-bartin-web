@@ -2,8 +2,6 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { format } from "date-fns";
-import { id as idLocale } from "date-fns/locale";
 import {
   IconAlertTriangle,
   IconArrowLeft,
@@ -29,6 +27,7 @@ import {
   useMyElectionState,
 } from "@/hooks/use-pemilihan-ketua";
 import { cn } from "@/lib/utils";
+import { formatMemberElectionDateTime } from "@/utils/pemilihan-ketua";
 
 const STATUS_META: Record<
   string,
@@ -65,9 +64,6 @@ const STATUS_META: Record<
     className: "border-border text-text-disabled",
   },
 };
-
-const formatDateTime = (value?: Date | string | null) =>
-  value ? format(new Date(value), "d MMM yyyy, HH:mm", { locale: idLocale }) : null;
 
 function StatusBadge({ status }: { status: string }) {
   const meta = STATUS_META[status] ?? {
@@ -229,7 +225,7 @@ const TerimaKasihPage = () => {
     );
   }
 
-  const closeAt = formatDateTime(election.closeAt);
+  const closeAt = formatMemberElectionDateTime(election.closeAt);
   const resultsPublished = !!results?.published;
   const resultsAdminOnly = election.resultVisibility === "ADMIN_ONLY";
 

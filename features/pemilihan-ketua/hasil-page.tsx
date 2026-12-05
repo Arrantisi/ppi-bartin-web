@@ -3,8 +3,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { format } from "date-fns";
-import { id as idLocale } from "date-fns/locale";
 import {
   IconAlertTriangle,
   IconArchive,
@@ -32,6 +30,11 @@ import {
 } from "@/hooks/use-pemilihan-ketua";
 import { cn } from "@/lib/utils";
 import type { TElectionResult } from "@/types/pemilihan-ketua";
+import {
+  candidateAssetUrl,
+  formatMemberElectionDateTime,
+  formatVotePercent,
+} from "@/utils/pemilihan-ketua";
 
 const STATUS_META: Record<
   string,
@@ -79,11 +82,6 @@ const RULE_LABEL: Record<string, string> = {
   PLURALITY: "Suara terbanyak",
   ABSOLUTE_MAJORITY: "Mayoritas absolut (lebih dari 50%)",
 };
-
-const formatDateTime = (value?: Date | string | null) =>
-  value ? format(new Date(value), "d MMM yyyy, HH:mm", { locale: idLocale }) : null;
-
-const percent = (value: number) => `${(value * 100).toFixed(1)}%`;
 
 function StatusBadge({ status }: { status: string }) {
   const meta = STATUS_META[status] ?? {
@@ -175,7 +173,7 @@ function ResultBanner({ results }: { results: TElectionResult }) {
   const description = noVotes
     ? "Hasil akan tampil setelah pemilih mulai memberikan suara."
     : winner
-      ? `${winner.votes} suara (${percent(winner.percent)} dari ${results.totalVotes} suara sah).`
+      ? `${winner.votes} suara (${formatVotePercent(winner.percent)} dari ${results.totalVotes} suara sah).`
       : results.isTie
         ? "Dua calon atau lebih memperoleh suara tertinggi yang sama. Tidak ada pemenang otomatis."
         : `Tidak ada calon yang melewati 50% suara sah dari ${results.totalVotes} suara.`;
@@ -242,11 +240,7 @@ function TallyList({ results }: { results: TElectionResult }) {
               </span>
               {tally.imageKey ? (
                 <Image
-                  src={
-                    tally.imageKey.startsWith("http")
-                      ? tally.imageKey
-                      : `https://utfs.io/f/${tally.imageKey}`
-                  }
+                  src={candidateAssetUrl(tally.imageKey)}
                   alt=""
                   width={40}
                   height={40}
@@ -276,7 +270,7 @@ function TallyList({ results }: { results: TElectionResult }) {
                   {tally.votes}
                 </p>
                 <p className="text-xs text-text-secondary">
-                  {percent(tally.percent)}
+                  {formatVotePercent(tally.percent)}
                 </p>
               </div>
             </div>
@@ -286,7 +280,7 @@ function TallyList({ results }: { results: TElectionResult }) {
                   "h-full rounded-full transition-all",
                   isWinner ? "bg-success" : "bg-text-disabled",
                 )}
-                style={{ width: percent(tally.percent) }}
+                style={{ width: formatVotePercent(tally.percent) }}
               />
             </div>
           </div>
@@ -401,8 +395,8 @@ const HasilPage = () => {
     );
   }
 
-  const closeAt = formatDateTime(election.closeAt);
-  const publishedAt = formatDateTime(election.resultPublishedAt);
+  const closeAt = formatMemberElectionDateTime(election.closeAt);
+  const publishedAt = formatMemberElectionDateTime(election.resultPublishedAt);
   const isPublished = !!results?.published;
   const isAdminOnly = election.resultVisibility === "ADMIN_ONLY";
   const final =
@@ -582,7 +576,7 @@ const HasilPage = () => {
               />
               <StatCard
                 label="Turnout"
-                value={percent(results.turnout)}
+                value={formatVotePercent(results.turnout)}
                 hint={`${results.totalVotes} dari ${results.eligibleCount} pemilih`}
                 icon={<IconPercentage className="size-4" aria-hidden />}
               />
@@ -599,7 +593,7 @@ const HasilPage = () => {
                 <IconAlertTriangle className="size-4 shrink-0" aria-hidden />
                 <span>
                   Quorum {results.quorumPercent}% belum tercapai. Turnout saat ini{" "}
-                  {percent(results.turnout)}.
+                  {formatVotePercent(results.turnout)}.
                 </span>
               </div>
             )}

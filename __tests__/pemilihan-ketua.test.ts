@@ -2,8 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import {
   calcTurnout,
+  candidateAssetUrl,
   computeResults,
+  formatMemberElectionDateTime,
   formatSisaWaktu,
+  formatVotePercent,
   isVotingOpen,
   tallyWinner,
 } from "../utils/pemilihan-ketua";
@@ -150,6 +153,46 @@ describe("computeResults", () => {
     });
     expect(r.totalVotes).toBe(0);
     expect(r.winnerId).toBeNull();
+  });
+});
+
+describe("formatMemberElectionDateTime", () => {
+  it("format tanggal + jam dengan koma", () => {
+    const date = new Date(2026, 11, 5, 14, 30);
+    expect(formatMemberElectionDateTime(date)).toBe("5 Des 2026, 14:30");
+  });
+
+  it("menerima string tanggal", () => {
+    const date = new Date(2026, 0, 9, 8, 5);
+    expect(formatMemberElectionDateTime(date.toISOString())).toBe(
+      "9 Jan 2026, 08:05",
+    );
+  });
+
+  it("null bila kosong", () => {
+    expect(formatMemberElectionDateTime(null)).toBeNull();
+    expect(formatMemberElectionDateTime(undefined)).toBeNull();
+    expect(formatMemberElectionDateTime("")).toBeNull();
+  });
+});
+
+describe("formatVotePercent", () => {
+  it("format satu desimal", () => {
+    expect(formatVotePercent(0.456)).toBe("45.6%");
+    expect(formatVotePercent(0)).toBe("0.0%");
+    expect(formatVotePercent(1)).toBe("100.0%");
+  });
+});
+
+describe("candidateAssetUrl", () => {
+  it("kunci UploadThing menjadi URL publik", () => {
+    expect(candidateAssetUrl("abc123.png")).toBe("https://utfs.io/f/abc123.png");
+  });
+
+  it("URL absolut dikembalikan apa adanya", () => {
+    expect(candidateAssetUrl("https://example.com/foto.png")).toBe(
+      "https://example.com/foto.png",
+    );
   });
 });
 

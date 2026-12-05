@@ -15,6 +15,7 @@ import {
 } from "@/hooks/use-pemilihan-ketua";
 import { cn } from "@/lib/utils";
 import type { TElectionListItem } from "@/types/pemilihan-ketua";
+import { formatVotePercent } from "@/utils/pemilihan-ketua";
 
 // Banner muncul saat ada pemilihan non-Draft dan belum diarsipkan.
 // Tidak bergantung pada apakah user ini sudah memilih / eligible.
@@ -27,8 +28,6 @@ const STATUS_PHRASE: Record<string, string> = {
   CLOSED: "Ditutup",
   PUBLISHED: "Hasil tersedia",
 };
-
-const percent = (value: number) => `${(value * 100).toFixed(1)}%`;
 
 export function PemilihanHomeBanner() {
   const { data, isLoading, isError } = useElections();
@@ -128,7 +127,7 @@ function ElectionResultBanner({
   const description = isLoading
     ? "Menyiapkan perolehan suara dan tingkat partisipasi."
     : winner
-      ? `${winner.votes} suara (${percent(winner.percent)}) · Turnout ${percent(results!.turnout)} · ${results!.totalVotes} suara sah.`
+      ? `${winner.votes} suara (${formatVotePercent(winner.percent)}) · Turnout ${formatVotePercent(results!.turnout)} · ${results!.totalVotes} suara sah.`
       : tie
         ? `Dua calon atau lebih meraih suara tertinggi yang sama dari ${results!.totalVotes} suara sah.`
         : noVotes
