@@ -25,6 +25,13 @@ export type RichTextEditorProps = {
   onChange: (val: string) => void;
   placeholder?: string;
   className?: string;
+  /**
+   * "full" (default): heading, link, dan semua fitur StarterKit.
+   * "basic": hanya paragraf, bold, italic, bullet & numbered list.
+   */
+  toolbar?: "full" | "basic";
+  /** Label aksesibel untuk area editor (contenteditable). */
+  ariaLabel?: string;
 };
 
 export const RichTextEditor = ({
@@ -32,28 +39,44 @@ export const RichTextEditor = ({
   onChange,
   placeholder = "Tulis isi konten...",
   className,
+  toolbar = "full",
+  ariaLabel,
 }: RichTextEditorProps) => {
+  const isBasic = toolbar === "basic";
   const editor = useEditor({
     immediatelyRender: false,
     extensions: [
-      StarterKit.configure({
-        heading: { levels: [2, 3] },
-      }),
+      StarterKit.configure(
+        isBasic
+          ? {
+              heading: false,
+              blockquote: false,
+              codeBlock: false,
+              code: false,
+              horizontalRule: false,
+              strike: false,
+            }
+          : { heading: { levels: [2, 3] } },
+      ),
       BubbleMenuExtension,
       Placeholder.configure({
         placeholder,
       }),
-      Link.configure({
-        openOnClick: false,
-        autolink: true,
-        defaultProtocol: "https",
-        HTMLAttributes: {
-          target: "_blank",
-          rel: "noopener noreferrer",
-          class:
-            "text-accent underline hover:text-accent/80 transition-colors cursor-pointer",
-        },
-      }),
+      ...(isBasic
+        ? []
+        : [
+            Link.configure({
+              openOnClick: false,
+              autolink: true,
+              defaultProtocol: "https",
+              HTMLAttributes: {
+                target: "_blank",
+                rel: "noopener noreferrer",
+                class:
+                  "text-accent underline hover:text-accent/80 transition-colors cursor-pointer",
+              },
+            }),
+          ]),
     ],
     content: value,
     onUpdate: ({ editor: currentEditor }) => {
@@ -74,6 +97,9 @@ export const RichTextEditor = ({
         );
       },
       attributes: {
+        role: "textbox",
+        "aria-multiline": "true",
+        ...(ariaLabel ? { "aria-label": ariaLabel } : {}),
         class: cn(
           "input-editable min-h-40 w-full rounded-2xl border border-border px-3 py-3 text-sm outline-none transition-[color,box-shadow,background-color]",
           "focus-visible:ring-3 focus-visible:ring-accent/10",
@@ -128,36 +154,40 @@ export const RichTextEditor = ({
             <IconItalic className="h-4 w-4" />
           </button>
 
-          <div className="h-4 w-[1px] bg-border mx-1" />
+          {!isBasic && (
+            <>
+              <div className="h-4 w-[1px] bg-border mx-1" />
 
-          <button
-            type="button"
-            className={cn(
-              "rounded-lg p-1.5 transition-colors",
-              editor.isActive("heading", { level: 2 })
-                ? "bg-primary/10 text-primary"
-                : "text-text-secondary hover:bg-muted",
-            )}
-            onClick={() =>
-              editor.chain().focus().toggleHeading({ level: 2 }).run()
-            }
-          >
-            <IconH2 className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            className={cn(
-              "rounded-lg p-1.5 transition-colors",
-              editor.isActive("bold")
-                ? "bg-primary/10 text-primary"
-                : "text-text-secondary hover:bg-muted",
-            )}
-            onClick={() =>
-              editor.chain().focus().toggleHeading({ level: 3 }).run()
-            }
-          >
-            <IconH3 className="h-4 w-4" />
-          </button>
+              <button
+                type="button"
+                className={cn(
+                  "rounded-lg p-1.5 transition-colors",
+                  editor.isActive("heading", { level: 2 })
+                    ? "bg-primary/10 text-primary"
+                    : "text-text-secondary hover:bg-muted",
+                )}
+                onClick={() =>
+                  editor.chain().focus().toggleHeading({ level: 2 }).run()
+                }
+              >
+                <IconH2 className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                className={cn(
+                  "rounded-lg p-1.5 transition-colors",
+                  editor.isActive("bold")
+                    ? "bg-primary/10 text-primary"
+                    : "text-text-secondary hover:bg-muted",
+                )}
+                onClick={() =>
+                  editor.chain().focus().toggleHeading({ level: 3 }).run()
+                }
+              >
+                <IconH3 className="h-4 w-4" />
+              </button>
+            </>
+          )}
 
           <div className="h-4 w-[1px] bg-border mx-1" />
 
@@ -243,39 +273,43 @@ export const RichTextEditor = ({
           <IconItalic className="h-4 w-4" />
         </button>
 
-        <div className="h-5 w-[1px] bg-border mx-0.5" />
+        {!isBasic && (
+          <>
+            <div className="h-5 w-[1px] bg-border mx-0.5" />
 
-        <button
-          type="button"
-          className={cn(
-            "rounded-xl border p-2 transition-colors",
-            editor.isActive("heading", { level: 2 })
-              ? "border-primary bg-primary/10 text-primary"
-              : "border-border text-text-secondary hover:bg-muted",
-          )}
-          onClick={() =>
-            editor.chain().focus().toggleHeading({ level: 2 }).run()
-          }
-          title="Heading 2"
-        >
-          <IconH2 className="h-4 w-4" />
-        </button>
+            <button
+              type="button"
+              className={cn(
+                "rounded-xl border p-2 transition-colors",
+                editor.isActive("heading", { level: 2 })
+                  ? "border-primary bg-primary/10 text-primary"
+                  : "border-border text-text-secondary hover:bg-muted",
+              )}
+              onClick={() =>
+                editor.chain().focus().toggleHeading({ level: 2 }).run()
+              }
+              title="Heading 2"
+            >
+              <IconH2 className="h-4 w-4" />
+            </button>
 
-        <button
-          type="button"
-          className={cn(
-            "rounded-xl border p-2 transition-colors",
-            editor.isActive("heading", { level: 3 })
-              ? "border-primary bg-primary/10 text-primary"
-              : "border-border text-text-secondary hover:bg-muted",
-          )}
-          onClick={() =>
-            editor.chain().focus().toggleHeading({ level: 3 }).run()
-          }
-          title="Heading 3"
-        >
-          <IconH3 className="h-4 w-4" />
-        </button>
+            <button
+              type="button"
+              className={cn(
+                "rounded-xl border p-2 transition-colors",
+                editor.isActive("heading", { level: 3 })
+                  ? "border-primary bg-primary/10 text-primary"
+                  : "border-border text-text-secondary hover:bg-muted",
+              )}
+              onClick={() =>
+                editor.chain().focus().toggleHeading({ level: 3 }).run()
+              }
+              title="Heading 3"
+            >
+              <IconH3 className="h-4 w-4" />
+            </button>
+          </>
+        )}
 
         <div className="h-5 w-[1px] bg-border mx-0.5" />
 

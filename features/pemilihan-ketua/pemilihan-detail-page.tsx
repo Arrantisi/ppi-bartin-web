@@ -31,6 +31,7 @@ import { HomeLayoutComponent } from "@/components/layout/home-layout";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { RichTextContent } from "@/components/ui/rich-text-content";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ConfirmStatusDialog } from "@/features/pemilihan-ketua/confirm-status-dialog";
 import {
@@ -41,6 +42,7 @@ import {
 } from "@/hooks/use-pemilihan-ketua";
 import { cn } from "@/lib/utils";
 import type { TCandidate, TElectionResult } from "@/types/pemilihan-ketua";
+import { isRichTextEmpty } from "@/utils/rich-text";
 
 const STATUS_META: Record<
   string,
@@ -212,11 +214,13 @@ function CandidateCard({
   onSelect: () => void;
 }) {
   const details = [
-    { label: "Visi", value: candidate.vision },
-    { label: "Misi", value: candidate.mission },
-    { label: "Program kerja", value: candidate.program },
-    { label: "Latar belakang", value: candidate.bio },
-  ].filter((item) => !!item.value);
+    { label: "Visi", value: candidate.vision, rich: false },
+    { label: "Misi", value: candidate.mission, rich: true },
+    { label: "Program kerja", value: candidate.program, rich: true },
+    { label: "Latar belakang", value: candidate.bio, rich: true },
+  ].filter((item) =>
+    item.rich ? !isRichTextEmpty(item.value) : !!item.value,
+  );
 
   return (
     <Card
@@ -281,9 +285,13 @@ function CandidateCard({
             {details.map((item) => (
               <div key={item.label}>
                 <h4 className="subheadline">{item.label}</h4>
-                <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-text-secondary">
-                  {item.value}
-                </p>
+                {item.rich ? (
+                  <RichTextContent html={item.value} className="mt-1" />
+                ) : (
+                  <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-text-secondary">
+                    {item.value}
+                  </p>
+                )}
               </div>
             ))}
           </div>

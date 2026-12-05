@@ -20,7 +20,9 @@ import {
   addElectionVotersSchema,
   setElectionVoterScopeSchema,
 } from "@/schemas/pemilihan-ketua";
-import type { TcreateElectionSchema, TcandidateSchema } from "@/schemas/pemilihan-ketua";
+import type { TcreateElectionSchema, TcandidateInput, TcandidateSchema } from "@/schemas/pemilihan-ketua";
+import { isRichTextEmpty } from "@/utils/rich-text";
+import { sanitizeRichText } from "@/utils/sanitize-rich-text";
 
 
 import type { TServerPrompt } from "@/types";
@@ -356,9 +358,35 @@ export async function deleteElection(id: string): Promise<TServerPrompt> {
 
 // ---------- Admin: Candidate ----------
 
+/** Sanitasi field rich text; hasil kosong menjadi null. */
+function cleanRichText(value: string | undefined): string | null {
+  if (!value) return null;
+  const safe = sanitizeRichText(value);
+  return isRichTextEmpty(safe) ? null : safe;
+}
+
+/**
+ * Normalisasi data calon untuk Prisma. Field opsional yang kosong menjadi
+ * `null` (bukan undefined) supaya saat update nilainya benar-benar terhapus.
+ */
+function toCandidateData(d: TcandidateSchema) {
+  return {
+    number: d.number,
+    name: d.name,
+    imageKey: d.imageKey ?? null,
+    wakilName: d.wakilName ?? null,
+    wakilImageKey: d.wakilImageKey ?? null,
+    vision: d.vision?.trim() || null,
+    mission: cleanRichText(d.mission),
+    program: cleanRichText(d.program),
+    bio: cleanRichText(d.bio),
+    proposalFileKey: d.proposalFileKey ?? null,
+  };
+}
+
 export async function createCandidate(
   electionId: string,
-  input: TcandidateSchema,
+  input: TcandidateInput,
 ): Promise<TServerPrompt> {
   try {
     const session = await requireAdmin();
@@ -379,16 +407,7 @@ export async function createCandidate(
     const cand = await prisma.candidate.create({
       data: {
         electionId,
-        number: d.number,
-        name: d.name,
-        imageKey: d.imageKey,
-        wakilName: d.wakilName,
-        wakilImageKey: d.wakilImageKey,
-        vision: d.vision,
-        mission: d.mission,
-        program: d.program,
-        bio: d.bio,
-        proposalFileKey: d.proposalFileKey,
+        ...toCandidateData(d),
       },
     });
 
@@ -408,7 +427,7 @@ export async function createCandidate(
 
 export async function updateCandidate(
   id: string,
-  input: TcandidateSchema,
+  input: TcandidateInput,
 ): Promise<TServerPrompt> {
   try {
     const session = await requireAdmin();
@@ -436,18 +455,7 @@ export async function updateCandidate(
 
     await prisma.candidate.update({
       where: { id },
-      data: {
-        number: d.number,
-        name: d.name,
-        imageKey: d.imageKey,
-        wakilName: d.wakilName,
-        wakilImageKey: d.wakilImageKey,
-        vision: d.vision,
-        mission: d.mission,
-        program: d.program,
-        bio: d.bio,
-        proposalFileKey: d.proposalFileKey,
-      },
+      data: toCandidateData(d),
     });
 
     await audit(cand.electionId, session.user.id, "UPDATE_CANDIDATE", { candidateId: id });

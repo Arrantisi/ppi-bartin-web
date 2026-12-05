@@ -301,8 +301,11 @@ utils/
 ├── image-url.ts            # URL image helpers
 ├── copy-link.ts            # Share/clipboard helpers + toPublicContentPath (normalkan /home/berita|acara)
 ├── get-twowords.ts         # Text helpers
-├── meta-description.ts     # HTML rich-text -> meta/OG description
-└── news-category.ts        # getNewsCategoryTone + kelas warna token untuk label kategori berita
+├── meta-description.ts     # HTML rich-text -> meta/OG description (`stripHtml`, `toMetaDescription`)
+├── news-category.ts        # getNewsCategoryTone + kelas warna token untuk label kategori berita
+├── pemilihan-ketua.ts      # Pure functions & label/helper pemilihan ketua
+├── rich-text.ts            # Pure helpers HTML rich-text (`looksLikeHtml`, `isRichTextEmpty`, `toRichTextHtml`)
+└── sanitize-rich-text.ts   # Sanitasi HTML rich-text basic memakai DOMPurify
 ```
 
 ### `meta-description.ts`
@@ -482,7 +485,8 @@ curl -s -o /dev/null -w '%{http_code}\n' http://localhost:3111/acara/<slug-asli>
 
 ## Fitur `pemilihan-ketua` (Pemilihan Ketua PPI Bartin)
 
-- `features/pemilihan-ketua/` — komponen spesifik fitur (member + admin); `pemilihan-home-banner.tsx` banner kondisional di `/home`
+- `features/pemilihan-ketua/` — komponen spesifik fitur (member + admin); `pemilihan-home-banner.tsx` banner kondisional di `/home`; `admin-election-detail/` modul detail pemilihan admin (overview, actions, candidate list/card/form, audit log)
+- `components/ui/rich-text-content.tsx` — renderer aman (DOMPurify) untuk konten rich-text basic
 - `schemas/pemilihan-ketua.ts` — Zod schemas
 - `server/actions/pemilihan-ketua.ts` — server actions ("use server")
 - `server/data/pemilihan-ketua.ts` — data fetching ("use server", React.cache)
