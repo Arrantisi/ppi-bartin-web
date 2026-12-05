@@ -4,6 +4,25 @@ status: done
 
 ## Changelog
 
+### 2026-12-05 — Refactor label, formatter, dan helper aset
+
+- `utils/pemilihan-ketua.ts`: tambah `winnerRuleShortLabel`, `memberElectionStatusLabel` (PUBLISHED = "Hasil tersedia"), `formatMemberElectionDateTime` (format `d MMM yyyy, HH:mm`, null bila kosong), dan `formatVotePercent`.
+- `features/pemilihan-ketua/admin-election-list.tsx`, `admin-election-results.tsx`, dan `admin-election-voters.tsx`: label status/cakupan/aturan/visibilitas, formatter tanggal, persentase, dan URL aset calon kini memakai helper bersama; definisi lokal dihapus.
+- `features/pemilihan-ketua/pemilihan-page.tsx`, `hasil-page.tsx`, `pemilihan-detail-page.tsx`, `terima-kasih-page.tsx`, dan `pemilihan-home-banner.tsx`: formatter tanggal member, persentase, dan URL aset calon memakai helper bersama; definisi lokal dihapus.
+- `__tests__/pemilihan-ketua.test.ts`: unit test `formatMemberElectionDateTime`, `formatVotePercent`, dan `candidateAssetUrl`.
+- Tidak ada perubahan tampilan atau perilaku UI.
+
+### 2026-12-05 — Rich text profil calon & refactor `admin-election-detail`
+
+- `features/pemilihan-ketua/admin-election-detail/`: file `admin-election-detail.tsx` (~843 baris) dipecah menjadi modul kecil (`index.tsx`, `election-overview.tsx`, `election-actions-card.tsx`, `candidate-list.tsx`, `candidate-card.tsx`, `candidate-form.tsx`, `election-audit-log.tsx`). Label/style maps dan helper tanggal/aset dipindah ke `utils/pemilihan-ketua.ts`, tipe `TAdminElectionDetail` ditambah di `types/pemilihan-ketua.ts`.
+- `features/pemilihan-ketua/admin-election-detail/candidate-form.tsx`: dimigrasi ke `@tanstack/react-form` dengan `candidateSchema` dan `FieldError`. Field **Visi** tetap memakai `Textarea`; **Misi**, **Program kerja**, dan **Latar belakang** memakai `RichTextEditor` (dynamic) dengan mode `toolbar="basic"` (paragraf, bold, italic, bullet list, numbered list) + penghitung karakter teks polos.
+- `components/ui/rich-text-editor.tsx`: tambah prop `toolbar?: "full" | "basic"` dan `ariaLabel?: string`.
+- `components/ui/rich-text-content.tsx`: komponen baru untuk merender HTML rich text basic dengan sanitasi ulang via DOMPurify.
+- `utils/rich-text.ts` & `utils/sanitize-rich-text.ts`: helper pure (`looksLikeHtml`, `isRichTextEmpty`, `plainTextToHtml`, `toRichTextHtml`) dan sanitasi DOMPurify (`sanitizeRichText`) yang juga menangani data lama berbentuk teks biasa. Unit test di `__tests__/rich-text.test.ts`.
+- `schemas/pemilihan-ketua.ts` & `server/actions/pemilihan-ketua.ts`: validasi `mission`, `program`, `bio` menghitung panjang teks tanpa tag HTML (`stripHtml` ≤ 5000 karakter), konten kosong (mis. `<p></p>`) dinormalisasi menjadi `undefined`/`null`, dan HTML disanitasi di server sebelum disimpan.
+- `features/pemilihan-ketua/admin-election-detail/candidate-card.tsx`: preview Misi dan Program di kartu admin di-strip ke teks polos (`stripHtml`) sebelum `line-clamp`.
+- `features/pemilihan-ketua/pemilihan-detail-page.tsx`: halaman publik/member merender Misi, Program kerja, dan Latar belakang dengan `RichTextContent`; Visi tetap teks polos.
+
 ### 2026-12-04 — Notifikasi push untuk semua perubahan status
 
 - `server/actions/pemilihan-ketua.ts`: `setElectionStatus` kini mengirim push untuk `SCHEDULED` dan `CLOSED`; `OPEN` dan `PUBLISHED` tetap seperti sebelumnya. Pesan `SCHEDULED` memuat jadwal buka–tutup dalam WIB; pesan `CLOSED` mengarah ke halaman detail (bukan `/hasil`, karena hasil belum tentu sudah bisa dilihat member).

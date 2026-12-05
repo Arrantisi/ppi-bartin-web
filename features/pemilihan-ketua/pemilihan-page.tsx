@@ -2,8 +2,6 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { format } from "date-fns";
-import { id as idLocale } from "date-fns/locale";
 import {
   IconAlertTriangle,
   IconChartBar,
@@ -29,24 +27,12 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import type { TElectionListItem } from "@/types/pemilihan-ketua";
-
-const statusLabel: Record<string, string> = {
-  DRAFT: "Draft",
-  SCHEDULED: "Terjadwal",
-  OPEN: "Dibuka",
-  CLOSED: "Ditutup",
-  PUBLISHED: "Hasil tersedia",
-  ARCHIVED: "Arsip",
-};
-
-const statusClass: Record<string, string> = {
-  DRAFT: "border-warning/40 text-warning",
-  SCHEDULED: "border-info/40 text-info",
-  OPEN: "border-success/40 text-success",
-  CLOSED: "border-border text-text-secondary",
-  PUBLISHED: "border-info/40 text-info",
-  ARCHIVED: "border-border text-text-disabled",
-};
+import {
+  electionStatusClass,
+  formatMemberElectionDateTime,
+  formatVotePercent,
+  memberElectionStatusLabel,
+} from "@/utils/pemilihan-ketua";
 
 const STATUS_PHRASE: Record<string, string> = {
   SCHEDULED: "Akan datang",
@@ -76,13 +62,6 @@ const STATUS_ORDER: Record<string, number> = {
 };
 
 const RESULT_STATUSES = new Set(["CLOSED", "PUBLISHED", "ARCHIVED"]);
-
-const formatDate = (date?: Date | string | null) =>
-  date
-    ? format(new Date(date), "d MMM yyyy, HH:mm", { locale: idLocale })
-    : null;
-
-const percent = (value: number) => `${(value * 100).toFixed(1)}%`;
 
 const PemilihanPage = () => {
   const { data, isLoading, isError } = useElections();
@@ -217,8 +196,8 @@ const PemilihanPage = () => {
 };
 
 function ElectionCard({ election: e }: { election: TElectionListItem }) {
-  const openAt = formatDate(e.openAt);
-  const closeAt = formatDate(e.closeAt);
+  const openAt = formatMemberElectionDateTime(e.openAt);
+  const closeAt = formatMemberElectionDateTime(e.closeAt);
   const candidates = e._count?.candidates ?? 0;
   const resultAdminOnly =
     e.status === "PUBLISHED" && e.resultVisibility === "ADMIN_ONLY";
@@ -227,7 +206,7 @@ function ElectionCard({ election: e }: { election: TElectionListItem }) {
     : STATUS_PHRASE[e.status] ?? e.status;
   const badgeLabel = resultAdminOnly
     ? "Selesai"
-    : statusLabel[e.status] ?? e.status;
+    : memberElectionStatusLabel[e.status] ?? e.status;
 
   const canLoadResults =
     RESULT_STATUSES.has(e.status) && e.resultVisibility !== "ADMIN_ONLY";
@@ -259,7 +238,7 @@ function ElectionCard({ election: e }: { election: TElectionListItem }) {
   const resultDescription = !publishedResults
     ? null
     : winner
-      ? `${winner.votes} suara (${percent(winner.percent)}) · Turnout ${percent(publishedResults.turnout)}`
+      ? `${winner.votes} suara (${formatVotePercent(winner.percent)}) · Turnout ${formatVotePercent(publishedResults.turnout)}`
       : tie
         ? `Dua calon atau lebih meraih suara tertinggi yang sama dari ${publishedResults.totalVotes} suara sah.`
         : noVotes
@@ -289,7 +268,7 @@ function ElectionCard({ election: e }: { election: TElectionListItem }) {
           <CardTitle className="text-lg leading-snug">{e.title}</CardTitle>
           <Badge
             variant="outline"
-            className={cn("shrink-0", statusClass[e.status])}
+            className={cn("shrink-0", electionStatusClass[e.status])}
           >
             {badgeLabel}
           </Badge>

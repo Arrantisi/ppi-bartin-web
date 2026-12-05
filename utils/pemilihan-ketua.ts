@@ -1,6 +1,100 @@
 // Pure utility functions for pemilihan-ketua. No side effects / no React.
 // Unit tests: __tests__/pemilihan-ketua.test.ts
 
+import { format } from "date-fns";
+import { id as idLocale } from "date-fns/locale";
+
+// ---------- Label & style maps (admin) ----------
+
+export const electionStatusLabel: Record<string, string> = {
+  DRAFT: "Draft",
+  SCHEDULED: "Terjadwal",
+  OPEN: "Dibuka",
+  CLOSED: "Ditutup",
+  PUBLISHED: "Dipublikasikan",
+  ARCHIVED: "Arsip",
+};
+
+export const electionStatusClass: Record<string, string> = {
+  DRAFT: "border-warning/40 text-warning",
+  SCHEDULED: "border-info/40 text-info",
+  OPEN: "border-success/40 text-success",
+  CLOSED: "border-border text-text-secondary",
+  PUBLISHED: "border-info/40 text-info",
+  ARCHIVED: "border-border text-text-disabled",
+};
+
+/** Label status versi halaman member; PUBLISHED disebut "Hasil tersedia". */
+export const memberElectionStatusLabel: Record<string, string> = {
+  ...electionStatusLabel,
+  PUBLISHED: "Hasil tersedia",
+};
+
+export const voterScopeLabel: Record<string, string> = {
+  MEMBERS: "Semua member aktif",
+  PENGURUS: "Pengurus & admin",
+  CUSTOM: "Daftar pemilih kustom",
+};
+
+export const winnerRuleLabel: Record<string, string> = {
+  PLURALITY: "Suara terbanyak (plurality)",
+  ABSOLUTE_MAJORITY: "Mayoritas absolut (>50%)",
+};
+
+/** Label aturan menang versi ringkas untuk kartu daftar admin. */
+export const winnerRuleShortLabel: Record<string, string> = {
+  PLURALITY: "Plurality",
+  ABSOLUTE_MAJORITY: "Mayoritas >50%",
+};
+
+export const resultVisibilityLabel: Record<string, string> = {
+  AFTER_CLOSE: "Setelah voting ditutup",
+  ADMIN_ONLY: "Hanya admin",
+  LIVE: "Live selama voting",
+};
+
+export const auditActionLabel: Record<string, string> = {
+  CREATE_ELECTION: "Pemilihan dibuat",
+  UPDATE_ELECTION: "Pemilihan diperbarui",
+  SET_STATUS_SCHEDULED: "Status → terjadwal",
+  SET_STATUS_OPEN: "Voting dibuka",
+  SET_STATUS_CLOSED: "Voting ditutup",
+  SET_STATUS_PUBLISHED: "Hasil dipublikasikan",
+  ADD_CANDIDATE: "Calon ditambahkan",
+  UPDATE_CANDIDATE: "Calon diperbarui",
+  DELETE_CANDIDATE: "Calon dihapus",
+  ADD_VOTERS: "Pemilih ditambahkan",
+  REMOVE_VOTER: "Pemilih dihapus",
+  PUBLISH_RESULTS: "Hasil dipublikasikan",
+  RESET_VOTER_VOTE: "Hak pilih dibuka kembali",
+};
+
+/** Format tanggal + jam pemilihan, contoh: "5 Des 2026 · 14:30". */
+export function formatElectionDateTime(date?: Date | string | null): string {
+  return date
+    ? format(new Date(date), "d MMM yyyy · HH:mm", { locale: idLocale })
+    : "-";
+}
+
+/** Format tanggal + jam halaman member, contoh: "5 Des 2026, 14:30". Null bila kosong. */
+export function formatMemberElectionDateTime(
+  date?: Date | string | null,
+): string | null {
+  return date
+    ? format(new Date(date), "d MMM yyyy, HH:mm", { locale: idLocale })
+    : null;
+}
+
+/** Persentase satu desimal dari rasio 0..1, contoh: 0.456 → "45.6%". */
+export function formatVotePercent(value: number): string {
+  return `${(value * 100).toFixed(1)}%`;
+}
+
+/** URL publik file UploadThing untuk aset calon (foto/proposal). */
+export function candidateAssetUrl(key: string): string {
+  return key.startsWith("http") ? key : `https://utfs.io/f/${key}`;
+}
+
 export type TTallyCandidateInput = {
   candidateId: string;
   number: number;

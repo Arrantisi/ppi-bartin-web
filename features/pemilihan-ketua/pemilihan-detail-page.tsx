@@ -3,8 +3,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { format } from "date-fns";
-import { id as idLocale } from "date-fns/locale";
 import {
   IconAlertTriangle,
   IconArchive,
@@ -31,6 +29,7 @@ import { HomeLayoutComponent } from "@/components/layout/home-layout";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { RichTextContent } from "@/components/ui/rich-text-content";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ConfirmStatusDialog } from "@/features/pemilihan-ketua/confirm-status-dialog";
 import {
@@ -41,6 +40,12 @@ import {
 } from "@/hooks/use-pemilihan-ketua";
 import { cn } from "@/lib/utils";
 import type { TCandidate, TElectionResult } from "@/types/pemilihan-ketua";
+import {
+  candidateAssetUrl,
+  formatMemberElectionDateTime,
+  formatVotePercent,
+} from "@/utils/pemilihan-ketua";
+import { isRichTextEmpty } from "@/utils/rich-text";
 
 const STATUS_META: Record<
   string,
@@ -83,13 +88,6 @@ const SCOPE_LABEL: Record<string, string> = {
   PENGURUS: "Pengurus dan admin",
   CUSTOM: "Daftar pemilih kustom",
 };
-
-const formatDateTime = (value?: Date | string | null) =>
-  value
-    ? format(new Date(value), "d MMM yyyy, HH:mm", { locale: idLocale })
-    : null;
-
-const percent = (value: number) => `${(value * 100).toFixed(1)}%`;
 
 type TPanelTone = "success" | "warning" | "info" | "neutral" | "danger";
 
@@ -212,11 +210,13 @@ function CandidateCard({
   onSelect: () => void;
 }) {
   const details = [
-    { label: "Visi", value: candidate.vision },
-    { label: "Misi", value: candidate.mission },
-    { label: "Program kerja", value: candidate.program },
-    { label: "Latar belakang", value: candidate.bio },
-  ].filter((item) => !!item.value);
+    { label: "Visi", value: candidate.vision, rich: false },
+    { label: "Misi", value: candidate.mission, rich: true },
+    { label: "Program kerja", value: candidate.program, rich: true },
+    { label: "Latar belakang", value: candidate.bio, rich: true },
+  ].filter((item) =>
+    item.rich ? !isRichTextEmpty(item.value) : !!item.value,
+  );
 
   return (
     <Card
@@ -230,11 +230,7 @@ function CandidateCard({
         <div className="flex flex-wrap items-start gap-4">
           {candidate.imageKey ? (
             <Image
-              src={
-                candidate.imageKey.startsWith("http")
-                  ? candidate.imageKey
-                  : `https://utfs.io/f/${candidate.imageKey}`
-              }
+              src={candidateAssetUrl(candidate.imageKey)}
               alt={`Foto ${candidate.name}`}
               width={72}
               height={72}
@@ -281,9 +277,13 @@ function CandidateCard({
             {details.map((item) => (
               <div key={item.label}>
                 <h4 className="subheadline">{item.label}</h4>
-                <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-text-secondary">
-                  {item.value}
-                </p>
+                {item.rich ? (
+                  <RichTextContent html={item.value} className="mt-1" />
+                ) : (
+                  <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-text-secondary">
+                    {item.value}
+                  </p>
+                )}
               </div>
             ))}
           </div>
@@ -296,11 +296,7 @@ function CandidateCard({
         {candidate.proposalFileKey && (
           <div className="border-t border-border pt-3">
             <a
-              href={
-                candidate.proposalFileKey.startsWith("http")
-                  ? candidate.proposalFileKey
-                  : `https://utfs.io/f/${candidate.proposalFileKey}`
-              }
+              href={candidateAssetUrl(candidate.proposalFileKey)}
               target="_blank"
               rel="noreferrer"
               aria-label={`Unduh proposal ${candidate.name}`}
@@ -344,7 +340,7 @@ function ResultsSection({
   const description = !results.totalVotes
     ? "Hasil akan tampil setelah pemilih mulai memberikan suara."
     : winner
-      ? `${winner.votes} suara (${percent(winner.percent)} dari ${results.totalVotes} suara sah).`
+      ? `${winner.votes} suara (${formatVotePercent(winner.percent)} dari ${results.totalVotes} suara sah).`
       : results.isTie
         ? "Dua calon atau lebih memperoleh suara tertinggi yang sama. Tidak ada pemenang otomatis."
         : `Tidak ada calon yang melewati 50% suara sah dari ${results.totalVotes} suara.`;
@@ -377,7 +373,7 @@ function ResultsSection({
           <div className="rounded-lg border border-border bg-surface px-3 py-2">
             <p className="subheadline">Turnout</p>
             <p className="mt-1 font-mono text-xl font-semibold text-text-primary">
-              {percent(results.turnout)}
+              {formatVotePercent(results.turnout)}
             </p>
           </div>
         </div>
@@ -428,7 +424,7 @@ function ResultsSection({
                       {tally.votes}
                     </p>
                     <p className="text-xs text-text-secondary">
-                      {percent(tally.percent)}
+                      {formatVotePercent(tally.percent)}
                     </p>
                   </div>
                 </div>
@@ -438,7 +434,7 @@ function ResultsSection({
                       "h-full rounded-full transition-all",
                       isWinner ? "bg-success" : "bg-text-disabled",
                     )}
-                    style={{ width: percent(tally.percent) }}
+                    style={{ width: formatVotePercent(tally.percent) }}
                   />
                 </div>
               </div>
@@ -451,7 +447,7 @@ function ResultsSection({
             <IconAlertTriangle className="size-4 shrink-0" aria-hidden />
             <span>
               Quorum {results.quorumPercent}% belum tercapai. Turnout saat ini{" "}
-              {percent(results.turnout)}.
+              {formatVotePercent(results.turnout)}.
             </span>
           </div>
         )}
@@ -576,9 +572,9 @@ const PemilihanDetailPage = () => {
   const resultsAdminOnly = election.resultVisibility === "ADMIN_ONLY";
   const canVote = !!myState?.canVote && candidates.length > 0;
   const selectedCandidate = candidates.find((c) => c.id === selected);
-  const closeAt = formatDateTime(election.closeAt);
-  const openAt = formatDateTime(election.openAt);
-  const closedAt = formatDateTime(election.closedAt);
+  const closeAt = formatMemberElectionDateTime(election.closeAt);
+  const openAt = formatMemberElectionDateTime(election.openAt);
+  const closedAt = formatMemberElectionDateTime(election.closedAt);
 
   const scheduleValue =
     election.status === "SCHEDULED"

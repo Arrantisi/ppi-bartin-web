@@ -40,12 +40,7 @@ import {
 } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
-
-const scopeLabel: Record<string, string> = {
-  MEMBERS: "Semua member aktif",
-  PENGURUS: "Pengurus & admin",
-  CUSTOM: "Daftar pemilih kustom",
-};
+import { voterScopeLabel } from "@/utils/pemilihan-ketua";
 
 const scopeBadgeClass: Record<string, string> = {
   MEMBERS: "border-success/40 text-success",
@@ -257,7 +252,7 @@ const AdminElectionVoters = () => {
           <StatCard
             label="Total pemilih"
             value={eligibleCount}
-            hint={scopeLabel[scope] ?? scope}
+            hint={voterScopeLabel[scope] ?? scope}
             icon={<IconUsers className="size-4" />}
           />
           <StatCard
@@ -291,7 +286,7 @@ const AdminElectionVoters = () => {
                   variant="outline"
                   className={cn(scopeBadgeClass[scope])}
                 >
-                  {scopeLabel[scope] ?? scope}
+                  {voterScopeLabel[scope] ?? scope}
                 </Badge>
                 <p className="max-w-2xl text-sm text-text-secondary">
                   {scopeDescription[scope]}

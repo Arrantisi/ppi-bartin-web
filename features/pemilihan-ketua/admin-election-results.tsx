@@ -3,8 +3,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { format } from "date-fns";
-import { id as idLocale } from "date-fns/locale";
 import { toast } from "sonner";
 
 import {
@@ -29,49 +27,17 @@ import {
   IconTrophy,
   IconUsers,
 } from "@tabler/icons-react";
+import {
+  candidateAssetUrl,
+  electionStatusClass,
+  electionStatusLabel,
+  formatElectionDateTime,
+  formatVotePercent,
+  resultVisibilityLabel,
+  voterScopeLabel,
+  winnerRuleLabel,
+} from "@/utils/pemilihan-ketua";
 import { ConfirmStatusDialog } from "./confirm-status-dialog";
-
-const statusLabel: Record<string, string> = {
-  DRAFT: "Draft",
-  SCHEDULED: "Terjadwal",
-  OPEN: "Dibuka",
-  CLOSED: "Ditutup",
-  PUBLISHED: "Dipublikasikan",
-  ARCHIVED: "Arsip",
-};
-
-const statusClass: Record<string, string> = {
-  DRAFT: "border-warning/40 text-warning",
-  SCHEDULED: "border-info/40 text-info",
-  OPEN: "border-success/40 text-success",
-  CLOSED: "border-border text-text-secondary",
-  PUBLISHED: "border-info/40 text-info",
-  ARCHIVED: "border-border text-text-disabled",
-};
-
-const scopeLabel: Record<string, string> = {
-  MEMBERS: "Semua member aktif",
-  PENGURUS: "Pengurus & admin",
-  CUSTOM: "Daftar pemilih kustom",
-};
-
-const ruleLabel: Record<string, string> = {
-  PLURALITY: "Suara terbanyak (plurality)",
-  ABSOLUTE_MAJORITY: "Mayoritas absolut (>50%)",
-};
-
-const visibilityLabel: Record<string, string> = {
-  AFTER_CLOSE: "Setelah voting ditutup",
-  ADMIN_ONLY: "Hanya admin",
-  LIVE: "Live selama voting",
-};
-
-const formatDate = (date?: Date | string | null) =>
-  date
-    ? format(new Date(date), "d MMM yyyy · HH:mm", { locale: idLocale })
-    : "-";
-
-const percent = (value: number) => `${(value * 100).toFixed(1)}%`;
 
 function StatCard({
   label,
@@ -138,7 +104,7 @@ const AdminElectionResults = () => {
         t.name,
         String(t.number),
         String(t.votes),
-        percent(t.percent),
+        formatVotePercent(t.percent),
       ]),
       ["TOTAL", "", String(results.totalVotes), "100%"],
     ];
@@ -211,7 +177,7 @@ const AdminElectionResults = () => {
   const quorumHint =
     results?.quorumPercent == null
       ? "Tanpa quorum"
-      : `Target ${results.quorumPercent}% · turnout ${percent(turnout)}`;
+      : `Target ${results.quorumPercent}% · turnout ${formatVotePercent(turnout)}`;
 
   const bannerTone =
     !results || totalVotes === 0
@@ -246,7 +212,7 @@ const AdminElectionResults = () => {
     totalVotes === 0
       ? "Hasil akan tampil setelah pemilih mulai memberikan suara."
       : winner
-        ? `${winner.votes} suara (${percent(winner.percent)} dari ${totalVotes} suara sah).`
+        ? `${winner.votes} suara (${formatVotePercent(winner.percent)} dari ${totalVotes} suara sah).`
         : results?.isTie
           ? "Dua calon atau lebih memperoleh suara tertinggi yang sama. Tidak ada pemenang otomatis."
           : `Tidak ada calon yang melewati 50% suara sah dari ${totalVotes} suara.`;
@@ -268,9 +234,9 @@ const AdminElectionResults = () => {
           <span className="text-text-disabled">/</span>
           <Badge
             variant="outline"
-            className={cn("capitalize", statusClass[election.status])}
+            className={cn("capitalize", electionStatusClass[election.status])}
           >
-            {statusLabel[election.status] ?? election.status}
+            {electionStatusLabel[election.status] ?? election.status}
           </Badge>
           {election.period && (
             <Badge variant="secondary">{election.period}</Badge>
@@ -293,12 +259,12 @@ const AdminElectionResults = () => {
           <StatCard
             label="Pemilih"
             value={eligibleCount}
-            hint={scopeLabel[election.voterScope] ?? election.voterScope}
+            hint={voterScopeLabel[election.voterScope] ?? election.voterScope}
             icon={<IconUsers className="size-4" />}
           />
           <StatCard
             label="Turnout"
-            value={results ? percent(turnout) : "—"}
+            value={results ? formatVotePercent(turnout) : "—"}
             hint={`${totalVotes} dari ${eligibleCount} pemilih`}
             icon={<IconPercentage className="size-4" />}
           />
@@ -391,11 +357,7 @@ const AdminElectionResults = () => {
                             </span>
                             {t.imageKey ? (
                               <Image
-                                src={
-                                  t.imageKey.startsWith("http")
-                                    ? t.imageKey
-                                    : `https://utfs.io/f/${t.imageKey}`
-                                }
+                                src={candidateAssetUrl(t.imageKey)}
                                 alt=""
                                 width={40}
                                 height={40}
@@ -425,7 +387,7 @@ const AdminElectionResults = () => {
                                 {t.votes}
                               </p>
                               <p className="text-xs text-text-secondary">
-                                {percent(t.percent)}
+                                {formatVotePercent(t.percent)}
                               </p>
                             </div>
                           </div>
@@ -435,7 +397,7 @@ const AdminElectionResults = () => {
                                 "h-full rounded-full transition-all",
                                 isWinner ? "bg-success" : "bg-text-disabled",
                               )}
-                              style={{ width: percent(t.percent) }}
+                              style={{ width: formatVotePercent(t.percent) }}
                             />
                           </div>
                         </div>
@@ -492,7 +454,7 @@ const AdminElectionResults = () => {
                   <div className="rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text-secondary">
                     Hasil sudah dipublikasikan
                     {election.resultPublishedAt
-                      ? ` pada ${formatDate(election.resultPublishedAt)}.`
+                      ? ` pada ${formatElectionDateTime(election.resultPublishedAt)}.`
                       : "."}
                   </div>
                 ) : (
@@ -537,12 +499,12 @@ const AdminElectionResults = () => {
               <CardContent className="space-y-0.5">
                 <InfoRow
                   label="Status"
-                  value={statusLabel[election.status] ?? election.status}
+                  value={electionStatusLabel[election.status] ?? election.status}
                   icon={<IconClock className="size-4" />}
                 />
                 <InfoRow
                   label="Aturan menang"
-                  value={ruleLabel[election.winnerRule] ?? election.winnerRule}
+                  value={winnerRuleLabel[election.winnerRule] ?? election.winnerRule}
                   icon={<IconTrophy className="size-4" />}
                 />
                 <InfoRow
@@ -557,14 +519,14 @@ const AdminElectionResults = () => {
                 <InfoRow
                   label="Visibilitas hasil"
                   value={
-                    visibilityLabel[election.resultVisibility] ??
+                    resultVisibilityLabel[election.resultVisibility] ??
                     election.resultVisibility
                   }
                   icon={<IconEye className="size-4" />}
                 />
                 <InfoRow
                   label="Voting ditutup"
-                  value={formatDate(election.closedAt)}
+                  value={formatElectionDateTime(election.closedAt)}
                   icon={<IconClock className="size-4" />}
                 />
               </CardContent>

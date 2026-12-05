@@ -4,6 +4,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
+import type { TcandidateInput } from "@/schemas/pemilihan-ketua";
+
 import {
   getElections,
   getElectionBySlug,
@@ -148,14 +150,14 @@ export const useDeleteElection = () =>
 
 export const useCreateCandidate = () =>
   useAdminAction(
-    (vars: { electionId: string; input: any }) => createCandidate(vars.electionId, vars.input),
+    (vars: { electionId: string; input: TcandidateInput }) => createCandidate(vars.electionId, vars.input),
     "Calon ditambahkan",
     [["pemilihan-candidates"], ["pemilihan-election"]],
   );
 
 export const useUpdateCandidate = () =>
   useAdminAction(
-    (vars: { id: string; input: any }) => updateCandidate(vars.id, vars.input),
+    (vars: { id: string; input: TcandidateInput }) => updateCandidate(vars.id, vars.input),
     "Calon diperbarui",
     [["pemilihan-candidates"], ["pemilihan-election"]],
   );

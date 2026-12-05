@@ -1,5 +1,8 @@
 import * as z from "zod";
 
+import { stripHtml } from "@/utils/meta-description";
+import { isRichTextEmpty } from "@/utils/rich-text";
+
 const electionTitleSchema = z
   .string()
   .min(4, "Judul pemilihan minimal 4 karakter")
@@ -76,6 +79,19 @@ const candidateTextSchema = z
   .optional()
   .or(z.literal("").transform(() => undefined));
 
+// HTML dari RichTextEditor (toolbar basic). Panjang dibatasi berdasarkan teks
+// tanpa tag; HTML mentah dibatasi lebih longgar agar markup tidak ikut dihitung.
+// Konten kosong (mis. `<p></p>`) dinormalisasi menjadi undefined.
+const candidateRichTextSchema = z
+  .string()
+  .max(20000, "Konten terlalu panjang")
+  .refine(
+    (v) => stripHtml(v).length <= 5000,
+    "Teks terlalu panjang (maksimal 5000 karakter)",
+  )
+  .optional()
+  .transform((v) => (v && !isRichTextEmpty(v) ? v : undefined));
+
 export const createElectionSchema = z.object({
   title: electionTitleSchema,
   slug: electionSlugSchema,
@@ -108,13 +124,14 @@ export const candidateSchema = z.object({
   wakilName: candidateNameSchema.optional().or(z.literal("").transform(() => undefined)),
   wakilImageKey: z.string().min(1).optional().or(z.literal("").transform(() => undefined)),
   vision: candidateTextSchema,
-  mission: candidateTextSchema,
-  program: candidateTextSchema,
-  bio: candidateTextSchema,
+  mission: candidateRichTextSchema,
+  program: candidateRichTextSchema,
+  bio: candidateRichTextSchema,
   proposalFileKey: z.string().min(1).optional().or(z.literal("").transform(() => undefined)),
 });
 
 export type TcandidateSchema = z.infer<typeof candidateSchema>;
+export type TcandidateInput = z.input<typeof candidateSchema>;
 
 export const castVoteSchema = z.object({
   electionId: z.string().min(1, "Pemilihan tidak valid"),

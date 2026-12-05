@@ -23,6 +23,11 @@ export type TElectionWithCandidates = Election & {
   candidates: Candidate[];
 };
 
+/** Shape dari `getElectionBySlug` (admin detail). */
+export type TAdminElectionDetail = TElectionWithCandidates & {
+  _count: { receipts: number; candidates: number };
+};
+
 export type TElectionListItem = Pick<
   Election,
   | "id"

@@ -2,8 +2,6 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { format } from "date-fns";
-import { id as idLocale } from "date-fns/locale";
 import {
   IconCalendar,
   IconCalendarEvent,
@@ -51,39 +49,17 @@ import {
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
-
-const statusLabel: Record<string, string> = {
-  DRAFT: "Draft",
-  SCHEDULED: "Terjadwal",
-  OPEN: "Dibuka",
-  CLOSED: "Ditutup",
-  PUBLISHED: "Dipublikasikan",
-  ARCHIVED: "Arsip",
-};
-
-const statusClass: Record<string, string> = {
-  DRAFT: "border-warning/40 text-warning",
-  SCHEDULED: "border-info/40 text-info",
-  OPEN: "border-success/40 text-success",
-  CLOSED: "border-border text-text-secondary",
-  PUBLISHED: "border-info/40 text-info",
-  ARCHIVED: "border-border text-text-disabled",
-};
+import {
+  electionStatusClass,
+  electionStatusLabel,
+  formatElectionDateTime,
+  voterScopeLabel,
+  winnerRuleShortLabel,
+} from "@/utils/pemilihan-ketua";
 
 const typeLabel: Record<string, string> = {
   KETUA: "Ketua",
   PASANGAN: "Pasangan",
-};
-
-const scopeLabel: Record<string, string> = {
-  MEMBERS: "Semua member aktif",
-  PENGURUS: "Pengurus & admin",
-  CUSTOM: "Daftar pemilih kustom",
-};
-
-const ruleLabel: Record<string, string> = {
-  PLURALITY: "Plurality",
-  ABSOLUTE_MAJORITY: "Mayoritas >50%",
 };
 
 const STATUS_FILTERS = [
@@ -95,11 +71,6 @@ const STATUS_FILTERS = [
   { value: "PUBLISHED", label: "Dipublikasikan" },
   { value: "ARCHIVED", label: "Arsip" },
 ];
-
-const formatDate = (date?: Date | string | null) =>
-  date
-    ? format(new Date(date), "d MMM yyyy · HH:mm", { locale: idLocale })
-    : "-";
 
 function StatCard({
   label,
@@ -302,9 +273,9 @@ const AdminElectionList = () => {
                           </h3>
                           <Badge
                             variant="outline"
-                            className={cn("capitalize", statusClass[e.status])}
+                            className={cn("capitalize", electionStatusClass[e.status])}
                           >
-                            {statusLabel[e.status] ?? e.status}
+                            {electionStatusLabel[e.status] ?? e.status}
                           </Badge>
                           <Badge variant="secondary">
                             {typeLabel[e.type] ?? e.type}
@@ -317,15 +288,15 @@ const AdminElectionList = () => {
                         <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-text-secondary">
                           <span className="inline-flex items-center gap-1">
                             <IconCalendar className="size-3.5" aria-hidden />
-                            {formatDate(e.openAt)} → {formatDate(e.closeAt)}
+                            {formatElectionDateTime(e.openAt)} → {formatElectionDateTime(e.closeAt)}
                           </span>
                           <span className="inline-flex items-center gap-1">
                             <IconUsers className="size-3.5" aria-hidden />
-                            {scopeLabel[e.voterScope] ?? e.voterScope}
+                            {voterScopeLabel[e.voterScope] ?? e.voterScope}
                           </span>
                           <span className="inline-flex items-center gap-1">
                             <IconTrophy className="size-3.5" aria-hidden />
-                            {ruleLabel[e.winnerRule] ?? e.winnerRule}
+                            {winnerRuleShortLabel[e.winnerRule] ?? e.winnerRule}
                             {e.quorumPercent != null
                               ? ` · quorum ${e.quorumPercent}%`
                               : ""}
@@ -358,7 +329,7 @@ const AdminElectionList = () => {
                               Dibuat
                             </p>
                             <p className="text-sm font-semibold text-text-primary">
-                              {formatDate(e.createdAt).split(" ·")[0]}
+                              {formatElectionDateTime(e.createdAt).split(" ·")[0]}
                             </p>
                           </div>
                         </div>
