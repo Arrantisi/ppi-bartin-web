@@ -9,14 +9,20 @@
     "build": "NODE_OPTIONS=--max-old-space-size=8192 next build",
     "start": "next start",
     "lint": "eslint",
-    "postinstall": "prisma generate"
+    "db:generate": "prisma7 generate",
+    "db:push": "prisma7 db push",
+    "db:migrate": "prisma7 migrate deploy",
+    "db:migrate:dev": "prisma7 migrate dev",
+    "db:studio": "prisma7 studio",
+    "db:validate": "prisma7 validate",
+    "postinstall": "prisma7 generate"
   },
   "dependencies": {
     "@base-ui-components/react": "1.0.0-rc.0",
     "@base-ui/react": "^1.1.0",
     "@hookform/resolvers": "^5.2.2",
-    "@prisma/adapter-pg": "^7.3.0",
-    "@prisma/client": "^7.6.0",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
     "@radix-ui/react-avatar": "^1.1.11",
     "@radix-ui/react-dialog": "^1.1.15",
     "@radix-ui/react-dropdown-menu": "^2.1.16",
@@ -76,7 +82,7 @@
     "zod": "^4.3.6"
   },
   "devDependencies": {
-    "@prisma/prisma7": "^7.10.1",
+    "@prisma/prisma7": "7.10.1",
     "@tailwindcss/postcss": "^4",
     "@types/json2csv": "^5.0.7",
     "@types/node": "^20",
@@ -85,9 +91,9 @@
     "@types/react-dom": "^19",
     "@types/web-push": "^3.6.4",
     "babel-plugin-react-compiler": "1.0.0",
+    "dotenv": "^18.0.10",
     "eslint": "^9",
     "eslint-config-next": "16.2.2",
-    "prisma": "^7.6.0",
     "shadcn": "^4.23.1",
     "tailwindcss": "^4",
     "tw-animate-css": "^1.4.0",
