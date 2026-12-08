@@ -19,6 +19,7 @@ import {
 
 import {
   useDeleteElection,
+  useElectionAdminBasePath,
   useElections,
   usePublishResults,
   useSetElectionStatus,
@@ -100,6 +101,7 @@ function StatCard({
 }
 
 const AdminElectionList = () => {
+  const basePath = useElectionAdminBasePath();
   const { data, isLoading } = useElections({ includeDrafts: true });
   const elections = useMemo(() => data ?? [], [data]);
   const setStatus = useSetElectionStatus();
@@ -149,7 +151,7 @@ const AdminElectionList = () => {
               : `${stats.total} pemilihan · ${filtered.length} ditampilkan`}
           </p>
           <Link
-            href="/dashboard/pemilihan/create"
+            href={`${basePath}/create`}
             className={cn(buttonVariants({ size: "sm" }))}
           >
             <IconPlus className="size-4" aria-hidden />
@@ -236,7 +238,7 @@ const AdminElectionList = () => {
               </p>
               {elections.length === 0 ? (
                 <Link
-                  href="/dashboard/pemilihan/create"
+                  href={`${basePath}/create`}
                   className={cn(buttonVariants({ size: "sm" }), "mt-1")}
                 >
                   <IconPlus className="size-4" aria-hidden />
@@ -261,7 +263,7 @@ const AdminElectionList = () => {
             {filtered.map((e) => {
               const candidates = e._count?.candidates ?? 0;
               const votes = e._count?.receipts ?? 0;
-              const base = `/dashboard/pemilihan/${e.slug}`;
+              const base = `${basePath}/${e.slug}`;
               return (
                 <Card key={e.id} className="overflow-hidden">
                   <CardContent className="space-y-4 p-4">

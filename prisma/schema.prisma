@@ -349,4 +349,5 @@ enum Role {
   ADMIN
   PENGURUS
   BENDAHARA
+  KPU
 }

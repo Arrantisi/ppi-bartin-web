@@ -12,6 +12,7 @@ import {
 } from "@tabler/icons-react";
 
 import {
+  useElectionAdminBasePath,
   usePublishResults,
   useSetElectionStatus,
 } from "@/hooks/use-pemilihan-ketua";
@@ -38,6 +39,7 @@ export function ElectionActionsCard({
 }: Props) {
   const setStatus = useSetElectionStatus();
   const publish = usePublishResults();
+  const basePath = useElectionAdminBasePath();
   const electionId = election.id;
   const slug = election.slug;
 
@@ -101,14 +103,14 @@ export function ElectionActionsCard({
           />
         )}
         <Link
-          href={`/dashboard/pemilihan/${slug}/hasil`}
+          href={`${basePath}/${slug}/hasil`}
           className={buttonVariants({ variant: "outline", size: "sm" })}
         >
           <IconTrophy className="size-4" />
           Lihat hasil
         </Link>
         <Link
-          href={`/dashboard/pemilihan/${slug}/pemilih`}
+          href={`${basePath}/${slug}/pemilih`}
           className={buttonVariants({ variant: "outline", size: "sm" })}
         >
           <IconUsers className="size-4" />
@@ -116,7 +118,7 @@ export function ElectionActionsCard({
         </Link>
         {editable && (
           <Link
-            href={`/dashboard/pemilihan/${slug}/edit`}
+            href={`${basePath}/${slug}/edit`}
             className={buttonVariants({ variant: "outline", size: "sm" })}
           >
             <IconPencil className="size-4" />

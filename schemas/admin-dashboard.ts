@@ -5,6 +5,7 @@ export const adminRoleSchema = z.enum([
   "ADMIN",
   "PENGURUS",
   "BENDAHARA",
+  "KPU",
 ]);
 
 export const adminEnvironmentSchema = z.enum([

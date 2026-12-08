@@ -8,6 +8,7 @@ import { useForm } from "@tanstack/react-form";
 import Link from "next/link";
 
 import { createElection, updateElection } from "@/server/actions/pemilihan-ketua";
+import { useElectionAdminBasePath } from "@/hooks/use-pemilihan-ketua";
 import {
   createElectionSchema,
   updateElectionSchema,
@@ -71,6 +72,7 @@ const AdminElectionForm = ({
   election,
 }: TAdminElectionFormProps) => {
   const router = useRouter();
+  const basePath = useElectionAdminBasePath();
   const [isLoading, setIsLoading] = useState(false);
   const isEdit = mode === "edit" && !!election;
 
@@ -109,11 +111,11 @@ const AdminElectionForm = ({
       if (res?.success) {
         if (isEdit) {
           toast.success("Pemilihan diperbarui");
-          router.push(`/dashboard/pemilihan/${election!.slug}`);
+          router.push(`${basePath}/${election!.slug}`);
           router.refresh();
         } else {
           toast.success("Pemilihan dibuat");
-          router.push(`/dashboard/pemilihan/${res.data.slug}`);
+          router.push(`${basePath}/${res.data.slug}`);
         }
       } else {
         toast.error(res?.error ?? "Gagal");
@@ -449,7 +451,7 @@ const AdminElectionForm = ({
 
         <div className="flex flex-col-reverse gap-2 border-t border-border pt-4 sm:flex-row sm:justify-end">
           <Link
-            href={isEdit ? `/dashboard/pemilihan/${election!.slug}` : "/dashboard/pemilihan"}
+            href={isEdit ? `${basePath}/${election!.slug}` : basePath}
             className={buttonVariants({ variant: "outline" })}
           >
             Batal
@@ -468,7 +470,7 @@ const AdminElectionForm = ({
 };
 
 const AdminElectionFormContent = () => {
-  const backHref = "/dashboard/pemilihan";
+  const backHref = useElectionAdminBasePath();
 
   return (
     <div className="mr-4">

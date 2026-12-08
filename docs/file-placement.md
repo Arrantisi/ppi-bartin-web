@@ -485,15 +485,15 @@ curl -s -o /dev/null -w '%{http_code}\n' http://localhost:3111/acara/<slug-asli>
 
 ## Fitur `pemilihan-ketua` (Pemilihan Ketua PPI Bartin)
 
-- `features/pemilihan-ketua/` — komponen spesifik fitur (member + admin); `pemilihan-home-banner.tsx` banner kondisional di `/home`; `admin-election-detail/` modul detail pemilihan admin (overview, actions, candidate list/card/form, audit log)
+- `features/pemilihan-ketua/` — komponen spesifik fitur (member + admin); `pemilihan-home-banner.tsx` banner kondisional di `/home`; `admin-election-detail/` modul detail pemilihan admin (overview, actions, candidate list/card/form, audit log). Komponen admin dipakai bersama `/dashboard/pemilihan` dan `/home/kelola-pemilihan`; base link dipilih lewat `useElectionAdminBasePath()`.
 - `components/ui/rich-text-content.tsx` — renderer aman (DOMPurify) untuk konten rich-text basic
 - `schemas/pemilihan-ketua.ts` — Zod schemas
-- `server/actions/pemilihan-ketua.ts` — server actions ("use server")
-- `server/data/pemilihan-ketua.ts` — data fetching ("use server", React.cache)
+- `server/actions/pemilihan-ketua.ts` — server actions ("use server"); pengelolaan `ADMIN`/`KPU`
+- `server/data/pemilihan-ketua.ts` — data fetching ("use server", React.cache); data admin dibatasi `ADMIN`/`KPU`
 - `types/pemilihan-ketua.ts` — types per domain
-- `hooks/use-pemilihan-ketua.ts` — TanStack Query hooks
-- `utils/pemilihan-ketua.ts` — pure functions
-- Routes: `app/(protected)/home/pemilihan/...`, `app/(protected)/dashboard/pemilihan/...` (admin `[slug]`, `[slug]/edit`, `[slug]/pemilih`, `[slug]/hasil`, `create`)
+- `hooks/use-pemilihan-ketua.ts` — TanStack Query hooks + `useElectionAdminBasePath`
+- `utils/pemilihan-ketua.ts` — pure functions, termasuk `resolveElectionAdminBasePath`
+- Routes: `app/(protected)/home/pemilihan/...`, `app/(protected)/home/kelola-pemilihan/...` (ADMIN/KPU; `[slug]`, `[slug]/edit`, `[slug]/pemilih`, `[slug]/hasil`, `create`), `app/(protected)/dashboard/pemilihan/...` (ADMIN)
 - UploadThing: `app/api/uploadthing/core.ts` (route `onOploadCandidate`, `onOploadCandidatePdf`)
 - Prisma: model `Election`, `Candidate`, `Vote`, `VoteReceipt`, `ElectionVoter`, `ElectionAuditLog`
 - Docs: `docs/pemilihan-ketua-plan.md`

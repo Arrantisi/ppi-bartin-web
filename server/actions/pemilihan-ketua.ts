@@ -30,15 +30,17 @@ import type { TCastVoteResult } from "@/types/pemilihan-ketua";
 
 const UNAUTH = { success: false, error: "Unauthorized" } as const;
 
+const ELECTION_MANAGER_ROLES = new Set(["ADMIN", "KPU"]);
+
 const SCOPE_LABEL: Record<string, string> = {
   MEMBERS: "semua member aktif",
   PENGURUS: "pengurus",
   CUSTOM: "daftar kustom",
 };
 
-async function requireAdmin() {
+async function requireElectionManager() {
   const role = await getCurrentUserRole();
-  if (role !== "ADMIN") return null;
+  if (!ELECTION_MANAGER_ROLES.has(role)) return null;
   let session = null;
   try {
     session = await studentAccount();
@@ -46,6 +48,18 @@ async function requireAdmin() {
     return null;
   }
   return session;
+}
+
+/** Revalidasi halaman pengelolaan di area dashboard dan home. */
+function revalidateElectionAdmin(slug?: string) {
+  for (const base of ["/dashboard/pemilihan", "/home/kelola-pemilihan"]) {
+    revalidatePath(base);
+    if (!slug) continue;
+    revalidatePath(`${base}/${slug}`);
+    revalidatePath(`${base}/${slug}/edit`);
+    revalidatePath(`${base}/${slug}/hasil`);
+    revalidatePath(`${base}/${slug}/pemilih`);
+  }
 }
 
 async function audit(electionId: string, actorId: string | null, action: string, meta?: unknown) {
@@ -82,7 +96,7 @@ export async function createElection(
   input: TcreateElectionSchema,
 ): Promise<TServerPrompt<{ id: string; slug: string }>> {
   try {
-    const session = await requireAdmin();
+    const session = await requireElectionManager();
     if (!session) return UNAUTH;
 
     const parsed = createElectionSchema.safeParse(input);
@@ -134,7 +148,7 @@ export async function createElection(
 
     await audit(election.id, session.user.id, "CREATE_ELECTION", { slug });
 
-    revalidatePath("/dashboard/pemilihan");
+    revalidateElectionAdmin(election.slug);
     return { success: true, data: { id: election.id, slug: election.slug } };
   } catch (e) {
     console.error("createElection", e);
@@ -147,7 +161,7 @@ export async function updateElection(
   input: Partial<TcreateElectionSchema> & { status?: string },
 ): Promise<TServerPrompt> {
   try {
-    const session = await requireAdmin();
+    const session = await requireElectionManager();
     if (!session) return UNAUTH;
 
     const parsed = updateElectionSchema.safeParse(input);
@@ -191,8 +205,7 @@ export async function updateElection(
 
     await audit(id, session.user.id, "UPDATE_ELECTION", { fields: Object.keys(data) });
 
-    revalidatePath("/dashboard/pemilihan");
-    revalidatePath(`/dashboard/pemilihan/${existing.slug}`);
+    revalidateElectionAdmin(existing.slug);
     return { success: true, data: undefined, message: "Pemilihan diperbarui" };
   } catch (e) {
     console.error("updateElection", e);
@@ -204,7 +217,7 @@ export async function setElectionStatus(
   input: { electionId: string; to: string },
 ): Promise<TServerPrompt> {
   try {
-    const session = await requireAdmin();
+    const session = await requireElectionManager();
     if (!session) return UNAUTH;
 
     const parsed = setElectionStatusSchema.safeParse(input);
@@ -319,8 +332,7 @@ export async function setElectionStatus(
       }
     }
 
-    revalidatePath("/dashboard/pemilihan");
-    revalidatePath(`/dashboard/pemilihan/${election.slug}`);
+    revalidateElectionAdmin(election.slug);
     revalidatePath(`/home/pemilihan/${election.slug}`);
     return { success: true, data: undefined, message: `Status diubah ke ${to}` };
   } catch (e) {
@@ -331,7 +343,7 @@ export async function setElectionStatus(
 
 export async function deleteElection(id: string): Promise<TServerPrompt> {
   try {
-    const session = await requireAdmin();
+    const session = await requireElectionManager();
     if (!session) return UNAUTH;
 
     const election = await prisma.election.findUnique({
@@ -348,7 +360,7 @@ export async function deleteElection(id: string): Promise<TServerPrompt> {
 
     await prisma.election.delete({ where: { id } });
 
-    revalidatePath("/dashboard/pemilihan");
+    revalidateElectionAdmin();
     return { success: true, data: undefined, message: "Pemilihan dihapus" };
   } catch (e) {
     console.error("deleteElection", e);
@@ -389,7 +401,7 @@ export async function createCandidate(
   input: TcandidateInput,
 ): Promise<TServerPrompt> {
   try {
-    const session = await requireAdmin();
+    const session = await requireElectionManager();
     if (!session) return UNAUTH;
 
     const election = await prisma.election.findUnique({ where: { id: electionId } });
@@ -413,7 +425,7 @@ export async function createCandidate(
 
     await audit(electionId, session.user.id, "ADD_CANDIDATE", { candidateId: cand.id, number: d.number });
 
-    revalidatePath(`/dashboard/pemilihan/${election.slug}`);
+    revalidateElectionAdmin(election.slug);
     revalidatePath(`/home/pemilihan/${election.slug}`);
     return { success: true, data: undefined, message: "Calon ditambahkan" };
   } catch (e: any) {
@@ -430,7 +442,7 @@ export async function updateCandidate(
   input: TcandidateInput,
 ): Promise<TServerPrompt> {
   try {
-    const session = await requireAdmin();
+    const session = await requireElectionManager();
     if (!session) return UNAUTH;
 
     const cand = await prisma.candidate.findUnique({
@@ -460,7 +472,7 @@ export async function updateCandidate(
 
     await audit(cand.electionId, session.user.id, "UPDATE_CANDIDATE", { candidateId: id });
 
-    revalidatePath(`/dashboard/pemilihan/${cand.election.slug}`);
+    revalidateElectionAdmin(cand.election.slug);
     revalidatePath(`/home/pemilihan/${cand.election.slug}`);
     return { success: true, data: undefined, message: "Calon diperbarui" };
   } catch (e: any) {
@@ -474,7 +486,7 @@ export async function updateCandidate(
 
 export async function deleteCandidate(id: string): Promise<TServerPrompt> {
   try {
-    const session = await requireAdmin();
+    const session = await requireElectionManager();
     if (!session) return UNAUTH;
 
     const cand = await prisma.candidate.findUnique({
@@ -496,7 +508,8 @@ export async function deleteCandidate(id: string): Promise<TServerPrompt> {
 
     await audit(cand.electionId, session.user.id, "DELETE_CANDIDATE", { candidateId: id });
 
-    revalidatePath(`/dashboard/pemilihan/${cand.election.slug}`);
+    revalidateElectionAdmin(cand.election.slug);
+    revalidatePath(`/home/pemilihan/${cand.election.slug}`);
     return { success: true, data: undefined, message: "Calon dihapus" };
   } catch (e) {
     console.error("deleteCandidate", e);
@@ -511,7 +524,7 @@ export async function setElectionVoterScope(input: {
   scope: "MEMBERS" | "PENGURUS" | "CUSTOM";
 }): Promise<TServerPrompt> {
   try {
-    const session = await requireAdmin();
+    const session = await requireElectionManager();
     if (!session) return UNAUTH;
 
     const parsed = setElectionVoterScopeSchema.safeParse(input);
@@ -546,7 +559,7 @@ export async function setElectionVoterScope(input: {
 
     await audit(electionId, session.user.id, "SET_VOTER_SCOPE", { scope });
 
-    revalidatePath(`/dashboard/pemilihan/${election.slug}`);
+    revalidateElectionAdmin(election.slug);
     return {
       success: true,
       data: undefined,
@@ -562,7 +575,7 @@ export async function addElectionVoters(
   input: { electionId: string; voterIds: string[] },
 ): Promise<TServerPrompt<{ added: number }>> {
   try {
-    const session = await requireAdmin();
+    const session = await requireElectionManager();
     if (!session) return UNAUTH;
 
     const parsed = addElectionVotersSchema.safeParse(input);
@@ -590,7 +603,7 @@ export async function addElectionVoters(
 
     await audit(electionId, session.user.id, "ADD_VOTERS", { count: res.count });
 
-    revalidatePath(`/dashboard/pemilihan/${election.slug}`);
+    revalidateElectionAdmin(election.slug);
     return { success: true, data: { added: res.count }, message: `${res.count} pemilih ditambahkan` };
   } catch (e) {
     console.error("addElectionVoters", e);
@@ -603,7 +616,7 @@ export async function removeElectionVoter(
   voterId: string,
 ): Promise<TServerPrompt> {
   try {
-    const session = await requireAdmin();
+    const session = await requireElectionManager();
     if (!session) return UNAUTH;
 
     const election = await prisma.election.findUnique({ where: { id: electionId } });
@@ -627,7 +640,7 @@ export async function removeElectionVoter(
 
     await audit(electionId, session.user.id, "REMOVE_VOTER", { voterId });
 
-    revalidatePath(`/dashboard/pemilihan/${election.slug}`);
+    revalidateElectionAdmin(election.slug);
     return { success: true, data: undefined, message: "Pemilih dihapus" };
   } catch (e) {
     console.error("removeElectionVoter", e);
@@ -637,7 +650,7 @@ export async function removeElectionVoter(
 
 export async function publishResults(id: string): Promise<TServerPrompt> {
   try {
-    const session = await requireAdmin();
+    const session = await requireElectionManager();
     if (!session) return UNAUTH;
 
     const election = await prisma.election.findUnique({ where: { id } });
@@ -663,7 +676,7 @@ export async function publishResults(id: string): Promise<TServerPrompt> {
       console.error("push publish", e);
     }
 
-    revalidatePath(`/dashboard/pemilihan/${election.slug}`);
+    revalidateElectionAdmin(election.slug);
     revalidatePath(`/home/pemilihan/${election.slug}/hasil`);
     return { success: true, data: undefined, message: "Hasil dipublikasikan" };
   } catch (e) {
@@ -677,7 +690,7 @@ export async function resetVoterVote(
   voterId: string,
 ): Promise<TServerPrompt> {
   try {
-    const session = await requireAdmin();
+    const session = await requireElectionManager();
     if (!session) return UNAUTH;
 
     // Hapus receipt agar pemilih bisa memilih ulang.
@@ -693,7 +706,10 @@ export async function resetVoterVote(
       where: { id: electionId },
       select: { slug: true },
     });
-    if (election) revalidatePath(`/dashboard/pemilihan/${election.slug}`);
+    if (election) {
+      revalidateElectionAdmin(election.slug);
+      revalidatePath(`/home/pemilihan/${election.slug}`);
+    }
     return {
       success: true,
       data: undefined,

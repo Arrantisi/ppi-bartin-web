@@ -22,6 +22,7 @@ import {
   IconDownload,
   IconInbox,
   IconLayoutDashboard,
+  IconCrown,
 } from "@tabler/icons-react";
 import { usePWAInstallTourContext } from "@/hooks/pwa-install-tour-context";
 import { cn } from "@/lib/utils";
@@ -131,6 +132,7 @@ export const TabPengaturan = ({ user }: Props) => {
 
   const isAdmin = role === "ADMIN";
   const isAdminOrPengurus = isAdmin || role === "PENGURUS";
+  const canManageElection = isAdmin || role === "KPU";
 
   const handleLogout = async () => {
     await authClient.signOut({
@@ -218,6 +220,14 @@ export const TabPengaturan = ({ user }: Props) => {
               label="Pesan Masuk"
               subtitle="Lihat pesan dari pengguna"
               href="/home/profile/customer-service/list"
+            />
+          )}
+          {canManageElection && (
+            <ClickRow
+              icon={<IconCrown className="size-4.5" />}
+              label="Kelola Pemilihan"
+              subtitle="Buat, atur, dan publikasikan hasil"
+              href="/home/kelola-pemilihan"
             />
           )}
           <ClickRow

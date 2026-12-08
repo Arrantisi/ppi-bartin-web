@@ -4,6 +4,26 @@
 import { format } from "date-fns";
 import { id as idLocale } from "date-fns/locale";
 
+// ---------- Route base (admin) ----------
+
+export const ELECTION_ADMIN_BASE_PATH = {
+  dashboard: "/dashboard/pemilihan",
+  home: "/home/kelola-pemilihan",
+} as const;
+
+/**
+ * Base route area admin mengikuti halaman yang sedang dibuka, supaya link
+ * internal tetap di area yang sama. Default ke dashboard.
+ */
+export function resolveElectionAdminBasePath(
+  pathname: string | null | undefined,
+): string {
+  if (pathname?.startsWith(ELECTION_ADMIN_BASE_PATH.home)) {
+    return ELECTION_ADMIN_BASE_PATH.home;
+  }
+  return ELECTION_ADMIN_BASE_PATH.dashboard;
+}
+
 // ---------- Label & style maps (admin) ----------
 
 export const electionStatusLabel: Record<string, string> = {

@@ -3,7 +3,10 @@
 import { cache } from "react";
 
 import { prisma } from "@/lib/db";
-import { studentAccount } from "@/server/actions/account";
+import {
+  getCurrentUserRole,
+  studentAccount,
+} from "@/server/actions/account";
 import { computeResults } from "@/utils/pemilihan-ketua";
 import type { TElectionResult, TElectionMyState } from "@/types/pemilihan-ketua";
 
@@ -13,8 +16,16 @@ const ELIGIBLE_WHERE = {
   banned: { not: true },
 } as const;
 
+const ELECTION_MANAGER_ROLES = new Set(["ADMIN", "KPU"]);
+
+async function assertElectionManager() {
+  const role = await getCurrentUserRole();
+  if (!ELECTION_MANAGER_ROLES.has(role)) throw new Error("Forbidden");
+}
+
 export const getElections = cache(async (options?: { includeDrafts?: boolean }) => {
   const includeDrafts = options?.includeDrafts ?? false;
+  if (includeDrafts) await assertElectionManager();
   const where = includeDrafts ? {} : { status: { not: "DRAFT" as const } };
   return prisma.election.findMany({
     where,
@@ -214,6 +225,7 @@ const PENGURUS_ROLES = ["PENGURUS", "ADMIN"] as const;
  * menambah/menghapus dari daftar kustom.
  */
 export const getVoterPool = cache(async (electionId: string) => {
+  await assertElectionManager();
   const election = await prisma.election.findUnique({
     where: { id: electionId },
     select: { voterScope: true },
@@ -251,6 +263,7 @@ export const getVoterPool = cache(async (electionId: string) => {
 
 /** Isi daftar pemilih kustom (snapshot ElectionVoter). */
 export const getElectionVoters = cache(async (electionId: string) => {
+  await assertElectionManager();
   const [rows, receipts] = await Promise.all([
     prisma.electionVoter.findMany({
       where: { electionId },
@@ -271,6 +284,7 @@ export const getElectionVoters = cache(async (electionId: string) => {
 });
 
 export const getVotedVoters = cache(async (electionId: string) => {
+  await assertElectionManager();
   const receipts = await prisma.voteReceipt.findMany({
     where: { electionId },
     include: {
@@ -292,6 +306,7 @@ export const getVotedVoters = cache(async (electionId: string) => {
 });
 
 export const getAuditLog = cache(async (electionId: string) => {
+  await assertElectionManager();
   return prisma.electionAuditLog.findMany({
     where: { electionId },
     orderBy: { createdAt: "desc" },

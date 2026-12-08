@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 
-import { useElectionBySlug } from "@/hooks/use-pemilihan-ketua";
+import { useElectionBySlug, useElectionAdminBasePath } from "@/hooks/use-pemilihan-ketua";
 import { AdminManagementShell } from "@/features/dashboard/components/admin-management-shell";
 import { buttonVariants } from "@/components/ui/button";
 import type { TCandidate } from "@/types/pemilihan-ketua";
@@ -25,6 +25,7 @@ type FormState =
 const AdminElectionDetail = () => {
   const params = useParams<{ slug: string }>();
   const slug = params?.slug ?? "";
+  const basePath = useElectionAdminBasePath();
   const { data: election, isLoading } = useElectionBySlug(slug);
   const [formState, setFormState] = useState<FormState>({ open: false });
 
@@ -51,7 +52,7 @@ const AdminElectionDetail = () => {
         description="Data tidak ditemukan."
       >
         <Link
-          href="/dashboard/pemilihan"
+          href={basePath}
           className={buttonVariants({ variant: "outline" })}
         >
           Kembali ke daftar pemilihan

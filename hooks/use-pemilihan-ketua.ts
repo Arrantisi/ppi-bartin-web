@@ -2,9 +2,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { usePathname } from "next/navigation";
 import { toast } from "sonner";
 
 import type { TcandidateInput } from "@/schemas/pemilihan-ketua";
+import { resolveElectionAdminBasePath } from "@/utils/pemilihan-ketua";
 
 import {
   getElections,
@@ -35,6 +37,10 @@ import {
   castVote,
   getMyVoteStatus,
 } from "@/server/actions/pemilihan-ketua";
+
+/** Base path area admin pemilihan sesuai route aktif. */
+export const useElectionAdminBasePath = () =>
+  resolveElectionAdminBasePath(usePathname());
 
 export const useElections = (options?: { includeDrafts?: boolean }) =>
   useQuery({
