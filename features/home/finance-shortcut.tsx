@@ -30,6 +30,7 @@ export async function FinanceShortcut() {
           </div>
         </div>
         <Button
+          variant={"accent"}
           render={<Link href="/home/finance" />}
           className="h-9 shrink-0 px-4"
         >

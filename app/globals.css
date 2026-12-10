@@ -6,26 +6,26 @@
 @custom-variant dark (&:is(.dark *, [data-theme="dark"] *));
 
 :root {
-  --bg: #FFFFFF;
-  --surface: #F7F7F5;
-  --surface-hover: #EFEFED;
-  --surface-active: #E8E8E5;
-  --border: #E8E8E5;
-  --border-strong: #D0D0CC;
-  --text-primary: #1A1A19;
-  --text-secondary: #6B6B68;
-  --text-disabled: #AFAFAC;
-  --text-inverse: #FFFFFF;
-  --accent: #0F7DDB;
-  --accent-hover: #0A65B8;
-  --accent-subtle: rgba(15, 125, 219, 0.08);
-  --success: #3D8C5E;
+  --bg: #ffffff;
+  --surface: #f7f7f5;
+  --surface-hover: #efefed;
+  --surface-active: #e8e8e5;
+  --border: #e8e8e5;
+  --border-strong: #d0d0cc;
+  --text-primary: #1a1a19;
+  --text-secondary: #6b6b68;
+  --text-disabled: #afafac;
+  --text-inverse: #ffffff;
+  --accent: #5e1a2e;
+  --accent-hover: #77233c;
+  --accent-subtle: rgba(94, 26, 46, 0.08);
+  --success: #3d8c5e;
   --success-subtle: rgba(61, 140, 94, 0.08);
-  --warning: #9E6C00;
+  --warning: #9e6c00;
   --warning-subtle: rgba(158, 108, 0, 0.08);
   --danger: #ff1100;
   --danger-subtle: rgba(196, 85, 77, 0.08);
-  --info: #0F7DDB;
+  --info: #0f7ddb;
   --info-subtle: rgba(15, 125, 219, 0.08);
 
   --background: var(--bg);
@@ -138,25 +138,25 @@
 [data-theme="dark"],
 .dark {
   --bg: #141414;
-  --surface: #1E1E1E;
+  --surface: #1e1e1e;
   --surface-hover: #272727;
-  --surface-active: #2F2F2F;
-  --border: #2A2A2A;
-  --border-strong: #3A3A3A;
-  --text-primary: #E8E8E6;
-  --text-secondary: #8C8C8A;
-  --text-disabled: #5A5A58;
+  --surface-active: #2f2f2f;
+  --border: #2a2a2a;
+  --border-strong: #3a3a3a;
+  --text-primary: #e8e8e6;
+  --text-secondary: #8c8c8a;
+  --text-disabled: #5a5a58;
   --text-inverse: #141414;
-  --accent: #3B9EFF;
-  --accent-hover: #5BADFF;
-  --accent-subtle: rgba(59, 158, 255, 0.08);
-  --success: #4CAF78;
+  --accent: #5e1a2e;
+  --accent-hover: #77233c;
+  --accent-subtle: rgba(94, 26, 46, 0.12);
+  --success: #4caf78;
   --success-subtle: rgba(76, 175, 120, 0.08);
-  --warning: #C89A2E;
+  --warning: #c89a2e;
   --warning-subtle: rgba(200, 154, 46, 0.08);
-  --danger: #E06C67;
+  --danger: #e06c67;
   --danger-subtle: rgba(224, 108, 103, 0.08);
-  --info: #3B9EFF;
+  --info: #3b9eff;
   --info-subtle: rgba(59, 158, 255, 0.08);
   --background: var(--bg);
   --foreground: var(--text-secondary);
@@ -335,7 +335,7 @@
     color: var(--foreground);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     letter-spacing: var(--tracking-normal);
     text-rendering: optimizeLegibility;
   }
@@ -493,7 +493,9 @@
     background: var(--background);
     position: sticky;
     bottom: 0;
-    color: var(--text-primary); /* reset supaya button nggak inherit --text-secondary */
+    color: var(
+      --text-primary
+    ); /* reset supaya button nggak inherit --text-secondary */
   }
 
   .title-satu {
@@ -632,14 +634,20 @@
     color: var(--text-primary) !important;
   }
 
-  button[data-slot="button"][class*="bg-transparent"]:not([class*="text-danger"]) {
+  button[data-slot="button"][class*="bg-transparent"]:not(
+      [class*="text-danger"]
+    ) {
     background-color: transparent !important;
     border-color: transparent !important;
     color: var(--text-secondary) !important;
   }
 
-  button[data-slot="button"][class*="bg-transparent"]:not([class*="text-danger"]):hover,
-  button[data-slot="button"][class*="bg-transparent"]:not([class*="text-danger"])[data-pressed] {
+  button[data-slot="button"][class*="bg-transparent"]:not(
+      [class*="text-danger"]
+    ):hover,
+  button[data-slot="button"][class*="bg-transparent"]:not(
+      [class*="text-danger"]
+    )[data-pressed] {
     background-color: var(--surface-hover) !important;
     color: var(--text-primary) !important;
   }
@@ -664,7 +672,7 @@
   .mono,
   [class*="font-mono"] {
     font-family: var(--font-mono) !important;
-    font-feature-settings: 'zero', 'ss01';
+    font-feature-settings: "zero", "ss01";
   }
 
   .prose :is(h1, h2, h3, h4, h5, h6) {
@@ -711,5 +719,5 @@ body[data-vaul-drawer-wrapper] {
 }
 
 html.vaul-circular-indicator {
-  scroll-behavior: auto !important
+  scroll-behavior: auto !important;
 }
