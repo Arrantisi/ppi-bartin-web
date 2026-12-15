@@ -485,7 +485,7 @@ curl -s -o /dev/null -w '%{http_code}\n' http://localhost:3111/acara/<slug-asli>
 
 ## Fitur `pemilihan-ketua` (Pemilihan Ketua PPI Bartin)
 
-- `features/pemilihan-ketua/` — komponen spesifik fitur (member + admin); `pemilihan-home-banner.tsx` banner kondisional di `/home`; `admin-election-detail/` modul detail pemilihan admin (overview, actions, candidate list/card/form, audit log)
+- `features/pemilihan-ketua/` — komponen spesifik fitur (member + admin); `pemilihan-home-banner.tsx` banner kondisional di `/home`; `admin-election-detail/` modul detail pemilihan admin (overview, penanda tahap, actions, candidate list/card/form, audit log); `election-status-badge.tsx` badge status bersama; `election-status-action.tsx` tombol transisi status + konfirmasi bersama (list & detail admin); `ballot.tsx` surat suara member (baca, pilih, kirim); `voting-deadline.tsx` status pemilih + jadwal voting; `result-summary.tsx` ringkasan hasil & perolehan suara; `election-ui.tsx` potongan UI member bersama (tautan kembali, pesan status, catatan)
 - `components/ui/rich-text-content.tsx` — renderer aman (DOMPurify) untuk konten rich-text basic
 - `schemas/pemilihan-ketua.ts` — Zod schemas
 - `server/actions/pemilihan-ketua.ts` — server actions ("use server")
@@ -493,6 +493,7 @@ curl -s -o /dev/null -w '%{http_code}\n' http://localhost:3111/acara/<slug-asli>
 - `types/pemilihan-ketua.ts` — types per domain
 - `hooks/use-pemilihan-ketua.ts` — TanStack Query hooks
 - `utils/pemilihan-ketua.ts` — pure functions
+- `components/skeletons/admin-election-skeleton.tsx` — skeleton halaman admin pemilihan (detail, hasil, pemilih, edit)
 - Routes: `app/(protected)/home/pemilihan/...`, `app/(protected)/dashboard/pemilihan/...` (admin `[slug]`, `[slug]/edit`, `[slug]/pemilih`, `[slug]/hasil`, `create`)
 - UploadThing: `app/api/uploadthing/core.ts` (route `onOploadCandidate`, `onOploadCandidatePdf`)
 - Prisma: model `Election`, `Candidate`, `Vote`, `VoteReceipt`, `ElectionVoter`, `ElectionAuditLog`

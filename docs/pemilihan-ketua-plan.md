@@ -4,6 +4,91 @@ status: done
 
 ## Changelog
 
+### 2026-12-15 (revisi 7) — Halaman hasil dan terima kasih disamakan
+
+- `result-summary.tsx` (baru): pemenang, suara masuk, partisipasi, kuorum, dan kartu perolehan tiap calon. Dipakai `/hasil` dan `/home/pemilihan/[slug]`, menggantikan dua versi terpisah.
+- `election-ui.tsx` kini berisi `BackLink`, `Notice`, dan `InfoList` untuk semua halaman pemilih. `CandidateAvatar` dan `CandidateNumber` dihapus.
+- `/terima-kasih`: satu konfirmasi, satu info hasil, satu tombol utama. Pemeriksaan status suara tidak berubah.
+- Kartu pemenang hanya ditandai bila hasil sudah final.
+- Pilihan calon bisa dibatalkan dengan mengetuk kartunya lagi, selama suara belum dikirim.
+- Deskripsi calon membuka dan menutup dengan animasi 300ms; dimatikan bila perangkat memakai mode kurangi gerakan.
+- Bar kirim yang menempel di atas navigasi diganti panel satu baris di alur halaman, tepat setelah daftar calon, supaya tidak menutupi calon lain. Isinya calon terpilih, "Batal", dan "Kirim suara" (outline biru, token `info`, karena `accent` maroon tidak terbaca di mode gelap). Panel selalu ada; tombol nonaktif sebelum memilih.
+
+### 2026-12-15 (revisi 6) — Hierarki, kartu calon, dan bilah kirim
+
+- `voting-deadline.tsx`: panel status dengan tiga informasi terpisah (status pribadi, batas memilih, sisa waktu), menggantikan kalimat panjang. Setelah memilih, sisa waktu tidak ditampilkan.
+- `ballot.tsx`: judul "Pilih satu calon" dan instruksi; tiap calon menjadi kartu `rounded-2xl border bg-surface`. Kartu terpilih memakai border `accent`, centang, dan nomor berwarna. Garis lingkaran pilihan memakai `text-secondary` agar kontrasnya di atas 3:1.
+- Bilah bawah menampilkan nama calon terpilih, "Belum terkirim", dan tombol "Kirim suara". Posisinya menghitung `safe-area-inset-bottom` supaya tidak tertindih navigasi di iPhone.
+- Kartu yang dibuka digeser secukupnya agar isinya tidak tertutup bilah (menghormati `prefers-reduced-motion`).
+- Aturan pemenang, kerahasiaan, dan suara yang tidak bisa diubah menjadi daftar ringkas di bawah calon.
+
+### 2026-12-15 (revisi 5) — Surat suara, utamakan HP
+
+- Halaman pemilih kini satu daftar tanpa kartu bertumpuk: `ballot.tsx`. Mengetuk baris calon menandai pilihan sekaligus membuka misi, program, latar belakang, dan proposal. Tombol "Kirim suara untuk nomor N" menempel di atas navigasi bawah, lalu dialog konfirmasi. `castVote` tidak berubah.
+- Komponen yang sama dipakai di `/home/pemilihan` (bisa langsung memilih) dan `/home/pemilihan/[slug]`. Bila pengguna tidak bisa memilih, daftar menjadi mode baca (buka/tutup) tanpa radio.
+- `candidate-compare.tsx`, tautan `?calon=`, `SectionCard`, garis waktu, `memberVoterScopeLabel`, dan header ganda di `/home/pemilihan` dihapus.
+- Lebar konten maksimal `max-w-2xl` di desktop.
+- Bagian "Ketua sebelumnya" dihapus dari `/home/pemilihan`; halaman ini hanya menampilkan pemilihan yang dibuka atau terjadwal. Hasil pemilihan lama tetap bisa dibuka lewat banner Beranda, notifikasi, dan tautan langsung.
+
+### 2026-12-15 (revisi 4) — Status pribadi pemilih dan perbandingan calon
+
+- Label "Voting dibuka" yang berkedip dan empat kotak hitung mundur dihapus. Gantinya `voting-deadline.tsx`: kalimat status pribadi ("Kamu belum memilih. Kirim suaramu sebelum Jumat, 18 Desember pukul 13.10.") dan garis waktu dari buka sampai tutup dengan sisa waktu. `election-countdown.tsx` dihapus.
+- Istilah teknis di halaman pemilih diganti lewat `memberVoterScopeLabel` dan `memberWinnerRuleLabel` (`utils/pemilihan-ketua.ts`).
+- `/home/pemilihan`: `candidate-compare.tsx` membandingkan jawaban semua calon per topik (Visi, Misi, Program, Profil). Topik tanpa isi dari calon mana pun disembunyikan.
+- Tombol "Pilih nomor N" membuka `/home/pemilihan/[slug]?calon=<id>` dengan calon sudah ditandai. Suara tetap baru terkirim setelah "Kirim suara" dan dialog konfirmasi; `castVote` tidak berubah.
+
+### 2026-12-08 (revisi 3) — Disamakan dengan gaya halaman lain di app
+
+- Poster foto dihapus. Semua halaman pemilih memakai pola Beranda/Kegiatan: `ContentPageHeader`, kartu `rounded-3xl border bg-card` dengan judul kecil + ikon bulat, kartu isi `rounded-[10px] border bg-surface`, label `card-meta`/`subheadline`.
+- `/home/pemilihan`: header "Pemilihan Ketua", kartu pemilihan berjalan (`bg-accent-subtle`, seperti sapaan di Beranda) berisi status, judul, tombol, hitung mundur, dan jadwal/pemilih/aturan menang; kartu "Calon ketua" berisi daftar calon horizontal (avatar, nomor, nama, visi); kartu "Ketua sebelumnya".
+- `/home/pemilihan/[slug]`: kartu calon horizontal yang sama, dengan indikator pilih bulat di kanan; terpilih = `border-accent bg-accent-subtle`. Cap "Dicoblos" dan nomor raksasa dihapus. Radio + fieldset, dialog konfirmasi, dan `castVote` tidak berubah.
+- `/hasil` dan `/terima-kasih` mengikuti pola yang sama. Hitung mundur jadi empat kotak kecil.
+- Komponen bersama baru `features/pemilihan-ketua/election-ui.tsx` (`SectionCard`, `CandidateAvatar`, `CandidateNumber`). `ELECTION_PHOTOS` dan foto `public/images/pemilihan/` dihapus.
+
+### 2026-12-08 — Form admin dikunci ke pemilihan ketua
+
+- Field "Tipe Pemilihan" (Ketua/Pasangan) dihapus dari `admin-election-form.tsx`. Pemilihan baru selalu dikirim dengan `type: "KETUA"`; saat edit, pemilihan lama tetap memakai tipe yang tersimpan. Enum `PASANGAN` di Prisma dan `schemas/pemilihan-ketua.ts` tidak diubah.
+
+### 2026-12-08 (revisi 2) — Poster foto Bartın, fokus ke pemilihan ketua
+
+- `/home/pemilihan` tidak lagi berupa daftar dengan filter. Pemilihan yang sedang dibuka (atau yang berikutnya terjadwal) tampil sebagai poster foto Amasra senja dengan judul "Ketua PPI Bartin {periode}", hitung mundur, dan tombol "Pilih sekarang". Di bawahnya: kartu calon (nomor besar, nama, visi singkat), blok aturan "Satu akun, satu suara" (siapa yang boleh memilih, batas waktu, aturan pemenang), lalu "Ketua sebelumnya" dengan nama pemenang tiap periode.
+- Detail, hasil, dan terima kasih memakai header foto yang sama; garis pemisah diganti bidang `surface`; angka tidak lagi memakai monospace.
+- Foto: `public/images/pemilihan/amasra-senja.jpg` (Jorge Franganillo, CC BY 2.0) dan `amasra-siang.jpg` (Babbsack, CC BY-SA 3.0), keduanya dari Wikimedia Commons. Konstanta + teks kredit di `ELECTION_PHOTOS` (`utils/pemilihan-ketua.ts`); kredit tampil di kaki setiap halaman pemilihan.
+
+### 2026-12-08 (revisi) — Gaya editorial "kertas suara"
+
+- Glow, kotak bertumpuk, chip, dan tile hitung mundur dihapus. Diganti tipografi besar, garis pemisah (`border-y-2 border-text-primary`), dan baris daftar.
+- Daftar: judul besar "Pemilihan", sorotan voting terbuka di antara dua garis tebal, filter jadi tab bergaris bawah (Semua/Dibuka/Terjadwal/Selesai), pencarian hanya muncul bila lebih dari 5 pemilihan, pemilihan lain tampil sebagai baris yang seluruhnya bisa diklik.
+- Detail: nomor urut calon jadi elemen utama kartu; kartu terpilih diberi border `accent` dan cap "Dicoblos". Panel "Voting sedang dibuka" dihapus karena sudah terwakili badge, hitung mundur, dan petunjuk di judul daftar calon.
+- Hasil: statistik dan perolehan suara tanpa kartu; persentase besar per calon. Terima kasih: cap "Sudah mencoblos".
+
+### 2026-12-08 — Redesign visual halaman pemilih
+
+- `/home/pemilihan`: hero dengan glow token (`accent`/`success`) + ringkasan jumlah dibuka/terjadwal/selesai; kartu sorotan untuk pemilihan `OPEN` yang paling dekat ditutup (hitung mundur, jumlah calon & suara masuk, CTA "Pilih sekarang"); filter status jadi chip (`aria-pressed`) menggantikan Select; kartu daftar diberi garis status.
+- `/home/pemilihan/[slug]`: hero dengan hitung mundur (tutup saat `OPEN`, buka saat `SCHEDULED`); penanda langkah Pilih → Konfirmasi → Selesai; kartu calon grid 2 kolom dengan inisial/foto besar, nomor watermark, state terpilih `ring-accent`; bar kirim suara sticky ber-blur dengan avatar calon terpilih. Radio + fieldset, `castVote`, dan dialog konfirmasi tidak berubah.
+- `/hasil` dan `/terima-kasih`: banner pemenang/sukses dengan glow, ikon lebih besar.
+- Komponen baru `features/pemilihan-ketua/election-countdown.tsx` (tampilan saja; batas waktu tetap dicek server).
+
+### 2026-12-06 — Rapikan UI/UX halaman pemilih + dashboard pengelola
+
+Tidak ada perubahan server action, data fetching, schema, atau aturan transisi status. Semua perubahan di lapisan tampilan.
+
+**Halaman pemilih**
+- `pemilihan-page.tsx`: pencarian pakai ikon dan tidak lagi menyebut "slug"; padding bar filter dirapikan; status tidak lagi ditulis dua kali (badge + kalimat); periode pindah ke bawah judul; info jadwal/jumlah calon jadi satu baris ikon; CTA status `OPEN` menjadi "Pilih sekarang"; tombol hasil/detail berdampingan.
+- `pemilihan-detail-page.tsx`: seluruh kartu calon bisa diklik (radio native `name="calon"` di dalam `fieldset` + `legend`, bisa dipilih dengan keyboard); indikator centang + ring pada kartu terpilih; Visi tetap terlihat, Misi/Program/Latar belakang dilipat dengan `<details>`; bar "Kirim suara" pindah ke bawah daftar calon dan menempel di bawah layar (`bottom-24` di HP agar tidak tertutup nav bawah, `md:bottom-4`); judul daftar "Pasangan calon" untuk tipe `PASANGAN`. Alur `castVote` + `ConfirmStatusDialog` + redirect ke `/terima-kasih` tidak berubah.
+- `hasil-page.tsx`, `terima-kasih-page.tsx`, `pemilihan-detail-page.tsx`: label/ikon status lokal diganti komponen bersama `election-status-badge.tsx`; label cakupan pemilih memakai `voterScopeLabel`.
+
+**Dashboard pengelola**
+- `admin-election-detail/election-stage-stepper.tsx` (baru): penanda tahap Draft → Terjadwal → Dibuka → Ditutup → Dipublikasikan → Arsip di bawah header detail.
+- `admin-election-detail/election-actions-card.tsx`: aksi status memakai `election-status-action.tsx`; saat Draft belum siap dijadwalkan, tampil checklist syarat (min. 1 calon, jadwal buka, jadwal tutup) dari `getScheduleReadiness`. Tombol navigasi dipisah dari aksi status.
+- `admin-election-list.tsx`: aksi status cepat memakai `election-status-action.tsx` (hint satu baris di bawah tombol, tanpa teks sebaris yang sesak); tanggal dibuat memakai `formatElectionDate`; nilai kosong konsisten "-".
+- Loading detail/edit/hasil/pemilih memakai `components/skeletons/admin-election-skeleton.tsx`, bukan teks "Memuat...".
+- `election-status-action.tsx` tetap memakai `usePublishResults` untuk CLOSED → PUBLISHED (notifikasi ikut terkirim) dan `useSetElectionStatus` untuk transisi lain. Daftar admin tidak menampilkan Arsipkan, sama seperti sebelumnya.
+
+**Utils & test**
+- `utils/pemilihan-ketua.ts`: tambah `electionTypeLabel`, `candidateSectionTitle`, `ELECTION_STAGES`, `electionStageIndex`, `getScheduleReadiness`, `statusTransitionCopy`, `formatElectionDate`.
+- `__tests__/pemilihan-ketua.test.ts`: unit test helper baru.
+
 ### 2026-12-05 — Refactor label, formatter, dan helper aset
 
 - `utils/pemilihan-ketua.ts`: tambah `winnerRuleShortLabel`, `memberElectionStatusLabel` (PUBLISHED = "Hasil tersedia"), `formatMemberElectionDateTime` (format `d MMM yyyy, HH:mm`, null bila kosong), dan `formatVotePercent`.

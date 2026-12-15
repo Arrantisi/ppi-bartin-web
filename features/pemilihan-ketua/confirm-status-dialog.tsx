@@ -30,6 +30,7 @@ export function ConfirmStatusDialog({
   cancelLabel = "Batal",
   triggerVariant = "outline",
   triggerSize = "sm",
+  triggerClassName,
   triggerIcon,
   disabled = false,
   isPending = false,
@@ -42,6 +43,7 @@ export function ConfirmStatusDialog({
   cancelLabel?: string;
   triggerVariant?: TVariant;
   triggerSize?: "sm" | "default";
+  triggerClassName?: string;
   triggerIcon?: ReactNode;
   disabled?: boolean;
   isPending?: boolean;
@@ -56,6 +58,7 @@ export function ConfirmStatusDialog({
           <Button
             size={triggerSize}
             variant={triggerVariant}
+            className={triggerClassName}
             disabled={disabled || isPending}
           />
         }
