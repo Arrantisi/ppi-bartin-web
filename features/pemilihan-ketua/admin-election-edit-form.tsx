@@ -1,5 +1,6 @@
 "use client";
 
+import { AdminElectionSkeleton } from "@/components/skeletons/admin-election-skeleton";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 
@@ -18,8 +19,8 @@ const AdminElectionEditForm = () => {
 
   if (isLoading) {
     return (
-      <AdminManagementShell title="Edit pemilihan" description="Memuat...">
-        <p className="text-text-secondary">Memuat...</p>
+      <AdminManagementShell title="Edit pemilihan" description="Memuat data pemilihan...">
+        <AdminElectionSkeleton label="Form edit pemilihan" variant="form" />
       </AdminManagementShell>
     );
   }

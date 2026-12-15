@@ -1,5 +1,6 @@
 "use client";
 
+import { AdminElectionSkeleton } from "@/components/skeletons/admin-election-skeleton";
 import Image from "next/image";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -124,7 +125,7 @@ const AdminElectionResults = () => {
   if (isLoading) {
     return (
       <AdminManagementShell title="Hasil" description="Memuat data hasil...">
-        <p className="text-text-secondary">Memuat...</p>
+        <AdminElectionSkeleton label="Hasil pemilihan" />
       </AdminManagementShell>
     );
   }

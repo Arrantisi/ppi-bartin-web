@@ -79,7 +79,6 @@ const AdminElectionForm = ({
       title: election?.title ?? "",
       description: election?.description ?? "",
       period: election?.period ?? "",
-      type: (election?.type ?? "KETUA") as "KETUA" | "PASANGAN",
       openAt: (election?.openAt ? new Date(election.openAt) : null) as Date | null,
       closeAt: (election?.closeAt ? new Date(election.closeAt) : null) as Date | null,
       voterScope: (election?.voterScope ?? "MEMBERS") as "MEMBERS" | "PENGURUS" | "CUSTOM",
@@ -94,7 +93,8 @@ const AdminElectionForm = ({
         title: value.title,
         description: value.description || undefined,
         period: value.period || undefined,
-        type: value.type,
+        // Fitur ini khusus pemilihan Ketua PPI. Pemilihan lama tetap memakai tipenya.
+        type: election?.type ?? "KETUA",
         openAt: value.openAt ?? null,
         closeAt: value.closeAt ?? null,
         voterScope: value.voterScope,
@@ -151,7 +151,7 @@ const AdminElectionForm = ({
                     </FieldLabel>
                     <Input
                       id={field.name}
-                      placeholder="Contoh: Pemilihan Ketua PPI Bartin 2026/2027"
+                      placeholder="Contoh: Pemilihan Ketua PPI Bartin 2027/2028"
                       value={field.state.value}
                       onChange={(e) => field.handleChange(e.target.value)}
                       onBlur={field.handleBlur}
@@ -202,14 +202,14 @@ const AdminElectionForm = ({
                     </FieldLabel>
                     <Input
                       id={field.name}
-                      placeholder="2026/2027"
+                      placeholder="2027/2028"
                       value={field.state.value}
                       onChange={(e) => field.handleChange(e.target.value)}
                       onBlur={field.handleBlur}
                       aria-invalid={isInvalid || undefined}
                     />
                     <FieldDescription>
-                      Masa jabatan ketua yang dipilih, misalnya 2026/2027.
+                      Masa jabatan ketua yang dipilih, misalnya 2027/2028.
                     </FieldDescription>
                     {isInvalid && <FieldError errors={field.state.meta.errors} />}
                   </Field>
@@ -223,39 +223,10 @@ const AdminElectionForm = ({
           <SectionHeading
             index="02"
             title="Aturan & peserta"
-            description="Tentukan tipe pemilihan, cara menang, siapa yang boleh memilih, dan siapa yang boleh melihat hasil."
+            description="Tentukan cara menang, siapa yang boleh memilih, dan siapa yang boleh melihat hasil."
           />
 
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-            <form.Field name="type">
-              {(field: any) => {
-                const isInvalid =
-                  field.state.meta.isTouched && !field.state.meta.isValid;
-                return (
-                  <Field data-invalid={isInvalid}>
-                    <FieldLabel>Tipe Pemilihan</FieldLabel>
-                    <Select
-                      value={field.state.value}
-                      onValueChange={field.handleChange}
-                    >
-                      <SelectTrigger data-invalid={isInvalid}>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="KETUA">Ketua</SelectItem>
-                        <SelectItem value="PASANGAN">Pasangan</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FieldDescription>
-                      Pilih Ketua jika calon tunggal, Pasangan jika berpasangan
-                      dengan wakil.
-                    </FieldDescription>
-                    {isInvalid && <FieldError errors={field.state.meta.errors} />}
-                  </Field>
-                );
-              }}
-            </form.Field>
-
             <form.Field name="winnerRule">
               {(field: any) => {
                 const isInvalid =

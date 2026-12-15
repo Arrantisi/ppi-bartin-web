@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
+import { AdminElectionSkeleton } from "@/components/skeletons/admin-election-skeleton";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useMemo, useState } from "react";
@@ -212,7 +213,7 @@ const AdminElectionVoters = () => {
   if (isLoading) {
     return (
       <AdminManagementShell title="Pemilih" description="Memuat data pemilih...">
-        <p className="text-text-secondary">Memuat...</p>
+        <AdminElectionSkeleton label="Daftar pemilih" variant="list" />
       </AdminManagementShell>
     );
   }

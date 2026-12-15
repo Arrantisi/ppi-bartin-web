@@ -30,6 +30,108 @@ export const memberElectionStatusLabel: Record<string, string> = {
   PUBLISHED: "Hasil tersedia",
 };
 
+export const electionTypeLabel: Record<string, string> = {
+  KETUA: "Ketua",
+  PASANGAN: "Pasangan",
+};
+
+/** Judul daftar calon sesuai tipe pemilihan. */
+export function candidateSectionTitle(type?: string | null): string {
+  return type === "PASANGAN" ? "Pasangan calon" : "Calon ketua";
+}
+
+/** Urutan tahap pemilihan (dipakai penanda tahap di dashboard). */
+export const ELECTION_STAGES = [
+  "DRAFT",
+  "SCHEDULED",
+  "OPEN",
+  "CLOSED",
+  "PUBLISHED",
+  "ARCHIVED",
+] as const;
+
+/** Index tahap pada `ELECTION_STAGES`; -1 bila status tidak dikenal. */
+export function electionStageIndex(status: string): number {
+  return (ELECTION_STAGES as readonly string[]).indexOf(status);
+}
+
+export type TScheduleReadinessItem = { label: string; done: boolean };
+
+/**
+ * Syarat yang dicek UI sebelum tombol "Jadwalkan" muncul (Draft → Terjadwal).
+ * Hanya tampilan; validasi sebenarnya tetap di server.
+ */
+export function getScheduleReadiness(input: {
+  candidateCount: number;
+  openAt?: Date | string | null;
+  closeAt?: Date | string | null;
+}): TScheduleReadinessItem[] {
+  return [
+    { label: "Minimal 1 calon terdaftar", done: input.candidateCount >= 1 },
+    { label: "Jadwal buka diisi", done: !!input.openAt },
+    { label: "Jadwal tutup diisi", done: !!input.closeAt },
+  ];
+}
+
+export type TStatusTransitionCopy = {
+  to: "SCHEDULED" | "OPEN" | "CLOSED" | "PUBLISHED" | "ARCHIVED";
+  triggerLabel: string;
+  title: string;
+  description: string;
+  confirmLabel: string;
+  /** Ringkasan satu baris di bawah tombol. */
+  hint: string;
+};
+
+/** Teks aksi status berikutnya per status saat ini (admin). */
+export const statusTransitionCopy: Record<string, TStatusTransitionCopy> = {
+  DRAFT: {
+    to: "SCHEDULED",
+    triggerLabel: "Jadwalkan pemilihan",
+    title: "Jadwalkan pemilihan ini?",
+    description:
+      "Menjadwalkan memindahkan status dari Draft ke Terjadwal. Setelah ini tidak bisa kembali ke Draft, dan voting bisa dibuka sesuai jadwal. Pastikan calon dan jadwal sudah benar.",
+    confirmLabel: "Ya, jadwalkan",
+    hint: "Status jadi Terjadwal dan tidak bisa kembali ke Draft.",
+  },
+  SCHEDULED: {
+    to: "OPEN",
+    triggerLabel: "Buka voting",
+    title: "Buka voting sekarang?",
+    description:
+      "Membuka voting memindahkan status ke Dibuka dan memberitahu anggota. Setelah ini tidak bisa kembali ke Terjadwal; untuk mengakhiri harus menutup voting. Pastikan calon, jadwal, dan daftar pemilih sudah benar.",
+    confirmLabel: "Ya, buka voting",
+    hint: "Anggota diberi notifikasi dan bisa langsung memilih.",
+  },
+  OPEN: {
+    to: "CLOSED",
+    triggerLabel: "Tutup voting",
+    title: "Tutup voting sekarang?",
+    description:
+      "Menutup voting memindahkan status ke Ditutup dan menghentikan semua pemilih. Setelah ini tidak bisa membuka voting kembali; untuk hasil harus mempublikasikan hasil. Pastikan semua suara sudah masuk.",
+    confirmLabel: "Ya, tutup voting",
+    hint: "Suara dikunci; voting tidak bisa dibuka lagi.",
+  },
+  CLOSED: {
+    to: "PUBLISHED",
+    triggerLabel: "Publikasikan hasil",
+    title: "Publikasikan hasil pemilihan?",
+    description:
+      "Memublikasikan hasil memindahkan status pemilihan ke Dipublikasikan dan mengirim notifikasi ke semua anggota. Status tidak bisa dikembalikan ke Ditutup. Pastikan rekapitulasi sudah benar.",
+    confirmLabel: "Ya, publikasikan",
+    hint: "Anggota diberi notifikasi; tidak bisa kembali ke Ditutup.",
+  },
+  PUBLISHED: {
+    to: "ARCHIVED",
+    triggerLabel: "Arsipkan",
+    title: "Arsipkan pemilihan ini?",
+    description:
+      "Mengarsipkan memindahkan status pemilihan ke Arsip. Pemilihan tidak bisa dibuka kembali atau dikembalikan ke status sebelumnya, dan anggota tidak bisa memilih lagi. Hasil tetap bisa dilihat. Lanjutkan?",
+    confirmLabel: "Ya, arsipkan",
+    hint: "Status final; hasil tetap bisa dilihat.",
+  },
+};
+
 export const voterScopeLabel: Record<string, string> = {
   MEMBERS: "Semua member aktif",
   PENGURUS: "Pengurus & admin",
@@ -39,6 +141,12 @@ export const voterScopeLabel: Record<string, string> = {
 export const winnerRuleLabel: Record<string, string> = {
   PLURALITY: "Suara terbanyak (plurality)",
   ABSOLUTE_MAJORITY: "Mayoritas absolut (>50%)",
+};
+
+/** Penjelasan untuk pemilih, tanpa istilah teknis. */
+export const memberWinnerRuleLabel: Record<string, string> = {
+  PLURALITY: "Calon dengan suara terbanyak",
+  ABSOLUTE_MAJORITY: "Calon dengan lebih dari 50% suara",
 };
 
 /** Label aturan menang versi ringkas untuk kartu daftar admin. */
@@ -74,6 +182,11 @@ export function formatElectionDateTime(date?: Date | string | null): string {
   return date
     ? format(new Date(date), "d MMM yyyy · HH:mm", { locale: idLocale })
     : "-";
+}
+
+/** Format tanggal saja, contoh: "5 Des 2026". "-" bila kosong. */
+export function formatElectionDate(date?: Date | string | null): string {
+  return date ? format(new Date(date), "d MMM yyyy", { locale: idLocale }) : "-";
 }
 
 /** Format tanggal + jam halaman member, contoh: "5 Des 2026, 14:30". Null bila kosong. */

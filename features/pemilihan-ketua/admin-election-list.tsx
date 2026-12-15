@@ -20,11 +20,9 @@ import {
 import {
   useDeleteElection,
   useElections,
-  usePublishResults,
-  useSetElectionStatus,
 } from "@/hooks/use-pemilihan-ketua";
 import { AdminManagementShell } from "@/features/dashboard/components/admin-management-shell";
-import { ConfirmStatusDialog } from "@/features/pemilihan-ketua/confirm-status-dialog";
+import { ElectionStatusAction } from "@/features/pemilihan-ketua/election-status-action";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -52,15 +50,12 @@ import { cn } from "@/lib/utils";
 import {
   electionStatusClass,
   electionStatusLabel,
+  electionTypeLabel,
+  formatElectionDate,
   formatElectionDateTime,
   voterScopeLabel,
   winnerRuleShortLabel,
 } from "@/utils/pemilihan-ketua";
-
-const typeLabel: Record<string, string> = {
-  KETUA: "Ketua",
-  PASANGAN: "Pasangan",
-};
 
 const STATUS_FILTERS = [
   { value: "SEMUA", label: "Semua status" },
@@ -102,8 +97,6 @@ function StatCard({
 const AdminElectionList = () => {
   const { data, isLoading } = useElections({ includeDrafts: true });
   const elections = useMemo(() => data ?? [], [data]);
-  const setStatus = useSetElectionStatus();
-  const publish = usePublishResults();
 
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("SEMUA");
@@ -184,7 +177,7 @@ const AdminElectionList = () => {
           />
         </div>
 
-        <div className="flex flex-col gap-2 p-3 sm:flex-row sm:items-center">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <div className="relative flex-1">
             <IconSearch
               className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-text-disabled"
@@ -278,7 +271,7 @@ const AdminElectionList = () => {
                             {electionStatusLabel[e.status] ?? e.status}
                           </Badge>
                           <Badge variant="secondary">
-                            {typeLabel[e.type] ?? e.type}
+                            {electionTypeLabel[e.type] ?? e.type}
                           </Badge>
                           {e.period && (
                             <Badge variant="secondary">{e.period}</Badge>
@@ -321,7 +314,7 @@ const AdminElectionList = () => {
                               Pemilih
                             </p>
                             <p className="font-mono text-sm font-semibold text-text-primary">
-                              {e.eligibleCount ?? "—"}
+                              {e.eligibleCount ?? "-"}
                             </p>
                           </div>
                           <div className="rounded-lg border border-border bg-surface px-3 py-2">
@@ -329,7 +322,7 @@ const AdminElectionList = () => {
                               Dibuat
                             </p>
                             <p className="text-sm font-semibold text-text-primary">
-                              {formatElectionDateTime(e.createdAt).split(" ·")[0]}
+                              {formatElectionDate(e.createdAt)}
                             </p>
                           </div>
                         </div>
@@ -373,105 +366,17 @@ const AdminElectionList = () => {
                       e.status === "SCHEDULED" ||
                       e.status === "OPEN" ||
                       e.status === "CLOSED") && (
-                      <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
+                      <div className="flex flex-wrap items-end justify-between gap-3 border-t border-border pt-3">
+                        <ElectionStatusAction
+                          electionId={e.id}
+                          status={e.status}
+                          allowArchive={false}
+                        />
                         {e.status === "DRAFT" && (
-                          <div className="flex items-center gap-1">
-                            <ConfirmStatusDialog
-                              title="Jadwalkan pemilihan ini?"
-                              description={
-                                "Menjadwalkan memindahkan status dari Draft ke Terjadwal. Setelah ini tidak bisa kembali ke Draft, dan voting bisa dibuka sesuai jadwal. Pastikan calon dan jadwal sudah benar."
-                              }
-                              triggerLabel="Jadwalkan"
-                              triggerIcon={<IconCalendar className="size-4" />}
-                              confirmLabel="Ya, jadwalkan"
-                              isPending={setStatus.isPending}
-                              onConfirm={() =>
-                                setStatus.mutate({
-                                  electionId: e.id,
-                                  to: "SCHEDULED",
-                                })
-                              }
-                            />
-                            <p className=" text-xs text-text-secondary">
-                              Jadwalkan pemilihan → status <b>Terjadwal</b>;
-                              tidak bisa kembali ke Draft.
-                            </p>
-                          </div>
-                        )}
-                        {e.status === "SCHEDULED" && (
-                          <div className="flex items-center gap-1">
-                            <ConfirmStatusDialog
-                              title="Buka voting sekarang?"
-                              description={
-                                "Membuka voting memindahkan status ke Dibuka dan memberitahu anggota. Setelah ini tidak bisa kembali ke Terjadwal; untuk mengakhiri harus menutup voting. Pastikan calon, jadwal, dan daftar pemilih sudah benar."
-                              }
-                              triggerLabel="Buka voting"
-                              confirmLabel="Ya, buka voting"
-                              isPending={setStatus.isPending}
-                              onConfirm={() =>
-                                setStatus.mutate({
-                                  electionId: e.id,
-                                  to: "OPEN",
-                                })
-                              }
-                            />
-                            <p className=" text-xs text-text-secondary">
-                              Buka voting → status <b>Dibuka</b> + notifikasi
-                              anggota; tidak bisa kembali ke Terjadwal.
-                            </p>
-                          </div>
-                        )}
-                        {e.status === "OPEN" && (
-                          <div className="flex items-center gap-1">
-                            <ConfirmStatusDialog
-                              title="Tutup voting sekarang?"
-                              description={
-                                "Menutup voting memindahkan status ke Ditutup dan menghentikan semua pemilih. Setelah ini tidak bisa membuka voting kembali; untuk hasil harus mempublikasikan hasil. Pastikan semua suara sudah masuk."
-                              }
-                              triggerLabel="Tutup voting"
-                              triggerVariant="secondary"
-                              confirmLabel="Ya, tutup voting"
-                              isPending={setStatus.isPending}
-                              onConfirm={() =>
-                                setStatus.mutate({
-                                  electionId: e.id,
-                                  to: "CLOSED",
-                                })
-                              }
-                            />
-                            <p className=" text-xs text-text-secondary">
-                              Tutup voting → status <b>Ditutup</b> + hentikan
-                              pemilih; tidak bisa membuka voting lagi.
-                            </p>
-                          </div>
-                        )}
-                        {e.status === "CLOSED" && (
-                          <div className="flex items-center gap-1">
-                            <ConfirmStatusDialog
-                              title="Publikasikan hasil pemilihan?"
-                              description={
-                                "Memublikasikan hasil memindahkan status pemilihan ke Dipublikasikan dan mengirim notifikasi ke semua anggota. Status tidak bisa dikembalikan ke Ditutup. Pastikan rekapitulasi sudah benar."
-                              }
-                              triggerLabel="Publikasikan hasil"
-                              triggerIcon={<IconTrophy className="size-4" />}
-                              confirmLabel="Ya, publikasikan"
-                              isPending={publish.isPending}
-                              onConfirm={() => publish.mutate(e.id)}
-                            />
-                            <p className=" text-xs text-text-secondary">
-                              Publikasikan hasil → status <b>Dipublikasikan</b>{" "}
-                              + notifikasi; tidak bisa kembali ke Ditutup.
-                            </p>
-                          </div>
-                        )}
-
-                        {e.status === "DRAFT" && (
-                          <div className="ml-auto">
-                            <DeleteElectionDialog
-                              electionId={e.id}
-                              electionTitle={e.title}
-                            />
-                          </div>
+                          <DeleteElectionDialog
+                            electionId={e.id}
+                            electionTitle={e.title}
+                          />
                         )}
                       </div>
                     )}

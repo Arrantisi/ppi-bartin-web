@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import {
-  IconArchive,
-  IconCalendar,
+  IconCircleCheck,
+  IconCircleDashed,
   IconPencil,
   IconPlus,
   IconTrophy,
@@ -11,14 +11,11 @@ import {
   IconX,
 } from "@tabler/icons-react";
 
-import {
-  usePublishResults,
-  useSetElectionStatus,
-} from "@/hooks/use-pemilihan-ketua";
-import { ConfirmStatusDialog } from "@/features/pemilihan-ketua/confirm-status-dialog";
+import { ElectionStatusAction } from "@/features/pemilihan-ketua/election-status-action";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { TAdminElectionDetail } from "@/types/pemilihan-ketua";
+import { getScheduleReadiness } from "@/utils/pemilihan-ketua";
 
 type Props = {
   election: TAdminElectionDetail;
@@ -36,106 +33,103 @@ export function ElectionActionsCard({
   isCreateFormOpen,
   onToggleCreateForm,
 }: Props) {
-  const setStatus = useSetElectionStatus();
-  const publish = usePublishResults();
-  const electionId = election.id;
   const slug = election.slug;
+  const isDraft = election.status === "DRAFT";
+  const readiness = isDraft
+    ? getScheduleReadiness({
+        candidateCount: election.candidates.length,
+        openAt: election.openAt,
+        closeAt: election.closeAt,
+      })
+    : [];
+  const showTransition = !isDraft || canSchedule;
 
   return (
     <Card>
       <CardHeader>
         <CardTitle>Aksi</CardTitle>
       </CardHeader>
-      <CardContent className="flex flex-col gap-2">
-        {canSchedule && (
-          <ConfirmStatusDialog
-            title="Jadwalkan pemilihan ini?"
-            description="Menjadwalkan memindahkan status dari Draft ke Terjadwal. Setelah ini tidak bisa kembali ke Draft, dan voting bisa dibuka sesuai jadwal. Pastikan calon dan jadwal sudah benar."
-            triggerLabel="Jadwalkan pemilihan"
-            triggerIcon={<IconCalendar className="size-4" />}
-            confirmLabel="Ya, jadwalkan"
-            isPending={setStatus.isPending}
-            onConfirm={() => setStatus.mutate({ electionId, to: "SCHEDULED" })}
+      <CardContent className="flex flex-col gap-4">
+        {showTransition && (
+          <ElectionStatusAction
+            electionId={election.id}
+            status={election.status}
+            fullWidth
           />
         )}
-        {election.status === "SCHEDULED" && (
-          <ConfirmStatusDialog
-            title="Buka voting sekarang?"
-            description="Membuka voting memindahkan status ke Dibuka dan memberitahu anggota. Setelah ini tidak bisa kembali ke Terjadwal; untuk mengakhiri harus menutup voting. Pastikan calon, jadwal, dan daftar pemilih sudah benar."
-            triggerLabel="Buka voting"
-            confirmLabel="Ya, buka voting"
-            isPending={setStatus.isPending}
-            onConfirm={() => setStatus.mutate({ electionId, to: "OPEN" })}
-          />
+
+        {isDraft && !canSchedule && (
+          <div className="rounded-lg border border-border bg-surface p-3">
+            <p className="text-sm font-medium text-text-primary">
+              Sebelum dijadwalkan
+            </p>
+            <ul className="mt-2 space-y-1.5">
+              {readiness.map((item) => (
+                <li
+                  key={item.label}
+                  className="flex items-center gap-2 text-sm text-text-secondary"
+                >
+                  {item.done ? (
+                    <IconCircleCheck
+                      className="size-4 shrink-0 text-success"
+                      aria-hidden
+                    />
+                  ) : (
+                    <IconCircleDashed
+                      className="size-4 shrink-0 text-text-disabled"
+                      aria-hidden
+                    />
+                  )}
+                  <span>
+                    {item.label}
+                    <span className="sr-only">
+                      {item.done ? " (sudah)" : " (belum)"}
+                    </span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
-        {election.status === "OPEN" && (
-          <ConfirmStatusDialog
-            title="Tutup voting sekarang?"
-            description="Menutup voting memindahkan status ke Ditutup dan menghentikan semua pemilih. Setelah ini tidak bisa membuka voting kembali; untuk hasil harus mempublikasikan hasil. Pastikan semua suara sudah masuk."
-            triggerLabel="Tutup voting"
-            triggerVariant="secondary"
-            confirmLabel="Ya, tutup voting"
-            isPending={setStatus.isPending}
-            onConfirm={() => setStatus.mutate({ electionId, to: "CLOSED" })}
-          />
-        )}
-        {election.status === "CLOSED" && (
-          <ConfirmStatusDialog
-            title="Publikasikan hasil pemilihan?"
-            description="Memublikasikan hasil memindahkan status pemilihan ke Dipublikasikan dan mengirim notifikasi ke semua anggota. Status tidak bisa dikembalikan ke Ditutup. Pastikan rekapitulasi sudah benar."
-            triggerLabel="Publikasikan hasil"
-            confirmLabel="Ya, publikasikan"
-            isPending={publish.isPending}
-            onConfirm={() => publish.mutate(electionId)}
-          />
-        )}
-        {election.status === "PUBLISHED" && (
-          <ConfirmStatusDialog
-            title="Arsipkan pemilihan ini?"
-            description="Mengarsipkan memindahkan status pemilihan ke Arsip. Pemilihan tidak bisa dibuka kembali atau dikembalikan ke status sebelumnya, dan anggota tidak bisa memilih lagi. Hasil tetap bisa dilihat. Lanjutkan?"
-            triggerLabel="Arsipkan"
-            triggerIcon={<IconArchive className="size-4" />}
-            confirmLabel="Ya, arsipkan"
-            isPending={setStatus.isPending}
-            onConfirm={() => setStatus.mutate({ electionId, to: "ARCHIVED" })}
-          />
-        )}
-        <Link
-          href={`/dashboard/pemilihan/${slug}/hasil`}
-          className={buttonVariants({ variant: "outline", size: "sm" })}
-        >
-          <IconTrophy className="size-4" />
-          Lihat hasil
-        </Link>
-        <Link
-          href={`/dashboard/pemilihan/${slug}/pemilih`}
-          className={buttonVariants({ variant: "outline", size: "sm" })}
-        >
-          <IconUsers className="size-4" />
-          Kelola pemilih
-        </Link>
-        {editable && (
+
+        <div className="flex flex-col gap-2 border-t border-border pt-4">
+          {editable && (
+            <Button size="sm" variant="outline" onClick={onToggleCreateForm}>
+              {isCreateFormOpen ? (
+                <>
+                  <IconX className="size-4" aria-hidden /> Tutup form calon
+                </>
+              ) : (
+                <>
+                  <IconPlus className="size-4" aria-hidden /> Tambah calon
+                </>
+              )}
+            </Button>
+          )}
+          {editable && (
+            <Link
+              href={`/dashboard/pemilihan/${slug}/edit`}
+              className={buttonVariants({ variant: "outline", size: "sm" })}
+            >
+              <IconPencil className="size-4" aria-hidden />
+              Edit pemilihan
+            </Link>
+          )}
           <Link
-            href={`/dashboard/pemilihan/${slug}/edit`}
+            href={`/dashboard/pemilihan/${slug}/pemilih`}
             className={buttonVariants({ variant: "outline", size: "sm" })}
           >
-            <IconPencil className="size-4" />
-            Edit pemilihan
+            <IconUsers className="size-4" aria-hidden />
+            Kelola pemilih
           </Link>
-        )}
-        {editable && (
-          <Button size="sm" variant="outline" onClick={onToggleCreateForm}>
-            {isCreateFormOpen ? (
-              <>
-                <IconX className="size-4" /> Tutup form calon
-              </>
-            ) : (
-              <>
-                <IconPlus className="size-4" /> Tambah calon
-              </>
-            )}
-          </Button>
-        )}
+          <Link
+            href={`/dashboard/pemilihan/${slug}/hasil`}
+            className={buttonVariants({ variant: "outline", size: "sm" })}
+          >
+            <IconTrophy className="size-4" aria-hidden />
+            Lihat hasil
+          </Link>
+        </div>
       </CardContent>
     </Card>
   );

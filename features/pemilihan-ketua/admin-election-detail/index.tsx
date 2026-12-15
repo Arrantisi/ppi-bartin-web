@@ -1,5 +1,6 @@
 "use client";
 
+import { AdminElectionSkeleton } from "@/components/skeletons/admin-election-skeleton";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
@@ -12,6 +13,7 @@ import { CandidateForm } from "./candidate-form";
 import { CandidateList } from "./candidate-list";
 import { ElectionActionsCard } from "./election-actions-card";
 import { ElectionAuditLog } from "./election-audit-log";
+import { ElectionStageStepper } from "./election-stage-stepper";
 import {
   ElectionHeader,
   ElectionInfoCard,
@@ -39,7 +41,7 @@ const AdminElectionDetail = () => {
         title="Pemilihan"
         description="Memuat detail pemilihan..."
       >
-        <p className="text-text-secondary">Memuat...</p>
+        <AdminElectionSkeleton label="Detail pemilihan" />
       </AdminManagementShell>
     );
   }
@@ -48,7 +50,7 @@ const AdminElectionDetail = () => {
     return (
       <AdminManagementShell
         title="Pemilihan"
-        description="Data tidak ditemukan."
+        description="Pemilihan tidak ditemukan. Mungkin sudah dihapus atau tautannya salah."
       >
         <Link
           href="/dashboard/pemilihan"
@@ -78,7 +80,10 @@ const AdminElectionDetail = () => {
       }
     >
       <div className="space-y-6">
-        <ElectionHeader election={election} />
+        <div className="space-y-3">
+          <ElectionHeader election={election} />
+          <ElectionStageStepper status={election.status} />
+        </div>
         <ElectionStats election={election} />
 
         <div className="grid gap-4 lg:grid-cols-3">
