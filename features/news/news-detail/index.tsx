@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import parse from "html-react-parser";
-import DOMPurify from "isomorphic-dompurify";
 import linkifyHtml from "linkify-html";
+import { sanitizeArticleHtml } from "@/utils/sanitize-rich-text";
 import {
   IconArrowLeft,
   IconArrowUpRight,
@@ -54,18 +54,6 @@ export const NewsDetailComponent = ({
 
   const { data, isLoading } = useNewsBySlug({ slug, initialData });
 
-  useEffect(() => {
-    DOMPurify.addHook("afterSanitizeAttributes", (node) => {
-      if ("target" in node && node.tagName === "A") {
-        node.setAttribute("target", "_blank");
-        node.setAttribute("rel", "noopener noreferrer");
-      }
-    });
-    return () => {
-      DOMPurify.removeHook("afterSanitizeAttributes");
-    };
-  }, []);
-
   const categoryTone = getNewsCategoryTone(data?.catagory);
 
   const clean = useMemo(() => {
@@ -79,10 +67,7 @@ export const NewsDetailComponent = ({
       },
     });
 
-    return DOMPurify.sanitize(htmlWithLinks, {
-      FORBID_ATTR: ["style", "font"],
-      ADD_ATTR: ["target", "rel"],
-    });
+    return sanitizeArticleHtml(htmlWithLinks);
   }, [data?.desckripsi]);
 
   if (isLoading) return <LoaderOneDemo />;

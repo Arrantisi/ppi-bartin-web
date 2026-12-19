@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import parse from "html-react-parser";
-import DOMPurify from "isomorphic-dompurify";
 import linkifyHtml from "linkify-html";
+import { sanitizeArticleHtml } from "@/utils/sanitize-rich-text";
 import { differenceInCalendarDays, endOfDay, isBefore } from "date-fns";
 import {
   IconArrowLeft,
@@ -61,10 +61,7 @@ const processHtmlContent = (rawText: string, customAnchorClass?: string) => {
     },
   });
 
-  return DOMPurify.sanitize(htmlWithLinks, {
-    FORBID_ATTR: ["style", "font"],
-    ADD_ATTR: ["target", "rel", "class"],
-  });
+  return sanitizeArticleHtml(htmlWithLinks);
 };
 
 export const EventDetail = ({
@@ -83,18 +80,6 @@ export const EventDetail = ({
   const [isOpenAlert, setIsOpenAlert] = useState(false);
   const [isOpenImageDialog, setIsOpenImageDialog] = useState(false);
   const [isOpenDrawer, setIsOpenDrawer] = useState(false);
-
-  useEffect(() => {
-    DOMPurify.addHook("afterSanitizeAttributes", (node) => {
-      if ("target" in node && node.tagName === "A") {
-        node.setAttribute("target", "_blank");
-        node.setAttribute("rel", "noopener noreferrer");
-      }
-    });
-    return () => {
-      DOMPurify.removeHook("afterSanitizeAttributes");
-    };
-  }, []);
 
   const { data, isLoading } = useEventBySlug({ slug, initialData });
 
