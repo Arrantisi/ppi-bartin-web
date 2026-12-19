@@ -18,6 +18,7 @@ import {
 
 import {
   useAddElectionVoters,
+  useElectionAdminBasePath,
   useElectionBySlug,
   useElectionVoters,
   useRemoveElectionVoter,
@@ -27,6 +28,7 @@ import {
   useVoterPool,
 } from "@/hooks/use-pemilihan-ketua";
 import { AdminManagementShell } from "@/features/dashboard/components/admin-management-shell";
+import { AdminSheetSyncCard } from "@/features/pemilihan-ketua/admin-sheet-sync-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -137,6 +139,7 @@ function EmptyState({ title, description }: { title: string; description: string
 const AdminElectionVoters = () => {
   const params = useParams<{ slug: string }>();
   const slug = params?.slug ?? "";
+  const basePath = useElectionAdminBasePath();
   const { data: election, isLoading } = useElectionBySlug(slug);
   const electionId = election?.id ?? "";
 
@@ -225,7 +228,7 @@ const AdminElectionVoters = () => {
         description="Pemilihan tidak ditemukan."
       >
         <Link
-          href="/dashboard/pemilihan"
+          href={basePath}
           className="inline-flex items-center gap-1.5 text-sm text-text-secondary transition-colors hover:text-text-primary"
         >
           <IconArrowLeft className="size-4" aria-hidden />
@@ -242,7 +245,7 @@ const AdminElectionVoters = () => {
     >
       <div className="space-y-6">
         <Link
-          href={`/dashboard/pemilihan/${slug}`}
+          href={`${basePath}/${slug}`}
           className="inline-flex items-center gap-1.5 text-sm text-text-secondary transition-colors hover:text-text-primary"
         >
           <IconArrowLeft className="size-4" aria-hidden />
@@ -321,6 +324,15 @@ const AdminElectionVoters = () => {
             )}
           </CardContent>
         </Card>
+
+        <AdminSheetSyncCard
+          key={election.id}
+          electionId={election.id}
+          electionStatus={election.status}
+          voterScope={scope}
+          initialSheetId={election.voterSheetId}
+          initialSheetRange={election.voterSheetRange}
+        />
 
         <Tabs value={activeTab} onValueChange={setTab}>
           <TabsList variant="line">

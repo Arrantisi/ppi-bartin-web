@@ -7,6 +7,7 @@ import { useParams } from "next/navigation";
 import { toast } from "sonner";
 
 import {
+  useElectionAdminBasePath,
   useElectionBySlug,
   useElectionResults,
   usePublishResults,
@@ -92,6 +93,7 @@ function InfoRow({
 const AdminElectionResults = () => {
   const params = useParams<{ slug: string }>();
   const slug = params?.slug ?? "";
+  const basePath = useElectionAdminBasePath();
   const { data: election, isLoading } = useElectionBySlug(slug);
   const electionId = election?.id ?? "";
   const { data: results } = useElectionResults(electionId);
@@ -137,7 +139,7 @@ const AdminElectionResults = () => {
         description="Pemilihan tidak ditemukan."
       >
         <Link
-          href="/dashboard/pemilihan"
+          href={basePath}
           className="inline-flex items-center gap-1.5 text-sm text-text-secondary transition-colors hover:text-text-primary"
         >
           <IconArrowLeft className="size-4" aria-hidden />
@@ -226,7 +228,7 @@ const AdminElectionResults = () => {
       <div className="space-y-6">
         <div className="flex flex-wrap items-center gap-2">
           <Link
-            href={`/dashboard/pemilihan/${slug}`}
+            href={`${basePath}/${slug}`}
             className="inline-flex items-center gap-1.5 text-sm text-text-secondary transition-colors hover:text-text-primary"
           >
             <IconArrowLeft className="size-4" aria-hidden />
@@ -336,7 +338,7 @@ const AdminElectionResults = () => {
                     Tambahkan calon di halaman detail sebelum voting dibuka.
                   </p>
                   <Link
-                    href={`/dashboard/pemilihan/${slug}`}
+                    href={`${basePath}/${slug}`}
                     className={cn(
                       buttonVariants({ size: "sm", variant: "outline" }),
                       "mt-3",

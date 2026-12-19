@@ -12,6 +12,7 @@ import {
 
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useElectionAdminBasePath } from "@/hooks/use-pemilihan-ketua";
 import { cn } from "@/lib/utils";
 import type { TAdminElectionDetail } from "@/types/pemilihan-ketua";
 import {
@@ -75,10 +76,12 @@ function InfoRow({
 type Props = { election: TAdminElectionDetail };
 
 export function ElectionHeader({ election }: Props) {
+  const basePath = useElectionAdminBasePath();
+
   return (
     <div className="flex flex-wrap items-center gap-2">
       <Link
-        href="/dashboard/pemilihan"
+        href={basePath}
         className="inline-flex items-center gap-1.5 text-sm text-text-secondary transition-colors hover:text-text-primary"
       >
         <IconArrowLeft className="size-4" aria-hidden />

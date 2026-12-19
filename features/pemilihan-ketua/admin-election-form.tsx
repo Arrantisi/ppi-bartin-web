@@ -8,6 +8,7 @@ import { useForm } from "@tanstack/react-form";
 import Link from "next/link";
 
 import { createElection, updateElection } from "@/server/actions/pemilihan-ketua";
+import { useElectionAdminBasePath } from "@/hooks/use-pemilihan-ketua";
 import {
   createElectionSchema,
   updateElectionSchema,
@@ -30,11 +31,13 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { DateTimePicker } from "@/components/dates/date-time-picker";
+import { Switch } from "@/components/ui/switch";
 import {
   IconCalendar,
   IconEye,
   IconFileText,
   IconPercentage,
+  IconQrcode,
   IconTrophy,
   IconTypography,
   IconUsers,
@@ -71,6 +74,7 @@ const AdminElectionForm = ({
   election,
 }: TAdminElectionFormProps) => {
   const router = useRouter();
+  const basePath = useElectionAdminBasePath();
   const [isLoading, setIsLoading] = useState(false);
   const isEdit = mode === "edit" && !!election;
 
@@ -85,6 +89,7 @@ const AdminElectionForm = ({
       winnerRule: (election?.winnerRule ?? "PLURALITY") as "PLURALITY" | "ABSOLUTE_MAJORITY",
       quorumPercent: election?.quorumPercent != null ? String(election.quorumPercent) : "",
       resultVisibility: (election?.resultVisibility ?? "AFTER_CLOSE") as "AFTER_CLOSE" | "ADMIN_ONLY" | "LIVE",
+      requireQrScan: election?.requireQrScan ?? false,
     },
     validators: { onSubmit: (isEdit ? updateElectionSchema : createElectionSchema) as any },
     onSubmit: async ({ value }: any) => {
@@ -101,6 +106,7 @@ const AdminElectionForm = ({
         winnerRule: value.winnerRule,
         quorumPercent: value.quorumPercent ? Number(value.quorumPercent) : null,
         resultVisibility: value.resultVisibility,
+        requireQrScan: Boolean(value.requireQrScan),
       };
       const res: any = isEdit
         ? await updateElection(election!.id, payload)
@@ -109,11 +115,11 @@ const AdminElectionForm = ({
       if (res?.success) {
         if (isEdit) {
           toast.success("Pemilihan diperbarui");
-          router.push(`/dashboard/pemilihan/${election!.slug}`);
+          router.push(`${basePath}/${election!.slug}`);
           router.refresh();
         } else {
           toast.success("Pemilihan dibuat");
-          router.push(`/dashboard/pemilihan/${res.data.slug}`);
+          router.push(`${basePath}/${res.data.slug}`);
         }
       } else {
         toast.error(res?.error ?? "Gagal");
@@ -359,6 +365,31 @@ const AdminElectionForm = ({
                 );
               }}
             </form.Field>
+
+            <form.Field name="requireQrScan">
+              {(field: any) => (
+                <Field className="md:col-span-2">
+                  <div className="flex items-start justify-between gap-4 rounded-xl border border-border bg-surface/50 p-4">
+                    <div className="space-y-1">
+                      <FieldLabel htmlFor="requireQrScan" className="cursor-pointer">
+                        <IconQrcode size={18} className="text-accent" />
+                        Wajib scan QR di lokasi (panggung)
+                      </FieldLabel>
+                      <FieldDescription>
+                        Pemilih harus memindai QR dinamis yang ditampilkan KPU
+                        di panggung sebelum daftar pilihan terbuka. Cocok untuk
+                        pemilihan langsung di tempat.
+                      </FieldDescription>
+                    </div>
+                    <Switch
+                      id="requireQrScan"
+                      checked={Boolean(field.state.value)}
+                      onCheckedChange={(checked) => field.handleChange(checked)}
+                    />
+                  </div>
+                </Field>
+              )}
+            </form.Field>
           </div>
         </section>
 
@@ -420,7 +451,7 @@ const AdminElectionForm = ({
 
         <div className="flex flex-col-reverse gap-2 border-t border-border pt-4 sm:flex-row sm:justify-end">
           <Link
-            href={isEdit ? `/dashboard/pemilihan/${election!.slug}` : "/dashboard/pemilihan"}
+            href={isEdit ? `${basePath}/${election!.slug}` : basePath}
             className={buttonVariants({ variant: "outline" })}
           >
             Batal
@@ -439,7 +470,7 @@ const AdminElectionForm = ({
 };
 
 const AdminElectionFormContent = () => {
-  const backHref = "/dashboard/pemilihan";
+  const backHref = useElectionAdminBasePath();
 
   return (
     <div className="mr-4">

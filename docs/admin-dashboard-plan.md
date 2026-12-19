@@ -9,7 +9,7 @@ status: done
 Panel admin penuh di bawah `/dashboard/*`. Fase 1 membuat overview berisi KPI dan antrean aksi. Fase 2 mengubah dashboard menjadi **benar-benar panel admin**. Fase 2.2 (perubahan saat ini) menambahkan kontrol tabel, kartu detail, dan identitas visual:
 
 - Sidebar hanya menuju halaman `/dashboard/*`, tidak lagi ke `/home/*`. `/home` tetap untuk anggota biasa. Logo sidebar dashboard memakai aset PPI Bartin (`/logo-ppi-webp.webp`), bukan ikon generik.
-- Akses **ADMIN saja**. `PENGURUS`, `BENDAHARA`, dan `USER` dialihkan ke `/home` baik di halaman maupun di server action.
+- Akses **ADMIN saja**. `PENGURUS`, `BENDAHARA`, `KPU`, dan `USER` dialihkan ke `/home` baik di halaman maupun di server action.
 - Halaman manajemen: user (ubah role, ban/unban, hapus permanen), event (hapus permanen, atur environment), berita (hapus permanen, publish/unpublish), tiket CS, dan keuangan — semuanya dirender di dalam shell `/dashboard`.
 - Tabel user/event/berita memakai **filter dan pagination server-side**, maksimal **10 baris per halaman**, dengan navigasi Sebelumnya/Berikutnya di bawah tabel (query param `q`, `role`/`environment`, `page`).
 - Tabel event/berita memakai `table-fixed` dengan lebar kolom persentase, teks panjang di-clamp/truncate, dan select selebar sel. `SidebarInset` serta wrapper konten dashboard memakai `min-w-0` agar konten tabel tidak mendorong halaman melebar — tidak ada scroll horizontal halaman.
@@ -161,7 +161,7 @@ features/account/profile/tab-pengaturan.tsx     # Pengaturan: baris Panel Admin 
   - Kartu detail mengambil field tambahan milik ADMIN (telepon, alamat, bio, alasan blokir, deskripsi acara/berita) **hanya saat dibuka**, tetap tanpa password/token.
   - Tiket dan keuangan memakai komponen existing dengan batasan data yang sama seperti di `/home`.
 - Validasi apa yang ada di server side:
-  - Zod: role harus salah satu `USER|ADMIN|PENGURUS|BENDAHARA`; environment harus `local|preview|production`; `userId` berupa string alfanumerik 1–128 karakter karena dibuat Better Auth (32 karakter, **bukan** UUID) — memakai `z.uuid()` membuat semua detail/mutasi user gagal; `eventId`/`newsId` tetap wajib UUID sesuai `@default(uuid())` Prisma; query detail memakai `adminDetailIdSchema` (string 1–128 karakter, terpisah dari schema mutasi); `banReason` maks. 300 karakter; `banExpires` opsional dan harus di masa depan bila diisi.
+  - Zod: role harus salah satu `USER|ADMIN|PENGURUS|BENDAHARA|KPU`; environment harus `local|preview|production`; `userId` berupa string alfanumerik 1–128 karakter karena dibuat Better Auth (32 karakter, **bukan** UUID) — memakai `z.uuid()` membuat semua detail/mutasi user gagal; `eventId`/`newsId` tetap wajib UUID sesuai `@default(uuid())` Prisma; query detail memakai `adminDetailIdSchema` (string 1–128 karakter, terpisah dari schema mutasi); `banReason` maks. 300 karakter; `banExpires` opsional dan harus di masa depan bila diisi.
   - Filter/pagination dinormalisasi di server: `page` dibatasi ≥ 1 dan ≤ total halaman; role/environment di luar enum diabaikan menjadi `ALL`.
   - Tidak boleh mengubah role/hapus/ban akun sendiri.
   - Tidak boleh menurunkan/menghapus ADMIN aktif terakhir; ADMIN yang `banned` tidak dihitung sebagai aktif.
@@ -184,7 +184,7 @@ CSS variables yang dipakai (contoh: `--primary`, `--muted`, dll):
 ## Testing Checklist
 
 - [ ] Happy path — ADMIN melihat link "Panel Admin" di sidebar `/home`, dropdown user, dan halaman Pengaturan Profil, lalu masuk ke `/dashboard`; sidebar dashboard memakai logo PPI Bartin dan semua menunya tetap di `/dashboard/*`.
-- [ ] USER/PENGURUS/BENDAHARA tidak melihat link "Panel Admin" di ketiga tempat tersebut.
+- [ ] USER/PENGURUS/BENDAHARA/KPU tidak melihat link "Panel Admin" di ketiga tempat tersebut.
 - [ ] Happy path — ADMIN mengubah role user → toast sukses → tabel/refetch berubah.
 - [ ] Happy path — ADMIN memblokir user lewat dialog (alasan + tanggal berakhir opsional) → status dan antrean "Blokir akan berakhir" berubah; buka blokir menghapus keduanya.
 - [ ] Happy path — ADMIN hapus user dengan konfirmasi → user, tiket, event/berita miliknya terhapus sesuai cascade/transaksi, file terkait dibersihkan.
@@ -199,7 +199,7 @@ CSS variables yang dipakai (contoh: `--primary`, `--muted`, dll):
 - [ ] Kartu detail event/berita tidak bisa digeser horizontal walau judul, slug, atau deskripsi sangat panjang.
 - [ ] Navigasi tabel menampilkan nomor halaman + ellipsis; halaman aktif terbaca oleh pembaca layar; klik nomor berpindah halaman.
 - [ ] Dashboard overview memiliki aksen warna dari token (chip KPI, grafik, badge antrean) tanpa warna hardcode.
-- [ ] Unauthorized access → USER/PENGURUS/BENDAHARA membuka `/dashboard/*` → redirect `/home`.
+- [ ] Unauthorized access → USER/PENGURUS/BENDAHARA/KPU membuka `/dashboard/*` → redirect `/home`.
 - [ ] Unauthorized mutation → server action dipanggil langsung oleh non-ADMIN → `success: false` dengan error `Forbidden`, tidak ada perubahan DB.
 - [ ] Self-protection → tombol role/blokir/hapus pada baris akun sendiri disabled; server juga menolak.
 - [ ] Last-admin guard → ADMIN aktif terakhir tidak bisa diturunkan role-nya atau dihapus; ADMIN yang banned tidak dihitung.

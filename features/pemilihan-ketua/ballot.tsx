@@ -1,14 +1,18 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useLayoutEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 import {
   IconCheck,
   IconChevronDown,
+  IconCircleCheck,
   IconDownload,
   IconEyeOff,
   IconLock,
+  IconQrcode,
   IconTrophy,
 } from "@tabler/icons-react";
 
@@ -24,6 +28,11 @@ import {
   memberWinnerRuleLabel,
 } from "@/utils/pemilihan-ketua";
 import { isRichTextEmpty, toRichTextHtml } from "@/utils/rich-text";
+
+const ElectionQrScanner = dynamic(
+  () => import("@/features/pemilihan-ketua/election-qr-scanner"),
+  { ssr: false },
+);
 
 // Buka-tutup halus tanpa mengukur tinggi: baris grid 0fr ke 1fr.
 const SLIDE_MS = 300;
@@ -49,7 +58,7 @@ export function Ballot({
 }: {
   election: Pick<
     TElectionWithCandidates,
-    "id" | "slug" | "winnerRule" | "candidates"
+    "id" | "slug" | "winnerRule" | "candidates" | "requireQrScan"
   >;
   canVote: boolean;
 }) {
@@ -57,7 +66,14 @@ export function Ballot({
   const router = useRouter();
   const castVote = useCastVote();
   const [openId, setOpenId] = useState<string | null>(null);
-  const picked = canVote ? candidates.find((c) => c.id === openId) : undefined;
+  const [scannedQrToken, setScannedQrToken] = useState<string | null>(null);
+  const [scannerOpen, setScannerOpen] = useState(false);
+
+  const requireQrScan = Boolean(election.requireQrScan);
+  const votingUnlocked = canVote && (!requireQrScan || !!scannedQrToken);
+  const picked = votingUnlocked
+    ? candidates.find((c) => c.id === openId)
+    : undefined;
 
   // Selama animasi, baris yang diketuk tetap di bawah jempol walau baris di atasnya
   // menutup. Setelah itu halaman bergeser secukupnya agar panel kirim ikut terlihat,
@@ -118,13 +134,22 @@ export function Ballot({
       const result = await castVote.mutateAsync({
         electionId: election.id,
         candidateId: picked.id,
+        qrToken: scannedQrToken ?? undefined,
       });
       if (result.success) {
         router.push(`/home/pemilihan/${election.slug}/terima-kasih`);
+      } else if (result.error?.toLowerCase().includes("qr")) {
+        setScannedQrToken(null);
       }
     } catch {
       // Notifikasi error sudah ditangani oleh useCastVote.
     }
+  };
+
+  const handleQrScanned = (token: string) => {
+    setScannedQrToken(token);
+    setScannerOpen(false);
+    toast.success("QR terverifikasi! Silakan pilih calon ketua.");
   };
 
   const rows = candidates.map((c) => (
@@ -132,7 +157,7 @@ export function Ballot({
       key={c.id}
       candidate={c}
       open={openId === c.id}
-      canVote={canVote}
+      canVote={votingUnlocked}
       onToggle={(el) => toggle(c.id, el)}
     />
   ));
@@ -151,16 +176,58 @@ export function Ballot({
 
   return (
     <div>
+      {canVote && requireQrScan && !scannedQrToken && (
+        <div className="mb-5 flex flex-col gap-3 rounded-2xl border border-info/40 bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0 space-y-1">
+            <p className="flex items-center gap-2 text-sm font-semibold text-text-primary">
+              <IconQrcode className="size-4 shrink-0 text-info" aria-hidden />
+              Scan QR di panggung untuk mulai memilih
+            </p>
+            <p className="text-xs text-text-secondary">
+              Hak pilih kamu sudah terverifikasi. Saat giliranmu di panggung,
+              scan QR dinamis di layar KPU untuk membuka pilihan calon.
+            </p>
+          </div>
+          <Button
+            className="min-h-11 shrink-0 px-4"
+            onClick={() => setScannerOpen(true)}
+          >
+            <IconQrcode className="size-4" aria-hidden />
+            Scan QR Pemilu
+          </Button>
+        </div>
+      )}
+
+      {canVote && requireQrScan && scannedQrToken && (
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-success/40 bg-surface px-4 py-3">
+          <p className="flex items-center gap-2 text-sm font-medium text-text-primary">
+            <IconCircleCheck
+              className="size-4 shrink-0 text-success"
+              aria-hidden
+            />
+            QR terverifikasi — silakan pilih calon di bawah
+          </p>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => setScannerOpen(true)}
+          >
+            <IconQrcode className="size-4" aria-hidden />
+            Scan ulang
+          </Button>
+        </div>
+      )}
+
       <h2 className="text-lg leading-snug font-semibold text-text-primary">
-        {canVote ? "Pilih satu calon" : "Calon ketua"}
+        {votingUnlocked ? "Pilih satu calon" : "Calon ketua"}
       </h2>
       <p className="mt-1 text-[0.9375rem] leading-normal text-text-secondary">
-        {canVote
+        {votingUnlocked
           ? "Ketuk kartu untuk memilih dan membaca programnya. Ketuk lagi untuk batal."
           : "Ketuk kartu untuk membaca programnya."}
       </p>
 
-      {canVote ? (
+      {votingUnlocked ? (
         <fieldset className="mt-4 space-y-3 [overflow-anchor:none]">
           <legend className="sr-only">Pilih satu calon ketua</legend>
           {rows}
@@ -169,7 +236,7 @@ export function Ballot({
         <div className="mt-4 space-y-3 [overflow-anchor:none]">{rows}</div>
       )}
 
-      {canVote && (
+      {votingUnlocked && (
         <div
           ref={panel}
           className={cn(
@@ -236,6 +303,15 @@ export function Ballot({
           ? `Nomor ${picked.number}, ${picked.name} dipilih. Suara belum terkirim.`
           : ""}
       </div>
+
+      {canVote && requireQrScan && (
+        <ElectionQrScanner
+          open={scannerOpen}
+          electionId={election.id}
+          onClose={() => setScannerOpen(false)}
+          onScanned={handleQrScanned}
+        />
+      )}
     </div>
   );
 }

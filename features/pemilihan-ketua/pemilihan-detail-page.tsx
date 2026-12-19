@@ -63,9 +63,7 @@ function StatePanel({
             <span className={cn("shrink-0", styles.icon)}>{icon}</span>
             {title}
           </p>
-          <div className="body mt-1 max-w-2xl">
-            {description}
-          </div>
+          <div className="body mt-1 max-w-2xl">{description}</div>
         </div>
         {action && <div className="shrink-0">{action}</div>}
       </div>
@@ -149,6 +147,9 @@ const PemilihanDetailPage = () => {
   const showResults = !!results?.published;
   const resultsAdminOnly = election.resultVisibility === "ADMIN_ONLY";
   const canVote = !!myState?.canVote && candidates.length > 0;
+  const requireQrScan = Boolean(
+    election.requireQrScan || myState?.requireQrScan,
+  );
   const closeAt = formatMemberElectionDateTime(election.closeAt);
   const openAt = formatMemberElectionDateTime(election.openAt);
 
@@ -207,17 +208,26 @@ const PemilihanDetailPage = () => {
           title="Kamu belum terdaftar sebagai pemilih"
           description={
             <>
-              {myState.reason}. Pastikan NIM dan email sudah terverifikasi. Jika
-              kamu merasa seharusnya terdaftar, hubungi pengurus.
+              {myState.reason}.{" "}
+              {requireQrScan
+                ? "Kamu tetap dapat melihat profil calon di bawah, tetapi tombol Scan QR dikunci sampai datamu terdaftar di daftar pemilih KPU."
+                : "Pastikan NIM dan email sudah terverifikasi. Jika kamu merasa seharusnya terdaftar, hubungi pengurus."}
             </>
           }
           action={
-            <Link
-              href="/home/profile"
-              className={buttonVariants({ size: "sm", variant: "outline" })}
-            >
-              Lengkapi profil
-            </Link>
+            requireQrScan ? (
+              <Button size="sm" variant="outline" disabled>
+                <IconLock className="size-4" aria-hidden />
+                Scan QR terkunci
+              </Button>
+            ) : (
+              <Link
+                href="/home/profile"
+                className={buttonVariants({ size: "sm", variant: "outline" })}
+              >
+                Lengkapi profil
+              </Link>
+            )
           }
         />
       );
@@ -234,7 +244,7 @@ const PemilihanDetailPage = () => {
       );
     }
 
-    // Status voting terbuka sudah dijelaskan di kartu atas.
+    // Status voting terbuka (termasuk tombol Scan QR bila aktif) sudah ditangani di Ballot & kartu atas.
     if (canVote) return null;
 
     if (election.status === "SCHEDULED") {
@@ -335,9 +345,7 @@ const PemilihanDetailPage = () => {
           <Ballot election={election} canVote={canVote} />
         )}
 
-        {showResults && results && (
-          <ResultSummary results={results} />
-        )}
+        {showResults && results && <ResultSummary results={results} />}
       </div>
     </HomeLayoutComponent>
   );

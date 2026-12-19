@@ -6,12 +6,14 @@ import {
   IconCircleDashed,
   IconPencil,
   IconPlus,
+  IconQrcode,
   IconTrophy,
   IconUsers,
   IconX,
 } from "@tabler/icons-react";
 
 import { ElectionStatusAction } from "@/features/pemilihan-ketua/election-status-action";
+import { useElectionAdminBasePath } from "@/hooks/use-pemilihan-ketua";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { TAdminElectionDetail } from "@/types/pemilihan-ketua";
@@ -33,6 +35,7 @@ export function ElectionActionsCard({
   isCreateFormOpen,
   onToggleCreateForm,
 }: Props) {
+  const basePath = useElectionAdminBasePath();
   const slug = election.slug;
   const isDraft = election.status === "DRAFT";
   const readiness = isDraft
@@ -108,7 +111,7 @@ export function ElectionActionsCard({
           )}
           {editable && (
             <Link
-              href={`/dashboard/pemilihan/${slug}/edit`}
+              href={`${basePath}/${slug}/edit`}
               className={buttonVariants({ variant: "outline", size: "sm" })}
             >
               <IconPencil className="size-4" aria-hidden />
@@ -116,14 +119,21 @@ export function ElectionActionsCard({
             </Link>
           )}
           <Link
-            href={`/dashboard/pemilihan/${slug}/pemilih`}
+            href={`${basePath}/${slug}/pemilih`}
             className={buttonVariants({ variant: "outline", size: "sm" })}
           >
             <IconUsers className="size-4" aria-hidden />
             Kelola pemilih
           </Link>
           <Link
-            href={`/dashboard/pemilihan/${slug}/hasil`}
+            href={`${basePath}/${slug}/qr`}
+            className={buttonVariants({ variant: "outline", size: "sm" })}
+          >
+            <IconQrcode className="size-4" aria-hidden />
+            Tampilkan QR Pemilu
+          </Link>
+          <Link
+            href={`${basePath}/${slug}/hasil`}
             className={buttonVariants({ variant: "outline", size: "sm" })}
           >
             <IconTrophy className="size-4" aria-hidden />

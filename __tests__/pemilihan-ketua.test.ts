@@ -13,6 +13,7 @@ import {
   formatSisaWaktu,
   formatVotePercent,
   isVotingOpen,
+  resolveElectionAdminBasePath,
   tallyWinner,
 } from "../utils/pemilihan-ketua";
 
@@ -265,5 +266,23 @@ describe("formatElectionDate", () => {
   it("format tanggal saja dan '-' bila kosong", () => {
     expect(formatElectionDate(new Date(2026, 11, 5, 14, 30))).toBe("5 Des 2026");
     expect(formatElectionDate(null)).toBe("-");
+  });
+});
+
+describe("resolveElectionAdminBasePath", () => {
+  it("memakai area home saat halaman di bawah /home/kelola-pemilihan", () => {
+    expect(resolveElectionAdminBasePath("/home/kelola-pemilihan")).toBe(
+      "/home/kelola-pemilihan",
+    );
+    expect(
+      resolveElectionAdminBasePath("/home/kelola-pemilihan/foo/pemilih"),
+    ).toBe("/home/kelola-pemilihan");
+  });
+
+  it("default ke dashboard untuk halaman lain", () => {
+    expect(resolveElectionAdminBasePath("/dashboard/pemilihan/foo")).toBe(
+      "/dashboard/pemilihan",
+    );
+    expect(resolveElectionAdminBasePath(null)).toBe("/dashboard/pemilihan");
   });
 });

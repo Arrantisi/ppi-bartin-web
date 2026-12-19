@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { useMemo } from "react";
+import { IconLock } from "@tabler/icons-react";
 
 import { HomeLayoutComponent } from "@/components/layout/home-layout";
 import { IconHome } from "@/components/shared/icon-home";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Ballot } from "@/features/pemilihan-ketua/ballot";
 import { VotingDeadline } from "@/features/pemilihan-ketua/voting-deadline";
@@ -124,12 +125,23 @@ function CurrentElection({ election: e }: { election: TElectionListItem }) {
           />
         )}
         {myState && !myState.eligible && (
-          <Link
-            href="/home/profile"
-            className={cn(buttonVariants(), "min-h-11 w-full sm:w-fit sm:px-5")}
-          >
-            Lengkapi profil
-          </Link>
+          e.requireQrScan || myState.requireQrScan ? (
+            <Button
+              variant="outline"
+              disabled
+              className="min-h-11 w-full sm:w-fit sm:px-5"
+            >
+              <IconLock className="size-4" aria-hidden />
+              Scan QR terkunci (belum terdaftar di daftar pemilih KPU)
+            </Button>
+          ) : (
+            <Link
+              href="/home/profile"
+              className={cn(buttonVariants(), "min-h-11 w-full sm:w-fit sm:px-5")}
+            >
+              Lengkapi profil
+            </Link>
+          )
         )}
         {results?.published && (
           <Link
