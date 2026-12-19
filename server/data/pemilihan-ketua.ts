@@ -29,6 +29,7 @@ export const getElections = cache(async (options?: { includeDrafts?: boolean }) 
   const where = includeDrafts ? {} : { status: { not: "DRAFT" as const } };
   return prisma.election.findMany({
     where,
+    omit: { qrSecret: true },
     orderBy: { createdAt: "desc" },
     include: {
       _count: { select: { candidates: true, receipts: true } },
@@ -40,6 +41,7 @@ export const getElectionBySlug = cache(async (slug: string) => {
   if (!slug) return null;
   return prisma.election.findUnique({
     where: { slug },
+    omit: { qrSecret: true },
     include: {
       candidates: { orderBy: [{ number: "asc" }, { order: "asc" }] },
       _count: { select: { receipts: true, candidates: true } },
@@ -51,6 +53,7 @@ export const getElectionById = cache(async (id: string) => {
   if (!id) return null;
   return prisma.election.findUnique({
     where: { id },
+    omit: { qrSecret: true },
     include: {
       candidates: { orderBy: [{ number: "asc" }, { order: "asc" }] },
       _count: { select: { receipts: true, candidates: true } },
@@ -72,13 +75,26 @@ export const getMyElectionState = cache(
     try {
       session = await studentAccount();
     } catch {
-      return { eligible: false, voted: false, open: false, canVote: false, reason: "Harus login" };
+      return {
+        eligible: false,
+        voted: false,
+        open: false,
+        canVote: false,
+        requireQrScan: false,
+        reason: "Harus login",
+      };
     }
     const userId = session.user.id;
 
     const election = await prisma.election.findUnique({
       where: { id: electionId },
-      select: { id: true, status: true, closeAt: true, voterScope: true },
+      select: {
+        id: true,
+        status: true,
+        closeAt: true,
+        voterScope: true,
+        requireQrScan: true,
+      },
     });
     if (!election) {
       return {
@@ -86,6 +102,7 @@ export const getMyElectionState = cache(
         voted: false,
         open: false,
         canVote: false,
+        requireQrScan: false,
         reason: "Pemilihan tidak ditemukan",
       };
     }
@@ -138,7 +155,14 @@ export const getMyElectionState = cache(
     else if (election.status === "OPEN" && closePassed) reason = "Waktu voting sudah berakhir";
     else if (election.status !== "OPEN") reason = "Voting sudah ditutup";
 
-    return { eligible, voted, open, canVote, reason };
+    return {
+      eligible,
+      voted,
+      open,
+      canVote,
+      requireQrScan: election.requireQrScan,
+      reason,
+    };
   },
 );
 

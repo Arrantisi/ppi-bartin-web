@@ -10,6 +10,17 @@ import { deleteUploadedFile } from "./delete-upload";
 import { sendPushToAll } from "@/lib/push/server";
 import { createSlug } from "@/utils/slug";
 import { formatWibDateTime } from "@/utils/date-format";
+import {
+  generateElectionQrSecret,
+  signElectionQrToken,
+  verifyElectionQrToken,
+} from "@/lib/election-qr";
+import { getSpreadsheetValues } from "@/lib/google-sheets";
+import {
+  extractSpreadsheetId,
+  matchSheetVotersToUsers,
+  parseElectionVoterSheet,
+} from "@/utils/election-sheet-parser";
 
 import {
   createElectionSchema,
@@ -19,14 +30,24 @@ import {
   setElectionStatusSchema,
   addElectionVotersSchema,
   setElectionVoterScopeSchema,
+  syncElectionVotersSheetSchema,
 } from "@/schemas/pemilihan-ketua";
-import type { TcreateElectionSchema, TcandidateInput, TcandidateSchema } from "@/schemas/pemilihan-ketua";
+import type {
+  TcreateElectionSchema,
+  TcandidateInput,
+  TcandidateSchema,
+  TsyncElectionVotersSheetSchema,
+} from "@/schemas/pemilihan-ketua";
 import { isRichTextEmpty } from "@/utils/rich-text";
 import { sanitizeRichText } from "@/utils/sanitize-rich-text";
 
 
 import type { TServerPrompt } from "@/types";
-import type { TCastVoteResult } from "@/types/pemilihan-ketua";
+import type {
+  TCastVoteResult,
+  TElectionQrToken,
+  TSyncVotersSheetResult,
+} from "@/types/pemilihan-ketua";
 
 const UNAUTH = { success: false, error: "Unauthorized" } as const;
 
@@ -59,6 +80,7 @@ function revalidateElectionAdmin(slug?: string) {
     revalidatePath(`${base}/${slug}/edit`);
     revalidatePath(`${base}/${slug}/hasil`);
     revalidatePath(`${base}/${slug}/pemilih`);
+    revalidatePath(`${base}/${slug}/qr`);
   }
 }
 
@@ -142,6 +164,8 @@ export async function createElection(
         winnerRule: data.winnerRule,
         quorumPercent: data.quorumPercent ?? null,
         resultVisibility: data.resultVisibility,
+        requireQrScan: data.requireQrScan,
+        qrSecret: data.requireQrScan ? generateElectionQrSecret() : null,
         createdById: session.user.id,
       },
     });
@@ -185,6 +209,9 @@ export async function updateElection(
       }
     }
 
+    const needsNewQrSecret =
+      data.requireQrScan === true && !existing.qrSecret;
+
     await prisma.election.update({
       where: { id },
       data: {
@@ -200,6 +227,8 @@ export async function updateElection(
         winnerRule: data.winnerRule,
         quorumPercent: data.quorumPercent === undefined ? undefined : data.quorumPercent,
         resultVisibility: data.resultVisibility,
+        requireQrScan: data.requireQrScan,
+        ...(needsNewQrSecret ? { qrSecret: generateElectionQrSecret() } : {}),
       },
     });
 
@@ -721,10 +750,238 @@ export async function resetVoterVote(
   }
 }
 
+// ---------- Admin: Sync Pemilih Google Sheet ----------
+
+export async function syncVotersFromGoogleSheet(
+  input: TsyncElectionVotersSheetSchema,
+): Promise<TServerPrompt<TSyncVotersSheetResult>> {
+  try {
+    const session = await requireElectionManager();
+    if (!session) return UNAUTH;
+
+    const parsed = syncElectionVotersSheetSchema.safeParse(input);
+    if (!parsed.success) {
+      return {
+        success: false,
+        error: "Validasi gagal",
+        fieldErrors: parsed.error.flatten().fieldErrors,
+      };
+    }
+
+    const { electionId, sheetUrlOrId, sheetRange, replaceExisting } =
+      parsed.data;
+    const spreadsheetId = extractSpreadsheetId(sheetUrlOrId);
+    if (!spreadsheetId) {
+      return {
+        success: false,
+        error:
+          "URL atau ID Google Sheet tidak valid. Tempel tautan lengkap Google Sheets atau ID spreadsheet-nya.",
+      };
+    }
+
+    const election = await prisma.election.findUnique({
+      where: { id: electionId },
+      select: { id: true, slug: true, status: true, voterScope: true },
+    });
+    if (!election) {
+      return { success: false, error: "Pemilihan tidak ditemukan" };
+    }
+    if (
+      election.status === "CLOSED" ||
+      election.status === "PUBLISHED" ||
+      election.status === "ARCHIVED"
+    ) {
+      return {
+        success: false,
+        error:
+          "Daftar pemilih tidak dapat disinkronkan setelah pemilihan ditutup",
+      };
+    }
+    if (election.status === "OPEN" && election.voterScope !== "CUSTOM") {
+      return {
+        success: false,
+        error:
+          "Pemilihan yang sedang dibuka dengan cakupan selain kustom tidak dapat disinkronkan dari Google Sheet",
+      };
+    }
+
+    let values: unknown[][];
+    let resolvedRange: string;
+    try {
+      const res = await getSpreadsheetValues(spreadsheetId, sheetRange);
+      values = res.values;
+      resolvedRange = res.resolvedRange;
+    } catch (err: any) {
+      console.error("syncVotersFromGoogleSheet:sheets", err);
+      const rawMsg = String(err?.message ?? "");
+      if (rawMsg.includes("Service Account")) {
+        return { success: false, error: rawMsg };
+      }
+      if (rawMsg.includes("403") || rawMsg.toLowerCase().includes("permission")) {
+        return {
+          success: false,
+          error:
+            "Akses ditolak Google Sheets. Pastikan sheet sudah dibagikan (Viewer) ke email Service Account.",
+        };
+      }
+      if (rawMsg.includes("404") || rawMsg.toLowerCase().includes("not found")) {
+        return {
+          success: false,
+          error: "Google Sheet tidak ditemukan. Periksa kembali URL atau ID sheet.",
+        };
+      }
+      return {
+        success: false,
+        error:
+          "Gagal membaca Google Sheet. Pastikan URL/ID, nama tab/range, dan izin akses sudah benar.",
+      };
+    }
+
+    const parsedSheet = parseElectionVoterSheet(values);
+    if (
+      parsedSheet.detectedColumns.nomorSiswaCol === null &&
+      parsedSheet.detectedColumns.nameCol === null
+    ) {
+      return {
+        success: false,
+        error:
+          "Kolom 'Nomor Siswa' atau 'Nama' tidak ditemukan di baris header Google Sheet.",
+      };
+    }
+
+    const now = new Date();
+    const eligibleUsers = await prisma.user.findMany({
+      where: {
+        nomorSiswa: { not: null },
+        emailVerified: true,
+        banned: { not: true },
+        OR: [{ banExpires: null }, { banExpires: { lte: now } }],
+      },
+      select: { id: true, nomorSiswa: true, name: true },
+    });
+
+    const match = matchSheetVotersToUsers(parsedSheet.rows, eligibleUsers);
+
+    const txResult = await prisma.$transaction(async (tx) => {
+      await tx.election.update({
+        where: { id: electionId },
+        data: {
+          voterScope: "CUSTOM",
+          voterSheetId: spreadsheetId,
+          voterSheetRange: sheetRange ?? null,
+        },
+      });
+
+      let removedCount = 0;
+      if (replaceExisting) {
+        const votedReceipts = await tx.voteReceipt.findMany({
+          where: { electionId },
+          select: { voterId: true },
+        });
+        const keepIds = Array.from(
+          new Set([
+            ...match.matchedUserIds,
+            ...votedReceipts.map((r) => r.voterId),
+          ]),
+        );
+        const del = await tx.electionVoter.deleteMany({
+          where: {
+            electionId,
+            ...(keepIds.length > 0 ? { voterId: { notIn: keepIds } } : {}),
+          },
+        });
+        removedCount = del.count;
+      }
+
+      let addedCount = 0;
+      if (match.matchedUserIds.length > 0) {
+        const created = await tx.electionVoter.createMany({
+          data: match.matchedUserIds.map((voterId) => ({
+            electionId,
+            voterId,
+          })),
+          skipDuplicates: true,
+        });
+        addedCount = created.count;
+      }
+
+      return { addedCount, removedCount };
+    });
+
+    await audit(electionId, session.user.id, "SYNC_VOTERS_SHEET", {
+      sheetId: spreadsheetId,
+      resolvedRange,
+      totalSheetRows: match.totalSheetRows,
+      matchedCount: match.matchedUserIds.length,
+      addedCount: txResult.addedCount,
+      removedCount: txResult.removedCount,
+      unmatchedCount: match.unmatchedRows.length,
+      replaceExisting,
+    });
+
+    revalidateElectionAdmin(election.slug);
+    revalidatePath(`/home/pemilihan/${election.slug}`);
+
+    return {
+      success: true,
+      data: {
+        sheetId: spreadsheetId,
+        resolvedRange,
+        totalSheetRows: match.totalSheetRows,
+        matchedCount: match.matchedUserIds.length,
+        addedCount: txResult.addedCount,
+        removedCount: txResult.removedCount,
+        matchedByNomorSiswa: match.matchedByNomorSiswa,
+        matchedByName: match.matchedByName,
+        duplicateCount: match.duplicateCount,
+        unmatchedRows: match.unmatchedRows,
+      },
+      message: `Sinkronisasi selesai: ${match.matchedUserIds.length} pemilih cocok (${txResult.addedCount} baru ditambahkan)`,
+    };
+  } catch (e) {
+    console.error("syncVotersFromGoogleSheet", e);
+    return { success: false, error: "Terjadi kesalahan server" };
+  }
+}
+
+// ---------- Admin: QR Dinamis Panggung ----------
+
+export async function getElectionQrToken(
+  electionId: string,
+): Promise<TServerPrompt<TElectionQrToken>> {
+  try {
+    const session = await requireElectionManager();
+    if (!session) return UNAUTH;
+
+    const election = await prisma.election.findUnique({
+      where: { id: electionId },
+      select: { id: true, qrSecret: true },
+    });
+    if (!election) {
+      return { success: false, error: "Pemilihan tidak ditemukan" };
+    }
+
+    let secret = election.qrSecret;
+    if (!secret) {
+      secret = generateElectionQrSecret();
+      await prisma.election.update({
+        where: { id: election.id },
+        data: { qrSecret: secret },
+      });
+    }
+
+    const payload = signElectionQrToken(election.id, secret);
+    return { success: true, data: payload };
+  } catch (e) {
+    console.error("getElectionQrToken", e);
+    return { success: false, error: "Terjadi kesalahan server" };
+  }
+}
+
 // ---------- Voter ----------
 
 export async function castVote(
-  input: { electionId: string; candidateId: string },
+  input: { electionId: string; candidateId: string; qrToken?: string },
 ): Promise<TServerPrompt<TCastVoteResult>> {
   let session;
   try {
@@ -741,18 +998,41 @@ export async function castVote(
       fieldErrors: parsed.error.flatten().fieldErrors,
     };
   }
-  const { electionId, candidateId } = parsed.data;
+  const { electionId, candidateId, qrToken } = parsed.data;
 
   try {
     const result = await prisma.$transaction(async (tx) => {
       const election = await tx.election.findUnique({
         where: { id: electionId },
-        select: { id: true, slug: true, status: true, closeAt: true, voterScope: true },
+        select: {
+          id: true,
+          slug: true,
+          status: true,
+          closeAt: true,
+          voterScope: true,
+          requireQrScan: true,
+          qrSecret: true,
+        },
       });
       if (!election) throw new Error("ELECTION_NOT_FOUND");
       const now = new Date();
       if (election.status !== "OPEN") throw new Error("NOT_OPEN");
       if (election.closeAt && now > election.closeAt) throw new Error("CLOSED");
+
+      if (election.requireQrScan) {
+        if (!qrToken) throw new Error("QR_REQUIRED");
+        if (!election.qrSecret) throw new Error("QR_NOT_READY");
+        const check = verifyElectionQrToken({
+          token: qrToken,
+          electionId,
+          secret: election.qrSecret,
+          nowMs: now.getTime(),
+        });
+        if (!check.valid) {
+          if (check.reason === "EXPIRED") throw new Error("QR_EXPIRED");
+          throw new Error("QR_INVALID");
+        }
+      }
 
       const candidate = await tx.candidate.findUnique({
         where: { id: candidateId },
@@ -814,6 +1094,10 @@ export async function castVote(
     if (msg === "INVALID_CANDIDATE") return { success: false, error: "Calon tidak valid" };
     if (msg === "NOT_ELIGIBLE") return { success: false, error: "Anda tidak termasuk daftar pemilih" };
     if (msg === "ALREADY_VOTED") return { success: false, error: "Anda sudah memilih" };
+    if (msg === "QR_REQUIRED") return { success: false, error: "Silakan scan QR pemilu di panggung terlebih dahulu" };
+    if (msg === "QR_NOT_READY") return { success: false, error: "QR pemilu belum siap. Hubungi panitia KPU" };
+    if (msg === "QR_EXPIRED") return { success: false, error: "QR sudah kedaluwarsa, silakan scan ulang QR di panggung" };
+    if (msg === "QR_INVALID") return { success: false, error: "QR tidak valid untuk pemilihan ini" };
     console.error("castVote", e);
     return { success: false, error: "Terjadi kesalahan server" };
   }

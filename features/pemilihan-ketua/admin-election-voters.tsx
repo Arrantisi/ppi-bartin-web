@@ -27,6 +27,7 @@ import {
   useVoterPool,
 } from "@/hooks/use-pemilihan-ketua";
 import { AdminManagementShell } from "@/features/dashboard/components/admin-management-shell";
+import { AdminSheetSyncCard } from "@/features/pemilihan-ketua/admin-sheet-sync-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -322,6 +323,15 @@ const AdminElectionVoters = () => {
             )}
           </CardContent>
         </Card>
+
+        <AdminSheetSyncCard
+          key={election.id}
+          electionId={election.id}
+          electionStatus={election.status}
+          voterScope={scope}
+          initialSheetId={election.voterSheetId}
+          initialSheetRange={election.voterSheetRange}
+        />
 
         <Tabs value={activeTab} onValueChange={setTab}>
           <TabsList variant="line">

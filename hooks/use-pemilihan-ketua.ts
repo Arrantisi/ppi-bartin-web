@@ -32,8 +32,10 @@ import {
   setElectionVoterScope,
   addElectionVoters,
   removeElectionVoter,
+  syncVotersFromGoogleSheet,
   publishResults,
   resetVoterVote,
+  getElectionQrToken,
   castVote,
   getMyVoteStatus,
 } from "@/server/actions/pemilihan-ketua";
@@ -111,6 +113,15 @@ export const useAuditLog = (electionId: string) =>
     enabled: !!electionId,
   });
 
+export const useElectionQrToken = (electionId: string, enabled = true) =>
+  useQuery({
+    queryKey: ["pemilihan-qr-token", electionId],
+    queryFn: () => getElectionQrToken(electionId),
+    enabled: !!electionId && enabled,
+    staleTime: 0,
+    refetchOnWindowFocus: true,
+  });
+
 function useAdminAction<TInput>(
   mutationFn: (input: TInput) => Promise<any>,
   fallback: string,
@@ -181,6 +192,14 @@ export const useSetElectionVoterScope = () =>
 
 export const useAddElectionVoters = () =>
   useAdminAction(addElectionVoters, "Pemilih ditambahkan", [
+    ["pemilihan-voter-pool"],
+    ["pemilihan-election-voters"],
+    ["pemilihan-voted"],
+    ["pemilihan-election"],
+  ]);
+
+export const useSyncVotersFromGoogleSheet = () =>
+  useAdminAction(syncVotersFromGoogleSheet, "Daftar pemilih disinkronkan", [
     ["pemilihan-voter-pool"],
     ["pemilihan-election-voters"],
     ["pemilihan-voted"],

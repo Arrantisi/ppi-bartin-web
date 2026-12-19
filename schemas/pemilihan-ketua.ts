@@ -107,6 +107,7 @@ export const createElectionSchema = z.object({
     z.number().int().min(0).max(100).optional(),
   ),
   resultVisibility: electionResultVisibilitySchema.default("AFTER_CLOSE"),
+  requireQrScan: z.boolean().default(false),
 });
 
 export type TcreateElectionSchema = z.infer<typeof createElectionSchema>;
@@ -136,6 +137,7 @@ export type TcandidateInput = z.input<typeof candidateSchema>;
 export const castVoteSchema = z.object({
   electionId: z.string().min(1, "Pemilihan tidak valid"),
   candidateId: z.string().min(1, "Calon tidak valid"),
+  qrToken: z.string().min(1).optional(),
 });
 
 export type TcastVoteSchema = z.infer<typeof castVoteSchema>;
@@ -169,3 +171,22 @@ export const resetVoterVoteSchema = z.object({
 });
 
 export type TresetVoterVoteSchema = z.infer<typeof resetVoterVoteSchema>;
+
+export const syncElectionVotersSheetSchema = z.object({
+  electionId: z.string().min(1, "Pemilihan tidak valid"),
+  sheetUrlOrId: z
+    .string()
+    .trim()
+    .min(1, "Masukkan URL atau ID Google Sheet"),
+  sheetRange: z
+    .string()
+    .trim()
+    .max(120, "Nama tab/range terlalu panjang")
+    .optional()
+    .or(z.literal("").transform(() => undefined)),
+  replaceExisting: z.boolean().default(false),
+});
+
+export type TsyncElectionVotersSheetSchema = z.infer<
+  typeof syncElectionVotersSheetSchema
+>;
