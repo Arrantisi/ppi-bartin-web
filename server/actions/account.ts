@@ -5,7 +5,7 @@ import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 
-export const studentAccount = cache(async () => {
+const _studentAccount = cache(async () => {
   const user = await auth.api.getSession({
     headers: await headers(),
   });
@@ -15,7 +15,11 @@ export const studentAccount = cache(async () => {
   return user;
 });
 
-export const getCurrentUserRole = cache(async (): Promise<string> => {
+export async function studentAccount() {
+  return _studentAccount();
+}
+
+const _getCurrentUserRole = cache(async (): Promise<string> => {
   try {
     const session = await auth.api.getSession({ headers: await headers() });
     if (!session?.user?.id) return "USER";
@@ -29,4 +33,6 @@ export const getCurrentUserRole = cache(async (): Promise<string> => {
   }
 });
 
-
+export async function getCurrentUserRole(): Promise<string> {
+  return _getCurrentUserRole();
+}

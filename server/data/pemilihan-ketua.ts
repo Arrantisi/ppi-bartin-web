@@ -23,8 +23,7 @@ async function assertElectionManager() {
   if (!ELECTION_MANAGER_ROLES.has(role)) throw new Error("Forbidden");
 }
 
-export const getElections = cache(async (options?: { includeDrafts?: boolean }) => {
-  const includeDrafts = options?.includeDrafts ?? false;
+const _getElections = cache(async (includeDrafts: boolean) => {
   if (includeDrafts) await assertElectionManager();
   const where = includeDrafts ? {} : { status: { not: "DRAFT" as const } };
   return prisma.election.findMany({
@@ -37,7 +36,11 @@ export const getElections = cache(async (options?: { includeDrafts?: boolean }) 
   });
 });
 
-export const getElectionBySlug = cache(async (slug: string) => {
+export async function getElections(options?: { includeDrafts?: boolean }) {
+  return _getElections(options?.includeDrafts ?? false);
+}
+
+const _getElectionBySlug = cache(async (slug: string) => {
   if (!slug) return null;
   return prisma.election.findUnique({
     where: { slug },
@@ -49,7 +52,11 @@ export const getElectionBySlug = cache(async (slug: string) => {
   });
 });
 
-export const getElectionById = cache(async (id: string) => {
+export async function getElectionBySlug(slug: string) {
+  return _getElectionBySlug(slug);
+}
+
+const _getElectionById = cache(async (id: string) => {
   if (!id) return null;
   return prisma.election.findUnique({
     where: { id },
@@ -61,7 +68,11 @@ export const getElectionById = cache(async (id: string) => {
   });
 });
 
-export const getCandidates = cache(async (electionId: string) => {
+export async function getElectionById(id: string) {
+  return _getElectionById(id);
+}
+
+const _getCandidates = cache(async (electionId: string) => {
   if (!electionId) return [];
   return prisma.candidate.findMany({
     where: { electionId },
@@ -69,7 +80,11 @@ export const getCandidates = cache(async (electionId: string) => {
   });
 });
 
-export const getMyElectionState = cache(
+export async function getCandidates(electionId: string) {
+  return _getCandidates(electionId);
+}
+
+const _getMyElectionState = cache(
   async (electionId: string): Promise<TElectionMyState> => {
     let session;
     try {
@@ -166,7 +181,13 @@ export const getMyElectionState = cache(
   },
 );
 
-export const getEligibleCount = cache(async (electionId: string): Promise<number> => {
+export async function getMyElectionState(
+  electionId: string,
+): Promise<TElectionMyState> {
+  return _getMyElectionState(electionId);
+}
+
+const _getEligibleCount = cache(async (electionId: string): Promise<number> => {
   const election = await prisma.election.findUnique({
     where: { id: electionId },
     select: { voterScope: true },
@@ -182,7 +203,11 @@ export const getEligibleCount = cache(async (electionId: string): Promise<number
   return prisma.user.count({ where: ELIGIBLE_WHERE });
 });
 
-export const getResults = cache(async (electionId: string): Promise<TElectionResult | null> => {
+export async function getEligibleCount(electionId: string): Promise<number> {
+  return _getEligibleCount(electionId);
+}
+
+const _getResults = cache(async (electionId: string): Promise<TElectionResult | null> => {
   const election = await prisma.election.findUnique({
     where: { id: electionId },
     include: { candidates: { orderBy: [{ number: "asc" }, { order: "asc" }] } },
@@ -231,6 +256,12 @@ export const getResults = cache(async (electionId: string): Promise<TElectionRes
   }) as TElectionResult;
 });
 
+export async function getResults(
+  electionId: string,
+): Promise<TElectionResult | null> {
+  return _getResults(electionId);
+}
+
 const VOTER_SELECT = {
   id: true,
   name: true,
@@ -248,7 +279,7 @@ const PENGURUS_ROLES = ["PENGURUS", "ADMIN"] as const;
  * Untuk CUSTOM, pool tetap berisi seluruh member aktif agar admin bisa
  * menambah/menghapus dari daftar kustom.
  */
-export const getVoterPool = cache(async (electionId: string) => {
+const _getVoterPool = cache(async (electionId: string) => {
   await assertElectionManager();
   const election = await prisma.election.findUnique({
     where: { id: electionId },
@@ -285,8 +316,12 @@ export const getVoterPool = cache(async (electionId: string) => {
   }));
 });
 
+export async function getVoterPool(electionId: string) {
+  return _getVoterPool(electionId);
+}
+
 /** Isi daftar pemilih kustom (snapshot ElectionVoter). */
-export const getElectionVoters = cache(async (electionId: string) => {
+const _getElectionVoters = cache(async (electionId: string) => {
   await assertElectionManager();
   const [rows, receipts] = await Promise.all([
     prisma.electionVoter.findMany({
@@ -307,7 +342,11 @@ export const getElectionVoters = cache(async (electionId: string) => {
   }));
 });
 
-export const getVotedVoters = cache(async (electionId: string) => {
+export async function getElectionVoters(electionId: string) {
+  return _getElectionVoters(electionId);
+}
+
+const _getVotedVoters = cache(async (electionId: string) => {
   await assertElectionManager();
   const receipts = await prisma.voteReceipt.findMany({
     where: { electionId },
@@ -329,7 +368,11 @@ export const getVotedVoters = cache(async (electionId: string) => {
   return receipts.map((r) => ({ ...r.voter, votedAt: r.createdAt }));
 });
 
-export const getAuditLog = cache(async (electionId: string) => {
+export async function getVotedVoters(electionId: string) {
+  return _getVotedVoters(electionId);
+}
+
+const _getAuditLog = cache(async (electionId: string) => {
   await assertElectionManager();
   return prisma.electionAuditLog.findMany({
     where: { electionId },
@@ -337,4 +380,8 @@ export const getAuditLog = cache(async (electionId: string) => {
     take: 100,
   });
 });
+
+export async function getAuditLog(electionId: string) {
+  return _getAuditLog(electionId);
+}
 
