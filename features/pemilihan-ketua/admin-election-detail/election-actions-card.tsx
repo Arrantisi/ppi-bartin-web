@@ -6,6 +6,7 @@ import {
   IconCalendar,
   IconPencil,
   IconPlus,
+  IconQrcode,
   IconTrophy,
   IconUsers,
   IconX,
@@ -115,6 +116,13 @@ export function ElectionActionsCard({
         >
           <IconUsers className="size-4" />
           Kelola pemilih
+        </Link>
+        <Link
+          href={`${basePath}/${slug}/qr`}
+          className={buttonVariants({ variant: "outline", size: "sm" })}
+        >
+          <IconQrcode className="size-4" />
+          Tampilkan QR Pemilu
         </Link>
         {editable && (
           <Link
