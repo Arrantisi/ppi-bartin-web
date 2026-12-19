@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
@@ -16,6 +17,7 @@ import {
   IconDownload,
   IconFileText,
   IconLock,
+  IconQrcode,
   IconSend,
   IconTrophy,
   IconUserCheck,
@@ -24,6 +26,7 @@ import {
 import type { Icon } from "@tabler/icons-react";
 import { useState } from "react";
 import type { ReactNode } from "react";
+import { toast } from "sonner";
 
 import { HomeLayoutComponent } from "@/components/layout/home-layout";
 import { Badge } from "@/components/ui/badge";
@@ -46,6 +49,11 @@ import {
   formatVotePercent,
 } from "@/utils/pemilihan-ketua";
 import { isRichTextEmpty } from "@/utils/rich-text";
+
+const ElectionQrScanner = dynamic(
+  () => import("@/features/pemilihan-ketua/election-qr-scanner"),
+  { ssr: false },
+);
 
 const STATUS_META: Record<
   string,
@@ -493,6 +501,8 @@ const PemilihanDetailPage = () => {
   const castVote = useCastVote();
 
   const [selected, setSelected] = useState<string | null>(null);
+  const [scannedQrToken, setScannedQrToken] = useState<string | null>(null);
+  const [scannerOpen, setScannerOpen] = useState(false);
 
   if (isLoading) {
     return (
@@ -571,6 +581,8 @@ const PemilihanDetailPage = () => {
   const showResults = !!results?.published;
   const resultsAdminOnly = election.resultVisibility === "ADMIN_ONLY";
   const canVote = !!myState?.canVote && candidates.length > 0;
+  const requireQrScan = Boolean(election.requireQrScan || myState?.requireQrScan);
+  const votingUnlocked = canVote && (!requireQrScan || !!scannedQrToken);
   const selectedCandidate = candidates.find((c) => c.id === selected);
   const closeAt = formatMemberElectionDateTime(election.closeAt);
   const openAt = formatMemberElectionDateTime(election.openAt);
@@ -597,13 +609,25 @@ const PemilihanDetailPage = () => {
       const result = await castVote.mutateAsync({
         electionId: election.id,
         candidateId: selected,
+        qrToken: scannedQrToken ?? undefined,
       });
       if (result.success) {
         router.push(`/home/pemilihan/${slug}/terima-kasih`);
+      } else if (result.error?.toLowerCase().includes("qr")) {
+        // Token QR kedaluwarsa / tidak valid — buka kembali mode scan.
+        setScannedQrToken(null);
       }
     } catch {
       // Notifikasi error sudah ditangani oleh useCastVote.
     }
+  };
+
+  const handleQrScanned = (token: string) => {
+    setScannedQrToken(token);
+    setScannerOpen(false);
+    toast.success("QR terverifikasi! Silakan pilih calon ketua.");
+    const heading = document.getElementById("calon-heading");
+    heading?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   const resultLink = showResults ? (
@@ -661,17 +685,26 @@ const PemilihanDetailPage = () => {
           title="Kamu belum terdaftar sebagai pemilih"
           description={
             <>
-              {myState.reason}. Pastikan NIM dan email sudah terverifikasi. Jika
-              kamu merasa seharusnya terdaftar, hubungi pengurus.
+              {myState.reason}.{" "}
+              {requireQrScan
+                ? "Kamu tetap dapat melihat profil calon di bawah, tetapi tombol Scan QR dikunci sampai datamu terdaftar di daftar pemilih KPU."
+                : "Pastikan NIM dan email sudah terverifikasi. Jika kamu merasa seharusnya terdaftar, hubungi pengurus."}
             </>
           }
           action={
-            <Link
-              href="/home/profile"
-              className={buttonVariants({ size: "sm", variant: "outline" })}
-            >
-              Lengkapi profil
-            </Link>
+            requireQrScan ? (
+              <Button size="sm" variant="outline" disabled>
+                <IconLock className="size-4" aria-hidden />
+                Scan QR terkunci
+              </Button>
+            ) : (
+              <Link
+                href="/home/profile"
+                className={buttonVariants({ size: "sm", variant: "outline" })}
+              >
+                Lengkapi profil
+              </Link>
+            )
           }
         />
       );
@@ -688,16 +721,51 @@ const PemilihanDetailPage = () => {
       );
     }
 
+    if (canVote && requireQrScan && !scannedQrToken) {
+      return (
+        <StatePanel
+          tone="info"
+          icon={<IconQrcode className="size-5" aria-hidden />}
+          title="Scan QR di panggung untuk mulai memilih"
+          description="Hak pilih kamu sudah terverifikasi. Saat giliranmu di panggung, tekan tombol Scan QR Pemilu lalu arahkan kamera ke layar QR KPU."
+          action={
+            <Button size="sm" onClick={() => setScannerOpen(true)}>
+              <IconQrcode className="size-4" aria-hidden />
+              Scan QR Pemilu
+            </Button>
+          }
+        />
+      );
+    }
+
     if (canVote) {
       return (
         <StatePanel
           tone="success"
           icon={<IconChecklist className="size-5" aria-hidden />}
-          title="Voting sedang dibuka"
+          title={
+            requireQrScan
+              ? "QR terverifikasi — silakan pilih calon"
+              : "Voting sedang dibuka"
+          }
           description={
-            closeAt
-              ? `Pilih satu calon di bawah sebelum ${closeAt}. Suara tidak bisa diubah setelah dikirim.`
-              : "Pilih satu calon di bawah. Suara tidak bisa diubah setelah dikirim."
+            requireQrScan
+              ? "Pilih satu calon di bawah lalu tekan Kirim suara. Suara bersifat rahasia dan tidak bisa diubah."
+              : closeAt
+                ? `Pilih satu calon di bawah sebelum ${closeAt}. Suara tidak bisa diubah setelah dikirim.`
+                : "Pilih satu calon di bawah. Suara tidak bisa diubah setelah dikirim."
+          }
+          action={
+            requireQrScan ? (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => setScannerOpen(true)}
+              >
+                <IconQrcode className="size-4" aria-hidden />
+                Scan ulang
+              </Button>
+            ) : undefined
           }
         />
       );
@@ -839,7 +907,7 @@ const PemilihanDetailPage = () => {
 
         {voteState}
 
-        {canVote && (
+        {votingUnlocked && (
           <div className="sticky top-4 z-30 rounded-xl border border-border bg-surface p-3 md:top-20">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0" aria-live="polite">
@@ -885,7 +953,7 @@ const PemilihanDetailPage = () => {
                   {candidateCount} calon terdaftar pada pemilihan ini.
                 </p>
               </div>
-              {canVote && (
+              {votingUnlocked && (
                 <p className="footnote">
                   Pilih satu calon, lalu tekan Kirim suara.
                 </p>
@@ -898,7 +966,7 @@ const PemilihanDetailPage = () => {
                   key={candidate.id}
                   candidate={candidate}
                   selected={selected === candidate.id}
-                  canVote={canVote}
+                  canVote={votingUnlocked}
                   onSelect={() => setSelected(candidate.id)}
                 />
               ))}
@@ -908,6 +976,15 @@ const PemilihanDetailPage = () => {
 
         {showResults && results && (
           <ResultsSection results={results} slug={slug} />
+        )}
+
+        {requireQrScan && canVote && (
+          <ElectionQrScanner
+            open={scannerOpen}
+            electionId={election.id}
+            onClose={() => setScannerOpen(false)}
+            onScanned={handleQrScanned}
+          />
         )}
       </div>
     </HomeLayoutComponent>
