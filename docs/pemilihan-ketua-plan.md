@@ -4,6 +4,38 @@ status: done
 
 ## Changelog
 
+### 2026-12-19 — QR Dinamis Panggung + Sync Pemilih Google Sheet (4 Slice selesai)
+
+Alur pemilu on-site bersama KPU:
+- **Hak pilih dari Google Form/Sheet:** hanya anggota yang sudah mendaftar lewat Google Form (disinkronkan langsung dari Google Sheet ke `ElectionVoter` berdasarkan `nomorSiswa` atau `name`, dengan `voterScope = CUSTOM`). Semua pemilih wajib memiliki akun web PPI Bartin.
+- **Tampilan anggota:** semua anggota tetap bisa melihat banner di homepage serta halaman detail pemilihan & profil calon, tetapi tombol **Scan QR Pemilu** dikunci bagi yang belum terdaftar di daftar pemilih.
+- **QR dinamis tanpa delay:**
+  - Layar KPU (`/home/kelola-pemilihan/[slug]/qr` dan `/dashboard/pemilihan/[slug]/qr`) menampilkan QR dinamis (`ppibartin:vote:<electionId>:<bucket>:<sig>`) yang berotasi setiap 30 detik (ditandatangani HMAC-SHA256 dengan `Election.qrSecret` di server).
+  - Di HP pemilih, data calon & status eligibility sudah di-preload saat halaman pemilihan dibuka. Begitu kamera membaca QR yang format + `electionId`-nya cocok, UI langsung membuka mode pilih calon lewat local state (**0 ms delay**), lalu mengirimkan `qrToken` tersebut ke `castVote` di server.
+  - Server memverifikasi signature HMAC dan memastikan token masih dalam masa berlaku (5 menit sejak bucket diterbitkan, toleransi clock skew 1 bucket) sebelum mencatat suara anonim.
+
+**Pembagian pengerjaan per slice:**
+1. **Slice 1 (Fondasi Schema, QR Token & Validasi Server):**
+   - `prisma/schema.prisma`: tambah `requireQrScan`, `qrSecret`, `voterSheetId`, `voterSheetRange` pada model `Election` + migration.
+   - `utils/election-qr.ts` + `__tests__/election-qr.test.ts`: helper murni format/parse payload QR, signing HMAC-SHA256 (server), dan verifikasi window waktu.
+   - `schemas/pemilihan-ketua.ts`, `server/actions/pemilihan-ketua.ts`, `server/data/pemilihan-ketua.ts`, `types/pemilihan-ketua.ts`: dukungan `requireQrScan` di create/update election, validasi `qrToken` di `castVote`, dan action `getElectionQrToken` khusus `ADMIN`/`KPU`.
+   - `features/pemilihan-ketua/admin-election-form.tsx`: toggle **Wajib scan QR di lokasi**.
+2. **Slice 2 (Sync Pemilih Google Sheet):**
+   - `lib/google-sheets.ts`: helper baca range generik memakai Service Account yang sudah ada.
+   - `utils/election-sheet-parser.ts` + `__tests__/election-sheet-parser.test.ts`: parser spreadsheet ID/URL, deteksi kolom Nomor Siswa & Nama, dan pencocokan ke akun `User`.
+   - `server/actions/pemilihan-ketua.ts` + `hooks/use-pemilihan-ketua.ts` + `features/pemilihan-ketua/admin-election-voters.tsx`: action & UI sync Google Sheet + laporan cocok / belum punya akun.
+3. **Slice 3 (Layar QR Dinamis KPU):**
+   - Route `/home/kelola-pemilihan/[slug]/qr` & `/dashboard/pemilihan/[slug]/qr` + komponen `AdminElectionQrPage` (QR besar, countdown auto-refresh 30 detik, mode layar penuh).
+4. **Slice 4 (Scanner QR Instan & Alur Voting Pemilih):**
+   - Komponen `ElectionQrScanner` (khusus format `qr_code`, kamera belakang) + integrasi state instan di `features/pemilihan-ketua/pemilihan-detail-page.tsx` dan penyesuaian copy tombol terkunci untuk anggota non-terdaftar.
+
+**Testing Checklist (QR Dinamis + Google Sheet Sync):**
+- [ ] Happy path: KPU sync pemilih dari Google Sheet → tampilkan QR dinamis → pemilih scan → langsung pilih calon tanpa delay → suara tercatat & receipt dibuat.
+- [ ] Unauthorized access: user biasa memanggil `getElectionQrToken` atau `syncVotersFromGoogleSheet` ditolak server (`Unauthorized`).
+- [ ] QR invalid / kedaluwarsa / milik pemilihan lain: `castVote` menolak dengan pesan jelas dan tidak mencatat suara.
+- [ ] Non-eligible member: tetap melihat banner & profil calon, tombol Scan QR dikunci dengan keterangan belum terdaftar.
+- [ ] Empty state: daftar hasil sync tanpa baris / semua belum cocok tampil dengan jelas.
+
 ### 2026-12-07 — Role `KPU` + area kelola pemilihan di `/home`
 
 - `prisma/schema.prisma` + migration `20261207000000_add_kpu_role`: tambah role `KPU` untuk pengelola/pengawas pemilihan. `adminRoleSchema`, filter role admin dashboard, dan form role pengguna ikut mengenali `KPU`.

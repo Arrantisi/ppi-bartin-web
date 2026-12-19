@@ -303,6 +303,8 @@ utils/
 ├── get-twowords.ts         # Text helpers
 ├── meta-description.ts     # HTML rich-text -> meta/OG description (`stripHtml`, `toMetaDescription`)
 ├── news-category.ts        # getNewsCategoryTone + kelas warna token untuk label kategori berita
+├── election-qr.ts          # Pure format/parse & window check token QR dinamis pemilu
+├── election-sheet-parser.ts # Parser URL/ID & matcher baris Google Sheet pemilih ke akun user
 ├── pemilihan-ketua.ts      # Pure functions & label/helper pemilihan ketua
 ├── rich-text.ts            # Pure helpers HTML rich-text (`looksLikeHtml`, `isRichTextEmpty`, `toRichTextHtml`)
 └── sanitize-rich-text.ts   # Sanitasi HTML rich-text basic memakai DOMPurify
@@ -367,6 +369,7 @@ lib/
 ├── uploadthing/       # UploadThing config
 ├── push/              # Web push helpers
 ├── generated/         # Auto-generated Prisma client
+├── election-qr.ts     # Server-only HMAC signing & verifikasi token QR dinamis pemilu
 ├── google-sheets.ts   # Phase 3: auth + batchGet 3 tab (buku besar, DASHBOARD, WAJIB KAS) + update/clear
 ├── utils.ts           # General lib helpers
 └── og.ts              # Open Graph helpers
@@ -485,7 +488,7 @@ curl -s -o /dev/null -w '%{http_code}\n' http://localhost:3111/acara/<slug-asli>
 
 ## Fitur `pemilihan-ketua` (Pemilihan Ketua PPI Bartin)
 
-- `features/pemilihan-ketua/` — komponen spesifik fitur (member + admin); `pemilihan-home-banner.tsx` banner kondisional di `/home`; `admin-election-detail/` modul detail pemilihan admin (overview, actions, candidate list/card/form, audit log). Komponen admin dipakai bersama `/dashboard/pemilihan` dan `/home/kelola-pemilihan`; base link dipilih lewat `useElectionAdminBasePath()`.
+- `features/pemilihan-ketua/` — komponen spesifik fitur (member + admin); `pemilihan-home-banner.tsx` banner kondisional di `/home`; `election-qr-scanner.tsx` pemindai QR kamera instan (native `BarcodeDetector` + fallback `jsqr`, dimuat `next/dynamic`); `admin-election-detail/` modul detail pemilihan admin (overview, actions, candidate list/card/form, audit log); `admin-sheet-sync-card.tsx` sinkronisasi pemilih dari Google Sheet; `admin-election-qr.tsx` layar QR dinamis panggung KPU (`/qr`). Komponen admin dipakai bersama `/dashboard/pemilihan` dan `/home/kelola-pemilihan`; base link dipilih lewat `useElectionAdminBasePath()`.
 - `components/ui/rich-text-content.tsx` — renderer aman (DOMPurify) untuk konten rich-text basic
 - `schemas/pemilihan-ketua.ts` — Zod schemas
 - `server/actions/pemilihan-ketua.ts` — server actions ("use server"); pengelolaan `ADMIN`/`KPU`
@@ -493,6 +496,9 @@ curl -s -o /dev/null -w '%{http_code}\n' http://localhost:3111/acara/<slug-asli>
 - `types/pemilihan-ketua.ts` — types per domain
 - `hooks/use-pemilihan-ketua.ts` — TanStack Query hooks + `useElectionAdminBasePath`
 - `utils/pemilihan-ketua.ts` — pure functions, termasuk `resolveElectionAdminBasePath`
+- `utils/election-qr.ts` — pure format/parse & validasi lokal token QR dinamis pemilu
+- `utils/election-sheet-parser.ts` — pure parser & matcher Google Sheet pemilih ke akun `User`
+- `lib/election-qr.ts` — server-only HMAC-SHA256 signing & verifikasi token QR dinamis pemilu
 - Routes: `app/(protected)/home/pemilihan/...`, `app/(protected)/home/kelola-pemilihan/...` (ADMIN/KPU; `[slug]`, `[slug]/edit`, `[slug]/pemilih`, `[slug]/hasil`, `create`), `app/(protected)/dashboard/pemilihan/...` (ADMIN)
 - UploadThing: `app/api/uploadthing/core.ts` (route `onOploadCandidate`, `onOploadCandidatePdf`)
 - Prisma: model `Election`, `Candidate`, `Vote`, `VoteReceipt`, `ElectionVoter`, `ElectionAuditLog`
