@@ -16,9 +16,9 @@ export default function PublicHomePage() {
     <div className="bg-bg">
       <Navbar />
       <Hero />
+      <StorySection />
 
       <div className="mx-auto w-full max-w-5xl border-x border-border">
-        <StorySection />
         <FeaturesSection />
         <NewsEventsSection />
         <FinanceSection />

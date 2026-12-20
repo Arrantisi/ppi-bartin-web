@@ -4,7 +4,7 @@ export const Hero = () => {
   return (
     <section
       aria-labelledby="hero-title"
-      className="landing-grain relative isolate w-full overflow-hidden border-b border-border bg-landing-bg"
+      className="landing-grain relative isolate w-full overflow-hidden border-b border-landing-border bg-landing-bg"
     >
       <HeroStage />
 
