@@ -2,9 +2,15 @@
 
 import { useMemo } from "react";
 import Link from "next/link";
-import { IconCalendarPlus, IconNews } from "@tabler/icons-react";
-
-import { buttonVariants } from "@/components/ui/button";
+import {
+  IconArrowRight,
+  IconCalendarPlus,
+  IconNews,
+} from "@tabler/icons-react";
+import { motion, useReducedMotion } from "motion/react";
+import { DecorIcon } from "@/components/efferd/decor-icon";
+import { Button } from "@/components/ui/button";
+import { HomeLoungeVector } from "@/features/home/home-lounge-vector";
 import { useProfileUser } from "@/hooks/use-users";
 
 const greeting = () => {
@@ -17,6 +23,7 @@ const greeting = () => {
 
 const ProfileHome = () => {
   const { data: session } = useProfileUser();
+  const reduced = Boolean(useReducedMotion());
   const displayName = session?.name || session?.username || "Pengguna";
   const today = useMemo(
     () =>
@@ -30,50 +37,93 @@ const ProfileHome = () => {
   );
 
   return (
-    <section className="relative overflow-hidden rounded-3xl border border-border bg-accent-subtle p-6 md:p-8">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -right-16 -top-20 size-64 rounded-full border border-border/60"
+    <motion.section
+      aria-labelledby="home-greeting-heading"
+      initial={reduced ? false : { opacity: 0, y: 14 }}
+      animate={reduced ? undefined : { opacity: 1, y: 0 }}
+      transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+      className="relative border-2 border-landing-border bg-landing-surface/80 p-5 sm:p-7"
+    >
+      <DecorIcon
+        className="size-3.5 stroke-landing-lamp-glow"
+        position="top-left"
       />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -bottom-28 right-24 size-80 rounded-full border border-border/40"
+      <DecorIcon
+        className="size-3.5 stroke-landing-lamp-glow"
+        position="top-right"
+      />
+      <DecorIcon
+        className="size-3.5 stroke-landing-lamp-glow"
+        position="bottom-left"
+      />
+      <DecorIcon
+        className="size-3.5 stroke-landing-lamp-glow"
+        position="bottom-right"
       />
 
-      <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-        <div className="min-w-0 space-y-2">
-          <p className="font-mono text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-accent">
-            {greeting()}
-          </p>
-          <h1 className="title-satu text-text-primary capitalize">
-            Halo, {displayName}
+      <div className="grid items-center gap-6 lg:grid-cols-[1.15fr_0.85fr] lg:gap-8">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-2 rounded-full border border-landing-border bg-landing-bg/75 px-3 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-landing-cream-muted">
+              <span
+                aria-hidden="true"
+                className="size-1.5 rounded-full bg-landing-lamp-glow"
+              />
+              {greeting()}
+            </span>
+            <span
+              suppressHydrationWarning
+              className="font-mono text-[11px] text-landing-cream-muted first-letter:capitalize"
+            >
+              {today}
+            </span>
+          </div>
+
+          <h1
+            id="home-greeting-heading"
+            className="mt-3.5 text-balance font-display text-3xl font-normal leading-[1.06] tracking-[-0.025em] text-landing-fg capitalize sm:text-4xl"
+            style={{ fontVariationSettings: '"opsz" 144, "SOFT" 50' }}
+          >
+            Halo,{" "}
+            <em className="italic text-landing-lamp-glow">{displayName}</em>.
           </h1>
-          <p
-            suppressHydrationWarning
-            className="body text-text-secondary first-letter:capitalize"
-          >
-            {today}
+
+          <p className="mt-2.5 max-w-lg text-pretty text-xs leading-relaxed text-landing-cream-muted sm:text-sm">
+            Kabar terbaru kampus, agenda kegiatan komunitas, dan laporan
+            keuangan PPI Bartın sudah tersusun rapi untuk kamu hari ini.
           </p>
+
+          <div className="mt-5 flex flex-wrap items-center gap-2.5">
+            <Button
+              render={<Link href="/home/acara" />}
+              size="sm"
+              className="group h-9.5 rounded-full border-landing-burgundy bg-landing-burgundy pr-1.5 pl-4 text-xs font-medium text-landing-cream hover:bg-landing-burgundy-hover focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-landing-surface"
+            >
+              <IconCalendarPlus aria-hidden className="size-3.5" />
+              Jelajahi Kegiatan
+              <span className="ml-0.5 flex size-6 items-center justify-center rounded-full bg-landing-cream text-landing-burgundy">
+                <IconArrowRight
+                  aria-hidden
+                  className="size-3.5 transition-transform group-hover:translate-x-0.5"
+                />
+              </span>
+            </Button>
+
+            <Button
+              render={<Link href="/home/berita" />}
+              size="sm"
+              variant="outline"
+              className="h-9.5 rounded-full border-landing-border bg-landing-bg/70 px-4 text-xs font-medium text-landing-fg hover:border-landing-fg/25 hover:bg-landing-bg focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-landing-surface"
+            >
+              <IconNews aria-hidden className="size-3.5" />
+              Baca Berita
+            </Button>
+          </div>
         </div>
 
-        <div className="flex flex-wrap gap-2">
-          <Link
-            href="/home/acara"
-            className={buttonVariants({ size: "sm", variant: "outline" })}
-          >
-            <IconCalendarPlus aria-hidden />
-            Lihat acara
-          </Link>
-          <Link
-            href="/home/berita"
-            className={buttonVariants({ variant: "outline", size: "sm" })}
-          >
-            <IconNews aria-hidden />
-            Lihat Berita
-          </Link>
-        </div>
+        <HomeLoungeVector reduced={reduced} />
       </div>
-    </section>
+    </motion.section>
   );
 };
 

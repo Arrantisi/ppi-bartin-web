@@ -4,13 +4,13 @@ import {
   IconArrowUpRight,
   IconChartBar,
   IconCircleCheck,
+  IconInfoCircle,
   IconUsers,
   IconWallet,
 } from "@tabler/icons-react";
 import { format } from "date-fns";
 import { id as idLocale } from "date-fns/locale";
 import type { ReactNode } from "react";
-
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import type { TFinanceSnapshot } from "@/types/finance";
@@ -29,10 +29,10 @@ function SummaryBlock({
   children: ReactNode;
 }) {
   return (
-    <section className="flex flex-col gap-3 rounded-2xl border border-border p-4">
-      <h3 className="flex items-center gap-2 text-sm font-medium text-text-primary">
+    <section className="flex flex-col gap-3 rounded-xl border border-landing-border bg-landing-bg/70 p-4">
+      <h3 className="flex items-center gap-2 text-xs font-semibold tracking-tight text-landing-fg">
         {icon}
-        {title}
+        <span>{title}</span>
         <FinanceInfoHint label={title}>{hint}</FinanceInfoHint>
       </h3>
       {children}
@@ -54,7 +54,7 @@ function CashRow({
   tone?: "neutral" | "success" | "danger";
 }) {
   const iconTone = {
-    neutral: "text-text-disabled",
+    neutral: "text-landing-cream-muted",
     success: "text-success",
     danger: "text-danger",
   }[tone];
@@ -62,16 +62,16 @@ function CashRow({
   return (
     <div className="flex flex-col gap-0.5">
       <div className="flex items-center justify-between gap-2">
-        <span className="footnote flex items-center gap-1.5 text-text-secondary">
-          <Icon aria-hidden className={cn("size-3", iconTone)} />
+        <span className="flex items-center gap-1.5 text-xs text-landing-cream-muted">
+          <Icon aria-hidden className={cn("size-3.5", iconTone)} />
           {label}
         </span>
-        <span className="font-mono text-sm text-text-primary">
+        <span className="font-mono text-xs font-medium text-landing-fg sm:text-sm">
           {formatFinanceAmount(idr, "IDR")}
         </span>
       </div>
       {tryAmount > 0 ? (
-        <p className="footnote text-right font-mono text-text-secondary">
+        <p className="text-right font-mono text-[11px] text-landing-cream-muted">
           {formatFinanceAmount(tryAmount, "TRY")}
         </p>
       ) : null}
@@ -89,10 +89,12 @@ function KasStat({
   icon: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center gap-1 rounded-2xl bg-surface p-2 text-center">
+    <div className="flex flex-col items-center gap-1 rounded-xl border border-landing-border bg-landing-surface/80 p-2 text-center">
       {icon}
-      <span className="font-mono text-base text-text-primary">{value}</span>
-      <span className="footnote text-text-secondary">{label}</span>
+      <span className="font-mono text-sm font-semibold text-landing-fg">
+        {value}
+      </span>
+      <span className="text-[11px] text-landing-cream-muted">{label}</span>
     </div>
   );
 }
@@ -118,9 +120,13 @@ export function FinanceSummary({ snapshot }: { snapshot: TFinanceSnapshot }) {
     pagu > 0 ? Math.min(100, Math.round((realisasi / pagu) * 100)) : 0;
 
   return (
-    <div className="mt-6 flex flex-col gap-4 border-t border-border pt-6">
+    <div className="mt-5 flex flex-col gap-4 border-t border-landing-border pt-5">
       {snapshot.kpiSource === "dummy" ? (
-        <Badge variant="outline" className="w-fit text-warning">
+        <Badge
+          variant="outline"
+          className="w-fit gap-1.5 border-landing-border text-warning"
+        >
+          <IconInfoCircle aria-hidden className="size-3.5 text-warning" />
           Data contoh
         </Badge>
       ) : null}
@@ -129,7 +135,10 @@ export function FinanceSummary({ snapshot }: { snapshot: TFinanceSnapshot }) {
         <SummaryBlock
           title="Saldo dana"
           icon={
-            <IconWallet aria-hidden className="size-4 text-text-secondary" />
+            <IconWallet
+              aria-hidden
+              className="size-4 text-landing-cream-muted"
+            />
           }
           hint="Saldo lembaga, darurat, dan abadi sesuai tab DASHBOARD bendahara. Nilai IDR dan TRY ditampilkan apa adanya, tanpa konversi."
         >
@@ -140,17 +149,17 @@ export function FinanceSummary({ snapshot }: { snapshot: TFinanceSnapshot }) {
                   key={fund.key}
                   className="flex items-center justify-between gap-2"
                 >
-                  <span className="body truncate text-text-secondary">
+                  <span className="truncate text-xs text-landing-cream-muted">
                     {fund.label}
                   </span>
-                  <span className="font-mono text-sm text-text-primary">
+                  <span className="font-mono text-xs font-medium text-landing-fg sm:text-sm">
                     {formatFinanceAmount(fund.idr, "IDR")}
                   </span>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="footnote text-text-disabled">
+            <p className="text-xs text-landing-cream-muted">
               Data saldo belum tersedia.
             </p>
           )}
@@ -161,7 +170,7 @@ export function FinanceSummary({ snapshot }: { snapshot: TFinanceSnapshot }) {
           icon={
             <IconArrowDownLeft
               aria-hidden
-              className="size-4 text-text-secondary"
+              className="size-4 text-landing-cream-muted"
             />
           }
           hint="Pemasukan dikurangi pengeluaran, dihitung dari buku besar. Sel DASHBOARD bersifat statis sehingga tidak dipakai untuk angka ini."
@@ -193,7 +202,10 @@ export function FinanceSummary({ snapshot }: { snapshot: TFinanceSnapshot }) {
         <SummaryBlock
           title="Wajib kas"
           icon={
-            <IconUsers aria-hidden className="size-4 text-text-secondary" />
+            <IconUsers
+              aria-hidden
+              className="size-4 text-landing-cream-muted"
+            />
           }
           hint="Rekap anggota yang lunas dan masih tunggakan dari tab WAJIB KAS. Nama anggota sengaja tidak ditampilkan di beranda."
         >
@@ -205,7 +217,7 @@ export function FinanceSummary({ snapshot }: { snapshot: TFinanceSnapshot }) {
                 icon={
                   <IconUsers
                     aria-hidden
-                    className="size-3 text-text-secondary"
+                    className="size-3.5 text-landing-cream-muted"
                   />
                 }
               />
@@ -215,7 +227,7 @@ export function FinanceSummary({ snapshot }: { snapshot: TFinanceSnapshot }) {
                 icon={
                   <IconCircleCheck
                     aria-hidden
-                    className="size-3 text-success"
+                    className="size-3.5 text-success"
                   />
                 }
               />
@@ -223,12 +235,15 @@ export function FinanceSummary({ snapshot }: { snapshot: TFinanceSnapshot }) {
                 label="Tunggakan"
                 value={kas.tunggakan}
                 icon={
-                  <IconAlertCircle aria-hidden className="size-3 text-danger" />
+                  <IconAlertCircle
+                    aria-hidden
+                    className="size-3.5 text-danger"
+                  />
                 }
               />
             </div>
           ) : (
-            <p className="footnote text-text-disabled">
+            <p className="text-xs text-landing-cream-muted">
               Data WAJIB KAS belum tersedia.
             </p>
           )}
@@ -237,55 +252,60 @@ export function FinanceSummary({ snapshot }: { snapshot: TFinanceSnapshot }) {
         <SummaryBlock
           title="Penyerapan anggaran"
           icon={
-            <IconChartBar aria-hidden className="size-4 text-text-secondary" />
+            <IconChartBar
+              aria-hidden
+              className="size-4 text-landing-cream-muted"
+            />
           }
           hint="Total pagu, realisasi, dan sisa dari laporan penyerapan anggaran; persentase dihitung dari agregat ketiga angka tersebut."
         >
           {budget.length ? (
             <div className="flex flex-col gap-2">
               <div className="flex items-center justify-between gap-2">
-                <span className="footnote text-text-secondary">Pagu</span>
-                <span className="font-mono text-sm text-text-primary">
+                <span className="text-xs text-landing-cream-muted">Pagu</span>
+                <span className="font-mono text-xs font-medium text-landing-fg sm:text-sm">
                   {formatFinanceAmount(pagu, "IDR")}
                 </span>
               </div>
               <div className="flex items-center justify-between gap-2">
-                <span className="footnote text-text-secondary">Realisasi</span>
-                <span className="font-mono text-sm text-text-primary">
+                <span className="text-xs text-landing-cream-muted">
+                  Realisasi
+                </span>
+                <span className="font-mono text-xs font-medium text-landing-fg sm:text-sm">
                   {formatFinanceAmount(realisasi, "IDR")}
                 </span>
               </div>
               <div className="flex items-center justify-between gap-2">
-                <span className="footnote text-text-secondary">Sisa</span>
-                <span className="font-mono text-sm text-text-primary">
+                <span className="text-xs text-landing-cream-muted">Sisa</span>
+                <span className="font-mono text-xs font-medium text-landing-fg sm:text-sm">
                   {formatFinanceAmount(sisa, "IDR")}
                 </span>
               </div>
               <div
-                className="h-1.5 w-full overflow-hidden rounded-3xl bg-surface-hover"
+                className="h-1.5 w-full overflow-hidden rounded-full bg-landing-border"
                 role="img"
                 aria-label={`Realisasi anggaran ${realizationPercent}% dari pagu`}
               >
                 <div
-                  className="h-full rounded-3xl bg-primary"
+                  className="h-full rounded-full bg-landing-burgundy"
                   style={{ width: `${realizationPercent}%` }}
                 />
               </div>
-              <p className="footnote text-text-secondary">
+              <p className="font-mono text-[11px] text-landing-cream-muted">
                 {realizationPercent}% dari {budget.length} pos anggaran
               </p>
             </div>
           ) : (
-            <p className="footnote text-text-disabled">
+            <p className="text-xs text-landing-cream-muted">
               Data anggaran belum tersedia.
             </p>
           )}
         </SummaryBlock>
       </div>
 
-      <p className="footnote text-text-secondary">
+      <p className="font-mono text-[11px] text-landing-cream-muted">
         Sumber Google Sheets DKE · diperbarui{" "}
-        <span className="font-mono">{formatUpdatedAt(snapshot.updatedAt)}</span>
+        <span>{formatUpdatedAt(snapshot.updatedAt)}</span>
       </p>
     </div>
   );

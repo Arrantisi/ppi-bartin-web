@@ -1,28 +1,37 @@
 import Link from "next/link";
 import { IconArrowUpRight, IconNews } from "@tabler/icons-react";
-
 import { RenderNews } from "./render-news";
 
 const BeritaTerbaru = () => {
   return (
-    <section className="flex h-full flex-col gap-4 rounded-3xl border border-border bg-card p-5 md:p-6">
-      <div className="flex items-center justify-between gap-4">
+    <section className="flex h-full flex-col gap-4 rounded-2xl border-2 border-landing-border bg-landing-surface/80 p-5 md:p-6">
+      <div className="flex items-center justify-between gap-4 border-b border-landing-border pb-3.5">
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-surface-hover text-text-primary">
-            <IconNews className="size-4" aria-hidden />
+          <span className="flex size-8.5 shrink-0 items-center justify-center rounded-xl border border-landing-border bg-landing-bg/80 text-landing-lamp-glow">
+            <IconNews className="size-4.5" aria-hidden />
           </span>
-          <h2 className="subheadline truncate text-text-primary">
-            Berita terbaru
-          </h2>
+          <div className="min-w-0">
+            <p className="font-mono text-[9.5px] font-medium uppercase tracking-[0.16em] text-landing-cream-muted">
+              Kabar Organisasi
+            </p>
+            <h2 className="truncate font-display text-xl font-medium tracking-[-0.015em] text-landing-fg">
+              Berita Terbaru
+            </h2>
+          </div>
         </div>
+
         <Link
           href="/home/berita"
-          className="inline-flex shrink-0 items-center gap-1 text-[0.8125rem] text-text-secondary transition-colors hover:text-text-primary focus-visible:outline-2 focus-visible:outline-ring"
+          className="group inline-flex shrink-0 items-center gap-1 rounded-sm text-xs font-medium text-landing-cream-muted underline decoration-landing-border underline-offset-4 transition-colors hover:text-landing-fg hover:decoration-landing-lamp-glow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow"
         >
-          Lihat lebih banyak
-          <IconArrowUpRight className="size-3.5" aria-hidden />
+          Semua berita
+          <IconArrowUpRight
+            className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+            aria-hidden
+          />
         </Link>
       </div>
+
       <div className="min-w-0 flex-1">
         <RenderNews />
       </div>
