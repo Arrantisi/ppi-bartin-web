@@ -104,7 +104,7 @@ components/
 ├── cards/            # Reusable cards: card-event, card-news
 ├── field/            # Form fields: event-form, calendar-event-form, news-form, create-bantuan (Bantuan/CS form sederhana tanpa upload)
 ├── providers/        # React context: realtime, tanstack-query, theme
-├── sections/         # Landing & public shell: navbar, hero (+ hero-copy, hero-illustration/), story (+ story-illustration/), features (+ features-illustration/), news-events (+ news-events-illustration/), finance (+ finance-illustration/), cta, footer
+├── sections/         # Landing & public shell: navbar, hero (+ hero-copy, hero-illustration/), story (+ story-illustration/), features (+ features-illustration/), news-events (+ news-events-illustration/), finance (+ finance-illustration/), faq (+ faq-illustration/), contact, cta, footer
 ├── efferd/           # Helper visual from Efferd registry: decor-icon
 ├── skeletons/        # Loading skeletons (finance, admin-* per halaman /dashboard)
 ├── sidebar/          # App sidebar: nav-main (submenu collapsible), nav-user, app-sidebar
@@ -117,9 +117,10 @@ components/
 ### Landing page (`app/page.tsx`)
 
 Landing page disusun dari section terpisah di `components/sections/`. Frame
-editorial (`max-w-5xl` + border vertikal) ada di `app/page.tsx`; section tidak
-membuat frame sendiri. Section memakai helper visual Efferd dari
-`components/efferd/` (mis. `DecorIcon`), bukan copy block remote langsung.
+editorial (`max-w-5xl` + border vertikal) di `app/page.tsx` masih membungkus
+`ContactSection` dan `CtaSection`; section lain sudah full-bleed dan dirender
+langsung. Section memakai helper visual Efferd dari `components/efferd/` (mis.
+`DecorIcon`), bukan copy block remote langsung.
 
 | File | Isi |
 | --- | --- |
@@ -135,7 +136,8 @@ membuat frame sendiri. Section memakai helper visual Efferd dari
 | `sections/news-events-illustration/` | Papan berita & agenda berpalet `--landing-*` dengan tile tanggal vektor 2D & ilustrasi empty state beranimasi (`news-events-client.tsx`) |
 | `sections/finance-section.tsx` | Section transparansi keuangan satu layar penuh (`/#finance`) berpalet `--landing-*` + tautan Google Sheets |
 | `sections/finance-illustration/` | Diorama vektor 2D beranimasi buku besar ke spreadsheet terbuka (`finance-ledger-vector.tsx`) |
-| `sections/faq-section.tsx` | FAQ accordion (block Efferd `faqs-1`, konten PPI Bartın) |
+| `sections/faq-section.tsx` | FAQ full-bleed (`/#faq`) berpalet `--landing-*` + `.landing-grain`, judul Fraunces, dan accordion Base UI bergaya landing |
+| `sections/faq-illustration/` | Ilustrasi vektor 2D beranimasi kartu panduan & tanda tanya (`faq-guide-vector.tsx`) |
 | `sections/contact-section.tsx` | Kontak (block Efferd `contact-2`, kanal nyata PPI Bartın) |
 | `sections/cta-section.tsx` | CTA masuk portal berbingkai |
 | `sections/footer.tsx` | Footer publik + theme toggle |

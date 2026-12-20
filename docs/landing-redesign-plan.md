@@ -113,3 +113,7 @@ Menambahkan smooth scroll berbasis CSS yang menghormati `prefers-reduced-motion`
 ## Update: NewsEventsSection & FinanceSection Vektor 2D Beranimasi
 
 Merombak `components/sections/news-events-section.tsx` dan `components/sections/finance-section.tsx` ke palet landing full-bleed satu layar dengan tile kalender vektor 2D, ilustrasi empty-state vektor beranimasi, serta diorama vektor 2D buku besar & spreadsheet terbuka. Lihat detail lengkap di [`docs/landing-news-finance-plan.md`](./landing-news-finance-plan.md).
+
+## Update: Closing Sections (FAQ, Contact, CTA, Footer)
+
+Menyelaraskan 4 bagian penutup landing (`FaqSection`, `ContactSection`, `CtaSection`, `Footer`) ke palet `--landing-*`, tipografi Fraunces, tekstur `.landing-grain`, dan ilustrasi vektor 2D beranimasi. Iterasi pertama menyelesaikan `FaqSection` (`/#faq`) beserta ilustrasi kartu panduan vektor 2D dan memindahkannya keluar frame `border-x`; Contact, CTA, Footer, dan pembersihan akhir `app/page.tsx` menyusul. Lihat detail lengkap di [`docs/landing-closing-sections-plan.md`](./landing-closing-sections-plan.md).
