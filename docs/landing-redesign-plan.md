@@ -101,3 +101,7 @@ Hero section pada `/` dirancang ulang dengan lampu gantung vektor 2D di atas jud
 ## Update: Navbar Palet Landing (Soft Black, Butter Cream, Burgundy)
 
 `components/sections/navbar.tsx` diselaraskan dengan palet hero (`--landing-*`) dan wordmark Fraunces, kapsul navigasi tengah, tombol pill burgundy, serta menu mobile beranimasi. Lihat detail lengkap di [`docs/landing-navbar-plan.md`](./landing-navbar-plan.md).
+
+## Update: Story Section Satu Layar + Vektor 2D Perjalanan Bartın
+
+`components/sections/story-section.tsx` dirancang ulang menjadi satu layar utuh (`min-h-[calc(100svh-3.5rem)]`, full-bleed `--landing-bg` + `.landing-grain`) dengan tipografi Fraunces dan ilustrasi vektor 2D beranimasi peta perjalanan mahasiswa di Bartın. Lihat detail lengkap di [`docs/landing-story-plan.md`](./landing-story-plan.md).
