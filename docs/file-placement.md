@@ -99,9 +99,9 @@ Hanya komponen yang bisa dipakai ulang lintas fitur. Jangan taruh komponen spesi
 ```
 components/
 ├── ui/               # Atomic: button, input, dialog, alert-dialog, select, card, badge, table, sidebar, collapsible, dll.
-├── layout/           # Layout wrappers: home-layout, responsive-page-container, content-form-shell (shell form 2 kolom)
-├── shared/           # Cross-cutting: share-popover, delete-dialog, nav-main-event, finance-sheet-link, content-search, content-pagination, content-page-header (header editorial daftar), news-editorial (hero + sidebar + grid daftar berita), not-found-content (panel 404 reusable)
-├── cards/            # Reusable cards: card-event, card-news
+├── layout/           # Layout wrappers: home-layout, responsive-page-container, content-form-shell (shell form 2 kolom, appearance="default" | "landing")
+├── shared/           # Cross-cutting: share-popover, delete-dialog, nav-main-event, finance-sheet-link, content-search (+ empty vektor 2D), content-pagination, content-page-header (header editorial + slot ilustrasi vektor 2D), news-editorial (hero + sidebar + grid daftar berita bertoken --landing-*), not-found-content (panel 404 reusable)
+├── cards/            # Reusable cards: card-event (tile tanggal vektor 2D + EventActionButton), card-news (bertoken --landing-*)
 ├── field/            # Form fields: event-form, calendar-event-form, news-form, create-bantuan (Bantuan/CS form sederhana tanpa upload)
 ├── providers/        # React context: realtime, tanstack-query, theme
 ├── sections/         # Landing & public shell: navbar, hero (+ hero-copy, hero-illustration/), story (+ story-illustration/), features (+ features-illustration/), news-events (+ news-events-illustration/), finance (+ finance-illustration/), faq (+ faq-illustration/), contact (+ contact-illustration/), cta (+ cta-illustration/), public-news-illustration/, news-detail-illustration/, public-events-illustration/, event-detail-illustration/, footer
@@ -222,12 +222,14 @@ features/
 │   ├── profile/            # tab-kegiatan, profile-header, profile-content
 │   └── registering/        # onboarding-shell (header 3-step + DecorIcon + split/wide), register-profile-vector (ilustrasi vektor 2D pencocokan kartu öğrenci), 01, 02, 03 step pages
 ├── events/
-│   ├── acara/              # create, update
+│   ├── acara/              # header (EventsCalendarVector), content (search + CardEvent + pagination), create, update
 │   │   └── event-detail/
 │   │       └── related-events.tsx   # 3 kartu acara terkait di bawah artikel
 │   ├── components.ts       # barrel export
 │   └── events-page.tsx
 ├── news/
+│   ├── header.tsx          # HeaderBerita (NewsBulletinVector)
+│   ├── berita-catagory.tsx # Search, kapsul tab kategori, NewsEditorial / FrameNews, pagination
 │   ├── create/
 │   ├── update/
 │   ├── news-detail/

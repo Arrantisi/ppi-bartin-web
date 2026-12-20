@@ -75,3 +75,7 @@ Tidak ada server action baru. Pencarian hanya membaca data yang sudah ada di cac
 - [ ] Keyboard: input bisa difokus, tombol clear & pagination bisa diakses via Tab/Enter
 - [ ] Akses unauthorized → redirect tetap seperti sebelumnya
 - [ ] `pnpm lint` dan `pnpm build` lolos
+
+## Update: Redesign Search, Pagination & Empty State (`--landing-*` & Vektor 2D)
+
+`ContentSearch`, `ContentSearchEmpty`, dan `ContentPagination` diselaraskan ke palet `--landing-*` dengan ilustrasi vektor 2D kaca pembesar beranimasi pada `ContentSearchEmpty`. Lihat [`docs/home-acara-berita-redesign-plan.md`](./home-acara-berita-redesign-plan.md).
