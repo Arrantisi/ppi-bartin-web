@@ -21,11 +21,8 @@ export default function PublicHomePage() {
       <NewsEventsSection />
       <FinanceSection />
       <FaqSection />
-
-      <div className="mx-auto w-full max-w-5xl border-x border-border">
-        <ContactSection />
-        <CtaSection />
-      </div>
+      <ContactSection />
+      <CtaSection />
 
       <Footer />
     </div>
