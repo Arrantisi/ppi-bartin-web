@@ -18,10 +18,10 @@ export default function PublicHomePage() {
       <Hero />
       <StorySection />
       <FeaturesSection />
+      <NewsEventsSection />
+      <FinanceSection />
 
       <div className="mx-auto w-full max-w-5xl border-x border-border">
-        <NewsEventsSection />
-        <FinanceSection />
         <FaqSection />
         <ContactSection />
         <CtaSection />
