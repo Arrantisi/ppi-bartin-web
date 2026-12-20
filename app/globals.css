@@ -133,6 +133,20 @@
   --secondary-900: var(--text-primary);
   --secondary-950: var(--text-primary);
   --secondary-1000: var(--text-primary);
+
+  /* Landing 3D Hero palette (selalu gelap di light & dark theme) */
+  --landing-bg: #131110;
+  --landing-surface: #1d1a18;
+  --landing-border: rgba(243, 233, 198, 0.12);
+  --landing-cream: #f3e9c6;
+  --landing-cream-muted: rgba(243, 233, 198, 0.68);
+  --landing-burgundy: #7a1f35;
+  --landing-burgundy-hover: #8f2741;
+  --landing-burgundy-deep: #4a1220;
+  --landing-wood: #6b4a33;
+  --landing-leaf: #4f6b45;
+  --landing-leaf-light: #7d9a6a;
+  --landing-lamp-glow: #ffd99a;
 }
 
 [data-theme="dark"],
@@ -203,6 +217,19 @@
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-danger: var(--danger);
+
+  --color-landing-bg: var(--landing-bg);
+  --color-landing-surface: var(--landing-surface);
+  --color-landing-border: var(--landing-border);
+  --color-landing-cream: var(--landing-cream);
+  --color-landing-cream-muted: var(--landing-cream-muted);
+  --color-landing-burgundy: var(--landing-burgundy);
+  --color-landing-burgundy-hover: var(--landing-burgundy-hover);
+  --color-landing-burgundy-deep: var(--landing-burgundy-deep);
+  --color-landing-wood: var(--landing-wood);
+  --color-landing-leaf: var(--landing-leaf);
+  --color-landing-leaf-light: var(--landing-leaf-light);
+  --color-landing-lamp-glow: var(--landing-lamp-glow);
 
   --color-base-50: var(--base-50);
   --color-base-100: var(--base-100);
@@ -303,6 +330,7 @@
   --tracking-wider: calc(var(--tracking-normal) + 0.05em);
   --tracking-widest: calc(var(--tracking-normal) + 0.1em);
   --font-heading: var(--font-sans);
+  --font-display: var(--font-fraunces), Georgia, serif;
   --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: var(--font-mono), "SFMono-Regular", Menlo, Consolas, monospace;
   --radius-2xl: 16px;
@@ -720,4 +748,18 @@ body[data-vaul-drawer-wrapper] {
 
 html.vaul-circular-indicator {
   scroll-behavior: auto !important;
+}
+
+/* Tekstur grain halus untuk landing hero agar latar tidak polos */
+.landing-grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  opacity: 0.08;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 180px 180px;
 }
