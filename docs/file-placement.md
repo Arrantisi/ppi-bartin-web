@@ -218,7 +218,7 @@ features/
 ├── calendar/
 │   └── components/         # calendar-view, calendar-mini, event-list, event-dialog, dll.
 ├── account/
-│   ├── auth/
+│   ├── auth/               # login-page (full-bleed landing palette + DecorIcon), login-portal-vector (ilustrasi vektor 2D gerbang portal)
 │   ├── profile/            # tab-kegiatan, profile-header, profile-content
 │   └── registering/        # 01, 02, 03 step pages
 ├── events/
