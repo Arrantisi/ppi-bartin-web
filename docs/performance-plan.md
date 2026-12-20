@@ -421,6 +421,8 @@ Lalu ganti semua `.then(setRole)` dengan `useCurrentUserRole()`.
 | # | Item | Perubahan |
 |---|------|-----------|
 | 1 | Ganti `googleapis` → `@googleapis/sheets` | Hapus `googleapis` (~240 MB) dan ganti dengan `@googleapis/sheets` (~2 MB termasuk `googleapis-common`) di `lib/google-sheets.ts` |
+| 2 | Aktifkan `optimizePackageImports` + bersihkan `.next` | Aktifkan `experimental.optimizePackageImports` untuk `@tabler/icons-react`, `date-fns`, dan `motion` di `next.config.ts` (aman karena font sudah `next/font/local`) |
+| 3 | Hapus 6 dependency 0-import | Hapus `lucide-react`, `react-hook-form`, `@hookform/resolvers`, `goey-toast`, `react-markdown`, `rehype-raw` (-90 packages dari dependency tree) |
 
 ---
 
