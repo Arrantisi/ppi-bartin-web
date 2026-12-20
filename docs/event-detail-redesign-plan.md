@@ -8,6 +8,8 @@ Redesign halaman detail acara `/acara/[eventSlug]` (dan otomatis `/home/acara/[e
 
 Perbaikan perilaku yang ikut disertakan: logika gating saat ini terbalik dari komentar kodenya — peserta yang **sudah daftar** justru link lokasinya disensor dan artikelnya ditutup overlay, sementara yang **belum daftar** bisa mengakses. Setelah redesign: peserta terdaftar melihat link lokasi + artikel penuh; user login yang belum daftar melihat link disensor + overlay CTA daftar; pengunjung publik tetap melihat pesan "Masuk untuk melihat lokasi" dan CTA login.
 
+**Update 2026-12-20 — Redesign palet landing (berlaku untuk `/acara/[eventSlug]` & `/home/acara/[eventSlug]`):** Halaman detail acara diselaraskan dengan bahasa visual landing page dan detail berita: full-bleed `--landing-bg` + `.landing-grain` dengan cahaya ambient hangat, breadcrumb pill, judul Fraunces, status deadline berbentuk pill dengan teks + titik, byline + aksi share/opsi bergaya landing, hero gambar berbingkai dengan tombol perbesar, fact strip gelap, artikel prose bertoken landing, CTA pendaftaran/login bergaya landing, 3 kartu acara terkait, skeleton loading gelap, serta ilustrasi vektor 2D beranimasi pada state acara tidak ditemukan. Seluruh fungsi lama (gating lokasi/artikel, dialog peserta, dialog perbesar gambar, `EventActionButton`, sanitasi HTML, aksi pemilik, acara terkait) dipertahankan.
+
 ## Database Model (Prisma)
 
 Tidak ada perubahan schema. Acara terkait diambil dari `useEvents()` yang sudah ada, diurutkan: acara mendatang lebih dulu, lalu terdekat, maksimal 3, tanpa acara saat ini.
@@ -24,8 +26,12 @@ Tidak ada server action baru. `getEventBySlug()` dan `getAllEvents()` sudah ters
 
 | File | Perubahan |
 | ---- | --------- |
-| `features/events/acara/event-detail/index.tsx` | Hapus bar navigasi dobel; breadcrumb → eyebrow/status → judul → byline + share/aksi → hero `aspect-[16/9]` → fact strip (tanggal, lokasi, kuota, deadline) → peserta → artikel → CTA pendaftaran/login → acara terkait. Perbaiki gating konten. |
-| `features/events/acara/event-detail/related-events.tsx` | Baru: 3 kartu acara terkait (gambar atas, judul, tanggal) dari `useEvents()`. |
+| `features/events/acara/event-detail/index.tsx` | Hapus bar navigasi dobel; breadcrumb → eyebrow/status → judul → byline + share/aksi → hero `aspect-[16/9]` → fact strip (tanggal, lokasi, kuota, deadline) → peserta → artikel → CTA pendaftaran/login → acara terkait. Perbaiki gating konten. Update 2026-12-20: palet landing full-bleed + `.landing-grain`, judul Fraunces, skeleton loading gelap, state kosong berilustrasi vektor 2D, prose bertoken landing, tombol/aksi bergaya pill landing. |
+| `features/events/acara/event-detail/related-events.tsx` | Baru: 3 kartu acara terkait (gambar atas, judul, tanggal) dari `useEvents()`. Update 2026-12-20: kartu bergaya landing + entrance Motion yang menghormati `useReducedMotion()`. |
+| `features/events/acara/action-button-event.tsx` | Update 2026-12-20: prop opsional `appearance="landing"` agar tombol daftar/batal/status memakai palet landing tanpa mengubah kartu acara protected. |
+| `components/buttons.tsx` | Update 2026-12-20: `HoldButtonJoin` / `HoldButtonCancel` menerima `className` opsional untuk override gaya landing. |
+| `features/events/acara/avatars/avatar-participant.tsx` | Update 2026-12-20: prop opsional kelas avatar/fallback agar bertoken landing di detail acara tanpa mengubah tampilan kartu. |
+| `components/sections/event-detail-illustration/event-missing-vector.tsx` | Baru (2026-12-20): ilustrasi vektor 2D beranimasi kalender acara kosong untuk state "Acara tidak ditemukan". |
 | `components/shared/navigation/nav-main-event.tsx` | Tidak diubah; topbar sudah transparan dari redesign detail berita. |
 
 Fungsi existing tetap dipertahankan: sanitasi DOMPurify + linkify, dialog perbesar gambar, dialog daftar peserta, `EventActionButton`, `DrawerOpsi` (edit/hapus hanya untuk pemilik), dan `AlertDEelete`.
@@ -52,18 +58,30 @@ Fungsi existing tetap dipertahankan: sanitasi DOMPurify + linkify, dialog perbes
 - `text-danger`, `text-warning`, `text-text-disabled` + titik status — status deadline (warna bukan satu-satunya indikator).
 - `title-satu`, `subheadline`, `body`, `footnote`, `prose` — tipografi.
 - Spacing 8px grid; tanpa shadow pada elemen statis; ikon `@tabler/icons-react`.
+- Update 2026-12-20 — palet landing: `--landing-bg`, `--landing-surface`,
+  `--landing-border`, `--landing-cream`, `--landing-cream-soft`,
+  `--landing-cream-muted`, `--landing-burgundy`, `--landing-burgundy-hover`,
+  `--landing-burgundy-deep`, `--landing-lamp-glow`, `--landing-wood`,
+  `--landing-leaf-light`; font `font-display` (Fraunces); tekstur `.landing-grain`;
+  prose memakai variabel `--tw-prose-*` yang dipetakan ke token landing; status
+  deadline memakai pill landing dengan teks + titik; tanpa hex/rgb hardcoded di
+  komponen.
 
 ## Testing Checklist
 
-- [ ] Pengunjung publik tidak melihat nav dobel; breadcrumb kembali ke `/acara`
-- [ ] User login tidak melihat nav dobel; breadcrumb kembali ke `/home/acara`
-- [ ] Judul, status deadline, tanggal, lokasi, kuota, dan penulis tampil dengan hierarki jelas
-- [ ] Hero image `aspect-[16/9]` tidak distort, `alt` memakai judul acara, tombol perbesar berfungsi
-- [ ] **Peserta terdaftar**: link lokasi aktif dan artikel bisa diklik tanpa overlay
-- [ ] **User login belum daftar**: link lokasi disensor, overlay mengarah ke tombol daftar
-- [ ] **Publik**: lokasi menampilkan pesan masuk, CTA login tampil
-- [ ] Dialog daftar peserta tetap berfungsi
-- [ ] `EventActionButton` (daftar/batalkan/berakhir/penuh) tetap berfungsi
-- [ ] Share & aksi edit/hapus hanya muncul sesuai hak akses; link share selalu `/acara/[eventSlug]` (tanpa `/home`)
-- [ ] 3 acara terkait tampil, tidak menyertakan acara saat ini
-- [ ] `pnpm lint` dan `pnpm build` lolos
+- [x] Pengunjung publik tidak melihat nav dobel; breadcrumb kembali ke `/acara`
+- [x] User login tidak melihat nav dobel; breadcrumb kembali ke `/home/acara`
+- [x] Judul, status deadline, tanggal, lokasi, kuota, dan penulis tampil dengan hierarki jelas
+- [x] Hero image `aspect-[16/9]` tidak distort, `alt` memakai judul acara, tombol perbesar berfungsi
+- [x] **Peserta terdaftar**: link lokasi aktif dan artikel bisa diklik tanpa overlay
+- [x] **User login belum daftar**: link lokasi disensor, overlay mengarah ke tombol daftar
+- [x] **Publik**: lokasi menampilkan pesan masuk, CTA login tampil
+- [x] Dialog daftar peserta tetap berfungsi
+- [x] `EventActionButton` (daftar/batalkan/berakhir/penuh) tetap berfungsi
+- [x] Share & aksi edit/hapus hanya muncul sesuai hak akses; link share selalu `/acara/[eventSlug]` (tanpa `/home`)
+- [x] 3 acara terkait tampil, tidak menyertakan acara saat ini
+- [x] Detail tampil full-bleed palet `--landing-*` + `.landing-grain` di `/acara/[eventSlug]` dan `/home/acara/[eventSlug]`
+- [x] State loading menampilkan skeleton gelap; state tidak ditemukan menampilkan ilustrasi vektor 2D beranimasi + tombol kembali
+- [x] Reduced motion: seluruh animasi SVG dan entrance Motion berhenti saat `prefers-reduced-motion` aktif
+- [x] Tidak ada warna hex/rgb hardcoded di komponen yang diubah
+- [x] `pnpm lint` dan `pnpm build` lolos

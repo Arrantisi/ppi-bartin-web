@@ -104,7 +104,7 @@ components/
 ├── cards/            # Reusable cards: card-event, card-news
 ├── field/            # Form fields: event-form, calendar-event-form, news-form, create-bantuan (Bantuan/CS form sederhana tanpa upload)
 ├── providers/        # React context: realtime, tanstack-query, theme
-├── sections/         # Landing & public shell: navbar, hero (+ hero-copy, hero-illustration/), story (+ story-illustration/), features (+ features-illustration/), news-events (+ news-events-illustration/), finance (+ finance-illustration/), faq (+ faq-illustration/), contact (+ contact-illustration/), cta (+ cta-illustration/), public-news-illustration/, news-detail-illustration/, footer
+├── sections/         # Landing & public shell: navbar, hero (+ hero-copy, hero-illustration/), story (+ story-illustration/), features (+ features-illustration/), news-events (+ news-events-illustration/), finance (+ finance-illustration/), faq (+ faq-illustration/), contact (+ contact-illustration/), cta (+ cta-illustration/), public-news-illustration/, news-detail-illustration/, public-events-illustration/, event-detail-illustration/, footer
 ├── efferd/           # Helper visual from Efferd registry: decor-icon
 ├── skeletons/        # Loading skeletons (finance, admin-* per halaman /dashboard)
 ├── sidebar/          # App sidebar: nav-main (submenu collapsible), nav-user, app-sidebar
@@ -171,6 +171,33 @@ styling opsional agar halaman acara tidak berubah.
 | `sections/news-detail-illustration/news-missing-vector.tsx` | Ilustrasi vektor 2D beranimasi lembar berita kosong untuk state "Berita tidak ditemukan" |
 | `features/news/news-detail/index.tsx` | Detail berita bergaya landing: breadcrumb, judul Fraunces, byline + share/opsi, hero gambar, prose bertoken landing, CTA publik, state loading/tidak ditemukan |
 | `features/news/news-detail/related-news.tsx` | 3 kartu berita terkait bergaya landing dengan entrance Motion |
+
+### Halaman publik `/acara`
+
+Halaman publik `/acara` memakai palet landing full-bleed; komponennya diletakkan di
+`components/sections/public-events-illustration/` agar tidak memengaruhi
+`components/cards/card-event.tsx` dan `DataKosong` yang dipakai `/home/acara`,
+dashboard, dan beranda.
+
+| File | Isi |
+| --- | --- |
+| `sections/public-events-illustration/public-events-editorial.tsx` | Editorial acara publik bergaya landing: hero acara, sidebar "Agenda lain", grid kartu, status deadline, entrance Motion |
+| `sections/public-events-illustration/events-calendar-vector.tsx` | Aksen vektor 2D beranimasi kalender & pin lokasi untuk header `/acara` |
+| `sections/public-events-illustration/events-empty-vector.tsx` | Ilustrasi vektor 2D beranimasi kalender meja kosong + satu CTA `/login` |
+
+### Halaman detail acara `/acara/[eventSlug]` & `/home/acara/[eventSlug]`
+
+Halaman detail acara memakai palet landing full-bleed dan komponen bersama
+`features/events/acara/event-detail/`. Ilustrasi state kosong diletakkan di
+`components/sections/event-detail-illustration/`.
+
+| File | Isi |
+| --- | --- |
+| `sections/event-detail-illustration/event-missing-vector.tsx` | Ilustrasi vektor 2D beranimasi kalender kosong untuk state "Acara tidak ditemukan" |
+| `features/events/acara/event-detail/index.tsx` | Detail acara bergaya landing: breadcrumb, judul Fraunces, status deadline, byline + share/opsi, hero gambar + tombol perbesar, fact strip, peserta, prose bertoken landing, CTA pendaftaran/publik, state loading/tidak ditemukan |
+| `features/events/acara/event-detail/related-events.tsx` | 3 kartu acara terkait bergaya landing dengan entrance Motion |
+| `features/events/acara/action-button-event.tsx` | Tombol daftar/batal/status dengan prop opsional `appearance="landing"` |
+| `features/events/acara/avatars/avatar-participant.tsx` | Stack avatar peserta dengan prop opsional kelas landing |
 
 ---
 
