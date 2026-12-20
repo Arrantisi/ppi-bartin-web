@@ -29,7 +29,7 @@ function Avatar({
   return (
     <AvatarPrimitive.Root
       data-slot="avatar"
-      className={cn("relative flex shrink-0 size-10", className)}
+      className={cn("relative flex size-10 shrink-0 rounded-full", className)}
       {...props}
     />
   );
