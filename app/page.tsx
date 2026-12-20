@@ -20,9 +20,9 @@ export default function PublicHomePage() {
       <FeaturesSection />
       <NewsEventsSection />
       <FinanceSection />
+      <FaqSection />
 
       <div className="mx-auto w-full max-w-5xl border-x border-border">
-        <FaqSection />
         <ContactSection />
         <CtaSection />
       </div>
