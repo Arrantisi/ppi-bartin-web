@@ -6,6 +6,20 @@ News/Berita feature untuk PPI Bartin web. Users bisa membuat, melihat, memperbar
 
 ## Changelog
 
+### 2026-12-20 — Redesign halaman detail berita bergaya landing
+
+- `features/news/news-detail/index.tsx` dan `related-news.tsx`: seluruh halaman detail (dipakai bersama `/berita/[slug]` & `/home/berita/[slug]`) memakai palet `--landing-*` + `.landing-grain`, judul Fraunces, skeleton loading gelap, state kosong berilustrasi vektor 2D, CTA publik & kartu berita terkait bergaya landing, serta entrance Motion yang menghormati `useReducedMotion()`.
+- `components/sections/news-detail-illustration/news-missing-vector.tsx`: ilustrasi vektor 2D beranimasi untuk state berita tidak ditemukan.
+- `components/shared/share-popover.tsx`: prop styling opsional (`triggerClassName`, `contentClassName`, `itemClassName`) agar popover bisa berpalet landing tanpa mengubah halaman acara.
+- Detail: `docs/news-detail-redesign-plan.md`.
+
+### 2026-12-20 — Redesign halaman publik `/berita`
+
+- `app/(public)/berita/page.tsx`: full-bleed palet landing (`--landing-*`) + `.landing-grain`, judul Fraunces, badge jumlah artikel, dan aksen vektor 2D buletin beranimasi.
+- `components/sections/public-news-illustration/`: komponen publik baru `public-news-editorial.tsx` (hero, sidebar terbaru, grid kartu bergaya landing), `news-bulletin-vector.tsx`, dan `news-empty-vector.tsx` (empty state + CTA `/acara`).
+- `components/shared/news-editorial.tsx`, `ContentPageHeader`, `DataKosong`, dan `FrameNews` tidak diubah — `/home/berita` dan `/acara` tetap memakai tampilan lama.
+- Detail: `docs/public-berita-redesign-plan.md`.
+
 ### 2026-11-29 — Link share selalu memakai URL publik
 
 - `utils/copy-link.ts`: `toPublicContentPath()` menormalkan `/home/berita` → `/berita` dan `/home/acara` → `/acara`; `handleShare()` / `handleCopyLink()` menerima path opsional dan membangun URL absolut dari `window.location.origin` (bukan `window.location.href` mentah). Path `create`/`update` sengaja tidak dinormalisasi.

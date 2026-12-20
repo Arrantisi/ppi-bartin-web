@@ -104,7 +104,7 @@ components/
 ├── cards/            # Reusable cards: card-event, card-news
 ├── field/            # Form fields: event-form, calendar-event-form, news-form, create-bantuan (Bantuan/CS form sederhana tanpa upload)
 ├── providers/        # React context: realtime, tanstack-query, theme
-├── sections/         # Landing & public shell: navbar, hero (+ hero-copy, hero-illustration/), story (+ story-illustration/), features (+ features-illustration/), news-events (+ news-events-illustration/), finance (+ finance-illustration/), faq (+ faq-illustration/), contact (+ contact-illustration/), cta (+ cta-illustration/), footer
+├── sections/         # Landing & public shell: navbar, hero (+ hero-copy, hero-illustration/), story (+ story-illustration/), features (+ features-illustration/), news-events (+ news-events-illustration/), finance (+ finance-illustration/), faq (+ faq-illustration/), contact (+ contact-illustration/), cta (+ cta-illustration/), public-news-illustration/, news-detail-illustration/, footer
 ├── efferd/           # Helper visual from Efferd registry: decor-icon
 ├── skeletons/        # Loading skeletons (finance, admin-* per halaman /dashboard)
 ├── sidebar/          # App sidebar: nav-main (submenu collapsible), nav-user, app-sidebar
@@ -146,6 +146,31 @@ Landing page disusun dari section terpisah full-bleed di
 > Navbar dan footer juga dipakai `app/(public)/layout.tsx` untuk `/berita`,
 > `/acara`, dan `/login`. Navbar bersifat sticky (bukan fixed), jadi layout
 > publik tidak menambahkan padding atas.
+
+### Halaman publik `/berita`
+
+Halaman publik `/berita` memakai palet landing full-bleed; komponennya diletakkan di
+`components/sections/public-news-illustration/` agar tidak memengaruhi
+`components/shared/news-editorial.tsx` yang dipakai `/home/berita`.
+
+| File | Isi |
+| --- | --- |
+| `sections/public-news-illustration/public-news-editorial.tsx` | Editorial berita publik bergaya landing: hero article, sidebar "Terbaru", grid kartu, entrance Motion |
+| `sections/public-news-illustration/news-bulletin-vector.tsx` | Aksen vektor 2D beranimasi lembar buletin & jalur putus-putus untuk header `/berita` |
+| `sections/public-news-illustration/news-empty-vector.tsx` | Ilustrasi vektor 2D beranimasi papan buletin kosong + CTA `/acara` |
+
+### Halaman detail berita `/berita/[slug]` & `/home/berita/[slug]`
+
+Halaman detail berita memakai palet landing full-bleed dan komponen bersama
+`features/news/news-detail/`. Ilustrasi state kosong diletakkan di
+`components/sections/news-detail-illustration/`; `SharePopover` menerima prop
+styling opsional agar halaman acara tidak berubah.
+
+| File | Isi |
+| --- | --- |
+| `sections/news-detail-illustration/news-missing-vector.tsx` | Ilustrasi vektor 2D beranimasi lembar berita kosong untuk state "Berita tidak ditemukan" |
+| `features/news/news-detail/index.tsx` | Detail berita bergaya landing: breadcrumb, judul Fraunces, byline + share/opsi, hero gambar, prose bertoken landing, CTA publik, state loading/tidak ditemukan |
+| `features/news/news-detail/related-news.tsx` | 3 kartu berita terkait bergaya landing dengan entrance Motion |
 
 ---
 
