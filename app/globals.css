@@ -352,6 +352,12 @@
     font-family: var(--font-sans);
   }
 
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
   [data-theme="dark"],
   .dark {
     color-scheme: dark;
