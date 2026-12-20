@@ -1,6 +1,6 @@
 # Landing Closing Sections (FAQ, Contact, CTA, Footer) — Plan
 
-status: in-progress
+status: done
 
 ## Overview
 
@@ -23,7 +23,7 @@ Menyelesaikan redesign landing page `/` dengan menyelaraskan 4 bagian penutup (`
 5. **`app/page.tsx`:**
    - Hapus pembungkus lama `<div className="mx-auto w-full max-w-5xl border-x border-border">` setelah seluruh section penutup full-bleed.
 
-Progres pengerjaan per bagian: **FAQ selesai**, Contact/CTA/Footer/app/page menyusul di iterasi berikutnya.
+Progres pengerjaan per bagian: **seluruh bagian (FAQ, Contact, CTA, Footer, `app/page.tsx`) selesai.**
 
 ## Database Model (Prisma)
 
@@ -44,9 +44,11 @@ Tidak ada server action baru.
 | `components/sections/faq-section.tsx` | Rewrite full-bleed `/#faq` palet `--landing-*`, judul Fraunces, accordion Base UI bergaya landing, entrance Motion, dan ilustrasi vektor 2D |
 | `components/sections/faq-illustration/faq-guide-vector.tsx` | Baru: ilustrasi vektor 2D beranimasi kartu panduan, tanda tanya, dan gelembung bantuan |
 | `components/sections/contact-section.tsx` | Rewrite full-bleed `/#contact` palet `--landing-*`, judul Fraunces, 3 kanal nyata + aksen vektor 2D beranimasi |
-| `components/sections/cta-section.tsx` | Rewrite bingkai CTA palet `--landing-*` + `.landing-grain`, pill burgundy `Masuk ke Portal`, `DecorIcon`, aksen vektor 2D |
-| `components/sections/footer.tsx` | Rewrite palet `--landing-*`, wordmark Fraunces, link Layanan & Organisasi, Instagram, `ThemeToggle` |
-| `app/page.tsx` | Pindahkan `FaqSection` keluar pembungkus agar full-bleed; hapus pembungkus `max-w-5xl border-x` setelah Contact & CTA juga full-bleed |
+| `components/sections/contact-illustration/contact-postcard-vector.tsx` | Baru: aksen vektor 2D beranimasi amplop, pesawat kertas, dan jalur putus-putus |
+| `components/sections/cta-section.tsx` | Rewrite CTA palet `--landing-*` + `.landing-grain`, `DecorIcon` di 4 sudut bingkai, pill burgundy `Masuk ke Portal` + `Lihat Berita`, aksen vektor 2D |
+| `components/sections/cta-illustration/cta-portal-vector.tsx` | Baru: aksen vektor 2D beranimasi gerbang portal, panah masuk, cincin putus-putus, dan sparkle |
+| `components/sections/footer.tsx` | Rewrite full-bleed palet `--landing-*` + `.landing-grain`, wordmark Fraunces, link Layanan & Organisasi, pill Instagram `@ppibartin`, `ThemeToggle` bergaya landing |
+| `app/page.tsx` | Hapus pembungkus `max-w-5xl border-x`; seluruh section dirender full-bleed langsung |
 
 ## Routes
 
@@ -81,9 +83,15 @@ Token CSS variables dari `app/globals.css` (tanpa hex/rgb hardcoded di komponen)
 - [x] FAQ tampil full-bleed palet `--landing-*` + `.landing-grain`, judul Fraunces, dan ilustrasi vektor 2D beranimasi tampil tajam.
 - [x] FAQ reduced motion: seluruh animasi SVG/entrance berhenti saat `prefers-reduced-motion` aktif.
 - [x] FAQ tanpa warna hex/rgb hardcoded di komponen.
-- [ ] Contact: 3 kanal nyata (Instagram, Bantuan Portal, Ikut Kegiatan) dengan tautan yang benar dan aksen vektor 2D beranimasi.
-- [ ] CTA: `DecorIcon` di 4 sudut, tombol pill burgundy `Masuk ke Portal` + `Lihat Berita` berfungsi, aksen vektor 2D beranimasi.
-- [ ] Footer: link Layanan & Organisasi, Instagram `@ppibartin`, `ThemeToggle` berfungsi di `/`, `/berita`, dan 404.
-- [ ] `app/page.tsx`: pembungkus lama `max-w-5xl border-x` terhapus dan seluruh section full-bleed.
-- [ ] `pnpm lint` lolos tanpa error.
-- [ ] `pnpm build` lolos tanpa error.
+- [x] Contact: 3 kanal nyata (Instagram, Bantuan Portal, Ikut Kegiatan) dengan tautan yang benar dan aksen vektor 2D beranimasi.
+- [x] Contact reduced motion: animasi aksen dan entrance berhenti saat `prefers-reduced-motion` aktif.
+- [x] Contact tanpa warna hex/rgb hardcoded di komponen.
+- [x] CTA: `DecorIcon` di 4 sudut, tombol pill burgundy `Masuk ke Portal` + `Lihat Berita` berfungsi, aksen vektor 2D beranimasi.
+- [x] CTA reduced motion: animasi vektor dan entrance berhenti saat `prefers-reduced-motion` aktif.
+- [x] CTA tanpa warna hex/rgb hardcoded di komponen.
+- [x] Footer: link Layanan & Organisasi, Instagram `@ppibartin`, `ThemeToggle` berfungsi di `/`, `/berita`, dan 404.
+- [x] Footer tampil full-bleed palet `--landing-*` + `.landing-grain` dengan wordmark Fraunces.
+- [x] Footer tanpa warna hex/rgb hardcoded di komponen.
+- [x] `app/page.tsx`: pembungkus lama `max-w-5xl border-x` terhapus dan seluruh section full-bleed.
+- [x] `pnpm lint` lolos tanpa error.
+- [x] `pnpm build` lolos tanpa error.
