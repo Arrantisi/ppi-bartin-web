@@ -220,7 +220,7 @@ features/
 ├── account/
 │   ├── auth/               # login-page (full-bleed landing palette + DecorIcon), login-portal-vector (ilustrasi vektor 2D gerbang portal)
 │   ├── profile/            # tab-kegiatan, profile-header, profile-content
-│   └── registering/        # 01, 02, 03 step pages
+│   └── registering/        # onboarding-shell (header 3-step + DecorIcon + split/wide), register-profile-vector (ilustrasi vektor 2D pencocokan kartu öğrenci), 01, 02, 03 step pages
 ├── events/
 │   ├── acara/              # create, update
 │   │   └── event-detail/
