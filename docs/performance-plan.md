@@ -416,6 +416,12 @@ Lalu ganti semua `.then(setRole)` dengan `useCurrentUserRole()`.
 | 6 | 2.4 Hapus barrel schemas/index.ts | `schemas/index.ts` dihapus. Semua import sudah langsung ke file spesifik |
 | 7 | 4.2 Fix getCurrentUserRole().then() | Hook `hooks/use-current-role.ts` dibuat. 4 file di-update ke `useCurrentUserRole()` |
 
+### ✅ Selesai di Session 3 (Branch `perf/optimize-project-weight`):
+
+| # | Item | Perubahan |
+|---|------|-----------|
+| 1 | Ganti `googleapis` → `@googleapis/sheets` | Hapus `googleapis` (~240 MB) dan ganti dengan `@googleapis/sheets` (~2 MB termasuk `googleapis-common`) di `lib/google-sheets.ts` |
+
 ---
 
 _Generated: 9 June 2026_
