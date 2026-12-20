@@ -1,4 +1,4 @@
-import { google } from "googleapis";
+import { auth as googleAuth, sheets as googleSheets } from "@googleapis/sheets";
 
 import { env } from "@/lib/env";
 import { findNextFinanceRow } from "@/utils/finance-parser";
@@ -70,8 +70,8 @@ const getCredentials = (): TGoogleCredentials => {
 };
 
 const createAuth = () => {
-  const { clientEmail, privateKey } = getServiceAccountCredentials();
-  return new google.auth.JWT({
+  const { clientEmail, privateKey } = getCredentials();
+  return new googleAuth.JWT({
     email: clientEmail,
     key: privateKey,
     scopes: ["https://www.googleapis.com/auth/spreadsheets"],
@@ -86,8 +86,8 @@ const getAuth = () => {
 };
 
 const getSheets = () => {
-  getServiceAccountCredentials();
-  return google.sheets({ version: "v4", auth: getAuth() });
+  getCredentials();
+  return googleSheets({ version: "v4", auth: getAuth() });
 };
 
 const rowRange = (rowNumber: number) =>

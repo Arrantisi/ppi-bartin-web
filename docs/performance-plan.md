@@ -416,6 +416,16 @@ Lalu ganti semua `.then(setRole)` dengan `useCurrentUserRole()`.
 | 6 | 2.4 Hapus barrel schemas/index.ts | `schemas/index.ts` dihapus. Semua import sudah langsung ke file spesifik |
 | 7 | 4.2 Fix getCurrentUserRole().then() | Hook `hooks/use-current-role.ts` dibuat. 4 file di-update ke `useCurrentUserRole()` |
 
+### ✅ Selesai di Session 3 (Branch `perf/optimize-project-weight`):
+
+| # | Item | Perubahan |
+|---|------|-----------|
+| 1 | Ganti `googleapis` → `@googleapis/sheets` | Hapus `googleapis` (~240 MB) dan ganti dengan `@googleapis/sheets` (~2 MB termasuk `googleapis-common`) di `lib/google-sheets.ts` |
+| 2 | Aktifkan `optimizePackageImports` + bersihkan `.next` | Aktifkan `experimental.optimizePackageImports` untuk `@tabler/icons-react`, `date-fns`, dan `motion` di `next.config.ts` (aman karena font sudah `next/font/local`) |
+| 3 | Hapus 6 dependency 0-import | Hapus `lucide-react`, `react-hook-form`, `@hookform/resolvers`, `goey-toast`, `react-markdown`, `rehype-raw` (-90 packages dari dependency tree) |
+| 4 | Hapus `AnimatePresence mode="wait"` di `HomeLayoutComponent` | `components/layout/home-layout.tsx` diubah ke Server Component dengan responsive Tailwind `md:`, menghapus delay transisi 200ms, `motion`, dan `useIsMobile` |
+| 5 | `NewsEventsSection` → Server Component + ISR | Tambah `getPublicRecentNews` & `getPublicUpcomingEvents` (query hemat field tanpa `headers()`), ubah `components/sections/news-events-section.tsx` ke Server Component, tambah `revalidate = 60` di `app/page.tsx` |
+
 ---
 
 _Generated: 9 June 2026_

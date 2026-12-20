@@ -70,3 +70,22 @@ export const getEventBySlug = async (slug: string) => {
 };
 
 export type TgetEventBySlug = Awaited<ReturnType<typeof getEventBySlug>>;
+
+export const getPublicUpcomingEvents = async (limit = 3) => {
+  return await prisma.events.findMany({
+    where: { environment: "production" },
+    orderBy: { createdAt: "desc" },
+    take: limit,
+    select: {
+      id: true,
+      slug: true,
+      judul: true,
+      date: true,
+      lokasi: true,
+      maxCapacity: true,
+      _count: {
+        select: { participants: true },
+      },
+    },
+  });
+};
