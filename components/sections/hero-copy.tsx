@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { IconArrowRight } from "@tabler/icons-react";
+import { IconArrowRight, IconArrowUpRight } from "@tabler/icons-react";
 import { motion, useReducedMotion } from "motion/react";
 import { Button } from "@/components/ui/button";
 
@@ -9,8 +9,8 @@ const containerVariants = {
   hidden: {},
   visible: {
     transition: {
-      delayChildren: 0.45,
-      staggerChildren: 0.12,
+      delayChildren: 0.9,
+      staggerChildren: 0.14,
     },
   },
 };
@@ -18,7 +18,7 @@ const containerVariants = {
 const itemVariants = {
   hidden: {
     opacity: 0,
-    y: 18,
+    y: 20,
     filter: "blur(6px)",
   },
   visible: {
@@ -26,7 +26,7 @@ const itemVariants = {
     y: 0,
     filter: "blur(0px)",
     transition: {
-      duration: 0.7,
+      duration: 0.75,
       ease: [0.22, 1, 0.36, 1] as const,
     },
   },
@@ -37,59 +37,63 @@ export function HeroCopy() {
 
   return (
     <motion.div
-      className="pointer-events-none relative z-10 mx-auto -mt-[6vh] flex max-w-2xl flex-col items-center px-5 text-center sm:-mt-[8vh] sm:px-6"
+      className="pointer-events-none relative z-10 mx-auto mt-[6vh] flex max-w-3xl flex-col items-center px-5 text-center sm:px-6"
       variants={reduced ? undefined : containerVariants}
       initial={reduced ? false : "hidden"}
       animate={reduced ? undefined : "visible"}
     >
-      <motion.p
-        variants={reduced ? undefined : itemVariants}
-        className="font-mono text-[10px] font-medium uppercase tracking-[0.22em] text-landing-cream-muted"
-      >
-        PPI Bartın · Türkiye
-      </motion.p>
+      <motion.div variants={reduced ? undefined : itemVariants}>
+        <span className="inline-flex rounded-full border border-landing-border bg-landing-surface/40 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.2em] text-landing-cream-muted backdrop-blur-sm">
+          Perhimpunan Pelajar Indonesia · Bartın
+        </span>
+      </motion.div>
 
       <motion.h1
         id="hero-title"
         variants={reduced ? undefined : itemVariants}
-        className="mt-4 text-balance font-display text-4xl font-medium leading-[1.05] tracking-[-0.02em] text-landing-cream sm:text-6xl lg:text-7xl"
+        className="mt-5 text-balance font-display text-5xl font-normal leading-[0.95] tracking-[-0.03em] text-landing-cream sm:text-7xl lg:text-[5.75rem]"
+        style={{ fontVariationSettings: '"opsz" 144, "SOFT" 50' }}
       >
-        Semua kabar PPI Bartın,{" "}
-        <em className="italic underline decoration-landing-burgundy-hover decoration-2 underline-offset-[6px]">
-          di satu ruang
-        </em>{" "}
-        yang hangat.
+        Rumah kedua pelajar Indonesia di{" "}
+        <em className="italic text-landing-lamp-glow">Bartın</em>.
       </motion.h1>
 
       <motion.p
         variants={reduced ? undefined : itemVariants}
-        className="mt-5 max-w-xl text-pretty text-sm leading-relaxed text-landing-cream-muted sm:text-base"
+        className="mt-6 max-w-lg text-pretty text-base leading-relaxed text-landing-cream-muted sm:text-lg"
       >
-        Pengumuman, agenda, info beasiswa, dan laporan keuangan nggak lagi
-        tenggelam di grup WhatsApp. Duduk santai — semuanya ada di sini.
+        Berita, agenda, info beasiswa, dan laporan keuangan — terkumpul rapi di
+        satu portal. Nggak ada lagi info penting yang tenggelam di grup
+        WhatsApp.
       </motion.p>
 
       <motion.div
         variants={reduced ? undefined : itemVariants}
-        className="pointer-events-auto mt-8 flex flex-wrap items-center justify-center gap-3"
+        className="pointer-events-auto mt-9 flex flex-wrap items-center justify-center gap-5"
       >
         <Button
           render={<Link href="/home" />}
-          size="lg"
-          className="border-landing-burgundy bg-landing-burgundy text-landing-cream hover:bg-landing-burgundy-hover"
+          className="group h-12 rounded-full border-landing-burgundy bg-landing-burgundy pr-2 pl-6 text-base text-landing-cream hover:bg-landing-burgundy-hover"
         >
           Masuk ke Portal
-          <IconArrowRight aria-hidden className="size-4" />
+          <span className="ml-1 flex size-8 items-center justify-center rounded-full bg-landing-cream text-landing-burgundy">
+            <IconArrowRight
+              aria-hidden
+              className="size-4 transition-transform group-hover:translate-x-0.5"
+            />
+          </span>
         </Button>
 
-        <Button
-          render={<Link href="/berita" />}
-          size="lg"
-          variant="outline"
-          className="border-landing-border bg-landing-surface/50 text-landing-cream backdrop-blur-xs hover:bg-landing-surface"
+        <Link
+          href="/berita"
+          className="group inline-flex items-center gap-1.5 rounded-sm text-sm font-medium text-landing-cream underline decoration-landing-cream/30 underline-offset-4 transition-colors hover:decoration-landing-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-2 focus-visible:ring-offset-landing-bg"
         >
-          Lihat Berita
-        </Button>
+          Lihat berita terbaru
+          <IconArrowUpRight
+            aria-hidden
+            className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+          />
+        </Link>
       </motion.div>
     </motion.div>
   );
