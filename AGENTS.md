@@ -121,7 +121,7 @@ Design guideline lengkap ada di `design-guideline.md` (root). Wajib diikuti untu
 
 - Warna: token CSS variables only, **tidak boleh hardcode hex/rgb**
 - Spacing: 8px grid
-- Font: Inter (sans) + JetBrains Mono (data)
+- Font: Inter (sans) + JetBrains Mono (data) + Fraunces (display, landing only)
 - Type scale: sesuai tabel di guideline
 - Button: 4 variant (primary, outline, ghost, destructive)
 - Cards: variant A (vertical/image-led) atau B (horizontal/content-led)

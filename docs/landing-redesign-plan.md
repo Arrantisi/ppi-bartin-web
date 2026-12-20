@@ -93,3 +93,7 @@ Tidak ada server action baru.
 - [x] FAQ accordion bisa dibuka/tutup, keyboard-accessible, dan konten sesuai portal PPI Bartın.
 - [x] Contact section menampilkan kanal nyata (Instagram, Bantuan Portal, Agenda) dengan tautan yang benar.
 - [x] `pnpm lint` dan `pnpm build` lolos.
+
+## Update: Hero 3D
+
+Hero section pada `/` dirancang ulang menjadi ruang keluarga 3D interaktif dengan palet soft black, butter cream, dan burgundy serta font display Fraunces. Lihat detail lengkap di [`docs/landing-3d-hero-plan.md`](./landing-3d-hero-plan.md).
