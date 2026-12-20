@@ -257,7 +257,7 @@ export const SignOutSessionButton = () => {
   );
 };
 
-export const ThemeToggle = () => {
+export const ThemeToggle = ({ className }: { className?: string }) => {
   const { setTheme, theme } = useTheme();
 
   const handleTheme = () => {
@@ -269,6 +269,7 @@ export const ThemeToggle = () => {
       size="icon"
       onClick={() => handleTheme()}
       aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+      className={className}
     >
       <IconSun
         className={cn(
