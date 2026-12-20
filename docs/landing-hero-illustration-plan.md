@@ -6,12 +6,12 @@ status: done
 
 Mengganti pendekatan hero 3D / 2.5D fotorealistis menjadi **hero editorial dengan ilustrasi vektor 2D flat beranimasi** (tanpa 3D) yang menceritakan alur produk Portal PPI Bartın secara visual dan interaktif:
 
-1. **Tata letak utuh satu layar (above-the-fold):** Seluruh elemen hero — lampu gantung vektor 2D di atas tengah, judul **Fraunces**, deskripsi, tombol CTA, hingga panggung ilustrasi alur produk 2D beserta bayangan lantai dan label bawahnya — diproporsikan agar muat utuh di dalam satu layar laptop (`calc(100svh - 3.5rem)`) tanpa terpotong di tepi bawah.
-2. **Alur ilustrasi 2D seimbang (gaya flat vector bergaris tegas):**
-   - **Sisi kiri (Info Tercecer):** Dispenser/notifikasi grup chat dengan lembaran pesan menumpuk (`99+ chat`), stempel/pin vektor, lingkaran orbit putus-putus berputar pelan, bintang sparkle, dan bayangan oval utuh.
-   - **Tengah (Jembatan Sinkronisasi & Pemilih Alur):** Garis lengkung putus-putus beranimasi dengan titik paket data yang mengalir melewati node tengah berhalo, dipadukan langsung dengan tab pemilih kategori (**Pengumuman**, **Agenda**, **Keuangan**) di area jembatan tengah agar hemat ruang vertikal dan mengisi ruang antar-elemen secara seimbang.
-   - **Sisi kanan (Mockup HP Portal PPI Bartın):** Smartphone vektor 2D proporsional (sejajar tinggi dengan panggung kiri) berlayar butter cream hangat yang menampilkan kartu status miring bercentang, informasi kategori (tanpa angka keuangan palsu), dan tombol aksi menuju portal.
-3. **Sorotan lampu lembut & Atmosfer:** Kerucut cahaya dibungkus container blur terpisah dari `clip-path` agar tepi sorotan memudar lembut tanpa garis potong tajam, di atas latar **Soft Black** (`--landing-bg`) bertekstur `.landing-grain` + partikel debu `<canvas>`.
+1. **Komposisi rapat & utuh satu layar (tanpa celah kosong jauh):** Blok judul **Fraunces** + CTA dan panggung ilustrasi vektor 2D disusun rapat dalam satu kesatuan vertikal (`gap-7`, tanpa `justify-between` yang membuat celah jauh) dan horizontal (`max-w-[760px]` terpusat rapat) di bawah sorotan lampu gantung 2D, sehingga seluruh elemen muat utuh satu layar laptop.
+2. **Ilustrasi Vektor 2D Orisinal PPI Bartın (Alur 3-ke-1 menuju Jendela Portal):**
+   - **Sisi kiri (3 Kartu Info Tercecer yang Bertumpuk):** Tiga kartu vektor 2D interaktif yang bisa diklik langsung — *Chat Grup Tertimbun (`128+`)*, *Poster Acara di Story*, dan *File Rekap Kas Lama* — tersusun miring bertumpuk secara dinamis.
+   - **Tengah (Jalur Konvergensi 3-ke-1 & Node Hub):** Tiga jalur vektor lengkung yang menyatu ke satu **Node Hub PPI** bercahaya di tengah; jalur yang aktif menyala dengan aliran garis dan paket data menuju jendela portal (vertikal ringkas di layar mobile).
+   - **Sisi kanan (Jendela Aplikasi `ppi-bartin.org` + Tanaman Vektor 2D):** Jendela aplikasi/browser 2D flat vector berlayar butter cream hangat dengan toolbar tab terintegrasi (**Berita**, **Acara**, **Kas**), visual mikro tiap fitur (tanpa angka keuangan palsu), serta aksen **tanaman pot hijau & mug hangat vektor 2D** di tepi panggung untuk nuansa ruang komunitas yang sejuk.
+3. **Sorotan lampu lembut & Atmosfer:** Kerucut cahaya dibungkus container blur terpisah dari `clip-path` agar tepi sorotan memudar lembut menyinari teks sekaligus panggung ilustrasi, di atas latar **Soft Black** (`--landing-bg`) bertekstur `.landing-grain` + partikel debu `<canvas>`.
 
 ## Database Model (Prisma)
 
