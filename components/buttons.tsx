@@ -196,7 +196,7 @@ export const ButtonField = ({
   );
 };
 
-export const GoogleProvider = () => {
+export const GoogleProvider = ({ className }: { className?: string }) => {
   const [loading, setLoading] = useState(false);
 
   const signIn = async () => {
@@ -214,7 +214,7 @@ export const GoogleProvider = () => {
       variant={"outline"}
       onClick={() => signIn()}
       disabled={loading}
-      className="w-full py-5"
+      className={cn("w-full py-5", className)}
     >
       {loading ? (
         <Spinner />
