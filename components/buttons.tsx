@@ -25,9 +25,11 @@ import { toast } from "sonner";
 export const HoldButtonCancel = ({
   eventId,
   participantId,
+  className,
 }: {
   eventId: string;
   participantId: string;
+  className?: string;
 }) => {
   const [onLoading, setOnLoading] = useState(false);
 
@@ -48,7 +50,10 @@ export const HoldButtonCancel = ({
     <HoldButton
       holdDuration={1500}
       variant={"outline"}
-      className="inline-flex w-fit rounded-full border border-destructive/30 px-4 py-2.5 text-center text-sm capitalize text-destructive select-none"
+      className={cn(
+        "inline-flex w-fit rounded-full border border-destructive/30 px-4 py-2.5 text-center text-sm capitalize text-destructive select-none",
+        className,
+      )}
       onComplete={() => handleCancelEvent()}
       disabled={onLoading}
     >
@@ -68,9 +73,11 @@ export const HoldButtonCancel = ({
 export const HoldButtonJoin = ({
   children,
   eventId,
+  className,
 }: {
   eventId: string;
   children: React.ReactNode;
+  className?: string;
 }) => {
   const [onLoading, setOnLoading] = useState(false);
 
@@ -93,7 +100,10 @@ export const HoldButtonJoin = ({
     <HoldButton
       holdDuration={1500}
       variant={"default"}
-      className="inline-flex w-fit rounded-full px-4 py-2.5 text-center text-sm capitalize select-none"
+      className={cn(
+        "inline-flex w-fit rounded-full px-4 py-2.5 text-center text-sm capitalize select-none",
+        className,
+      )}
       onComplete={() => handleJoinEvent()}
       disabled={onLoading}
     >
