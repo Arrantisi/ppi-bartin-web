@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Button, buttonVariants } from "./ui/button";
+import { Button } from "./ui/button";
 import { Spinner } from "./ui/spinner";
 import {
   IconArrowLeft,
@@ -153,11 +153,16 @@ export const ButtonCreate = ({
   return (
     <Link
       href={`/home/${catagory}/create`}
-      className={cn(buttonVariants({ size: "sm" }))}
       aria-label={label}
+      className="group inline-flex h-10.5 shrink-0 items-center justify-center gap-2 rounded-full border-2 border-landing-burgundy bg-landing-burgundy pr-1.5 pl-4 text-xs font-semibold text-landing-cream transition-colors hover:border-landing-burgundy-hover hover:bg-landing-burgundy-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow"
     >
-      <IconPlus aria-hidden />
-      <span className="hidden sm:inline">{label}</span>
+      <span>{label}</span>
+      <span className="flex size-7 items-center justify-center rounded-full bg-landing-cream text-landing-burgundy">
+        <IconPlus
+          aria-hidden
+          className="size-3.5 transition-transform group-hover:rotate-90"
+        />
+      </span>
     </Link>
   );
 };
