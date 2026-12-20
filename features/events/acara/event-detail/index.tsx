@@ -77,18 +77,18 @@ const landingAmbientStyle: CSSProperties = {
 const landingProseStyle = {
   color: "var(--landing-cream-muted)",
   "--tw-prose-body": "var(--landing-cream-muted)",
-  "--tw-prose-headings": "var(--landing-cream)",
+  "--tw-prose-headings": "var(--landing-fg)",
   "--tw-prose-lead": "var(--landing-cream-muted)",
   "--tw-prose-links": "var(--landing-lamp-glow)",
-  "--tw-prose-bold": "var(--landing-cream)",
+  "--tw-prose-bold": "var(--landing-fg)",
   "--tw-prose-counters": "var(--landing-lamp-glow)",
   "--tw-prose-bullets": "var(--landing-lamp-glow)",
   "--tw-prose-hr": "var(--landing-border)",
-  "--tw-prose-quotes": "var(--landing-cream-soft)",
+  "--tw-prose-quotes": "var(--landing-fg-soft)",
   "--tw-prose-quote-borders": "var(--landing-lamp-glow)",
   "--tw-prose-captions": "var(--landing-cream-muted)",
   "--tw-prose-code": "var(--landing-lamp-glow)",
-  "--tw-prose-pre-code": "var(--landing-cream)",
+  "--tw-prose-pre-code": "var(--landing-fg)",
   "--tw-prose-pre-bg": "var(--landing-surface)",
   "--tw-prose-th-borders": "var(--landing-border)",
   "--tw-prose-td-borders": "var(--landing-border)",
@@ -116,15 +116,24 @@ function LandingAmbient() {
 export const EventDetail = ({
   slug,
   readOnly = false,
+  embedded = false,
   initialData,
 }: {
   slug: string;
   readOnly?: boolean;
+  embedded?: boolean;
   initialData?: TgetEventBySlug;
 }) => {
   const { data: session } = authClient.useSession();
   const isPublicVisitor = readOnly || !session;
   const hrefBase = isPublicVisitor ? "/acara" : "/home/acara";
+  const shellClass = embedded ? "relative w-full" : landingShellClass;
+  const containerClass = embedded
+    ? "relative z-10 mx-auto w-full max-w-5xl py-2 sm:py-4"
+    : "relative z-10 mx-auto w-full max-w-5xl px-4 py-10 sm:py-14";
+  const emptyHeightClass = embedded
+    ? "min-h-[calc(100svh-14rem)] py-10"
+    : "min-h-[calc(100svh-3.5rem)] px-4 py-14";
 
   const [isOpenAlert, setIsOpenAlert] = useState(false);
   const [isOpenImageDialog, setIsOpenImageDialog] = useState(false);
@@ -140,12 +149,12 @@ export const EventDetail = ({
 
   if (isLoading) {
     return (
-      <div className={landingShellClass}>
-        <LandingAmbient />
+      <div className={shellClass}>
+        {!embedded && <LandingAmbient />}
         <div
           role="status"
           aria-live="polite"
-          className="relative z-10 mx-auto w-full max-w-5xl px-4 py-10 sm:py-14"
+          className={containerClass}
         >
           <span className="sr-only">Memuat acara…</span>
           <div aria-hidden="true">
@@ -197,9 +206,14 @@ export const EventDetail = ({
 
   if (!data) {
     return (
-      <div className={landingShellClass}>
-        <LandingAmbient />
-        <div className="relative z-10 mx-auto flex min-h-[calc(100svh-3.5rem)] w-full max-w-xl flex-col items-center justify-center px-4 py-14 text-center">
+      <div className={shellClass}>
+        {!embedded && <LandingAmbient />}
+        <div
+          className={cn(
+            "relative z-10 mx-auto flex w-full max-w-xl flex-col items-center justify-center text-center",
+            emptyHeightClass,
+          )}
+        >
           <span className="inline-flex items-center gap-2 rounded-full border border-landing-border bg-landing-surface/70 px-3 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-landing-cream-muted">
             <span
               aria-hidden="true"
@@ -338,9 +352,9 @@ export const EventDetail = ({
 
   return (
     <>
-      <div className={landingShellClass}>
-        <LandingAmbient />
-        <article className="relative z-10 mx-auto w-full max-w-5xl px-4 py-10 sm:py-14">
+      <div className={shellClass}>
+        {!embedded && <LandingAmbient />}
+        <article className={containerClass}>
           <motion.div
             initial={reduced ? false : { opacity: 0, y: 14 }}
             animate={reduced ? undefined : { opacity: 1, y: 0 }}
@@ -697,9 +711,9 @@ export const EventDetail = ({
           <Image
             src={imageUrl(data.fileKey)}
             alt={data.judul}
-            height={200}
-            width={200}
-            className="z-0 w-full rounded-2xl border border-landing-border object-cover"
+            height={900}
+            width={1600}
+            className="z-0 h-auto max-h-[80svh] w-full rounded-2xl border border-landing-border object-contain"
           />
           <DialogClose
             aria-label="Tutup pratinjau gambar"
