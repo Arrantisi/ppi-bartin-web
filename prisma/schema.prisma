@@ -249,6 +249,10 @@ model Election {
   quorumPercent     Int?
   resultVisibility  String         @default("AFTER_CLOSE")
   eligibleCount     Int?
+  requireQrScan     Boolean        @default(false)
+  qrSecret          String?
+  voterSheetId      String?
+  voterSheetRange   String?
   createdById       String
   createdBy         User           @relation("electionCreatedBy", fields: [createdById], references: [id])
   candidates        Candidate[]
@@ -349,4 +353,5 @@ enum Role {
   ADMIN
   PENGURUS
   BENDAHARA
+  KPU
 }

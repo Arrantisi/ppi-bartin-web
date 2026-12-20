@@ -2,7 +2,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { usePathname } from "next/navigation";
 import { toast } from "sonner";
+
+import type { TcandidateInput } from "@/schemas/pemilihan-ketua";
+import { resolveElectionAdminBasePath } from "@/utils/pemilihan-ketua";
 
 import {
   getElections,
@@ -28,11 +32,17 @@ import {
   setElectionVoterScope,
   addElectionVoters,
   removeElectionVoter,
+  syncVotersFromGoogleSheet,
   publishResults,
   resetVoterVote,
+  getElectionQrToken,
   castVote,
   getMyVoteStatus,
 } from "@/server/actions/pemilihan-ketua";
+
+/** Base path area admin pemilihan sesuai route aktif. */
+export const useElectionAdminBasePath = () =>
+  resolveElectionAdminBasePath(usePathname());
 
 export const useElections = (options?: { includeDrafts?: boolean }) =>
   useQuery({
@@ -103,6 +113,15 @@ export const useAuditLog = (electionId: string) =>
     enabled: !!electionId,
   });
 
+export const useElectionQrToken = (electionId: string, enabled = true) =>
+  useQuery({
+    queryKey: ["pemilihan-qr-token", electionId],
+    queryFn: () => getElectionQrToken(electionId),
+    enabled: !!electionId && enabled,
+    staleTime: 0,
+    refetchOnWindowFocus: true,
+  });
+
 function useAdminAction<TInput>(
   mutationFn: (input: TInput) => Promise<any>,
   fallback: string,
@@ -148,14 +167,14 @@ export const useDeleteElection = () =>
 
 export const useCreateCandidate = () =>
   useAdminAction(
-    (vars: { electionId: string; input: any }) => createCandidate(vars.electionId, vars.input),
+    (vars: { electionId: string; input: TcandidateInput }) => createCandidate(vars.electionId, vars.input),
     "Calon ditambahkan",
     [["pemilihan-candidates"], ["pemilihan-election"]],
   );
 
 export const useUpdateCandidate = () =>
   useAdminAction(
-    (vars: { id: string; input: any }) => updateCandidate(vars.id, vars.input),
+    (vars: { id: string; input: TcandidateInput }) => updateCandidate(vars.id, vars.input),
     "Calon diperbarui",
     [["pemilihan-candidates"], ["pemilihan-election"]],
   );
@@ -173,6 +192,14 @@ export const useSetElectionVoterScope = () =>
 
 export const useAddElectionVoters = () =>
   useAdminAction(addElectionVoters, "Pemilih ditambahkan", [
+    ["pemilihan-voter-pool"],
+    ["pemilihan-election-voters"],
+    ["pemilihan-voted"],
+    ["pemilihan-election"],
+  ]);
+
+export const useSyncVotersFromGoogleSheet = () =>
+  useAdminAction(syncVotersFromGoogleSheet, "Daftar pemilih disinkronkan", [
     ["pemilihan-voter-pool"],
     ["pemilihan-election-voters"],
     ["pemilihan-voted"],

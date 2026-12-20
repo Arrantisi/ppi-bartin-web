@@ -59,18 +59,11 @@ export const Hero = () => {
         </p>
 
         <div className="mt-7 flex flex-wrap items-center gap-2">
-          <Button
-            render={<Link href="/home" />}
-            size="lg"
-          >
+          <Button render={<Link href="/home" />} size="lg" variant={"accent"}>
             Masuk ke Portal
             <IconArrowRight aria-hidden className="size-4" />
           </Button>
-          <Button
-            render={<Link href="/berita" />}
-            size="lg"
-            variant="outline"
-          >
+          <Button render={<Link href="/berita" />} size="lg" variant="outline">
             Lihat Berita
           </Button>
         </div>
@@ -84,10 +77,7 @@ export const Hero = () => {
 const LandingPreview = () => {
   return (
     <div className="relative mt-12 sm:mt-16">
-      <div
-        aria-hidden
-        className="absolute inset-x-8 -top-3 h-px bg-border"
-      />
+      <div aria-hidden className="absolute inset-x-8 -top-3 h-px bg-border" />
       <div className="overflow-hidden rounded-xl border border-border bg-bg">
         <div className="flex items-center gap-1.5 border-b border-border bg-surface px-4 py-2.5">
           <span className="size-2 rounded-full border border-border bg-bg" />

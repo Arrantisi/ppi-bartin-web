@@ -12,15 +12,20 @@ import type { TServerPrompt } from "@/types";
 export type TElectionStatus = ElectionStatus;
 export type TElectionType = ElectionType;
 
-export type TElection = Election;
+export type TElection = Omit<Election, "qrSecret">;
 export type TCandidate = Candidate;
 export type TVote = Vote;
 export type TVoteReceipt = VoteReceipt;
 export type TElectionVoter = ElectionVoter;
 export type TElectionAuditLog = ElectionAuditLog;
 
-export type TElectionWithCandidates = Election & {
+export type TElectionWithCandidates = TElection & {
   candidates: Candidate[];
+};
+
+/** Shape dari `getElectionBySlug` (admin detail). */
+export type TAdminElectionDetail = TElectionWithCandidates & {
+  _count: { receipts: number; candidates: number };
 };
 
 export type TElectionListItem = Pick<
@@ -36,6 +41,7 @@ export type TElectionListItem = Pick<
   | "closeAt"
   | "resultPublishedAt"
   | "resultVisibility"
+  | "requireQrScan"
 > & {
   _count?: { candidates: number; receipts: number };
 };
@@ -72,7 +78,32 @@ export type TElectionMyState = {
   /** Status OPEN dan masih di dalam batas closeAt. */
   open: boolean;
   canVote: boolean;
+  requireQrScan: boolean;
   reason?: string;
+};
+
+export type TElectionQrToken = {
+  token: string;
+  bucket: number;
+  expiresAt: string;
+  rotationSeconds: number;
+};
+
+export type TSyncVotersSheetResult = {
+  sheetId: string;
+  resolvedRange: string;
+  totalSheetRows: number;
+  matchedCount: number;
+  addedCount: number;
+  removedCount: number;
+  matchedByNomorSiswa: number;
+  matchedByName: number;
+  duplicateCount: number;
+  unmatchedRows: Array<{
+    rowNumber: number;
+    nomorSiswa?: string;
+    name?: string;
+  }>;
 };
 
 export type TCastVoteResult = { receiptId: string };

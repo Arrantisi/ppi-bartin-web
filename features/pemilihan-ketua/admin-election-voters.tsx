@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
+import { AdminElectionSkeleton } from "@/components/skeletons/admin-election-skeleton";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useMemo, useState } from "react";
@@ -17,6 +18,7 @@ import {
 
 import {
   useAddElectionVoters,
+  useElectionAdminBasePath,
   useElectionBySlug,
   useElectionVoters,
   useRemoveElectionVoter,
@@ -26,6 +28,7 @@ import {
   useVoterPool,
 } from "@/hooks/use-pemilihan-ketua";
 import { AdminManagementShell } from "@/features/dashboard/components/admin-management-shell";
+import { AdminSheetSyncCard } from "@/features/pemilihan-ketua/admin-sheet-sync-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -40,12 +43,7 @@ import {
 } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
-
-const scopeLabel: Record<string, string> = {
-  MEMBERS: "Semua member aktif",
-  PENGURUS: "Pengurus & admin",
-  CUSTOM: "Daftar pemilih kustom",
-};
+import { voterScopeLabel } from "@/utils/pemilihan-ketua";
 
 const scopeBadgeClass: Record<string, string> = {
   MEMBERS: "border-success/40 text-success",
@@ -141,6 +139,7 @@ function EmptyState({ title, description }: { title: string; description: string
 const AdminElectionVoters = () => {
   const params = useParams<{ slug: string }>();
   const slug = params?.slug ?? "";
+  const basePath = useElectionAdminBasePath();
   const { data: election, isLoading } = useElectionBySlug(slug);
   const electionId = election?.id ?? "";
 
@@ -217,7 +216,7 @@ const AdminElectionVoters = () => {
   if (isLoading) {
     return (
       <AdminManagementShell title="Pemilih" description="Memuat data pemilih...">
-        <p className="text-text-secondary">Memuat...</p>
+        <AdminElectionSkeleton label="Daftar pemilih" variant="list" />
       </AdminManagementShell>
     );
   }
@@ -229,7 +228,7 @@ const AdminElectionVoters = () => {
         description="Pemilihan tidak ditemukan."
       >
         <Link
-          href="/dashboard/pemilihan"
+          href={basePath}
           className="inline-flex items-center gap-1.5 text-sm text-text-secondary transition-colors hover:text-text-primary"
         >
           <IconArrowLeft className="size-4" aria-hidden />
@@ -246,7 +245,7 @@ const AdminElectionVoters = () => {
     >
       <div className="space-y-6">
         <Link
-          href={`/dashboard/pemilihan/${slug}`}
+          href={`${basePath}/${slug}`}
           className="inline-flex items-center gap-1.5 text-sm text-text-secondary transition-colors hover:text-text-primary"
         >
           <IconArrowLeft className="size-4" aria-hidden />
@@ -257,7 +256,7 @@ const AdminElectionVoters = () => {
           <StatCard
             label="Total pemilih"
             value={eligibleCount}
-            hint={scopeLabel[scope] ?? scope}
+            hint={voterScopeLabel[scope] ?? scope}
             icon={<IconUsers className="size-4" />}
           />
           <StatCard
@@ -291,7 +290,7 @@ const AdminElectionVoters = () => {
                   variant="outline"
                   className={cn(scopeBadgeClass[scope])}
                 >
-                  {scopeLabel[scope] ?? scope}
+                  {voterScopeLabel[scope] ?? scope}
                 </Badge>
                 <p className="max-w-2xl text-sm text-text-secondary">
                   {scopeDescription[scope]}
@@ -325,6 +324,15 @@ const AdminElectionVoters = () => {
             )}
           </CardContent>
         </Card>
+
+        <AdminSheetSyncCard
+          key={election.id}
+          electionId={election.id}
+          electionStatus={election.status}
+          voterScope={scope}
+          initialSheetId={election.voterSheetId}
+          initialSheetRange={election.voterSheetRange}
+        />
 
         <Tabs value={activeTab} onValueChange={setTab}>
           <TabsList variant="line">

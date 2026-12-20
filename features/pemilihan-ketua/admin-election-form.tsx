@@ -8,6 +8,7 @@ import { useForm } from "@tanstack/react-form";
 import Link from "next/link";
 
 import { createElection, updateElection } from "@/server/actions/pemilihan-ketua";
+import { useElectionAdminBasePath } from "@/hooks/use-pemilihan-ketua";
 import {
   createElectionSchema,
   updateElectionSchema,
@@ -30,11 +31,13 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { DateTimePicker } from "@/components/dates/date-time-picker";
+import { Switch } from "@/components/ui/switch";
 import {
   IconCalendar,
   IconEye,
   IconFileText,
   IconPercentage,
+  IconQrcode,
   IconTrophy,
   IconTypography,
   IconUsers,
@@ -71,6 +74,7 @@ const AdminElectionForm = ({
   election,
 }: TAdminElectionFormProps) => {
   const router = useRouter();
+  const basePath = useElectionAdminBasePath();
   const [isLoading, setIsLoading] = useState(false);
   const isEdit = mode === "edit" && !!election;
 
@@ -79,13 +83,13 @@ const AdminElectionForm = ({
       title: election?.title ?? "",
       description: election?.description ?? "",
       period: election?.period ?? "",
-      type: (election?.type ?? "KETUA") as "KETUA" | "PASANGAN",
       openAt: (election?.openAt ? new Date(election.openAt) : null) as Date | null,
       closeAt: (election?.closeAt ? new Date(election.closeAt) : null) as Date | null,
       voterScope: (election?.voterScope ?? "MEMBERS") as "MEMBERS" | "PENGURUS" | "CUSTOM",
       winnerRule: (election?.winnerRule ?? "PLURALITY") as "PLURALITY" | "ABSOLUTE_MAJORITY",
       quorumPercent: election?.quorumPercent != null ? String(election.quorumPercent) : "",
       resultVisibility: (election?.resultVisibility ?? "AFTER_CLOSE") as "AFTER_CLOSE" | "ADMIN_ONLY" | "LIVE",
+      requireQrScan: election?.requireQrScan ?? false,
     },
     validators: { onSubmit: (isEdit ? updateElectionSchema : createElectionSchema) as any },
     onSubmit: async ({ value }: any) => {
@@ -94,13 +98,15 @@ const AdminElectionForm = ({
         title: value.title,
         description: value.description || undefined,
         period: value.period || undefined,
-        type: value.type,
+        // Fitur ini khusus pemilihan Ketua PPI. Pemilihan lama tetap memakai tipenya.
+        type: election?.type ?? "KETUA",
         openAt: value.openAt ?? null,
         closeAt: value.closeAt ?? null,
         voterScope: value.voterScope,
         winnerRule: value.winnerRule,
         quorumPercent: value.quorumPercent ? Number(value.quorumPercent) : null,
         resultVisibility: value.resultVisibility,
+        requireQrScan: Boolean(value.requireQrScan),
       };
       const res: any = isEdit
         ? await updateElection(election!.id, payload)
@@ -109,11 +115,11 @@ const AdminElectionForm = ({
       if (res?.success) {
         if (isEdit) {
           toast.success("Pemilihan diperbarui");
-          router.push(`/dashboard/pemilihan/${election!.slug}`);
+          router.push(`${basePath}/${election!.slug}`);
           router.refresh();
         } else {
           toast.success("Pemilihan dibuat");
-          router.push(`/dashboard/pemilihan/${res.data.slug}`);
+          router.push(`${basePath}/${res.data.slug}`);
         }
       } else {
         toast.error(res?.error ?? "Gagal");
@@ -151,7 +157,7 @@ const AdminElectionForm = ({
                     </FieldLabel>
                     <Input
                       id={field.name}
-                      placeholder="Contoh: Pemilihan Ketua PPI Bartin 2026/2027"
+                      placeholder="Contoh: Pemilihan Ketua PPI Bartin 2027/2028"
                       value={field.state.value}
                       onChange={(e) => field.handleChange(e.target.value)}
                       onBlur={field.handleBlur}
@@ -202,14 +208,14 @@ const AdminElectionForm = ({
                     </FieldLabel>
                     <Input
                       id={field.name}
-                      placeholder="2026/2027"
+                      placeholder="2027/2028"
                       value={field.state.value}
                       onChange={(e) => field.handleChange(e.target.value)}
                       onBlur={field.handleBlur}
                       aria-invalid={isInvalid || undefined}
                     />
                     <FieldDescription>
-                      Masa jabatan ketua yang dipilih, misalnya 2026/2027.
+                      Masa jabatan ketua yang dipilih, misalnya 2027/2028.
                     </FieldDescription>
                     {isInvalid && <FieldError errors={field.state.meta.errors} />}
                   </Field>
@@ -223,39 +229,10 @@ const AdminElectionForm = ({
           <SectionHeading
             index="02"
             title="Aturan & peserta"
-            description="Tentukan tipe pemilihan, cara menang, siapa yang boleh memilih, dan siapa yang boleh melihat hasil."
+            description="Tentukan cara menang, siapa yang boleh memilih, dan siapa yang boleh melihat hasil."
           />
 
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-            <form.Field name="type">
-              {(field: any) => {
-                const isInvalid =
-                  field.state.meta.isTouched && !field.state.meta.isValid;
-                return (
-                  <Field data-invalid={isInvalid}>
-                    <FieldLabel>Tipe Pemilihan</FieldLabel>
-                    <Select
-                      value={field.state.value}
-                      onValueChange={field.handleChange}
-                    >
-                      <SelectTrigger data-invalid={isInvalid}>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="KETUA">Ketua</SelectItem>
-                        <SelectItem value="PASANGAN">Pasangan</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FieldDescription>
-                      Pilih Ketua jika calon tunggal, Pasangan jika berpasangan
-                      dengan wakil.
-                    </FieldDescription>
-                    {isInvalid && <FieldError errors={field.state.meta.errors} />}
-                  </Field>
-                );
-              }}
-            </form.Field>
-
             <form.Field name="winnerRule">
               {(field: any) => {
                 const isInvalid =
@@ -388,6 +365,31 @@ const AdminElectionForm = ({
                 );
               }}
             </form.Field>
+
+            <form.Field name="requireQrScan">
+              {(field: any) => (
+                <Field className="md:col-span-2">
+                  <div className="flex items-start justify-between gap-4 rounded-xl border border-border bg-surface/50 p-4">
+                    <div className="space-y-1">
+                      <FieldLabel htmlFor="requireQrScan" className="cursor-pointer">
+                        <IconQrcode size={18} className="text-accent" />
+                        Wajib scan QR di lokasi (panggung)
+                      </FieldLabel>
+                      <FieldDescription>
+                        Pemilih harus memindai QR dinamis yang ditampilkan KPU
+                        di panggung sebelum daftar pilihan terbuka. Cocok untuk
+                        pemilihan langsung di tempat.
+                      </FieldDescription>
+                    </div>
+                    <Switch
+                      id="requireQrScan"
+                      checked={Boolean(field.state.value)}
+                      onCheckedChange={(checked) => field.handleChange(checked)}
+                    />
+                  </div>
+                </Field>
+              )}
+            </form.Field>
           </div>
         </section>
 
@@ -449,7 +451,7 @@ const AdminElectionForm = ({
 
         <div className="flex flex-col-reverse gap-2 border-t border-border pt-4 sm:flex-row sm:justify-end">
           <Link
-            href={isEdit ? `/dashboard/pemilihan/${election!.slug}` : "/dashboard/pemilihan"}
+            href={isEdit ? `${basePath}/${election!.slug}` : basePath}
             className={buttonVariants({ variant: "outline" })}
           >
             Batal
@@ -468,7 +470,7 @@ const AdminElectionForm = ({
 };
 
 const AdminElectionFormContent = () => {
-  const backHref = "/dashboard/pemilihan";
+  const backHref = useElectionAdminBasePath();
 
   return (
     <div className="mr-4">

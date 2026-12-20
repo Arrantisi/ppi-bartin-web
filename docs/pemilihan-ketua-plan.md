@@ -4,6 +4,152 @@ status: done
 
 ## Changelog
 
+### 2026-12-19 — QR Dinamis Panggung + Sync Pemilih Google Sheet (4 Slice selesai)
+
+Alur pemilu on-site bersama KPU:
+- **Hak pilih dari Google Form/Sheet:** hanya anggota yang sudah mendaftar lewat Google Form (disinkronkan langsung dari Google Sheet ke `ElectionVoter` berdasarkan `nomorSiswa` atau `name`, dengan `voterScope = CUSTOM`). Semua pemilih wajib memiliki akun web PPI Bartin.
+- **Tampilan anggota:** semua anggota tetap bisa melihat banner di homepage serta halaman detail pemilihan & profil calon, tetapi tombol **Scan QR Pemilu** dikunci bagi yang belum terdaftar di daftar pemilih.
+- **QR dinamis tanpa delay:**
+  - Layar KPU (`/home/kelola-pemilihan/[slug]/qr` dan `/dashboard/pemilihan/[slug]/qr`) menampilkan QR dinamis (`ppibartin:vote:<electionId>:<bucket>:<sig>`) yang berotasi setiap 30 detik (ditandatangani HMAC-SHA256 dengan `Election.qrSecret` di server).
+  - Di HP pemilih, data calon & status eligibility sudah di-preload saat halaman pemilihan dibuka. Begitu kamera membaca QR yang format + `electionId`-nya cocok, UI langsung membuka mode pilih calon lewat local state (**0 ms delay**), lalu mengirimkan `qrToken` tersebut ke `castVote` di server.
+  - Server memverifikasi signature HMAC dan memastikan token masih dalam masa berlaku (5 menit sejak bucket diterbitkan, toleransi clock skew 1 bucket) sebelum mencatat suara anonim.
+
+**Pembagian pengerjaan per slice:**
+1. **Slice 1 (Fondasi Schema, QR Token & Validasi Server):**
+   - `prisma/schema.prisma`: tambah `requireQrScan`, `qrSecret`, `voterSheetId`, `voterSheetRange` pada model `Election` + migration.
+   - `utils/election-qr.ts` + `__tests__/election-qr.test.ts`: helper murni format/parse payload QR, signing HMAC-SHA256 (server), dan verifikasi window waktu.
+   - `schemas/pemilihan-ketua.ts`, `server/actions/pemilihan-ketua.ts`, `server/data/pemilihan-ketua.ts`, `types/pemilihan-ketua.ts`: dukungan `requireQrScan` di create/update election, validasi `qrToken` di `castVote`, dan action `getElectionQrToken` khusus `ADMIN`/`KPU`.
+   - `features/pemilihan-ketua/admin-election-form.tsx`: toggle **Wajib scan QR di lokasi**.
+2. **Slice 2 (Sync Pemilih Google Sheet):**
+   - `lib/google-sheets.ts`: helper baca range generik memakai Service Account yang sudah ada.
+   - `utils/election-sheet-parser.ts` + `__tests__/election-sheet-parser.test.ts`: parser spreadsheet ID/URL, deteksi kolom Nomor Siswa & Nama, dan pencocokan ke akun `User`.
+   - `server/actions/pemilihan-ketua.ts` + `hooks/use-pemilihan-ketua.ts` + `features/pemilihan-ketua/admin-election-voters.tsx`: action & UI sync Google Sheet + laporan cocok / belum punya akun.
+3. **Slice 3 (Layar QR Dinamis KPU):**
+   - Route `/home/kelola-pemilihan/[slug]/qr` & `/dashboard/pemilihan/[slug]/qr` + komponen `AdminElectionQrPage` (QR besar, countdown auto-refresh 30 detik, mode layar penuh).
+4. **Slice 4 (Scanner QR Instan & Alur Voting Pemilih):**
+   - Komponen `ElectionQrScanner` (khusus format `qr_code`, kamera belakang) + integrasi state instan di `features/pemilihan-ketua/ballot.tsx`, `pemilihan-page.tsx`, dan `pemilihan-detail-page.tsx`.
+
+**Testing Checklist (QR Dinamis + Google Sheet Sync):**
+- [ ] Happy path: KPU sync pemilih dari Google Sheet → tampilkan QR dinamis → pemilih scan → langsung pilih calon tanpa delay → suara tercatat & receipt dibuat.
+- [ ] Unauthorized access: user biasa memanggil `getElectionQrToken` atau `syncVotersFromGoogleSheet` ditolak server (`Unauthorized`).
+- [ ] QR invalid / kedaluwarsa / milik pemilihan lain: `castVote` menolak dengan pesan jelas dan tidak mencatat suara.
+- [ ] Non-eligible member: tetap melihat banner & profil calon, tombol Scan QR dikunci dengan keterangan belum terdaftar.
+- [ ] Empty state: daftar hasil sync tanpa baris / semua belum cocok tampil dengan jelas.
+
+### 2026-12-15 (revisi 7) — Halaman hasil dan terima kasih disamakan
+
+- `result-summary.tsx` (baru): pemenang, suara masuk, partisipasi, kuorum, dan kartu perolehan tiap calon. Dipakai `/hasil` dan `/home/pemilihan/[slug]`, menggantikan dua versi terpisah.
+- `election-ui.tsx` kini berisi `BackLink`, `Notice`, dan `InfoList` untuk semua halaman pemilih. `CandidateAvatar` dan `CandidateNumber` dihapus.
+- `/terima-kasih`: satu konfirmasi, satu info hasil, satu tombol utama. Pemeriksaan status suara tidak berubah.
+- Kartu pemenang hanya ditandai bila hasil sudah final.
+- Pilihan calon bisa dibatalkan dengan mengetuk kartunya lagi, selama suara belum dikirim.
+- Deskripsi calon membuka dan menutup dengan animasi 300ms; dimatikan bila perangkat memakai mode kurangi gerakan.
+- Bar kirim yang menempel di atas navigasi diganti panel satu baris di alur halaman, tepat setelah daftar calon, supaya tidak menutupi calon lain. Isinya calon terpilih, "Batal", dan "Kirim suara" (outline biru, token `info`, karena `accent` maroon tidak terbaca di mode gelap). Panel selalu ada; tombol nonaktif sebelum memilih.
+
+### 2026-12-15 (revisi 6) — Hierarki, kartu calon, dan bilah kirim
+
+- `voting-deadline.tsx`: panel status dengan tiga informasi terpisah (status pribadi, batas memilih, sisa waktu), menggantikan kalimat panjang. Setelah memilih, sisa waktu tidak ditampilkan.
+- `ballot.tsx`: judul "Pilih satu calon" dan instruksi; tiap calon menjadi kartu `rounded-2xl border bg-surface`. Kartu terpilih memakai border `accent`, centang, dan nomor berwarna. Garis lingkaran pilihan memakai `text-secondary` agar kontrasnya di atas 3:1.
+- Bilah bawah menampilkan nama calon terpilih, "Belum terkirim", dan tombol "Kirim suara". Posisinya menghitung `safe-area-inset-bottom` supaya tidak tertindih navigasi di iPhone.
+- Kartu yang dibuka digeser secukupnya agar isinya tidak tertutup bilah (menghormati `prefers-reduced-motion`).
+- Aturan pemenang, kerahasiaan, dan suara yang tidak bisa diubah menjadi daftar ringkas di bawah calon.
+
+### 2026-12-15 (revisi 5) — Surat suara, utamakan HP
+
+- Halaman pemilih kini satu daftar tanpa kartu bertumpuk: `ballot.tsx`. Mengetuk baris calon menandai pilihan sekaligus membuka misi, program, latar belakang, dan proposal. Tombol "Kirim suara untuk nomor N" menempel di atas navigasi bawah, lalu dialog konfirmasi. `castVote` tidak berubah.
+- Komponen yang sama dipakai di `/home/pemilihan` (bisa langsung memilih) dan `/home/pemilihan/[slug]`. Bila pengguna tidak bisa memilih, daftar menjadi mode baca (buka/tutup) tanpa radio.
+- `candidate-compare.tsx`, tautan `?calon=`, `SectionCard`, garis waktu, `memberVoterScopeLabel`, dan header ganda di `/home/pemilihan` dihapus.
+- Lebar konten maksimal `max-w-2xl` di desktop.
+- Bagian "Ketua sebelumnya" dihapus dari `/home/pemilihan`; halaman ini hanya menampilkan pemilihan yang dibuka atau terjadwal. Hasil pemilihan lama tetap bisa dibuka lewat banner Beranda, notifikasi, dan tautan langsung.
+
+### 2026-12-15 (revisi 4) — Status pribadi pemilih dan perbandingan calon
+
+- Label "Voting dibuka" yang berkedip dan empat kotak hitung mundur dihapus. Gantinya `voting-deadline.tsx`: kalimat status pribadi ("Kamu belum memilih. Kirim suaramu sebelum Jumat, 18 Desember pukul 13.10.") dan garis waktu dari buka sampai tutup dengan sisa waktu. `election-countdown.tsx` dihapus.
+- Istilah teknis di halaman pemilih diganti lewat `memberVoterScopeLabel` dan `memberWinnerRuleLabel` (`utils/pemilihan-ketua.ts`).
+- `/home/pemilihan`: `candidate-compare.tsx` membandingkan jawaban semua calon per topik (Visi, Misi, Program, Profil). Topik tanpa isi dari calon mana pun disembunyikan.
+- Tombol "Pilih nomor N" membuka `/home/pemilihan/[slug]?calon=<id>` dengan calon sudah ditandai. Suara tetap baru terkirim setelah "Kirim suara" dan dialog konfirmasi; `castVote` tidak berubah.
+
+### 2026-12-08 (revisi 3) — Disamakan dengan gaya halaman lain di app
+
+- Poster foto dihapus. Semua halaman pemilih memakai pola Beranda/Kegiatan: `ContentPageHeader`, kartu `rounded-3xl border bg-card` dengan judul kecil + ikon bulat, kartu isi `rounded-[10px] border bg-surface`, label `card-meta`/`subheadline`.
+- `/home/pemilihan`: header "Pemilihan Ketua", kartu pemilihan berjalan (`bg-accent-subtle`, seperti sapaan di Beranda) berisi status, judul, tombol, hitung mundur, dan jadwal/pemilih/aturan menang; kartu "Calon ketua" berisi daftar calon horizontal (avatar, nomor, nama, visi); kartu "Ketua sebelumnya".
+- `/home/pemilihan/[slug]`: kartu calon horizontal yang sama, dengan indikator pilih bulat di kanan; terpilih = `border-accent bg-accent-subtle`. Cap "Dicoblos" dan nomor raksasa dihapus. Radio + fieldset, dialog konfirmasi, dan `castVote` tidak berubah.
+- `/hasil` dan `/terima-kasih` mengikuti pola yang sama. Hitung mundur jadi empat kotak kecil.
+- Komponen bersama baru `features/pemilihan-ketua/election-ui.tsx` (`SectionCard`, `CandidateAvatar`, `CandidateNumber`). `ELECTION_PHOTOS` dan foto `public/images/pemilihan/` dihapus.
+
+### 2026-12-08 — Form admin dikunci ke pemilihan ketua
+
+- Field "Tipe Pemilihan" (Ketua/Pasangan) dihapus dari `admin-election-form.tsx`. Pemilihan baru selalu dikirim dengan `type: "KETUA"`; saat edit, pemilihan lama tetap memakai tipe yang tersimpan. Enum `PASANGAN` di Prisma dan `schemas/pemilihan-ketua.ts` tidak diubah.
+
+### 2026-12-08 (revisi 2) — Poster foto Bartın, fokus ke pemilihan ketua
+
+- `/home/pemilihan` tidak lagi berupa daftar dengan filter. Pemilihan yang sedang dibuka (atau yang berikutnya terjadwal) tampil sebagai poster foto Amasra senja dengan judul "Ketua PPI Bartin {periode}", hitung mundur, dan tombol "Pilih sekarang". Di bawahnya: kartu calon (nomor besar, nama, visi singkat), blok aturan "Satu akun, satu suara" (siapa yang boleh memilih, batas waktu, aturan pemenang), lalu "Ketua sebelumnya" dengan nama pemenang tiap periode.
+- Detail, hasil, dan terima kasih memakai header foto yang sama; garis pemisah diganti bidang `surface`; angka tidak lagi memakai monospace.
+- Foto: `public/images/pemilihan/amasra-senja.jpg` (Jorge Franganillo, CC BY 2.0) dan `amasra-siang.jpg` (Babbsack, CC BY-SA 3.0), keduanya dari Wikimedia Commons. Konstanta + teks kredit di `ELECTION_PHOTOS` (`utils/pemilihan-ketua.ts`); kredit tampil di kaki setiap halaman pemilihan.
+
+### 2026-12-08 (revisi) — Gaya editorial "kertas suara"
+
+- Glow, kotak bertumpuk, chip, dan tile hitung mundur dihapus. Diganti tipografi besar, garis pemisah (`border-y-2 border-text-primary`), dan baris daftar.
+- Daftar: judul besar "Pemilihan", sorotan voting terbuka di antara dua garis tebal, filter jadi tab bergaris bawah (Semua/Dibuka/Terjadwal/Selesai), pencarian hanya muncul bila lebih dari 5 pemilihan, pemilihan lain tampil sebagai baris yang seluruhnya bisa diklik.
+- Detail: nomor urut calon jadi elemen utama kartu; kartu terpilih diberi border `accent` dan cap "Dicoblos". Panel "Voting sedang dibuka" dihapus karena sudah terwakili badge, hitung mundur, dan petunjuk di judul daftar calon.
+- Hasil: statistik dan perolehan suara tanpa kartu; persentase besar per calon. Terima kasih: cap "Sudah mencoblos".
+
+### 2026-12-08 — Redesign visual halaman pemilih
+
+- `/home/pemilihan`: hero dengan glow token (`accent`/`success`) + ringkasan jumlah dibuka/terjadwal/selesai; kartu sorotan untuk pemilihan `OPEN` yang paling dekat ditutup (hitung mundur, jumlah calon & suara masuk, CTA "Pilih sekarang"); filter status jadi chip (`aria-pressed`) menggantikan Select; kartu daftar diberi garis status.
+- `/home/pemilihan/[slug]`: hero dengan hitung mundur (tutup saat `OPEN`, buka saat `SCHEDULED`); penanda langkah Pilih → Konfirmasi → Selesai; kartu calon grid 2 kolom dengan inisial/foto besar, nomor watermark, state terpilih `ring-accent`; bar kirim suara sticky ber-blur dengan avatar calon terpilih. Radio + fieldset, `castVote`, dan dialog konfirmasi tidak berubah.
+- `/hasil` dan `/terima-kasih`: banner pemenang/sukses dengan glow, ikon lebih besar.
+- Komponen baru `features/pemilihan-ketua/election-countdown.tsx` (tampilan saja; batas waktu tetap dicek server).
+
+### 2026-12-06 — Rapikan UI/UX halaman pemilih + dashboard pengelola
+
+Tidak ada perubahan server action, data fetching, schema, atau aturan transisi status. Semua perubahan di lapisan tampilan.
+
+**Halaman pemilih**
+- `pemilihan-page.tsx`: pencarian pakai ikon dan tidak lagi menyebut "slug"; padding bar filter dirapikan; status tidak lagi ditulis dua kali (badge + kalimat); periode pindah ke bawah judul; info jadwal/jumlah calon jadi satu baris ikon; CTA status `OPEN` menjadi "Pilih sekarang"; tombol hasil/detail berdampingan.
+- `pemilihan-detail-page.tsx`: seluruh kartu calon bisa diklik (radio native `name="calon"` di dalam `fieldset` + `legend`, bisa dipilih dengan keyboard); indikator centang + ring pada kartu terpilih; Visi tetap terlihat, Misi/Program/Latar belakang dilipat dengan `<details>`; bar "Kirim suara" pindah ke bawah daftar calon dan menempel di bawah layar (`bottom-24` di HP agar tidak tertutup nav bawah, `md:bottom-4`); judul daftar "Pasangan calon" untuk tipe `PASANGAN`. Alur `castVote` + `ConfirmStatusDialog` + redirect ke `/terima-kasih` tidak berubah.
+- `hasil-page.tsx`, `terima-kasih-page.tsx`, `pemilihan-detail-page.tsx`: label/ikon status lokal diganti komponen bersama `election-status-badge.tsx`; label cakupan pemilih memakai `voterScopeLabel`.
+
+**Dashboard pengelola**
+- `admin-election-detail/election-stage-stepper.tsx` (baru): penanda tahap Draft → Terjadwal → Dibuka → Ditutup → Dipublikasikan → Arsip di bawah header detail.
+- `admin-election-detail/election-actions-card.tsx`: aksi status memakai `election-status-action.tsx`; saat Draft belum siap dijadwalkan, tampil checklist syarat (min. 1 calon, jadwal buka, jadwal tutup) dari `getScheduleReadiness`. Tombol navigasi dipisah dari aksi status.
+- `admin-election-list.tsx`: aksi status cepat memakai `election-status-action.tsx` (hint satu baris di bawah tombol, tanpa teks sebaris yang sesak); tanggal dibuat memakai `formatElectionDate`; nilai kosong konsisten "-".
+- Loading detail/edit/hasil/pemilih memakai `components/skeletons/admin-election-skeleton.tsx`, bukan teks "Memuat...".
+- `election-status-action.tsx` tetap memakai `usePublishResults` untuk CLOSED → PUBLISHED (notifikasi ikut terkirim) dan `useSetElectionStatus` untuk transisi lain. Daftar admin tidak menampilkan Arsipkan, sama seperti sebelumnya.
+
+**Utils & test**
+- `utils/pemilihan-ketua.ts`: tambah `electionTypeLabel`, `candidateSectionTitle`, `ELECTION_STAGES`, `electionStageIndex`, `getScheduleReadiness`, `statusTransitionCopy`, `formatElectionDate`.
+- `__tests__/pemilihan-ketua.test.ts`: unit test helper baru.
+
+### 2026-12-07 — Role `KPU` + area kelola pemilihan di `/home`
+
+- `prisma/schema.prisma` + migration `20261207000000_add_kpu_role`: tambah role `KPU` untuk pengelola/pengawas pemilihan. `adminRoleSchema`, filter role admin dashboard, dan form role pengguna ikut mengenali `KPU`.
+- Route pengelolaan baru `app/(protected)/home/kelola-pemilihan/` (`page`, `create`, `[slug]`, `[slug]/edit`, `[slug]/hasil`, `[slug]/pemilih`) memakai komponen admin yang sama dengan `/dashboard/pemilihan`. Layout-nya membatasi akses ke `ADMIN` dan `KPU`; role lain diarahkan ke `/home`.
+- Entry point **Kelola Pemilihan** ditambahkan di `features/account/profile/tab-pengaturan.tsx` (tab Pengaturan profil) untuk `ADMIN`/`KPU`.
+- `server/actions/pemilihan-ketua.ts`: `requireAdmin` diganti `requireElectionManager` yang menerima `ADMIN` + `KPU`; `revalidateElectionAdmin()` merevalidasi halaman pengelolaan di kedua area (dashboard dan home) termasuk sub-halaman `edit`, `hasil`, dan `pemilih`.
+- `server/data/pemilihan-ketua.ts`: `getElections({ includeDrafts: true })`, `getVoterPool`, `getElectionVoters`, `getVotedVoters`, dan `getAuditLog` kini menolak role selain `ADMIN`/`KPU`.
+- `utils/pemilihan-ketua.ts` + `hooks/use-pemilihan-ketua.ts`: `resolveElectionAdminBasePath` dan `useElectionAdminBasePath` memilih base link `/dashboard/pemilihan` atau `/home/kelola-pemilihan` sesuai route aktif, sehingga navigasi tidak keluar dari area asal.
+- `__tests__/pemilihan-ketua.test.ts`: unit test resolver base path.
+
+### 2026-12-05 — Refactor label, formatter, dan helper aset
+
+- `utils/pemilihan-ketua.ts`: tambah `winnerRuleShortLabel`, `memberElectionStatusLabel` (PUBLISHED = "Hasil tersedia"), `formatMemberElectionDateTime` (format `d MMM yyyy, HH:mm`, null bila kosong), dan `formatVotePercent`.
+- `features/pemilihan-ketua/admin-election-list.tsx`, `admin-election-results.tsx`, dan `admin-election-voters.tsx`: label status/cakupan/aturan/visibilitas, formatter tanggal, persentase, dan URL aset calon kini memakai helper bersama; definisi lokal dihapus.
+- `features/pemilihan-ketua/pemilihan-page.tsx`, `hasil-page.tsx`, `pemilihan-detail-page.tsx`, `terima-kasih-page.tsx`, dan `pemilihan-home-banner.tsx`: formatter tanggal member, persentase, dan URL aset calon memakai helper bersama; definisi lokal dihapus.
+- `__tests__/pemilihan-ketua.test.ts`: unit test `formatMemberElectionDateTime`, `formatVotePercent`, dan `candidateAssetUrl`.
+- Tidak ada perubahan tampilan atau perilaku UI.
+
+### 2026-12-05 — Rich text profil calon & refactor `admin-election-detail`
+
+- `features/pemilihan-ketua/admin-election-detail/`: file `admin-election-detail.tsx` (~843 baris) dipecah menjadi modul kecil (`index.tsx`, `election-overview.tsx`, `election-actions-card.tsx`, `candidate-list.tsx`, `candidate-card.tsx`, `candidate-form.tsx`, `election-audit-log.tsx`). Label/style maps dan helper tanggal/aset dipindah ke `utils/pemilihan-ketua.ts`, tipe `TAdminElectionDetail` ditambah di `types/pemilihan-ketua.ts`.
+- `features/pemilihan-ketua/admin-election-detail/candidate-form.tsx`: dimigrasi ke `@tanstack/react-form` dengan `candidateSchema` dan `FieldError`. Field **Visi** tetap memakai `Textarea`; **Misi**, **Program kerja**, dan **Latar belakang** memakai `RichTextEditor` (dynamic) dengan mode `toolbar="basic"` (paragraf, bold, italic, bullet list, numbered list) + penghitung karakter teks polos.
+- `components/ui/rich-text-editor.tsx`: tambah prop `toolbar?: "full" | "basic"` dan `ariaLabel?: string`.
+- `components/ui/rich-text-content.tsx`: komponen baru untuk merender HTML rich text basic dengan sanitasi ulang via DOMPurify.
+- `utils/rich-text.ts` & `utils/sanitize-rich-text.ts`: helper pure (`looksLikeHtml`, `isRichTextEmpty`, `plainTextToHtml`, `toRichTextHtml`) dan sanitasi DOMPurify (`sanitizeRichText`) yang juga menangani data lama berbentuk teks biasa. Unit test di `__tests__/rich-text.test.ts`.
+- `schemas/pemilihan-ketua.ts` & `server/actions/pemilihan-ketua.ts`: validasi `mission`, `program`, `bio` menghitung panjang teks tanpa tag HTML (`stripHtml` ≤ 5000 karakter), konten kosong (mis. `<p></p>`) dinormalisasi menjadi `undefined`/`null`, dan HTML disanitasi di server sebelum disimpan.
+- `features/pemilihan-ketua/admin-election-detail/candidate-card.tsx`: preview Misi dan Program di kartu admin di-strip ke teks polos (`stripHtml`) sebelum `line-clamp`.
+- `features/pemilihan-ketua/pemilihan-detail-page.tsx`: halaman publik/member merender Misi, Program kerja, dan Latar belakang dengan `RichTextContent`; Visi tetap teks polos.
+
 ### 2026-12-04 — Notifikasi push untuk semua perubahan status
 
 - `server/actions/pemilihan-ketua.ts`: `setElectionStatus` kini mengirim push untuk `SCHEDULED` dan `CLOSED`; `OPEN` dan `PUBLISHED` tetap seperti sebelumnya. Pesan `SCHEDULED` memuat jadwal buka–tutup dalam WIB; pesan `CLOSED` mengarah ke halaman detail (bukan `/hasil`, karena hasil belum tentu sudah bisa dilihat member).
@@ -126,9 +272,9 @@ dihitung (real-count), admin mengelola pemilihan + calon + hasil + audit.
 |---|---|---|
 | Tipe | `KETUA` default; `PASANGAN` (ketua+wakil) didukung | user minta "memilih ketua"; siap kalau pasangan |
 | Pemilih | member aktif + profil lengkap + `nomorSiswa` + `emailVerified` + `!banned`; scope `MEMBERS`; opsi `ElectionVoter` snapshot | konsisten `(protected)` + `checkNoSiswa` |
-| Admin | `ADMIN` saja (gate `/dashboard`); opsi `PENGURUS` panitia nanti | konsisten repo |
+| Admin | `ADMIN` + `KPU` (KPU lewat `/home/kelola-pemilihan`; ADMIN bisa lewat dashboard maupun home) | dashboard tetap khusus ADMIN; KPU tidak bisa masuk `/dashboard` |
 | Anonim | secret ballot; `Vote` tanpa `voterId`, pisah `VoteReceipt`; satu transaksi | standar pemilihan |
-| Ubah suara | tidak; satu suara final (`resetVoterVote` ADMIN + audit untuk koreksi) | integritas + audit |
+| Ubah suara | tidak; satu suara final (`resetVoterVote` ADMIN/KPU + audit untuk koreksi) | integritas + audit |
 | Kemenangan | `PLURALITY` default; `ABSOLUTE_MAJORITY` opsional; seri → TIE tanpa pemenang otomatis; `quorum` opsional | sesuai AD/ART PPI Bartin (konfirmasi) |
 | Hasil | setelah `CLOSED` lalu `PUBLISHED`; flag `resultVisibility`; admin selalu | jujur soal hasil |
 
@@ -276,24 +422,24 @@ catat kombinasi pemilih+kandidat.
 
 `server/actions/pemilihan-ketua.ts`, `"use server"`, return **`TServerPrompt<T>`** (`@/types`).
 Semua action `try/catch`, **auth di awal**, **Zod safeParse server-side**, **role/ownership check**,
-**tidak expose data sensitif**. Admin = `getCurrentUserRole()==="ADMIN"`. Pemilih = `studentAccount()`
-+ `(protected)` + eligibility. **Jangan `safeDb` di jalur auth/vote.**
+**tidak expose data sensitif**. Pengelola pemilihan = `getCurrentUserRole()` bernilai `ADMIN` atau
+`KPU`. Pemilih = `studentAccount()` + `(protected)` + eligibility. **Jangan `safeDb` di jalur auth/vote.**
 
-### Admin (`ADMIN`)
+### Pengelola pemilihan (`ADMIN` + `KPU`)
 
 | Action | Path | Input | Output | Auth |
 |---|---|---|---|---|
-| `createElection` | `server/actions/pemilihan-ketua.ts` | `createElectionSchema` | `TServerPrompt<{ id; slug }>` | ADMIN |
-| `updateElection` | `server/actions/pemilihan-ketua.ts` | `id` + `updateElectionSchema` | `TServerPrompt` | ADMIN |
-| `setElectionStatus` | `server/actions/pemilihan-ketua.ts` | `id`, `to`, opsi | `TServerPrompt` | ADMIN + validasi transisi |
-| `deleteElection` | `server/actions/pemilihan-ketua.ts` | `id` | `TServerPrompt` | ADMIN + hanya DRAFT/tanpa vote |
-| `createCandidate` | `server/actions/pemilihan-ketua.ts` | `electionId` + `candidateSchema` | `TServerPrompt<Candidate>` | ADMIN |
-| `updateCandidate` | `server/actions/pemilihan-ketua.ts` | `id` + `candidateSchema` | `TServerPrompt` | ADMIN |
-| `deleteCandidate` | `server/actions/pemilihan-ketua.ts` | `id` | `TServerPrompt` | ADMIN + tolak bila OPEN/CLOSED/punya vote |
-| `addElectionVoters` | `server/actions/pemilihan-ketua.ts` | `electionId`, `voterIds[]` | `TServerPrompt<{ added }>` | ADMIN |
-| `removeElectionVoter` | `server/actions/pemilihan-ketua.ts` | `electionId`, `voterId` | `TServerPrompt` | ADMIN |
-| `publishResults` | `server/actions/pemilihan-ketua.ts` | `id` | `TServerPrompt` | ADMIN + CLOSED + hitung selesai |
-| `resetVoterVote` | `server/actions/pemilihan-ketua.ts` | `electionId`, `voterId` | `TServerPrompt` | ADMIN + audit (koreksi) |
+| `createElection` | `server/actions/pemilihan-ketua.ts` | `createElectionSchema` | `TServerPrompt<{ id; slug }>` | ADMIN/KPU |
+| `updateElection` | `server/actions/pemilihan-ketua.ts` | `id` + `updateElectionSchema` | `TServerPrompt` | ADMIN/KPU |
+| `setElectionStatus` | `server/actions/pemilihan-ketua.ts` | `id`, `to`, opsi | `TServerPrompt` | ADMIN/KPU + validasi transisi |
+| `deleteElection` | `server/actions/pemilihan-ketua.ts` | `id` | `TServerPrompt` | ADMIN/KPU + hanya DRAFT/tanpa vote |
+| `createCandidate` | `server/actions/pemilihan-ketua.ts` | `electionId` + `candidateSchema` | `TServerPrompt<Candidate>` | ADMIN/KPU |
+| `updateCandidate` | `server/actions/pemilihan-ketua.ts` | `id` + `candidateSchema` | `TServerPrompt` | ADMIN/KPU |
+| `deleteCandidate` | `server/actions/pemilihan-ketua.ts` | `id` | `TServerPrompt` | ADMIN/KPU + tolak bila OPEN/CLOSED/punya vote |
+| `addElectionVoters` | `server/actions/pemilihan-ketua.ts` | `electionId`, `voterIds[]` | `TServerPrompt<{ added }>` | ADMIN/KPU |
+| `removeElectionVoter` | `server/actions/pemilihan-ketua.ts` | `electionId`, `voterId` | `TServerPrompt` | ADMIN/KPU |
+| `publishResults` | `server/actions/pemilihan-ketua.ts` | `id` | `TServerPrompt` | ADMIN/KPU + CLOSED + hitung selesai |
+| `resetVoterVote` | `server/actions/pemilihan-ketua.ts` | `electionId`, `voterId` | `TServerPrompt` | ADMIN/KPU + audit (koreksi) |
 
 ### Pemilih (member)
 
@@ -375,12 +521,15 @@ features/pemilihan-ketua/
 klien; `next/dynamic` komponen berat; **tidak barrel schemas**; icons Lucide existing; error `sonner`;
 skeleton `components/skeletons/`; empty state `text-disabled` + satu CTA. `TServerPrompt` dari `@/types`.
 
-**UploadThing** `app/api/uploadthing/core.ts`: tambah `onOploadCandidate` (image 2MB, **ADMIN check**)
-+ `onOploadCandidatePdf` (PDF); simpan **`fileKey`**, bukan URL penuh.
+**UploadThing** `app/api/uploadthing/core.ts`: tambah `onOploadCandidate` (image 2MB) +
+`onOploadCandidatePdf` (PDF), keduanya memakai middleware **ADMIN/KPU check**; simpan **`fileKey`**,
+bukan URL penuh.
 
-**Admin nav:** item "Pemilihan Ketua" di `components/sidebar/app-sidebar.tsx`; member `/home/pemilihan`
-di `components/shared/navigation/nav-main-event.tsx` (kalau cocok). **Dashboard `/dashboard/*`
-sudah gate `role!=="ADMIN"→redirect("/home")`.**
+**Admin nav:** item "Pemilihan Ketua" di `components/sidebar/app-sidebar.tsx` (ADMIN, ke
+`/dashboard/pemilihan`); entry **Kelola Pemilihan** di tab Pengaturan profil
+(`/home/kelola-pemilihan`) untuk ADMIN + KPU. Member `/home/pemilihan` di
+`components/shared/navigation/nav-main-event.tsx` (kalau cocok). **Dashboard `/dashboard/*`
+sudah gate `role!=="ADMIN"→redirect("/home")`; pengelolaan di home punya gate sendiri.**
 
 ---
 
@@ -410,27 +559,44 @@ memanggil session/`headers()` → **wajib dinamis; jangan `generateStaticParams`
 | `/dashboard/pemilihan/[slug]/hasil` | ADMIN | — |
 | `/dashboard/pemilihan/[slug]/pemilih` | ADMIN | — |
 
+### Admin/KPU — `(protected)/home/kelola-pemilihan`, `ADMIN` + `KPU`
+
+| URL | Akses | Layout |
+|---|---|---|
+| `/home/kelola-pemilihan` | ADMIN, KPU | `HomeLayoutComponent` |
+| `/home/kelola-pemilihan/create` | ADMIN, KPU | `HomeLayoutComponent` |
+| `/home/kelola-pemilihan/[slug]` | ADMIN, KPU | `HomeLayoutComponent` |
+| `/home/kelola-pemilihan/[slug]/edit` | ADMIN, KPU | `HomeLayoutComponent` |
+| `/home/kelola-pemilihan/[slug]/hasil` | ADMIN, KPU | `HomeLayoutComponent` |
+| `/home/kelola-pemilihan/[slug]/pemilih` | ADMIN, KPU | `HomeLayoutComponent` |
+
+Gate ada di `app/(protected)/home/kelola-pemilihan/layout.tsx` (`getCurrentUserRole`; role lain
+`redirect("/home")`). Komponen admin dipakai bersama oleh kedua area dan memilih base link lewat
+`useElectionAdminBasePath()`.
+
 ---
 
 ## Security
 
 Checklist wajib repo §8 + spesifik pemilihan:
 
-- **Auth di server action**; jangan percaya client. Member `studentAccount()`; admin `ADMIN`.
+- **Auth di server action**; jangan percaya client. Member `studentAccount()`; pengelola pemilihan
+  `ADMIN`/`KPU` lewat `requireElectionManager()`.
 - `(protected)` + profil lengkap + `nomorSiswa` + `emailVerified` + `!banned` (+ `banExpires`) pemilih.
-- **Role/ownership** — hanya ADMIN kelola election/calon/hasil; pemilih hanya status sendiri (`voted`);
-  **`getMyVoteStatus` hanya self**; `getEligibleVoters`/`getAuditLog` ADMIN-only.
+- **Role/ownership** — hanya `ADMIN`/`KPU` kelola election/calon/hasil/pemilih; pemilih hanya status
+  sendiri (`voted`); **`getMyVoteStatus` hanya self**; `getVoterPool`/`getElectionVoters`/
+  `getVotedVoters`/`getAuditLog` menolak role lain; `getElections({ includeDrafts: true })` juga.
 - **Validasi server** Zod + re-check status/eligible/candidate di `castVote`. `status==="OPEN"` dan
   `now<=closeAt`; `openAt` hanya catatan jadwal. Jam server UTC, tampilkan waktu lokal. Candidate `electionId` cocok.
 - **Satu suara** `@@unique([electionId, voterId])` + `$transaction` + `P2002`; cegah race/double-submit;
-  tidak edit/undo (kecuali `resetVoterVote` ADMIN + audit). 
+  tidak edit/undo (kecuali `resetVoterVote` ADMIN/KPU + audit).
 - **Anonimitas** `Vote` tanpa `voterId`; pisah `VoteReceipt`; tidak log kombinasi; tidak expose
   pemilih→pilihan; tidak simpan IP/UA; hasil hanya agregat. Lihat catatan §Database.
 - **Hasil tidak dispoof** hitung server dari DB; `resultVisibility` + `resultPublishedAt`.
 - **Audit** `ElectionAuditLog`; tidak catat kombinasi pemilih+kandidat.
 - **Tidak expose data sensitif** return field spesifik; `email`/`nomorSiswa` tidak ke klien member.
-- **Route gating** `/dashboard/pemilihan*` ADMIN; `/home/pemilihan*` protected; proxy optimistic,
-  pengecekan sebenarnya server. `proxy.ts` tidak taruh logika DB.
+- **Route gating** `/dashboard/pemilihan*` ADMIN; `/home/kelola-pemilihan*` ADMIN/KPU;
+  `/home/pemilihan*` protected; proxy optimistic, pengecekan sebenarnya server. `proxy.ts` tidak taruh logika DB.
 - **Env** tidak ada env baru; **dilarang `process.env.X`** di luar `lib/env/index.ts`; kalau perlu tambah
   Zod + `.env.example`. (`DATABASE_URL`, `BETTER_AUTH_*`, `UPLOADTHING_TOKEN` sudah ada.)
 - **`safeDb`** hanya non-kritis; **tidak** auth/vote/hasil; `Vote`/`VoteReceipt` tidak dikembalikan mentah.
@@ -439,7 +605,7 @@ Checklist wajib repo §8 + spesifik pemilihan:
 
 ## Workflow
 
-### Admin / Panitia (`/dashboard/pemilihan`, `ADMIN`)
+### Admin / Panitia (`/dashboard/pemilihan` atau `/home/kelola-pemilihan`, `ADMIN`/`KPU`)
 
 ```
 DRAFT -> (calon + jadwal + syarat + review) -> SCHEDULED (notif) ->
@@ -540,15 +706,18 @@ Repo tidak mewajibkan unit test semua; **server action punya manual checklist di
 - [ ] **Double vote** (2x termasuk paralel) -> hanya 1; `P2002` -> "sudah memilih".
 - [ ] Calon bukan punya election ini -> tolak.
 - [ ] `castVote` tidak bocorkan pilihan; `getMyVoteStatus` hanya `voted` self.
-- [ ] Admin non-ADMIN -> tolak; `/dashboard/pemilihan*` redirect `/home`; `/home/pemilihan*` redirect `/login`.
+- [ ] Role selain `ADMIN`/`KPU` -> tolak; `/dashboard/pemilihan*` redirect `/home`;
+      `/home/kelola-pemilihan*` role lain redirect `/home`; `/home/pemilihan*` redirect `/login`.
+- [ ] KPU bisa membuat pemilihan, menambah calon, mengatur pemilih, dan publikasi hasil; `PENGURUS`/`USER` ditolak.
 - [ ] Hasil member hanya setelah `PUBLISHED`/flag; agregat benar; **total `Vote` == total `VoteReceipt`**.
 - [ ] Turnout + quorum; seri -> TIE; winnerRule benar; tidak ada pemenang otomatis saat seri.
 - [ ] Empty (tidak ada election / tidak ada calon) + skeleton + toast error.
-- [ ] Audit log admin tercatat; vote event tidak kombinasi pemilih+kandidat; `resetVoterVote` ADMIN + audit.
+- [ ] Audit log admin tercatat; vote event tidak kombinasi pemilih+kandidat; `resetVoterVote` ADMIN/KPU + audit.
 
 ### Pure utils (`__tests__/pemilihan-ketua.test.ts`)
 
 - [ ] `isVotingOpen`, `computeResults`, `tallyWinner`, `calcTurnout` benar (+seri +kosong).
+- [ ] `resolveElectionAdminBasePath` memilih `/home/kelola-pemilihan` untuk route home dan default dashboard.
 
 ---
 
@@ -561,7 +730,7 @@ pnpm lint     # ESLint, tidak ada error
 pnpm build    # atau npx next build; TypeScript + Next build sukses   (URUTAN WAJIB)
 ```
 Jangan lanjut kalau error. Tambahan: `pnpm vitest run __tests__/pemilihan-ketua.test.ts`.
-**Dokumen ini saat ini belum diimplementasi; tidak menjalankan lint/build.**
+Verifikasi terakhir dijalankan **2026-12-07**: `pnpm lint`, `pnpm build`, dan Vitest lolos.
 
 ---
 
@@ -569,11 +738,18 @@ Jangan lanjut kalau error. Tambahan: `pnpm vitest run __tests__/pemilihan-ketua.
 
 **Baru:** `schemas/pemilihan-ketua.ts`, `server/actions/pemilihan-ketua.ts`,
 `server/data/pemilihan-ketua.ts`, `types/pemilihan-ketua.ts`, `hooks/use-pemilihan-ketua.ts`,
-`utils/pemilihan-ketua.ts`, `features/pemilihan-ketua/...`, routes §Routes, `__tests__/pemilihan-ketua.test.ts`,
-migration `prisma/migrations/*_add_pemilihan_ketua/`. **Diupdate:** `prisma/schema.prisma`,
-`app/api/uploadthing/core.ts`, `app/(protected)/dashboard/layout.tsx` (nav), `components/sidebar/app-sidebar.tsx`,
-`components/shared/navigation/nav-main-event.tsx`, `docs/file-placement.md`, `docs/pemilihan-ketua-plan.md`,
-`design-guideline.md` (buat jika belum), `.env.example`+`lib/env/index.ts` (kalau env baru).
+`utils/pemilihan-ketua.ts`, `features/pemilihan-ketua/...`,
+`app/(protected)/home/kelola-pemilihan/...` (pengelolaan ADMIN/KPU), routes §Routes,
+`__tests__/pemilihan-ketua.test.ts`, migration `prisma/migrations/*_add_pemilihan_ketua/`,
+migration `prisma/migrations/20261207000000_add_kpu_role/`.
+**Diupdate:** `prisma/schema.prisma` (role `KPU`), `schemas/admin-dashboard.ts`,
+`server/data/admin-dashboard.ts`, `features/dashboard/components/admin-users-table.tsx`,
+`app/api/uploadthing/core.ts`,
+`app/(protected)/dashboard/layout.tsx` (nav), `components/sidebar/app-sidebar.tsx`,
+`features/account/profile/tab-pengaturan.tsx` (entry Kelola Pemilihan),
+`components/shared/navigation/nav-main-event.tsx`, `docs/file-placement.md`,
+`docs/pemilihan-ketua-plan.md`, `design-guideline.md` (buat jika belum),
+`.env.example`+`lib/env/index.ts` (kalau env baru).
 
 ---
 
@@ -594,7 +770,7 @@ Commit setelah `pnpm lint` + `pnpm build` hijau. **Commit ini hanya untuk plan f
 ## Non-goal fase 1 & future hardening
 
 **Non-goal:** verifiable/blind-signature voting; multi-round otomatis; realtime websocket hasil; suara
-fisik/hybrid; i18n; `PENGURUS` panitia; seri otomatis putaran kedua. **Future:** anonimitas lebih kuat
+fisik/hybrid; i18n; seri otomatis putaran kedua; `PENGURUS` sebagai pengelola pemilihan. **Future:** anonimitas lebih kuat
 (random delay/blind token); `resultVisibility=LIVE`; notifikasi in-app (bell/inbox); impor `ElectionVoter` CSV;
 auto-close; seri→putaran kedua; `allowAdminEntry`.
 

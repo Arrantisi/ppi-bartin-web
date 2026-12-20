@@ -1,5 +1,8 @@
 import * as z from "zod";
 
+import { stripHtml } from "@/utils/meta-description";
+import { isRichTextEmpty } from "@/utils/rich-text";
+
 const electionTitleSchema = z
   .string()
   .min(4, "Judul pemilihan minimal 4 karakter")
@@ -76,6 +79,19 @@ const candidateTextSchema = z
   .optional()
   .or(z.literal("").transform(() => undefined));
 
+// HTML dari RichTextEditor (toolbar basic). Panjang dibatasi berdasarkan teks
+// tanpa tag; HTML mentah dibatasi lebih longgar agar markup tidak ikut dihitung.
+// Konten kosong (mis. `<p></p>`) dinormalisasi menjadi undefined.
+const candidateRichTextSchema = z
+  .string()
+  .max(20000, "Konten terlalu panjang")
+  .refine(
+    (v) => stripHtml(v).length <= 5000,
+    "Teks terlalu panjang (maksimal 5000 karakter)",
+  )
+  .optional()
+  .transform((v) => (v && !isRichTextEmpty(v) ? v : undefined));
+
 export const createElectionSchema = z.object({
   title: electionTitleSchema,
   slug: electionSlugSchema,
@@ -91,6 +107,7 @@ export const createElectionSchema = z.object({
     z.number().int().min(0).max(100).optional(),
   ),
   resultVisibility: electionResultVisibilitySchema.default("AFTER_CLOSE"),
+  requireQrScan: z.boolean().default(false),
 });
 
 export type TcreateElectionSchema = z.infer<typeof createElectionSchema>;
@@ -108,17 +125,19 @@ export const candidateSchema = z.object({
   wakilName: candidateNameSchema.optional().or(z.literal("").transform(() => undefined)),
   wakilImageKey: z.string().min(1).optional().or(z.literal("").transform(() => undefined)),
   vision: candidateTextSchema,
-  mission: candidateTextSchema,
-  program: candidateTextSchema,
-  bio: candidateTextSchema,
+  mission: candidateRichTextSchema,
+  program: candidateRichTextSchema,
+  bio: candidateRichTextSchema,
   proposalFileKey: z.string().min(1).optional().or(z.literal("").transform(() => undefined)),
 });
 
 export type TcandidateSchema = z.infer<typeof candidateSchema>;
+export type TcandidateInput = z.input<typeof candidateSchema>;
 
 export const castVoteSchema = z.object({
   electionId: z.string().min(1, "Pemilihan tidak valid"),
   candidateId: z.string().min(1, "Calon tidak valid"),
+  qrToken: z.string().min(1).optional(),
 });
 
 export type TcastVoteSchema = z.infer<typeof castVoteSchema>;
@@ -152,3 +171,22 @@ export const resetVoterVoteSchema = z.object({
 });
 
 export type TresetVoterVoteSchema = z.infer<typeof resetVoterVoteSchema>;
+
+export const syncElectionVotersSheetSchema = z.object({
+  electionId: z.string().min(1, "Pemilihan tidak valid"),
+  sheetUrlOrId: z
+    .string()
+    .trim()
+    .min(1, "Masukkan URL atau ID Google Sheet"),
+  sheetRange: z
+    .string()
+    .trim()
+    .max(120, "Nama tab/range terlalu panjang")
+    .optional()
+    .or(z.literal("").transform(() => undefined)),
+  replaceExisting: z.boolean().default(false),
+});
+
+export type TsyncElectionVotersSheetSchema = z.infer<
+  typeof syncElectionVotersSheetSchema
+>;

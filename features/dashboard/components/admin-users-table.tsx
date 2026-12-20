@@ -63,6 +63,7 @@ const ROLES: TUpdateUserRoleInput["role"][] = [
   "ADMIN",
   "PENGURUS",
   "BENDAHARA",
+  "KPU",
 ];
 
 const COLUMNS = [

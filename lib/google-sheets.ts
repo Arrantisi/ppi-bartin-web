@@ -20,10 +20,13 @@ const DASHBOARD_SHEET_RANGE = `'${DASHBOARD_TAB}'!A1:Z80`;
  */
 const WAJIB_KAS_SHEET_RANGE = `'${WAJIB_KAS_TAB}'!A1:AK140`;
 
-type TGoogleCredentials = {
-  spreadsheetId: string;
+type TServiceAccountCredentials = {
   clientEmail: string;
   privateKey: string;
+};
+
+type TGoogleCredentials = TServiceAccountCredentials & {
+  spreadsheetId: string;
 };
 
 export type TFinanceSheetValues = {
@@ -32,22 +35,37 @@ export type TFinanceSheetValues = {
   wajibKas: unknown[][];
 };
 
-const getCredentials = (): TGoogleCredentials => {
-  const spreadsheetId = env.GOOGLE_SHEET_ID;
+const getServiceAccountCredentials = (): TServiceAccountCredentials => {
   const clientEmail = env.GOOGLE_CLIENT_EMAIL;
   const privateKey = env.GOOGLE_PRIVATE_KEY;
 
-  if (!spreadsheetId || !clientEmail || !privateKey) {
+  if (!clientEmail || !privateKey) {
     throw new Error(
-      "Google Sheets belum dikonfigurasi. Lengkapi GOOGLE_SHEET_ID, GOOGLE_CLIENT_EMAIL, dan GOOGLE_PRIVATE_KEY.",
+      "Service Account Google Sheets belum dikonfigurasi. Lengkapi GOOGLE_CLIENT_EMAIL dan GOOGLE_PRIVATE_KEY.",
+    );
+  }
+
+  return {
+    clientEmail,
+    // .env sering menyimpan newline sebagai literal "\\n".
+    privateKey: privateKey.replace(/\\n/g, "\n"),
+  };
+};
+
+const getCredentials = (): TGoogleCredentials => {
+  const spreadsheetId = env.GOOGLE_SHEET_ID;
+  const { clientEmail, privateKey } = getServiceAccountCredentials();
+
+  if (!spreadsheetId) {
+    throw new Error(
+      "Google Sheets keuangan belum dikonfigurasi. Lengkapi GOOGLE_SHEET_ID.",
     );
   }
 
   return {
     spreadsheetId,
     clientEmail,
-    // .env sering menyimpan newline sebagai literal "\\n".
-    privateKey: privateKey.replace(/\\n/g, "\n"),
+    privateKey,
   };
 };
 
@@ -150,4 +168,41 @@ export async function clearFinanceRow(rowNumber: number): Promise<void> {
     spreadsheetId,
     range: rowRange(rowNumber),
   });
+}
+
+/**
+ * Membaca nilai dari spreadsheet mana pun yang dibagikan ke Service Account.
+ * Jika `range` dikosongkan, otomatis membaca tab pertama (`A1:Z2000`).
+ */
+export async function getSpreadsheetValues(
+  spreadsheetId: string,
+  range?: string | null,
+): Promise<{ values: unknown[][]; resolvedRange: string }> {
+  const sheets = getSheets();
+  let resolvedRange = range?.trim() ?? "";
+
+  if (!resolvedRange) {
+    const meta = await sheets.spreadsheets.get({
+      spreadsheetId,
+      fields: "sheets.properties.title",
+    });
+    const firstTitle = meta.data.sheets?.[0]?.properties?.title;
+    if (!firstTitle) {
+      throw new Error("Spreadsheet tidak memiliki tab yang bisa dibaca.");
+    }
+    const escapedTitle = firstTitle.replace(/'/g, "''");
+    resolvedRange = `'${escapedTitle}'!A1:Z2000`;
+  }
+
+  const response = await sheets.spreadsheets.values.get({
+    spreadsheetId,
+    range: resolvedRange,
+    valueRenderOption: "FORMATTED_VALUE",
+    dateTimeRenderOption: "FORMATTED_STRING",
+  });
+
+  return {
+    values: (response.data.values ?? []) as unknown[][],
+    resolvedRange,
+  };
 }
