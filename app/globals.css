@@ -134,11 +134,13 @@
   --secondary-950: var(--text-primary);
   --secondary-1000: var(--text-primary);
 
-  /* Landing 3D Hero palette (selalu gelap di light & dark theme) */
+  /* Landing Hero palette (selalu gelap di light & dark theme) */
   --landing-bg: #131110;
+  --landing-ink: #181413;
   --landing-surface: #1d1a18;
   --landing-border: rgba(243, 233, 198, 0.12);
   --landing-cream: #f3e9c6;
+  --landing-cream-soft: #e5d8b0;
   --landing-cream-muted: rgba(243, 233, 198, 0.68);
   --landing-burgundy: #7a1f35;
   --landing-burgundy-hover: #8f2741;
@@ -219,9 +221,11 @@
   --color-danger: var(--danger);
 
   --color-landing-bg: var(--landing-bg);
+  --color-landing-ink: var(--landing-ink);
   --color-landing-surface: var(--landing-surface);
   --color-landing-border: var(--landing-border);
   --color-landing-cream: var(--landing-cream);
+  --color-landing-cream-soft: var(--landing-cream-soft);
   --color-landing-cream-muted: var(--landing-cream-muted);
   --color-landing-burgundy: var(--landing-burgundy);
   --color-landing-burgundy-hover: var(--landing-burgundy-hover);
