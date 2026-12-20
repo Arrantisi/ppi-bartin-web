@@ -123,7 +123,7 @@ membuat frame sendiri. Section memakai helper visual Efferd dari
 
 | File | Isi |
 | --- | --- |
-| `sections/navbar.tsx` | Header sticky publik: nav, theme toggle, CTA masuk, menu mobile inline |
+| `sections/navbar.tsx` | Header sticky publik berpalet `--landing-*`: emblem + wordmark Fraunces, kapsul nav tengah, theme toggle, pill CTA burgundy, menu mobile Motion |
 | `sections/hero.tsx` | Hero full-bleed dengan lampu vektor 2D, teks tengah Fraunces, dan ilustrasi alur produk 2D beranimasi (`.landing-grain`, `HeroStage`) |
 | `sections/hero-copy.tsx` | Judul Fraunces editorial, deskripsi, dan CTA hero dengan animasi entrance Motion |
 | `sections/hero-illustration/` | Komponen hero vektor 2D beranimasi berbasis Motion (`hero-stage.tsx`, `vector-lamp.tsx`, `product-flow-illustration.tsx`, `dust-particles.tsx`) |

@@ -97,3 +97,7 @@ Tidak ada server action baru.
 ## Update: Hero Ilustrasi Vektor 2D Beranimasi
 
 Hero section pada `/` dirancang ulang dengan lampu gantung vektor 2D di atas judul Fraunces di tengah dan ilustrasi vektor 2D flat beranimasi di bawahnya (alur info grup chat tercecer → garis putus-putus beranimasi → mockup HP Portal PPI Bartın) dalam palet soft black, butter cream, dan burgundy disertai tekstur grain dan partikel. Lihat detail lengkap di [`docs/landing-hero-illustration-plan.md`](./landing-hero-illustration-plan.md).
+
+## Update: Navbar Palet Landing (Soft Black, Butter Cream, Burgundy)
+
+`components/sections/navbar.tsx` diselaraskan dengan palet hero (`--landing-*`) dan wordmark Fraunces, kapsul navigasi tengah, tombol pill burgundy, serta menu mobile beranimasi. Lihat detail lengkap di [`docs/landing-navbar-plan.md`](./landing-navbar-plan.md).
