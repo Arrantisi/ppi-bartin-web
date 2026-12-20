@@ -41,7 +41,7 @@ export const FinanceSection = () => {
 
           <h2
             id="finance-heading"
-            className="mt-4 text-balance font-display text-3xl font-normal leading-[1.06] tracking-[-0.025em] text-landing-cream sm:text-4xl lg:text-[2.65rem]"
+            className="mt-4 text-balance font-display text-3xl font-normal leading-[1.06] tracking-[-0.025em] text-landing-fg sm:text-4xl lg:text-[2.65rem]"
             style={{ fontVariationSettings: '"opsz" 144, "SOFT" 50' }}
           >
             Keuangan organisasi, selalu{" "}
@@ -58,7 +58,7 @@ export const FinanceSection = () => {
             {points.map((point) => (
               <li
                 key={point}
-                className="flex items-start gap-2.5 text-xs leading-relaxed text-landing-cream sm:text-[13.5px]"
+                className="flex items-start gap-2.5 text-xs leading-relaxed text-landing-fg sm:text-[13.5px]"
               >
                 <span className="mt-0.5 inline-flex size-4.5 shrink-0 items-center justify-center rounded-full border border-landing-leaf/50 bg-landing-leaf/15 text-landing-leaf-light">
                   <IconCheck aria-hidden className="size-3 stroke-[2.6]" />

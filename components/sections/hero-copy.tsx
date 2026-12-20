@@ -51,7 +51,7 @@ export function HeroCopy() {
       <motion.h1
         id="hero-title"
         variants={reduced ? undefined : itemVariants}
-        className="mt-2.5 text-balance font-display text-3xl font-normal leading-[1.02] tracking-[-0.03em] text-landing-cream sm:text-5xl lg:text-[3.5rem]"
+        className="mt-2.5 text-balance font-display text-3xl font-normal leading-[1.02] tracking-[-0.03em] text-landing-fg sm:text-5xl lg:text-[3.5rem]"
         style={{ fontVariationSettings: '"opsz" 144, "SOFT" 50' }}
       >
         Info penting nggak lagi tenggelam di{" "}
@@ -85,7 +85,7 @@ export function HeroCopy() {
 
         <Link
           href="/berita"
-          className="group inline-flex items-center gap-1.5 rounded-sm text-sm font-medium text-landing-cream underline decoration-landing-cream/30 underline-offset-4 transition-colors hover:decoration-landing-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-2 focus-visible:ring-offset-landing-bg"
+          className="group inline-flex items-center gap-1.5 rounded-sm text-sm font-medium text-landing-fg underline decoration-landing-fg/30 underline-offset-4 transition-colors hover:decoration-landing-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-2 focus-visible:ring-offset-landing-bg"
         >
           Lihat berita terbaru
           <IconArrowUpRight

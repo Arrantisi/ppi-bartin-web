@@ -88,7 +88,7 @@ export const TabProfil = ({ user }: Props) => {
   //   user.participants?.filter((p) => new Date(p.event.date) <= today).length ||
   //   0;
 
-  const { setTheme, theme } = useTheme();
+  const { setTheme, resolvedTheme } = useTheme();
 
   const gender = user.jenisKelamin === "laki-laki" ? "laki-laki" : "Wanita";
 
@@ -139,7 +139,7 @@ export const TabProfil = ({ user }: Props) => {
                 <span className="text-sm text-text-primary">Mode gelap</span>
               </div>
               <Switch
-                checked={theme === "dark"}
+                checked={resolvedTheme === "dark"}
                 onCheckedChange={(checked) =>
                   setTheme(checked ? "dark" : "light")
                 }

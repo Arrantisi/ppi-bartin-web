@@ -29,7 +29,7 @@ export function NewsBulletinVector() {
       {/* Jalur kabar putus-putus */}
       <motion.path
         d="M10 92C38 46 86 22 146 28"
-        stroke="var(--landing-cream)"
+        stroke="var(--landing-fg)"
         strokeOpacity="0.24"
         strokeWidth="1.8"
         strokeLinecap="round"

@@ -35,7 +35,7 @@ export function NewsEmptyVector() {
           cy="114"
           rx="54"
           ry="5"
-          fill="var(--landing-cream)"
+          fill="var(--landing-fg)"
           fillOpacity="0.07"
         />
 
@@ -170,7 +170,7 @@ export function NewsEmptyVector() {
         />
       </svg>
 
-      <p className="mt-4 font-display text-xl font-normal text-landing-cream">
+      <p className="mt-4 font-display text-xl font-normal text-landing-fg">
         Belum ada berita untuk ditampilkan
       </p>
       <p className="mt-1.5 max-w-sm text-pretty text-xs leading-relaxed text-landing-cream-muted sm:text-sm">

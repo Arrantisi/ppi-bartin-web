@@ -69,7 +69,7 @@ function getDeadlineInfo(event: PublicEventCard) {
     ? "text-landing-cream-muted"
     : daysLeft <= 7
       ? "text-landing-lamp-glow"
-      : "text-landing-cream-soft";
+      : "text-landing-fg-soft";
 
   return { copy, dotClass, textClass, isClosed };
 }
@@ -125,7 +125,7 @@ function EnvironmentBadge({
 function CapacityBadge({ event }: { event: PublicEventCard }) {
   return (
     <span className="absolute top-2.5 right-2.5 z-10 inline-flex items-center gap-1.5 rounded-md border border-landing-border bg-landing-ink/85 px-2 py-0.5 font-mono text-[10px] font-medium text-landing-cream backdrop-blur-sm">
-      <IconUsers aria-hidden className="size-3.5 text-landing-lamp-glow" />
+      <IconUsers aria-hidden className="size-3.5 text-landing-lamp-bright" />
       {event.participants.length} / {event.maxCapacity}
     </span>
   );
@@ -160,7 +160,7 @@ function EventHero({ event }: { event: PublicEventCard }) {
   return (
     <Link
       href={`/acara/${event.slug}`}
-      className="group grid h-full overflow-hidden rounded-2xl border-2 border-landing-border bg-landing-surface/65 transition-colors duration-300 hover:border-landing-cream/30 hover:bg-landing-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow lg:grid-cols-[1.12fr_0.88fr]"
+      className="group grid h-full overflow-hidden rounded-2xl border-2 border-landing-border bg-landing-surface/65 transition-colors duration-300 hover:border-landing-fg/30 hover:bg-landing-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow lg:grid-cols-[1.12fr_0.88fr]"
     >
       <div className="relative aspect-[16/10] w-full overflow-hidden bg-landing-surface lg:aspect-auto lg:min-h-[320px]">
         <EnvironmentBadge environment={event.environment} />
@@ -184,7 +184,7 @@ function EventHero({ event }: { event: PublicEventCard }) {
         </div>
 
         <h2
-          className="text-balance font-display text-2xl font-normal leading-[1.08] tracking-[-0.02em] text-landing-cream transition-colors group-hover:text-landing-lamp-glow sm:text-[2rem]"
+          className="text-balance font-display text-2xl font-normal leading-[1.08] tracking-[-0.02em] text-landing-fg transition-colors group-hover:text-landing-lamp-glow sm:text-[2rem]"
           style={{ fontVariationSettings: '"opsz" 144, "SOFT" 50' }}
         >
           {event.judul}
@@ -197,7 +197,7 @@ function EventHero({ event }: { event: PublicEventCard }) {
         )}
 
         <div className="mt-auto space-y-2 pt-2">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-landing-cream-soft">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-landing-fg-soft">
             <span className="inline-flex items-center gap-1.5">
               <IconCalendarWeek
                 aria-hidden
@@ -226,7 +226,7 @@ function EventHero({ event }: { event: PublicEventCard }) {
             </span>
           </span>
 
-          <span className="inline-flex items-center gap-2 pt-1 text-xs font-medium text-landing-cream">
+          <span className="inline-flex items-center gap-2 pt-1 text-xs font-medium text-landing-fg">
             Lihat detail acara
             <span className="flex size-7 items-center justify-center rounded-full bg-landing-cream text-landing-burgundy transition-transform duration-300 group-hover:translate-x-0.5">
               <IconArrowUpRight aria-hidden className="size-3.5" />
@@ -242,7 +242,7 @@ function EventSidebarList({ items }: { items: PublicEventCard[] }) {
   return (
     <aside className="flex h-full flex-col rounded-2xl border-2 border-landing-border bg-landing-surface/65 p-4 sm:p-5">
       <div className="flex items-baseline justify-between gap-2 border-b border-landing-border pb-3">
-        <h2 className="font-display text-lg font-medium tracking-[-0.015em] text-landing-cream">
+        <h2 className="font-display text-lg font-medium tracking-[-0.015em] text-landing-fg">
           Agenda lain
         </h2>
         <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-landing-cream-muted">
@@ -271,7 +271,7 @@ function EventSidebarList({ items }: { items: PublicEventCard[] }) {
               </div>
               <div className="min-w-0 flex-1 space-y-1">
                 <EventTag />
-                <h3 className="line-clamp-2 text-[13px] font-medium leading-snug text-landing-cream transition-colors group-hover:text-landing-lamp-glow">
+                <h3 className="line-clamp-2 text-[13px] font-medium leading-snug text-landing-fg transition-colors group-hover:text-landing-lamp-glow">
                   {event.judul}
                 </h3>
                 <span className="block font-mono text-[10px] text-landing-cream-muted">
@@ -281,7 +281,7 @@ function EventSidebarList({ items }: { items: PublicEventCard[] }) {
               </div>
               <IconArrowUpRight
                 aria-hidden
-                className="mt-0.5 size-3.5 shrink-0 text-landing-cream-muted transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-landing-cream"
+                className="mt-0.5 size-3.5 shrink-0 text-landing-cream-muted transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-landing-fg"
               />
             </Link>
           </li>
@@ -295,7 +295,7 @@ function EventCard({ event }: { event: PublicEventCard }) {
   return (
     <Link
       href={`/acara/${event.slug}`}
-      className="group flex h-full flex-col overflow-hidden rounded-2xl border-2 border-landing-border bg-landing-surface/65 transition-colors duration-300 hover:border-landing-cream/30 hover:bg-landing-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow"
+      className="group flex h-full flex-col overflow-hidden rounded-2xl border-2 border-landing-border bg-landing-surface/65 transition-colors duration-300 hover:border-landing-fg/30 hover:bg-landing-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow"
     >
       <div className="relative aspect-[16/10] w-full overflow-hidden bg-landing-surface">
         <EnvironmentBadge environment={event.environment} />
@@ -320,7 +320,7 @@ function EventCard({ event }: { event: PublicEventCard }) {
           </span>
         </div>
 
-        <h3 className="mt-2 line-clamp-2 font-display text-lg font-medium leading-[1.2] tracking-[-0.015em] text-landing-cream transition-colors group-hover:text-landing-lamp-glow">
+        <h3 className="mt-2 line-clamp-2 font-display text-lg font-medium leading-[1.2] tracking-[-0.015em] text-landing-fg transition-colors group-hover:text-landing-lamp-glow">
           {event.judul}
         </h3>
 
@@ -334,7 +334,7 @@ function EventCard({ event }: { event: PublicEventCard }) {
 
         <div className="mt-auto space-y-2 pt-3">
           <EventStatus event={event} />
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-landing-cream-muted transition-colors group-hover:text-landing-cream">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-landing-cream-muted transition-colors group-hover:text-landing-fg">
             Lihat detail
             <IconArrowRight
               aria-hidden

@@ -322,7 +322,7 @@ hooks/
 ├── use-customer-service.ts
 ├── use-mobile.ts
 ├── use-scroll.ts            # Hysteresis scroll state untuk header sticky
-├── use-css-var-colors.ts    # Membaca token CSS `--landing-*` untuk canvas partikel debu hero
+├── use-css-var-colors.ts    # Membaca token CSS `--landing-*` (reaktif terhadap perubahan tema) untuk canvas partikel debu hero
 ├── use-client-list.ts        # Filter + pagination client-side (search + halaman daftar berita/acara)
 ├── use-construct-url.ts
 ├── use-push-notifications.ts

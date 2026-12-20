@@ -62,7 +62,7 @@ export const CtaSection = () => {
 
           <h2
             id="cta-heading"
-            className="mx-auto mt-4 max-w-lg text-balance font-display text-3xl font-normal leading-[1.06] tracking-[-0.025em] text-landing-cream sm:text-4xl lg:text-[2.65rem]"
+            className="mx-auto mt-4 max-w-lg text-balance font-display text-3xl font-normal leading-[1.06] tracking-[-0.025em] text-landing-fg sm:text-4xl lg:text-[2.65rem]"
             style={{ fontVariationSettings: '"opsz" 144, "SOFT" 50' }}
           >
             Sudah jadi <em className="italic text-landing-lamp-glow">bagian</em>{" "}
@@ -93,7 +93,7 @@ export const CtaSection = () => {
               render={<Link href="/berita" />}
               size="lg"
               variant="outline"
-              className="h-11 rounded-full border-landing-border bg-landing-bg/50 px-6 text-sm text-landing-cream hover:border-landing-cream/30 hover:bg-landing-surface hover:text-landing-cream focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-landing-bg"
+              className="h-11 rounded-full border-landing-border bg-landing-bg/50 px-6 text-sm text-landing-fg hover:border-landing-fg/30 hover:bg-landing-surface hover:text-landing-fg focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-landing-bg"
             >
               Lihat Berita
             </Button>

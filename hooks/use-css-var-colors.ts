@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export type LandingColors = {
   bg: string;
   surface: string;
   cream: string;
+  fg: string;
   burgundy: string;
   burgundyHover: string;
   burgundyDeep: string;
@@ -19,6 +20,7 @@ const CSS_VAR_MAP: Record<keyof LandingColors, string> = {
   bg: "--landing-bg",
   surface: "--landing-surface",
   cream: "--landing-cream",
+  fg: "--landing-fg",
   burgundy: "--landing-burgundy",
   burgundyHover: "--landing-burgundy-hover",
   burgundyDeep: "--landing-burgundy-deep",
@@ -41,6 +43,7 @@ function readCssVarColors(): LandingColors {
     bg: read("bg"),
     surface: read("surface"),
     cream: read("cream"),
+    fg: read("fg"),
     burgundy: read("burgundy"),
     burgundyHover: read("burgundyHover"),
     burgundyDeep: read("burgundyDeep"),
@@ -52,6 +55,28 @@ function readCssVarColors(): LandingColors {
 }
 
 export function useCssVarColors(): LandingColors {
-  const [colors] = useState<LandingColors>(() => readCssVarColors());
+  const [colors, setColors] = useState<LandingColors>(() =>
+    readCssVarColors(),
+  );
+
+  useEffect(() => {
+    const sync = () => {
+      const next = readCssVarColors();
+      setColors((prev) => {
+        const keys = Object.keys(next) as (keyof LandingColors)[];
+        return keys.every((key) => prev[key] === next[key]) ? prev : next;
+      });
+    };
+
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme", "class"],
+    });
+
+    return () => observer.disconnect();
+  }, []);
+
   return colors;
 }

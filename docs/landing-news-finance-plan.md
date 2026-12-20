@@ -14,6 +14,8 @@ Menyelaraskan `NewsEventsSection` (`/#berita`) dan `FinanceSection` (`/#finance`
    - Tampil full-bleed satu layar (`min-h-[calc(100svh-3.5rem)] scroll-mt-14 flex items-center`) dengan judul Fraunces, daftar poin transparansi, dan tombol `FinanceSheetLink` bergaya pill burgundy (`env.NEXT_PUBLIC_FINANCE_SHEET_URL`).
    - Kolom kanan menampilkan **ilustrasi vektor 2D beranimasi "Buku Besar ke Google Sheets"** (buku catatan bendahara → aliran sinkronisasi → tabel spreadsheet butter cream dengan kaca pembesar audit yang bergerak halus, **tanpa nominal uang palsu**) disertai 3 baris kapabilitas interaktif.
 
+> Update 2026-12-20 — Mode terang/gelap: seluruh token landing kini adaptif terhadap tema aktif (lihat `docs/theme-mode-plan.md` dan `design-guideline.md`). Permukaan, border, teks, serta ilustrasi memakai token adaptif; kanvas ilustrasi gelap tetap memakai token stage/bright agar kontras terjaga di kedua tema.
+
 ## Database Model (Prisma)
 
 Tidak ada perubahan database (tetap memakai query `getPublicRecentNews` dan `getPublicUpcomingEvents`).

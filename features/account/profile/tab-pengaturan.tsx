@@ -126,7 +126,7 @@ const ClickRow = ({
 
 export const TabPengaturan = ({ user }: Props) => {
   const router = useRouter();
-  const { setTheme, theme } = useTheme();
+  const { setTheme, resolvedTheme } = useTheme();
   const { replayTour } = usePWAInstallTourContext();
   const { data: role } = useCurrentUserRole();
 
@@ -168,7 +168,7 @@ export const TabPengaturan = ({ user }: Props) => {
             label="Mode gelap"
             control={
               <Switch
-                checked={theme === "dark"}
+                checked={resolvedTheme === "dark"}
                 onCheckedChange={(checked) =>
                   setTheme(checked ? "dark" : "light")
                 }

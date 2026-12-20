@@ -94,7 +94,7 @@ export default function RootLayout({
       className={`${inter.variable} ${mono.variable} ${fraunces.variable}`}
       suppressHydrationWarning
     >
-      <meta name="theme-color" content="#2563eb" />
+      <meta name="theme-color" content="#f5edd8" />
       <body className={`antialiased min-h-screen w-full relative`}>
         <main>
           <ThemeProvider

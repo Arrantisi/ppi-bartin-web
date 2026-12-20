@@ -34,7 +34,7 @@ export default async function PublicNewsPage() {
             </span>
 
             <h1
-              className="mt-4 text-balance font-display text-3xl font-normal leading-[1.06] tracking-[-0.025em] text-landing-cream sm:text-4xl lg:text-[2.75rem]"
+              className="mt-4 text-balance font-display text-3xl font-normal leading-[1.06] tracking-[-0.025em] text-landing-fg sm:text-4xl lg:text-[2.75rem]"
               style={{ fontVariationSettings: '"opsz" 144, "SOFT" 50' }}
             >
               Kabar terbaru dari{" "}

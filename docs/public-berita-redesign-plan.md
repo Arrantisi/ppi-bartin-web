@@ -13,6 +13,8 @@ Mendesain ulang halaman publik `/berita` agar seragam dengan bahasa visual landi
 - `components/shared/news-editorial.tsx`, `ContentPageHeader`, `DataKosong`, dan `FrameNews` tidak diubah agar halaman protected `/home/berita` serta `/acara` tetap memakai tampilan lamanya.
 - Kartu hero dan sidebar "Terbaru" disamakan tingginya (`h-full`, `items-stretch`, daftar `flex-1 justify-between`) agar simetris; saat hanya ada satu artikel, grid tidak menyisakan kolom sidebar kosong.
 
+> Update 2026-12-20 — Mode terang/gelap: seluruh token landing kini adaptif terhadap tema aktif (lihat `docs/theme-mode-plan.md` dan `design-guideline.md`). Permukaan, border, teks, serta ilustrasi memakai token adaptif; kanvas ilustrasi gelap tetap memakai token stage/bright agar kontras terjaga di kedua tema.
+
 ## Database Model (Prisma)
 
 Tidak ada perubahan schema. Tetap memakai query `getNews()` yang sudah ada (filter environment berdasarkan role di server).

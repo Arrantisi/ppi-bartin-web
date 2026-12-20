@@ -31,7 +31,7 @@ export function CtaPortalVector() {
         cx="60"
         cy="48"
         r="34"
-        stroke="var(--landing-cream)"
+        stroke="var(--landing-fg)"
         strokeOpacity="0.24"
         strokeWidth="1.6"
         strokeDasharray="3 7"

@@ -29,7 +29,7 @@ export function NewsMissingVector() {
       {/* Jalur putus-putus dekoratif */}
       <motion.path
         d="M12 104C46 112 76 116 108 114C138 112 162 102 188 86"
-        stroke="var(--landing-cream)"
+        stroke="var(--landing-fg)"
         strokeOpacity="0.22"
         strokeWidth="1.8"
         strokeLinecap="round"
@@ -47,7 +47,7 @@ export function NewsMissingVector() {
         cy="121"
         rx="54"
         ry="5"
-        fill="var(--landing-cream)"
+        fill="var(--landing-fg)"
         fillOpacity="0.07"
       />
 

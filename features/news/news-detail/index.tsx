@@ -61,13 +61,13 @@ const landingProseStyle = {
 } as CSSProperties;
 
 const shareTriggerClass =
-  "border-landing-border bg-landing-surface/65 text-landing-cream hover:border-landing-cream/25 hover:bg-landing-surface hover:text-landing-cream focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-landing-bg";
+  "border-landing-border bg-landing-surface/65 text-landing-fg hover:border-landing-fg/25 hover:bg-landing-surface hover:text-landing-fg focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-landing-bg";
 
 const shareContentClass =
-  "border-landing-border bg-landing-surface text-landing-cream";
+  "border-landing-border bg-landing-surface text-landing-fg";
 
 const shareItemClass =
-  "bg-landing-surface text-landing-cream hover:bg-landing-bg hover:text-landing-lamp-glow focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-landing-surface";
+  "bg-landing-surface text-landing-fg hover:bg-landing-bg hover:text-landing-lamp-glow focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-landing-surface";
 
 function LandingAmbient() {
   return (
@@ -179,7 +179,7 @@ export const NewsDetailComponent = ({
           </div>
 
           <h1
-            className="mt-5 text-balance font-display text-3xl font-normal leading-[1.08] tracking-[-0.025em] text-landing-cream sm:text-4xl"
+            className="mt-5 text-balance font-display text-3xl font-normal leading-[1.08] tracking-[-0.025em] text-landing-fg sm:text-4xl"
             style={{ fontVariationSettings: '"opsz" 144, "SOFT" 50' }}
           >
             Berita <em className="italic text-landing-lamp-glow">tidak</em>{" "}
@@ -234,7 +234,7 @@ export const NewsDetailComponent = ({
             >
               <Link
                 href={hrefBase}
-                className="group inline-flex items-center gap-1.5 rounded-full border border-landing-border bg-landing-surface/65 px-3 py-1.5 text-landing-cream transition-colors hover:border-landing-cream/25 hover:bg-landing-surface hover:text-landing-lamp-glow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-2 focus-visible:ring-offset-landing-bg"
+                className="group inline-flex items-center gap-1.5 rounded-full border border-landing-border bg-landing-surface/65 px-3 py-1.5 text-landing-fg transition-colors hover:border-landing-fg/25 hover:bg-landing-surface hover:text-landing-lamp-glow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-2 focus-visible:ring-offset-landing-bg"
               >
                 <IconArrowLeft
                   aria-hidden
@@ -267,7 +267,7 @@ export const NewsDetailComponent = ({
               </div>
 
               <h1
-                className="mt-4 max-w-4xl text-balance wrap-anywhere font-display text-3xl font-normal leading-[1.08] tracking-[-0.025em] text-landing-cream sm:text-4xl lg:text-[2.85rem]"
+                className="mt-4 max-w-4xl text-balance wrap-anywhere font-display text-3xl font-normal leading-[1.08] tracking-[-0.025em] text-landing-fg sm:text-4xl lg:text-[2.85rem]"
                 style={{ fontVariationSettings: '"opsz" 144, "SOFT" 50' }}
               >
                 {data.judul}
@@ -277,12 +277,12 @@ export const NewsDetailComponent = ({
                 <div className="flex min-w-0 items-center gap-3">
                   <Avatar className="size-10 shrink-0 ring-2 ring-landing-border ring-offset-2 ring-offset-landing-bg">
                     <AvatarImage src={data.creator.image || ""} />
-                    <AvatarFallback className="border border-landing-border bg-landing-surface text-xs font-medium text-landing-cream">
+                    <AvatarFallback className="border border-landing-border bg-landing-surface text-xs font-medium text-landing-fg">
                       {getTwoWords(data.creator.name || "PP").slice(0, 2)}
                     </AvatarFallback>
                   </Avatar>
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-medium capitalize text-landing-cream">
+                    <p className="truncate text-sm font-medium capitalize text-landing-fg">
                       {getTwoWords(data.creator.name!)}
                     </p>
                     <p className="font-mono text-[11px] text-landing-cream-muted">
@@ -305,7 +305,7 @@ export const NewsDetailComponent = ({
                         variant="outline"
                         size="sm"
                         onClick={() => setIsOpenDrawer(true)}
-                        className="h-10 rounded-full border-landing-border bg-landing-surface/65 px-4 text-xs font-medium text-landing-cream hover:border-landing-cream/25 hover:bg-landing-surface hover:text-landing-cream focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-landing-bg sm:h-10"
+                        className="h-10 rounded-full border-landing-border bg-landing-surface/65 px-4 text-xs font-medium text-landing-fg hover:border-landing-fg/25 hover:bg-landing-surface hover:text-landing-fg focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-landing-bg sm:h-10"
                       >
                         <IconDots aria-hidden />
                         Opsi
@@ -350,15 +350,15 @@ export const NewsDetailComponent = ({
             <div
               className={cn(
                 "prose prose-sm max-w-none wrap-anywhere text-landing-cream-muted sm:prose-base",
-                "prose-headings:font-display prose-headings:font-normal prose-headings:tracking-[-0.02em] prose-headings:text-landing-cream",
-                "prose-strong:text-landing-cream",
+                "prose-headings:font-display prose-headings:font-normal prose-headings:tracking-[-0.02em] prose-headings:text-landing-fg",
+                "prose-strong:text-landing-fg",
                 "prose-a:text-landing-lamp-glow prose-a:underline-offset-4 prose-a:decoration-landing-lamp-glow/40 hover:prose-a:decoration-landing-lamp-glow",
                 "prose-img:rounded-2xl prose-img:border prose-img:border-landing-border",
                 "prose-pre:border prose-pre:border-landing-border prose-pre:bg-landing-surface",
                 "prose-code:text-landing-lamp-glow",
-                "prose-th:text-landing-cream",
+                "prose-th:text-landing-fg",
                 "prose-hr:border-landing-border",
-                "prose-blockquote:border-landing-lamp-glow/50 prose-blockquote:text-landing-cream-soft",
+                "prose-blockquote:border-landing-lamp-glow/50 prose-blockquote:text-landing-fg-soft",
               )}
               style={landingProseStyle}
             >
@@ -379,7 +379,7 @@ export const NewsDetailComponent = ({
                   <IconArrowUpRight aria-hidden className="size-4" />
                 </span>
                 <div className="space-y-1">
-                  <p className="font-display text-lg font-medium leading-snug tracking-[-0.01em] text-landing-cream">
+                  <p className="font-display text-lg font-medium leading-snug tracking-[-0.01em] text-landing-fg">
                     Lanjutkan di portal PPI Bartın
                   </p>
                   <p className="text-xs leading-relaxed text-landing-cream-muted sm:text-sm">

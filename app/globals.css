@@ -134,21 +134,29 @@
   --secondary-950: var(--text-primary);
   --secondary-1000: var(--text-primary);
 
-  /* Landing Hero palette (selalu gelap di light & dark theme) */
-  --landing-bg: #131110;
+  /* Landing palette — terang (kertas butter cream) & gelap (soft black) */
+  --landing-bg: #f5edd8;
   --landing-ink: #181413;
-  --landing-surface: #1d1a18;
-  --landing-border: rgba(243, 233, 198, 0.12);
+  --landing-surface: #fbf6e8;
+  --landing-border: rgba(24, 20, 19, 0.14);
   --landing-cream: #f3e9c6;
   --landing-cream-soft: #e5d8b0;
-  --landing-cream-muted: rgba(243, 233, 198, 0.68);
+  --landing-cream-muted: rgba(28, 24, 21, 0.66);
+  --landing-fg: #1c1815;
+  --landing-fg-soft: #3a322b;
   --landing-burgundy: #7a1f35;
   --landing-burgundy-hover: #8f2741;
   --landing-burgundy-deep: #4a1220;
   --landing-wood: #6b4a33;
   --landing-leaf: #4f6b45;
-  --landing-leaf-light: #7d9a6a;
-  --landing-lamp-glow: #ffd99a;
+  --landing-leaf-light: #4f6b45;
+  --landing-lamp-glow: #8a5a12;
+
+  /* Nilai tetap untuk kanvas ilustrasi gelap & aksen di atas burgundy/ink */
+  --landing-stage-bg: #131110;
+  --landing-stage-surface: #1d1a18;
+  --landing-lamp-bright: #ffd99a;
+  --landing-leaf-bright: #7d9a6a;
 }
 
 [data-theme="dark"],
@@ -205,6 +213,16 @@
   --sidebar-border: var(--border);
   --sidebar-ring: var(--accent);
   --cream: var(--surface);
+
+  /* Landing palette — gelap (soft black, butter cream, burgundy) */
+  --landing-bg: #131110;
+  --landing-surface: #1d1a18;
+  --landing-border: rgba(243, 233, 198, 0.12);
+  --landing-cream-muted: rgba(243, 233, 198, 0.68);
+  --landing-fg: #f3e9c6;
+  --landing-fg-soft: #e5d8b0;
+  --landing-leaf-light: #7d9a6a;
+  --landing-lamp-glow: #ffd99a;
 }
 
 @theme inline {
@@ -227,6 +245,8 @@
   --color-landing-cream: var(--landing-cream);
   --color-landing-cream-soft: var(--landing-cream-soft);
   --color-landing-cream-muted: var(--landing-cream-muted);
+  --color-landing-fg: var(--landing-fg);
+  --color-landing-fg-soft: var(--landing-fg-soft);
   --color-landing-burgundy: var(--landing-burgundy);
   --color-landing-burgundy-hover: var(--landing-burgundy-hover);
   --color-landing-burgundy-deep: var(--landing-burgundy-deep);
@@ -234,6 +254,8 @@
   --color-landing-leaf: var(--landing-leaf);
   --color-landing-leaf-light: var(--landing-leaf-light);
   --color-landing-lamp-glow: var(--landing-lamp-glow);
+  --color-landing-lamp-bright: var(--landing-lamp-bright);
+  --color-landing-leaf-bright: var(--landing-leaf-bright);
 
   --color-base-50: var(--base-50);
   --color-base-100: var(--base-100);

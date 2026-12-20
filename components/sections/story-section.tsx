@@ -60,7 +60,7 @@ export const StorySection = () => {
 
           <h2
             id="story-heading"
-            className="mt-4 text-balance font-display text-3xl font-normal leading-[1.06] tracking-[-0.025em] text-landing-cream sm:text-4xl lg:text-[2.75rem]"
+            className="mt-4 text-balance font-display text-3xl font-normal leading-[1.06] tracking-[-0.025em] text-landing-fg sm:text-4xl lg:text-[2.75rem]"
             style={{ fontVariationSettings: '"opsz" 144, "SOFT" 50' }}
           >
             Dibuat oleh mahasiswa, untuk{" "}
@@ -101,13 +101,13 @@ export const StorySection = () => {
                   className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow ${
                     isSelected
                       ? "border-landing-burgundy bg-landing-burgundy text-landing-cream"
-                      : "border-landing-border bg-landing-surface/65 text-landing-cream-muted hover:border-landing-cream/25 hover:text-landing-cream"
+                      : "border-landing-border bg-landing-surface/65 text-landing-cream-muted hover:border-landing-fg/25 hover:text-landing-fg"
                   }`}
                 >
                   <span
                     className={`font-mono text-[10px] ${
                       isSelected
-                        ? "text-landing-lamp-glow"
+                        ? "text-landing-lamp-bright"
                         : "text-landing-cream-muted"
                     }`}
                   >

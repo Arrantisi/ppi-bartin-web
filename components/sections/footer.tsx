@@ -43,7 +43,7 @@ export const Footer = () => {
               aria-label="Beranda PPI Bartın"
               className="group inline-flex w-fit items-center gap-2.5 rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-2 focus-visible:ring-offset-landing-bg"
             >
-              <span className="flex size-9 items-center justify-center rounded-lg border border-landing-border bg-landing-surface transition-colors group-hover:border-landing-cream/25">
+              <span className="flex size-9 items-center justify-center rounded-lg border border-landing-border bg-landing-surface transition-colors group-hover:border-landing-fg/25">
                 <Image
                   src="/logo-ppi-webp.webp"
                   alt=""
@@ -53,7 +53,7 @@ export const Footer = () => {
                 />
               </span>
               <span
-                className="font-display text-lg font-medium tracking-[-0.02em] text-landing-cream"
+                className="font-display text-lg font-medium tracking-[-0.02em] text-landing-fg"
                 style={{ fontVariationSettings: '"opsz" 72, "SOFT" 40' }}
               >
                 PPI Bartın
@@ -68,7 +68,7 @@ export const Footer = () => {
             <div className="mt-5 flex items-center gap-2">
               <a
                 aria-label="Instagram PPI Bartın (buka di tab baru)"
-                className="group inline-flex items-center gap-2 rounded-full border border-landing-border bg-landing-surface/65 py-1 pr-3.5 pl-1 text-xs font-medium text-landing-cream transition-colors hover:border-landing-cream/25 hover:bg-landing-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-2 focus-visible:ring-offset-landing-bg"
+                className="group inline-flex items-center gap-2 rounded-full border border-landing-border bg-landing-surface/65 py-1 pr-3.5 pl-1 text-xs font-medium text-landing-fg transition-colors hover:border-landing-fg/25 hover:bg-landing-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-2 focus-visible:ring-offset-landing-bg"
                 href="https://www.instagram.com/ppibartin/"
                 rel="noopener noreferrer"
                 target="_blank"
@@ -76,7 +76,7 @@ export const Footer = () => {
                 <span className="flex size-7 items-center justify-center rounded-full border border-landing-border bg-landing-bg/70 text-landing-lamp-glow">
                   <IconBrandInstagram aria-hidden className="size-4" />
                 </span>
-                <span className="font-mono text-[11px] tracking-[0.04em] text-landing-cream-muted transition-colors group-hover:text-landing-cream">
+                <span className="font-mono text-[11px] tracking-[0.04em] text-landing-cream-muted transition-colors group-hover:text-landing-fg">
                   @ppibartin
                 </span>
               </a>
@@ -118,7 +118,7 @@ export const Footer = () => {
             <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-landing-cream-muted">
               Tema
             </span>
-            <ThemeToggle className="size-8 rounded-full border-landing-border bg-landing-surface/65 text-landing-cream-muted hover:border-landing-cream/25 hover:bg-landing-surface hover:text-landing-cream focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-landing-bg" />
+            <ThemeToggle className="size-8 rounded-full border-landing-border bg-landing-surface/65 text-landing-cream-muted hover:border-landing-fg/25 hover:bg-landing-surface hover:text-landing-fg focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-landing-bg" />
           </div>
         </div>
       </div>

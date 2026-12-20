@@ -54,7 +54,7 @@ export function FinanceLedgerVector() {
       onMouseLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}
       onBlurCapture={() => setPaused(false)}
-      className="rounded-2xl border-[2.5px] border-landing-cream/22 bg-landing-surface/80 p-3 sm:p-4"
+      className="rounded-2xl border-[2.5px] border-landing-fg/22 bg-landing-surface/80 p-3 sm:p-4"
     >
       {/* Header Status */}
       <div className="mb-3 flex items-center justify-between gap-3 px-1">
@@ -62,7 +62,7 @@ export function FinanceLedgerVector() {
           <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-landing-cream-muted">
             Status Laporan
           </p>
-          <h3 className="font-display text-base font-medium text-landing-cream">
+          <h3 className="font-display text-base font-medium text-landing-fg">
             Buku Besar Organisasi
           </h3>
         </div>
@@ -90,7 +90,7 @@ export function FinanceLedgerVector() {
             cx={activeIndex === 0 ? 112 : 332}
             cy="98"
             r="76"
-            fill="var(--landing-lamp-glow)"
+            fill="var(--landing-lamp-bright)"
             fillOpacity="0.12"
             style={{ transition: "cx 450ms ease" }}
           />
@@ -258,7 +258,7 @@ export function FinanceLedgerVector() {
           {/* === TENGAH: Jalur Sinkronisasi Putus-Putus === */}
           <motion.path
             d="M 190 98 Q 222 72 254 98"
-            stroke="var(--landing-lamp-glow)"
+            stroke="var(--landing-lamp-bright)"
             strokeOpacity="0.7"
             strokeWidth="2.5"
             strokeLinecap="round"
@@ -505,7 +505,7 @@ export function FinanceLedgerVector() {
               cx="392"
               cy="124"
               r="22"
-              fill="var(--landing-lamp-glow)"
+              fill="var(--landing-lamp-bright)"
               fillOpacity="0.24"
               stroke="var(--landing-ink)"
               strokeWidth="2.8"
@@ -528,7 +528,7 @@ export function FinanceLedgerVector() {
           {/* Bintang Sparkle */}
           <motion.path
             d="M222 36L224 41L229 43L224 45L222 50L220 45L215 43L220 41L222 36Z"
-            fill="var(--landing-lamp-glow)"
+            fill="var(--landing-lamp-bright)"
             style={{ transformOrigin: "222px 43px" }}
             animate={
               reduced
@@ -558,8 +558,8 @@ export function FinanceLedgerVector() {
               onMouseEnter={() => setActiveIndex(idx)}
               className={`flex cursor-pointer flex-col items-start rounded-xl border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow ${
                 isSelected
-                  ? "border-landing-cream/35 bg-landing-bg text-landing-cream"
-                  : "border-landing-border bg-landing-bg/45 text-landing-cream-muted hover:border-landing-cream/20 hover:text-landing-cream"
+                  ? "border-landing-fg/35 bg-landing-bg text-landing-fg"
+                  : "border-landing-border bg-landing-bg/45 text-landing-cream-muted hover:border-landing-fg/20 hover:text-landing-fg"
               }`}
             >
               <span
@@ -571,7 +571,7 @@ export function FinanceLedgerVector() {
               >
                 <Icon aria-hidden className="size-3.5" />
               </span>
-              <p className="mt-2 text-xs font-semibold text-landing-cream">
+              <p className="mt-2 text-xs font-semibold text-landing-fg">
                 {item.title}
               </p>
               <p className="mt-1 text-[11px] leading-relaxed text-landing-cream-muted">

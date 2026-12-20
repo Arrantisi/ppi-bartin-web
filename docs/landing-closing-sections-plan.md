@@ -25,6 +25,8 @@ Menyelesaikan redesign landing page `/` dengan menyelaraskan 4 bagian penutup (`
 
 Progres pengerjaan per bagian: **seluruh bagian (FAQ, Contact, CTA, Footer, `app/page.tsx`) selesai.**
 
+> Update 2026-12-20 — Mode terang/gelap: seluruh token landing kini adaptif terhadap tema aktif (lihat `docs/theme-mode-plan.md` dan `design-guideline.md`). Permukaan, border, teks, serta ilustrasi memakai token adaptif; kanvas ilustrasi gelap tetap memakai token stage/bright agar kontras terjaga di kedua tema.
+
 ## Database Model (Prisma)
 
 Tidak ada perubahan schema Prisma. FAQ memakai konten statis, Contact memakai tautan statis, CTA memakai tautan internal, Footer memakai tautan publik dan `ThemeToggle`.

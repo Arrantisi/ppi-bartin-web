@@ -58,7 +58,7 @@ export const Navbar = () => {
           onClick={() => setOpen(false)}
           className="group -ml-1 inline-flex items-center gap-2.5 rounded-xl p-1 transition-colors hover:bg-landing-surface/75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-2 focus-visible:ring-offset-landing-bg"
         >
-          <span className="flex size-8 items-center justify-center rounded-lg border border-landing-border bg-landing-surface transition-colors group-hover:border-landing-cream/25">
+          <span className="flex size-8 items-center justify-center rounded-lg border border-landing-border bg-landing-surface transition-colors group-hover:border-landing-fg/25">
             <Image
               src="/logo-ppi-webp.webp"
               alt=""
@@ -68,7 +68,7 @@ export const Navbar = () => {
             />
           </span>
           <span
-            className="font-display text-[1.05rem] font-medium tracking-[-0.02em] text-landing-cream"
+            className="font-display text-[1.05rem] font-medium tracking-[-0.02em] text-landing-fg"
             style={{ fontVariationSettings: '"opsz" 72, "SOFT" 40' }}
           >
             PPI Bartın
@@ -95,7 +95,7 @@ export const Navbar = () => {
                   "rounded-full px-3.5 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow",
                   isActive
                     ? "bg-landing-burgundy text-landing-cream"
-                    : "text-landing-cream-muted hover:bg-landing-bg/70 hover:text-landing-cream",
+                    : "text-landing-cream-muted hover:bg-landing-bg/70 hover:text-landing-fg",
                 )}
               >
                 {link.label}
@@ -106,7 +106,7 @@ export const Navbar = () => {
 
         {/* Kanan: Theme toggle + Pill CTA Burgundy + Tombol Mobile */}
         <div className="flex items-center gap-2">
-          <ThemeToggle className="size-8 rounded-full border-landing-border bg-landing-surface/65 text-landing-cream-muted hover:bg-landing-surface hover:text-landing-cream focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-landing-bg" />
+          <ThemeToggle className="size-8 rounded-full border-landing-border bg-landing-surface/65 text-landing-cream-muted hover:bg-landing-surface hover:text-landing-fg focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-landing-bg" />
 
           <Button
             className="group hidden h-8.5 rounded-full border-landing-burgundy bg-landing-burgundy pr-1 pl-3.5 text-xs font-medium text-landing-cream hover:bg-landing-burgundy-hover focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-landing-bg sm:inline-flex"
@@ -126,7 +126,7 @@ export const Navbar = () => {
             aria-controls="mobile-menu"
             aria-expanded={open}
             aria-label={open ? "Tutup menu" : "Buka menu"}
-            className="size-8.5 rounded-full border-landing-border bg-landing-surface/75 text-landing-cream hover:bg-landing-surface hover:text-landing-cream focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-landing-bg md:hidden"
+            className="size-8.5 rounded-full border-landing-border bg-landing-surface/75 text-landing-fg hover:bg-landing-surface hover:text-landing-fg focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-landing-bg md:hidden"
             onClick={() => setOpen((value) => !value)}
             size="icon"
             variant="outline"
@@ -176,7 +176,7 @@ export const Navbar = () => {
                           "font-display text-base tracking-[-0.01em] transition-colors",
                           isActive
                             ? "font-semibold text-landing-lamp-glow"
-                            : "text-landing-cream group-hover:text-landing-lamp-glow",
+                            : "text-landing-fg group-hover:text-landing-lamp-glow",
                         )}
                       >
                         {link.label}
@@ -184,7 +184,7 @@ export const Navbar = () => {
                     </span>
                     <IconArrowRight
                       aria-hidden
-                      className="size-4 text-landing-cream-muted transition-transform group-hover:translate-x-0.5 group-hover:text-landing-cream"
+                      className="size-4 text-landing-cream-muted transition-transform group-hover:translate-x-0.5 group-hover:text-landing-fg"
                     />
                   </Link>
                 );

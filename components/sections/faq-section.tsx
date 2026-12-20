@@ -106,7 +106,7 @@ export const FaqSection = () => {
 
           <h2
             id="faq-heading"
-            className="mt-4 text-balance font-display text-3xl font-normal leading-[1.06] tracking-[-0.025em] text-landing-cream sm:text-4xl lg:text-[2.65rem]"
+            className="mt-4 text-balance font-display text-3xl font-normal leading-[1.06] tracking-[-0.025em] text-landing-fg sm:text-4xl lg:text-[2.65rem]"
             style={{ fontVariationSettings: '"opsz" 144, "SOFT" 50' }}
           >
             Pertanyaan yang <em className="italic text-landing-lamp-glow">sering</em>{" "}
@@ -142,7 +142,7 @@ export const FaqSection = () => {
                 value={item.id}
                 className="border-landing-border"
               >
-                <AccordionTrigger className="group items-center gap-3 rounded-xl px-3 py-3.5 text-left text-[13.5px] font-medium leading-snug text-landing-cream transition-colors hover:bg-landing-bg/45 hover:text-landing-lamp-glow focus-visible:ring-2 focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-2 focus-visible:ring-offset-landing-bg sm:py-4 [&>svg]:text-landing-cream-muted">
+                <AccordionTrigger className="group items-center gap-3 rounded-xl px-3 py-3.5 text-left text-[13.5px] font-medium leading-snug text-landing-fg transition-colors hover:bg-landing-bg/45 hover:text-landing-lamp-glow focus-visible:ring-2 focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-2 focus-visible:ring-offset-landing-bg sm:py-4 [&>svg]:text-landing-cream-muted">
                   <span className="flex items-baseline gap-3">
                     <span
                       aria-hidden="true"

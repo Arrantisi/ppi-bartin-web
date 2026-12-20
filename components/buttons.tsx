@@ -268,36 +268,39 @@ export const SignOutSessionButton = () => {
 };
 
 export const ThemeToggle = ({ className }: { className?: string }) => {
-  const { setTheme, theme } = useTheme();
+  const { setTheme, resolvedTheme } = useTheme();
+  const isDark = resolvedTheme === "dark";
 
   const handleTheme = () => {
-    setTheme(theme === "light" ? "dark" : "light");
+    setTheme(isDark ? "light" : "dark");
   };
   return (
     <Button
       variant="outline"
       size="icon"
-      onClick={() => handleTheme()}
-      aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+      onClick={handleTheme}
+      aria-label={isDark ? "Aktifkan mode terang" : "Aktifkan mode gelap"}
+      aria-pressed={isDark}
       className={className}
     >
       <IconSun
+        aria-hidden
         className={cn(
           "size-4 transition-all duration-300",
-          theme === "dark"
+          isDark
             ? "scale-0 -rotate-90 opacity-0"
             : "scale-100 rotate-0 opacity-100",
         )}
       />
       <IconMoon
+        aria-hidden
         className={cn(
           "absolute size-4 transition-all duration-300",
-          theme === "dark"
+          isDark
             ? "scale-100 rotate-0 opacity-100"
             : "scale-0 rotate-90 opacity-0",
         )}
       />
-      <span className="sr-only">Toggle theme</span>
     </Button>
   );
 };

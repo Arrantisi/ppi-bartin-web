@@ -10,6 +10,8 @@ Perbaikan perilaku yang ikut disertakan: logika gating saat ini terbalik dari ko
 
 **Update 2026-12-20 — Redesign palet landing (berlaku untuk `/acara/[eventSlug]` & `/home/acara/[eventSlug]`):** Halaman detail acara diselaraskan dengan bahasa visual landing page dan detail berita: full-bleed `--landing-bg` + `.landing-grain` dengan cahaya ambient hangat, breadcrumb pill, judul Fraunces, status deadline berbentuk pill dengan teks + titik, byline + aksi share/opsi bergaya landing, hero gambar berbingkai dengan tombol perbesar, fact strip gelap, artikel prose bertoken landing, CTA pendaftaran/login bergaya landing, 3 kartu acara terkait, skeleton loading gelap, serta ilustrasi vektor 2D beranimasi pada state acara tidak ditemukan. Seluruh fungsi lama (gating lokasi/artikel, dialog peserta, dialog perbesar gambar, `EventActionButton`, sanitasi HTML, aksi pemilik, acara terkait) dipertahankan.
 
+> Update 2026-12-20 — Mode terang/gelap: seluruh token landing kini adaptif terhadap tema aktif (lihat `docs/theme-mode-plan.md` dan `design-guideline.md`). Permukaan, border, teks, serta ilustrasi memakai token adaptif; kanvas ilustrasi gelap tetap memakai token stage/bright agar kontras terjaga di kedua tema.
+
 ## Database Model (Prisma)
 
 Tidak ada perubahan schema. Acara terkait diambil dari `useEvents()` yang sudah ada, diurutkan: acara mendatang lebih dulu, lalu terdekat, maksimal 3, tanpa acara saat ini.

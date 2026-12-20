@@ -29,7 +29,7 @@ export function FaqGuideVector() {
       {/* Orbit putus-putus yang bergerak pelan */}
       <motion.path
         d="M30 168C66 222 120 246 180 246C248 246 308 212 328 146"
-        stroke="var(--landing-cream)"
+        stroke="var(--landing-fg)"
         strokeOpacity="0.18"
         strokeWidth="2"
         strokeLinecap="round"
@@ -48,7 +48,7 @@ export function FaqGuideVector() {
         cy="238"
         rx="104"
         ry="8"
-        fill="var(--landing-cream)"
+        fill="var(--landing-fg)"
         fillOpacity="0.07"
       />
 
@@ -259,7 +259,7 @@ export function FaqGuideVector() {
           cx="252"
           cy="184"
           r="25"
-          stroke="var(--landing-cream)"
+          stroke="var(--landing-fg)"
           strokeOpacity="0.24"
           strokeWidth="1.5"
           strokeDasharray="2 4"
@@ -289,7 +289,7 @@ export function FaqGuideVector() {
         <path
           d="M264 14H326A14 14 0 0 1 340 28V40A14 14 0 0 1 326 54H292L280 66L282 54H264A14 14 0 0 1 250 40V28A14 14 0 0 1 264 14Z"
           fill="var(--landing-surface)"
-          stroke="var(--landing-cream)"
+          stroke="var(--landing-fg)"
           strokeWidth="2.2"
           strokeLinejoin="round"
         />

@@ -56,7 +56,7 @@ export function RelatedEvents({
           </span>
           <h2
             id="related-events-heading"
-            className="mt-1.5 font-display text-2xl font-normal leading-[1.1] tracking-[-0.02em] text-landing-cream sm:text-[1.75rem]"
+            className="mt-1.5 font-display text-2xl font-normal leading-[1.1] tracking-[-0.02em] text-landing-fg sm:text-[1.75rem]"
             style={{ fontVariationSettings: '"opsz" 144, "SOFT" 50' }}
           >
             Acara <em className="italic text-landing-lamp-glow">lainnya</em>
@@ -64,7 +64,7 @@ export function RelatedEvents({
         </div>
         <Link
           href={hrefBase}
-          className="group inline-flex shrink-0 items-center gap-1.5 rounded-full border border-landing-border bg-landing-surface/65 px-3 py-1.5 text-xs font-medium text-landing-cream transition-colors hover:border-landing-cream/25 hover:bg-landing-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-2 focus-visible:ring-offset-landing-bg"
+          className="group inline-flex shrink-0 items-center gap-1.5 rounded-full border border-landing-border bg-landing-surface/65 px-3 py-1.5 text-xs font-medium text-landing-fg transition-colors hover:border-landing-fg/25 hover:bg-landing-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-2 focus-visible:ring-offset-landing-bg"
         >
           Lihat semua
           <IconArrowRight
@@ -99,7 +99,7 @@ export function RelatedEvents({
             >
               <Link
                 href={`${hrefBase}/${event.slug}`}
-                className="group flex h-full flex-col overflow-hidden rounded-2xl border-2 border-landing-border bg-landing-surface/65 transition-colors duration-300 hover:border-landing-cream/30 hover:bg-landing-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow"
+                className="group flex h-full flex-col overflow-hidden rounded-2xl border-2 border-landing-border bg-landing-surface/65 transition-colors duration-300 hover:border-landing-fg/30 hover:bg-landing-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow"
               >
                 <div className="relative aspect-video w-full overflow-hidden bg-landing-surface">
                   <Image
@@ -141,10 +141,10 @@ export function RelatedEvents({
                       {metaDate}
                     </span>
                   </div>
-                  <p className="line-clamp-2 font-display text-lg font-medium leading-[1.2] tracking-[-0.015em] text-landing-cream transition-colors group-hover:text-landing-lamp-glow">
+                  <p className="line-clamp-2 font-display text-lg font-medium leading-[1.2] tracking-[-0.015em] text-landing-fg transition-colors group-hover:text-landing-lamp-glow">
                     {event.judul}
                   </p>
-                  <span className="mt-auto inline-flex items-center gap-1.5 pt-2 text-[11px] font-medium text-landing-cream-muted transition-colors group-hover:text-landing-cream">
+                  <span className="mt-auto inline-flex items-center gap-1.5 pt-2 text-[11px] font-medium text-landing-cream-muted transition-colors group-hover:text-landing-fg">
                     Lihat acara
                     <IconArrowUpRight
                       aria-hidden

@@ -80,7 +80,7 @@ export const ContactSection = () => {
 
             <h2
               id="contact-heading"
-              className="mt-4 text-balance font-display text-3xl font-normal leading-[1.06] tracking-[-0.025em] text-landing-cream sm:text-4xl lg:text-[2.65rem]"
+              className="mt-4 text-balance font-display text-3xl font-normal leading-[1.06] tracking-[-0.025em] text-landing-fg sm:text-4xl lg:text-[2.65rem]"
               style={{ fontVariationSettings: '"opsz" 144, "SOFT" 50' }}
             >
               Hubungi <em className="italic text-landing-lamp-glow">kami</em>.
@@ -117,10 +117,10 @@ export const ContactSection = () => {
                   delay: idx * 0.08,
                   ease: [0.22, 1, 0.36, 1],
                 }}
-                className="group flex flex-col rounded-2xl border-2 border-landing-border bg-landing-surface/65 p-4 transition-colors duration-300 hover:border-landing-cream/30 hover:bg-landing-surface sm:p-5"
+                className="group flex flex-col rounded-2xl border-2 border-landing-border bg-landing-surface/65 p-4 transition-colors duration-300 hover:border-landing-fg/30 hover:bg-landing-surface sm:p-5"
               >
                 <div className="flex items-center justify-between">
-                  <span className="flex size-9 items-center justify-center rounded-xl border border-landing-border bg-landing-bg/75 text-landing-lamp-glow transition-colors group-hover:border-landing-cream/25">
+                  <span className="flex size-9 items-center justify-center rounded-xl border border-landing-border bg-landing-bg/75 text-landing-lamp-glow transition-colors group-hover:border-landing-fg/25">
                     <Icon aria-hidden className="size-4" />
                   </span>
                   <span
@@ -131,7 +131,7 @@ export const ContactSection = () => {
                   </span>
                 </div>
 
-                <h3 className="mt-3.5 font-display text-lg font-medium tracking-[-0.015em] text-landing-cream">
+                <h3 className="mt-3.5 font-display text-lg font-medium tracking-[-0.015em] text-landing-fg">
                   {item.title}
                 </h3>
 
@@ -143,7 +143,7 @@ export const ContactSection = () => {
                   <Link
                     href={item.href}
                     {...linkProps}
-                    className="inline-flex items-center gap-2 rounded-full border border-landing-border bg-landing-bg/60 py-1.5 pr-1.5 pl-3.5 text-xs font-medium text-landing-cream transition-colors hover:border-landing-cream/25 hover:bg-landing-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-2 focus-visible:ring-offset-landing-bg"
+                    className="inline-flex items-center gap-2 rounded-full border border-landing-border bg-landing-bg/60 py-1.5 pr-1.5 pl-3.5 text-xs font-medium text-landing-fg transition-colors hover:border-landing-fg/25 hover:bg-landing-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-2 focus-visible:ring-offset-landing-bg"
                   >
                     {item.label}
                     <span className="flex size-5 items-center justify-center rounded-full bg-landing-cream text-landing-burgundy">

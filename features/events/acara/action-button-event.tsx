@@ -19,7 +19,7 @@ const landingJoinClass =
   "h-10 w-fit rounded-full border-landing-burgundy bg-landing-burgundy px-4 py-0 text-xs font-medium text-landing-cream hover:bg-landing-burgundy-hover focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-landing-bg";
 
 const landingCancelClass =
-  "h-10 w-fit rounded-full border-landing-border bg-landing-surface/65 px-4 py-0 text-xs font-medium text-landing-cream hover:border-landing-cream/25 hover:bg-landing-surface hover:text-landing-cream focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-landing-bg";
+  "h-10 w-fit rounded-full border-landing-border bg-landing-surface/65 px-4 py-0 text-xs font-medium text-landing-fg hover:border-landing-fg/25 hover:bg-landing-surface hover:text-landing-fg focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-landing-bg";
 
 const landingStatusClass =
   "border-landing-border bg-landing-surface/65 text-landing-cream-muted";

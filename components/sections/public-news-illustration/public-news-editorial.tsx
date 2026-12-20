@@ -45,7 +45,7 @@ function NewsHero({ news }: { news: TgetNews }) {
   return (
     <Link
       href={`/berita/${news.slug}`}
-      className="group grid h-full overflow-hidden rounded-2xl border-2 border-landing-border bg-landing-surface/65 transition-colors duration-300 hover:border-landing-cream/30 hover:bg-landing-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow lg:grid-cols-[1.12fr_0.88fr]"
+      className="group grid h-full overflow-hidden rounded-2xl border-2 border-landing-border bg-landing-surface/65 transition-colors duration-300 hover:border-landing-fg/30 hover:bg-landing-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow lg:grid-cols-[1.12fr_0.88fr]"
     >
       <div className="relative aspect-[16/10] w-full overflow-hidden bg-landing-surface lg:aspect-auto lg:min-h-[300px]">
         <EnvironmentBadge environment={news.environment} />
@@ -68,7 +68,7 @@ function NewsHero({ news }: { news: TgetNews }) {
         </div>
 
         <h2
-          className="text-balance font-display text-2xl font-normal leading-[1.08] tracking-[-0.02em] text-landing-cream transition-colors group-hover:text-landing-lamp-glow sm:text-[2rem]"
+          className="text-balance font-display text-2xl font-normal leading-[1.08] tracking-[-0.02em] text-landing-fg transition-colors group-hover:text-landing-lamp-glow sm:text-[2rem]"
           style={{ fontVariationSettings: '"opsz" 144, "SOFT" 50' }}
         >
           {news.judul}
@@ -80,7 +80,7 @@ function NewsHero({ news }: { news: TgetNews }) {
           </p>
         )}
 
-        <span className="mt-auto inline-flex items-center gap-2 pt-2 text-xs font-medium text-landing-cream">
+        <span className="mt-auto inline-flex items-center gap-2 pt-2 text-xs font-medium text-landing-fg">
           Baca selengkapnya
           <span className="flex size-7 items-center justify-center rounded-full bg-landing-cream text-landing-burgundy transition-transform duration-300 group-hover:translate-x-0.5">
             <IconArrowUpRight aria-hidden className="size-3.5" />
@@ -95,7 +95,7 @@ function NewsLatestList({ items }: { items: TgetNews[] }) {
   return (
     <aside className="flex h-full flex-col rounded-2xl border-2 border-landing-border bg-landing-surface/65 p-4 sm:p-5">
       <div className="flex items-baseline justify-between gap-2 border-b border-landing-border pb-3">
-        <h2 className="font-display text-lg font-medium tracking-[-0.015em] text-landing-cream">
+        <h2 className="font-display text-lg font-medium tracking-[-0.015em] text-landing-fg">
           Terbaru
         </h2>
         <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-landing-cream-muted">
@@ -121,7 +121,7 @@ function NewsLatestList({ items }: { items: TgetNews[] }) {
               </span>
               <div className="min-w-0 flex-1 space-y-1">
                 <CategoryTag category={news.catagory} />
-                <h3 className="line-clamp-2 text-[13px] font-medium leading-snug text-landing-cream transition-colors group-hover:text-landing-lamp-glow">
+                <h3 className="line-clamp-2 text-[13px] font-medium leading-snug text-landing-fg transition-colors group-hover:text-landing-lamp-glow">
                   {news.judul}
                 </h3>
                 <span className="block font-mono text-[10px] text-landing-cream-muted">
@@ -130,7 +130,7 @@ function NewsLatestList({ items }: { items: TgetNews[] }) {
               </div>
               <IconArrowUpRight
                 aria-hidden
-                className="mt-0.5 size-3.5 shrink-0 text-landing-cream-muted transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-landing-cream"
+                className="mt-0.5 size-3.5 shrink-0 text-landing-cream-muted transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-landing-fg"
               />
             </Link>
           </li>
@@ -144,7 +144,7 @@ function NewsCard({ news }: { news: TgetNews }) {
   return (
     <Link
       href={`/berita/${news.slug}`}
-      className="group flex h-full flex-col overflow-hidden rounded-2xl border-2 border-landing-border bg-landing-surface/65 transition-colors duration-300 hover:border-landing-cream/30 hover:bg-landing-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow"
+      className="group flex h-full flex-col overflow-hidden rounded-2xl border-2 border-landing-border bg-landing-surface/65 transition-colors duration-300 hover:border-landing-fg/30 hover:bg-landing-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow"
     >
       <div className="relative aspect-[16/10] w-full overflow-hidden bg-landing-surface">
         <EnvironmentBadge environment={news.environment} />
@@ -165,11 +165,11 @@ function NewsCard({ news }: { news: TgetNews }) {
           </span>
         </div>
 
-        <h3 className="mt-2 line-clamp-2 font-display text-lg font-medium leading-[1.2] tracking-[-0.015em] text-landing-cream transition-colors group-hover:text-landing-lamp-glow">
+        <h3 className="mt-2 line-clamp-2 font-display text-lg font-medium leading-[1.2] tracking-[-0.015em] text-landing-fg transition-colors group-hover:text-landing-lamp-glow">
           {news.judul}
         </h3>
 
-        <span className="mt-auto inline-flex items-center gap-1.5 pt-3 text-[11px] font-medium text-landing-cream-muted transition-colors group-hover:text-landing-cream">
+        <span className="mt-auto inline-flex items-center gap-1.5 pt-3 text-[11px] font-medium text-landing-cream-muted transition-colors group-hover:text-landing-fg">
           Baca berita
           <IconArrowRight
             aria-hidden

@@ -44,14 +44,14 @@ export function VectorLamp({ on, reduced, onToggle }: VectorLampProps) {
           onAnimationComplete={() => {
             if (!hasBooted) setHasBooted(true);
           }}
-          className="pointer-events-none absolute top-[62px] left-1/2 h-[600px] w-[640px] -translate-x-1/2 mix-blend-screen blur-[36px] sm:w-[940px]"
+          className="pointer-events-none absolute top-[62px] left-1/2 h-[600px] w-[640px] -translate-x-1/2 mix-blend-multiply blur-[36px] dark:mix-blend-screen sm:w-[940px]"
         >
           <div
             className="h-full w-full"
             style={{
               clipPath: "polygon(44% 0, 56% 0, 100% 100%, 0 100%)",
               background:
-                "linear-gradient(to bottom, color-mix(in srgb, var(--landing-lamp-glow) 36%, transparent) 0%, color-mix(in srgb, var(--landing-lamp-glow) 15%, transparent) 44%, transparent 82%)",
+                "linear-gradient(to bottom, color-mix(in srgb, var(--landing-lamp-bright) 36%, transparent) 0%, color-mix(in srgb, var(--landing-lamp-bright) 15%, transparent) 44%, transparent 82%)",
             }}
           />
         </motion.div>
@@ -76,10 +76,10 @@ export function VectorLamp({ on, reduced, onToggle }: VectorLampProps) {
                 ? { duration: 3.6, repeat: Infinity, ease: "easeInOut" }
                 : { duration: 1.0, delay: 0.2, ease: "easeInOut" }
           }
-          className="pointer-events-none absolute top-[64px] left-1/2 size-24 -translate-x-1/2 -translate-y-1/2 rounded-full mix-blend-screen blur-xl"
+          className="pointer-events-none absolute top-[64px] left-1/2 size-24 -translate-x-1/2 -translate-y-1/2 rounded-full mix-blend-multiply blur-xl dark:mix-blend-screen"
           style={{
             background:
-              "radial-gradient(circle, color-mix(in srgb, var(--landing-lamp-glow) 78%, transparent) 0%, transparent 72%)",
+              "radial-gradient(circle, color-mix(in srgb, var(--landing-lamp-bright) 78%, transparent) 0%, transparent 72%)",
           }}
         />
 
@@ -104,7 +104,7 @@ export function VectorLamp({ on, reduced, onToggle }: VectorLampProps) {
             <path
               d="M57 0H83V6C83 8.76142 80.7614 11 78 11H62C59.2386 11 57 8.76142 57 6V0Z"
               fill="var(--landing-surface)"
-              stroke="var(--landing-cream)"
+              stroke="var(--landing-fg)"
               strokeOpacity="0.28"
               strokeWidth="2.2"
             />
@@ -115,7 +115,7 @@ export function VectorLamp({ on, reduced, onToggle }: VectorLampProps) {
               y1="11"
               x2="70"
               y2="31"
-              stroke="var(--landing-cream)"
+              stroke="var(--landing-fg)"
               strokeOpacity="0.45"
               strokeWidth="2.8"
               strokeLinecap="round"
@@ -148,7 +148,7 @@ export function VectorLamp({ on, reduced, onToggle }: VectorLampProps) {
               cx="70"
               cy="68"
               r="9.5"
-              fill={on ? "var(--landing-lamp-glow)" : "var(--landing-surface)"}
+              fill={on ? "var(--landing-lamp-bright)" : "var(--landing-surface)"}
               stroke="var(--landing-ink)"
               strokeWidth="2.3"
               style={{ transition: "fill 350ms ease" }}

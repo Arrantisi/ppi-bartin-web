@@ -111,7 +111,7 @@ export const FeaturesSection = () => {
 
             <h2
               id="features-heading"
-              className="mt-3 text-balance font-display text-3xl font-normal leading-[1.06] tracking-[-0.025em] text-landing-cream sm:text-4xl"
+              className="mt-3 text-balance font-display text-3xl font-normal leading-[1.06] tracking-[-0.025em] text-landing-fg sm:text-4xl"
               style={{ fontVariationSettings: '"opsz" 144, "SOFT" 50' }}
             >
               Semuanya di{" "}
@@ -147,8 +147,8 @@ export const FeaturesSection = () => {
                 onFocus={() => setActiveIndex(idx)}
                 className={`group flex flex-col rounded-2xl border-2 p-3.5 transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow ${
                   isActive
-                    ? "border-landing-cream/35 bg-landing-surface"
-                    : "border-landing-border bg-landing-surface/55 hover:border-landing-cream/25"
+                    ? "border-landing-fg/35 bg-landing-surface"
+                    : "border-landing-border bg-landing-surface/55 hover:border-landing-fg/25"
                 }`}
               >
                 {/* Jendela Ilustrasi Vektor 2D */}
@@ -183,7 +183,7 @@ export const FeaturesSection = () => {
                 </div>
 
                 {/* Judul & Deskripsi Kartu */}
-                <h3 className="mt-2 font-display text-lg font-medium tracking-[-0.015em] text-landing-cream">
+                <h3 className="mt-2 font-display text-lg font-medium tracking-[-0.015em] text-landing-fg">
                   {feature.title}
                 </h3>
                 <p className="mt-1.5 text-xs leading-relaxed text-landing-cream-muted">

@@ -13,6 +13,8 @@ Mengganti pendekatan hero 3D / 2.5D fotorealistis menjadi **hero editorial denga
    - **Sisi kanan (Jendela Aplikasi `ppi-bartin.org` + Tanaman Vektor 2D):** Jendela aplikasi/browser 2D flat vector berlayar butter cream hangat dengan toolbar tab terintegrasi (**Berita**, **Acara**, **Kas**), visual mikro tiap fitur (tanpa angka keuangan palsu), serta aksen **tanaman pot hijau & mug hangat vektor 2D** di tepi panggung untuk nuansa ruang komunitas yang sejuk.
 3. **Sorotan lampu lembut & Atmosfer:** Kerucut cahaya dibungkus container blur terpisah dari `clip-path` agar tepi sorotan memudar lembut menyinari teks sekaligus panggung ilustrasi, di atas latar **Soft Black** (`--landing-bg`) bertekstur `.landing-grain` + partikel debu `<canvas>`.
 
+> Update 2026-12-20 — Mode terang/gelap: seluruh token landing kini adaptif terhadap tema aktif (lihat `docs/theme-mode-plan.md` dan `design-guideline.md`). Permukaan, border, teks, serta ilustrasi memakai token adaptif; kanvas ilustrasi gelap tetap memakai token stage/bright agar kontras terjaga di kedua tema.
+
 ## Database Model (Prisma)
 
 Tidak ada perubahan database.

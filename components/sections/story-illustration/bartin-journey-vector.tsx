@@ -51,7 +51,7 @@ export function BartinJourneyVector({
   const current = JOURNEY_STEPS[activeStep];
 
   return (
-    <div className="rounded-2xl border-[2.5px] border-landing-cream/22 bg-landing-surface/85 p-2.5 sm:p-3">
+    <div className="rounded-2xl border-[2.5px] border-landing-fg/22 bg-landing-surface/85 p-2.5 sm:p-3">
       {/* Kanvas Peta Vektor 2D Perjalanan Bartın */}
       <div className="overflow-hidden rounded-xl border-2 border-landing-ink bg-landing-ink">
         <svg
@@ -66,7 +66,7 @@ export function BartinJourneyVector({
             cx="388"
             cy="92"
             r="64"
-            fill="var(--landing-lamp-glow)"
+            fill="var(--landing-lamp-bright)"
             fillOpacity={activeStep === 2 ? 0.17 : 0.09}
             animate={
               reduced
@@ -93,7 +93,7 @@ export function BartinJourneyVector({
           {/* Bintang 4-sudut berkelip di langit Bartın */}
           <motion.path
             d="M148 36L150.2 41.8L156 44L150.2 46.2L148 52L145.8 46.2L140 44L145.8 41.8L148 36Z"
-            fill="var(--landing-lamp-glow)"
+            fill="var(--landing-lamp-bright)"
             style={{ transformOrigin: "148px 44px" }}
             animate={
               reduced
@@ -123,7 +123,7 @@ export function BartinJourneyVector({
           />
           <motion.path
             d="M214 68L215.5 71.8L219.2 73.2L215.5 74.8L214 78.5L212.5 74.8L208.8 73.2L212.5 71.8L214 68Z"
-            fill="var(--landing-lamp-glow)"
+            fill="var(--landing-lamp-bright)"
             style={{ transformOrigin: "214px 73px" }}
             animate={
               reduced
@@ -140,11 +140,11 @@ export function BartinJourneyVector({
           {/* Siluet perbukitan belakang Bartın */}
           <path
             d="M0 218C62 184 128 192 188 212C258 235 322 146 410 138C440 135 462 142 480 152V316H0V218Z"
-            fill="var(--landing-surface)"
+            fill="var(--landing-stage-surface)"
           />
           <path
             d="M0 258C76 238 148 258 228 242C312 225 384 176 480 184V316H0V258Z"
-            fill="var(--landing-bg)"
+            fill="var(--landing-stage-bg)"
             stroke="var(--landing-cream)"
             strokeOpacity="0.12"
             strokeWidth="1.8"
@@ -153,7 +153,7 @@ export function BartinJourneyVector({
           {/* Aliran Sungai Bartın (Bartın Çayı) di bawah jembatan tengah */}
           <path
             d="M178 316C196 274 218 236 244 206L274 208C252 240 236 276 226 316H178Z"
-            fill="var(--landing-surface)"
+            fill="var(--landing-stage-surface)"
           />
           <motion.path
             d="M204 308C214 276 228 244 248 214"
@@ -171,7 +171,7 @@ export function BartinJourneyVector({
           />
           <motion.path
             d="M220 310C229 280 242 250 260 218"
-            stroke="var(--landing-lamp-glow)"
+            stroke="var(--landing-lamp-bright)"
             strokeOpacity="0.22"
             strokeWidth="1.8"
             strokeLinecap="round"
@@ -234,7 +234,7 @@ export function BartinJourneyVector({
             />
             <path
               d="M446 114L459 135H452L461 149H431L440 135H433L446 114Z"
-              fill="var(--landing-leaf-light)"
+              fill="var(--landing-leaf-bright)"
               stroke="var(--landing-ink)"
               strokeWidth="2.2"
               strokeLinejoin="round"
@@ -255,7 +255,7 @@ export function BartinJourneyVector({
           {activeStep >= 1 && (
             <motion.path
               d="M 86 248 C 148 248, 176 186, 238 186"
-              stroke="var(--landing-lamp-glow)"
+              stroke="var(--landing-lamp-bright)"
               strokeWidth="3"
               strokeLinecap="round"
               strokeDasharray="7 7"
@@ -272,7 +272,7 @@ export function BartinJourneyVector({
           {activeStep >= 2 && (
             <motion.path
               d="M 238 186 C 300 186, 326 124, 386 124"
-              stroke="var(--landing-lamp-glow)"
+              stroke="var(--landing-lamp-bright)"
               strokeWidth="3"
               strokeLinecap="round"
               strokeDasharray="7 7"
@@ -352,7 +352,7 @@ export function BartinJourneyVector({
               width="14"
               height="10"
               rx="2.5"
-              fill="var(--landing-lamp-glow)"
+              fill="var(--landing-lamp-bright)"
               stroke="var(--landing-ink)"
               strokeWidth="1.6"
             />
@@ -497,7 +497,7 @@ export function BartinJourneyVector({
             {/* Gelombang Sinyal Notifikasi dari Atap Rumah PPI */}
             <motion.path
               d="M376 42C382 36 394 36 400 42"
-              stroke="var(--landing-lamp-glow)"
+              stroke="var(--landing-lamp-bright)"
               strokeWidth="2.4"
               strokeLinecap="round"
               animate={
@@ -513,7 +513,7 @@ export function BartinJourneyVector({
             />
             <motion.path
               d="M369 34C379 25 397 25 407 34"
-              stroke="var(--landing-lamp-glow)"
+              stroke="var(--landing-lamp-bright)"
               strokeOpacity="0.7"
               strokeWidth="2.2"
               strokeLinecap="round"
@@ -570,13 +570,13 @@ export function BartinJourneyVector({
             {/* Jendela lengkung menyala hangat */}
             <path
               d="M363 97C363 92.5817 366.582 89 371 89C375.418 89 379 92.5817 379 97V108H363V97Z"
-              fill="var(--landing-lamp-glow)"
+              fill="var(--landing-lamp-bright)"
               stroke="var(--landing-ink)"
               strokeWidth="2.2"
             />
             <path
               d="M397 97C397 92.5817 400.582 89 405 89C409.418 89 413 92.5817 413 97V108H397V97Z"
-              fill="var(--landing-lamp-glow)"
+              fill="var(--landing-lamp-bright)"
               stroke="var(--landing-ink)"
               strokeWidth="2.2"
             />
@@ -601,8 +601,8 @@ export function BartinJourneyVector({
                 r="6"
                 fill={
                   isPassed
-                    ? "var(--landing-lamp-glow)"
-                    : "var(--landing-surface)"
+                    ? "var(--landing-lamp-bright)"
+                    : "var(--landing-stage-surface)"
                 }
                 stroke="var(--landing-ink)"
                 strokeWidth="2.2"
@@ -628,7 +628,7 @@ export function BartinJourneyVector({
             {/* Halo berdenyut */}
             <motion.circle
               r="18"
-              fill="var(--landing-lamp-glow)"
+              fill="var(--landing-lamp-bright)"
               fillOpacity="0.24"
               animate={reduced ? undefined : { scale: [0.88, 1.2, 0.88] }}
               transition={
@@ -647,7 +647,7 @@ export function BartinJourneyVector({
             {/* Bintang inti di tengah pin */}
             <path
               d="M0 -4.8L1.4 -1.4L4.8 0L1.4 1.4L0 4.8L-1.4 1.4L-4.8 0L-1.4 -1.4L0 -4.8Z"
-              fill="var(--landing-lamp-glow)"
+              fill="var(--landing-lamp-bright)"
             />
           </motion.g>
         </svg>

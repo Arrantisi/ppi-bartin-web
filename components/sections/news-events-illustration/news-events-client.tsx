@@ -52,7 +52,7 @@ function EmptyFeedVector({
             cy="94"
             rx="50"
             ry="5"
-            fill="var(--landing-cream)"
+            fill="var(--landing-fg)"
             fillOpacity="0.08"
           />
           {/* Kertas draf buletin naik-turun lembut */}
@@ -153,7 +153,7 @@ function EmptyFeedVector({
             cy="94"
             rx="52"
             ry="5"
-            fill="var(--landing-cream)"
+            fill="var(--landing-fg)"
             fillOpacity="0.08"
           />
           {/* Kalender meja menunggu jadwal */}
@@ -257,7 +257,7 @@ function EmptyFeedVector({
         </svg>
       )}
 
-      <p className="mt-2 font-display text-base font-medium text-landing-cream">
+      <p className="mt-2 font-display text-base font-medium text-landing-fg">
         Belum ada {kind.toLowerCase()} terbaru
       </p>
       <p className="mt-1 max-w-xs text-xs leading-relaxed text-landing-cream-muted">
@@ -265,7 +265,7 @@ function EmptyFeedVector({
         mempublikasikannya.
       </p>
       <Button
-        className="mt-4 h-8.5 rounded-full border-landing-border bg-landing-surface px-4 text-xs text-landing-cream hover:border-landing-cream/30 hover:bg-landing-surface"
+        className="mt-4 h-8.5 rounded-full border-landing-border bg-landing-surface px-4 text-xs text-landing-fg hover:border-landing-fg/30 hover:bg-landing-surface"
         render={<Link href={href} />}
         size="sm"
         variant="outline"
@@ -321,7 +321,7 @@ export function NewsEventsClient({
 
             <h2
               id="news-events-heading"
-              className="mt-3 text-balance font-display text-3xl font-normal leading-[1.06] tracking-[-0.025em] text-landing-cream sm:text-4xl"
+              className="mt-3 text-balance font-display text-3xl font-normal leading-[1.06] tracking-[-0.025em] text-landing-fg sm:text-4xl"
               style={{ fontVariationSettings: '"opsz" 144, "SOFT" 50' }}
             >
               Berita dan{" "}
@@ -353,7 +353,7 @@ export function NewsEventsClient({
               render={<Link href="/acara" />}
               size="sm"
               variant="outline"
-              className="h-9 rounded-full border-landing-border bg-landing-surface/65 px-4 text-xs text-landing-cream hover:border-landing-cream/30 hover:bg-landing-surface"
+              className="h-9 rounded-full border-landing-border bg-landing-surface/65 px-4 text-xs text-landing-fg hover:border-landing-fg/30 hover:bg-landing-surface"
             >
               Semua acara
             </Button>
@@ -419,7 +419,7 @@ export function NewsEventsClient({
                     strokeLinecap="round"
                   />
                 </svg>
-                <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-landing-cream">
+                <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-landing-fg">
                   Berita Organisasi
                 </h3>
               </div>
@@ -437,7 +437,7 @@ export function NewsEventsClient({
                   <Link
                     key={news.slug}
                     href={`/berita/${news.slug}`}
-                    className="group flex items-start gap-3 rounded-xl border border-landing-border bg-landing-bg/75 p-2.5 transition-all hover:border-landing-cream/30 hover:bg-landing-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow"
+                    className="group flex items-start gap-3 rounded-xl border border-landing-border bg-landing-bg/75 p-2.5 transition-all hover:border-landing-fg/30 hover:bg-landing-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow"
                   >
                     <div className="relative size-17 shrink-0 overflow-hidden rounded-lg border border-landing-border bg-landing-surface sm:size-18">
                       {news.environment && news.environment !== "production" && (
@@ -465,11 +465,11 @@ export function NewsEventsClient({
                         </span>
                         <IconArrowUpRight
                           aria-hidden
-                          className="size-3.5 shrink-0 text-landing-cream-muted transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-landing-cream"
+                          className="size-3.5 shrink-0 text-landing-cream-muted transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-landing-fg"
                         />
                       </div>
 
-                      <p className="mt-1 line-clamp-2 text-sm font-medium leading-snug text-landing-cream transition-colors group-hover:text-landing-lamp-glow">
+                      <p className="mt-1 line-clamp-2 text-sm font-medium leading-snug text-landing-fg transition-colors group-hover:text-landing-lamp-glow">
                         {news.judul}
                       </p>
 
@@ -525,7 +525,7 @@ export function NewsEventsClient({
                     fillOpacity="0.3"
                   />
                 </svg>
-                <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-landing-cream">
+                <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-landing-fg">
                   Agenda Terdekat
                 </h3>
               </div>
@@ -546,7 +546,7 @@ export function NewsEventsClient({
                     <Link
                       key={event.id}
                       href={`/acara/${event.slug}`}
-                      className="group flex items-start gap-3 rounded-xl border border-landing-border bg-landing-bg/75 p-2.5 transition-all hover:border-landing-cream/30 hover:bg-landing-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow"
+                      className="group flex items-start gap-3 rounded-xl border border-landing-border bg-landing-bg/75 p-2.5 transition-all hover:border-landing-fg/30 hover:bg-landing-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow"
                     >
                       {/* Tile Tanggal Kalender Sobek Vektor 2D */}
                       <span className="flex w-13 shrink-0 flex-col overflow-hidden rounded-xl border-2 border-landing-ink bg-landing-cream text-center">
@@ -559,7 +559,7 @@ export function NewsEventsClient({
                       </span>
 
                       <div className="min-w-0 flex-1">
-                        <p className="line-clamp-2 text-[13.5px] font-medium leading-snug text-landing-cream transition-colors group-hover:text-landing-lamp-glow">
+                        <p className="line-clamp-2 text-[13.5px] font-medium leading-snug text-landing-fg transition-colors group-hover:text-landing-lamp-glow">
                           {event.judul}
                         </p>
 
@@ -583,7 +583,7 @@ export function NewsEventsClient({
 
                       <IconArrowRight
                         aria-hidden
-                        className="mt-1 size-3.5 shrink-0 text-landing-cream-muted transition-transform group-hover:translate-x-0.5 group-hover:text-landing-cream"
+                        className="mt-1 size-3.5 shrink-0 text-landing-cream-muted transition-transform group-hover:translate-x-0.5 group-hover:text-landing-fg"
                       />
                     </Link>
                   );

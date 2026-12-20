@@ -29,7 +29,7 @@ export function EventsCalendarVector() {
       {/* Jalur waktu putus-putus */}
       <motion.path
         d="M12 94C40 50 88 24 148 28"
-        stroke="var(--landing-cream)"
+        stroke="var(--landing-fg)"
         strokeOpacity="0.24"
         strokeWidth="1.8"
         strokeLinecap="round"

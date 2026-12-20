@@ -10,6 +10,8 @@ Perubahan topbar: header tidak memakai `backdrop-blur` lagi (`bg-transparent`); 
 
 **Update 2026-12-20 — Redesign palet landing (berlaku untuk `/berita/[slug]` & `/home/berita/[slug]`):** Halaman detail berita diselaraskan dengan bahasa visual landing page: full-bleed `--landing-bg` + `.landing-grain` dengan cahaya ambient hangat, judul Fraunces, breadcrumb/eyebrow/byline bergaya landing, tombol pill burgundy dengan lingkaran panah butter cream, CTA publik dan 3 kartu berita terkait bergaya kartu landing, skeleton loading gelap, serta ilustrasi vektor 2D beranimasi pada state berita tidak ditemukan. Seluruh fungsi lama (share/salin link, aksi Opsi untuk pemilik, hapus, CTA login publik, sanitasi HTML, berita terkait) dipertahankan.
 
+> Update 2026-12-20 — Mode terang/gelap: seluruh token landing kini adaptif terhadap tema aktif (lihat `docs/theme-mode-plan.md` dan `design-guideline.md`). Permukaan, border, teks, serta ilustrasi memakai token adaptif; kanvas ilustrasi gelap tetap memakai token stage/bright agar kontras terjaga di kedua tema.
+
 ## Database Model (Prisma)
 
 Tidak ada perubahan schema. Berita terkait diambil dari `useNews()` yang sudah ada difilter berdasarkan `catagory` yang sama, dengan fallback ke berita lain bila tidak ada.

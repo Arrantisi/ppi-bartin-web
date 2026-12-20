@@ -16,6 +16,8 @@ Mendesain ulang `StorySection` (`/#about`) pada landing page `/` agar selaras de
      - **Titik 03 (Rumah Satu Pintu PPI):** Bangunan ruang komunitas beratap burgundy dengan jendela bercahaya hangat (`--landing-lamp-glow`) dan gelombang sinyal informasi di atapnya, ditemani siluet bukit, pohon pinus bergoyang, sungai beriak, dan bintang berkelip.
    - Penanda perjalanan beranimasi meluncur mengikuti jalur lengkung putus-putus antar ketiga titik secara otomatis (pause saat hover/focus) atau saat pengguna mengeklik tahapan cerita.
 
+> Update 2026-12-20 — Mode terang/gelap: seluruh token landing kini adaptif terhadap tema aktif (lihat `docs/theme-mode-plan.md` dan `design-guideline.md`). Permukaan, border, teks, serta ilustrasi memakai token adaptif; kanvas ilustrasi gelap tetap memakai token stage/bright agar kontras terjaga di kedua tema.
+
 ## Database Model (Prisma)
 
 Tidak ada perubahan database.

@@ -95,13 +95,13 @@ const landingProseStyle = {
 } as CSSProperties;
 
 const shareTriggerClass =
-  "border-landing-border bg-landing-surface/65 text-landing-cream hover:border-landing-cream/25 hover:bg-landing-surface hover:text-landing-cream focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-landing-bg";
+  "border-landing-border bg-landing-surface/65 text-landing-fg hover:border-landing-fg/25 hover:bg-landing-surface hover:text-landing-fg focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-landing-bg";
 
 const shareContentClass =
-  "border-landing-border bg-landing-surface text-landing-cream";
+  "border-landing-border bg-landing-surface text-landing-fg";
 
 const shareItemClass =
-  "bg-landing-surface text-landing-cream hover:bg-landing-bg hover:text-landing-lamp-glow focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-landing-surface";
+  "bg-landing-surface text-landing-fg hover:bg-landing-bg hover:text-landing-lamp-glow focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-landing-surface";
 
 function LandingAmbient() {
   return (
@@ -213,7 +213,7 @@ export const EventDetail = ({
           </div>
 
           <h1
-            className="mt-5 text-balance font-display text-3xl font-normal leading-[1.08] tracking-[-0.025em] text-landing-cream sm:text-4xl"
+            className="mt-5 text-balance font-display text-3xl font-normal leading-[1.08] tracking-[-0.025em] text-landing-fg sm:text-4xl"
             style={{ fontVariationSettings: '"opsz" 144, "SOFT" 50' }}
           >
             Acara <em className="italic text-landing-lamp-glow">tidak</em>{" "}
@@ -262,10 +262,10 @@ export const EventDetail = ({
   const deadlinePillClass = isClosed
     ? "border-landing-border bg-landing-surface/65 text-landing-cream-muted"
     : daysLeft <= 1
-      ? "border-landing-burgundy-hover/60 bg-landing-burgundy/25 text-landing-lamp-glow"
+      ? "border-landing-burgundy-hover/60 bg-landing-burgundy/25 text-landing-fg"
       : daysLeft <= 7
         ? "border-landing-border bg-landing-surface/70 text-landing-lamp-glow"
-        : "border-landing-border bg-landing-surface/65 text-landing-cream-soft";
+        : "border-landing-border bg-landing-surface/65 text-landing-fg-soft";
 
   const deadlineDotClass = isClosed
     ? "bg-landing-cream-muted/60"
@@ -302,7 +302,7 @@ export const EventDetail = ({
       return parse(
         processHtmlContent(
           lokasiStr,
-          "font-semibold text-landing-cream underline decoration-landing-lamp-glow/50 underline-offset-2 break-all hover:decoration-landing-lamp-glow",
+          "font-semibold text-landing-fg underline decoration-landing-lamp-glow/50 underline-offset-2 break-all hover:decoration-landing-lamp-glow",
         ),
       );
     }
@@ -352,7 +352,7 @@ export const EventDetail = ({
             >
               <Link
                 href={hrefBase}
-                className="group inline-flex items-center gap-1.5 rounded-full border border-landing-border bg-landing-surface/65 px-3 py-1.5 text-landing-cream transition-colors hover:border-landing-cream/25 hover:bg-landing-surface hover:text-landing-lamp-glow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-2 focus-visible:ring-offset-landing-bg"
+                className="group inline-flex items-center gap-1.5 rounded-full border border-landing-border bg-landing-surface/65 px-3 py-1.5 text-landing-fg transition-colors hover:border-landing-fg/25 hover:bg-landing-surface hover:text-landing-lamp-glow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-2 focus-visible:ring-offset-landing-bg"
               >
                 <IconArrowLeft
                   aria-hidden
@@ -396,7 +396,7 @@ export const EventDetail = ({
               </div>
 
               <h1
-                className="mt-4 max-w-4xl text-balance wrap-anywhere font-display text-3xl font-normal leading-[1.08] tracking-[-0.025em] text-landing-cream sm:text-4xl lg:text-[2.85rem]"
+                className="mt-4 max-w-4xl text-balance wrap-anywhere font-display text-3xl font-normal leading-[1.08] tracking-[-0.025em] text-landing-fg sm:text-4xl lg:text-[2.85rem]"
                 style={{ fontVariationSettings: '"opsz" 144, "SOFT" 50' }}
               >
                 {data.judul}
@@ -406,12 +406,12 @@ export const EventDetail = ({
                 <div className="flex min-w-0 items-center gap-3">
                   <Avatar className="size-10 shrink-0 ring-2 ring-landing-border ring-offset-2 ring-offset-landing-bg">
                     <AvatarImage src={data.creator.image || ""} />
-                    <AvatarFallback className="border border-landing-border bg-landing-surface text-xs font-medium text-landing-cream">
+                    <AvatarFallback className="border border-landing-border bg-landing-surface text-xs font-medium text-landing-fg">
                       {getTwoWords(data.creator.name || "PP").slice(0, 2)}
                     </AvatarFallback>
                   </Avatar>
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-medium capitalize text-landing-cream">
+                    <p className="truncate text-sm font-medium capitalize text-landing-fg">
                       {getTwoWords(data.creator.name!)}
                     </p>
                     <p className="font-mono text-[11px] text-landing-cream-muted">
@@ -434,7 +434,7 @@ export const EventDetail = ({
                         variant="outline"
                         size="sm"
                         onClick={() => setIsOpenDrawer(true)}
-                        className="h-10 rounded-full border-landing-border bg-landing-surface/65 px-4 text-xs font-medium text-landing-cream hover:border-landing-cream/25 hover:bg-landing-surface hover:text-landing-cream focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-landing-bg sm:h-10"
+                        className="h-10 rounded-full border-landing-border bg-landing-surface/65 px-4 text-xs font-medium text-landing-fg hover:border-landing-fg/25 hover:bg-landing-surface hover:text-landing-fg focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-landing-bg sm:h-10"
                       >
                         <IconDots aria-hidden />
                         Opsi
@@ -477,7 +477,7 @@ export const EventDetail = ({
               type="button"
               aria-label="Perbesar gambar acara"
               onClick={() => setIsOpenImageDialog(true)}
-              className="absolute right-3 bottom-3 flex size-9 items-center justify-center rounded-full border border-landing-border bg-landing-bg/85 text-landing-cream transition-colors hover:border-landing-cream/25 hover:bg-landing-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-2 focus-visible:ring-offset-landing-bg"
+              className="absolute right-3 bottom-3 flex size-9 items-center justify-center rounded-full border border-landing-border bg-landing-bg/85 text-landing-fg transition-colors hover:border-landing-fg/25 hover:bg-landing-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-2 focus-visible:ring-offset-landing-bg"
             >
               <IconEye className="size-4" aria-hidden />
             </button>
@@ -501,7 +501,7 @@ export const EventDetail = ({
                 <p className="font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-landing-cream-muted">
                   Tanggal acara
                 </p>
-                <p className="text-sm leading-relaxed text-landing-cream">
+                <p className="text-sm leading-relaxed text-landing-fg">
                   {formatDateTime(new Date(data.date))}
                 </p>
               </div>
@@ -515,7 +515,7 @@ export const EventDetail = ({
                 <p className="font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-landing-cream-muted">
                   Lokasi
                 </p>
-                <p className="text-sm leading-relaxed break-words text-landing-cream">
+                <p className="text-sm leading-relaxed break-words text-landing-fg">
                   {renderLokasiContent()}
                 </p>
               </div>
@@ -529,7 +529,7 @@ export const EventDetail = ({
                 <p className="font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-landing-cream-muted">
                   Kuota peserta
                 </p>
-                <p className="text-sm leading-relaxed text-landing-cream">
+                <p className="text-sm leading-relaxed text-landing-fg">
                   {data.participants.length} / {data.maxCapacity} peserta
                 </p>
               </div>
@@ -548,7 +548,7 @@ export const EventDetail = ({
                     "text-sm leading-relaxed",
                     isClosed
                       ? "text-landing-cream-muted"
-                      : "text-landing-cream",
+                      : "text-landing-fg",
                   )}
                 >
                   {formatDateTime(deadlineDate)}
@@ -576,7 +576,7 @@ export const EventDetail = ({
                   <AvatarParticipant
                     participant={participantImages}
                     avatarClassName="size-9 ring-2 ring-landing-border ring-offset-2 ring-offset-landing-surface"
-                    fallbackClassName="border-landing-border bg-landing-surface text-[10px] font-medium text-landing-cream"
+                    fallbackClassName="border-landing-border bg-landing-surface text-[10px] font-medium text-landing-fg"
                   />
                 </DialogTrigger>
                 <DialogTableParticipant
@@ -604,15 +604,15 @@ export const EventDetail = ({
             <div
               className={cn(
                 "prose prose-sm max-w-none wrap-anywhere text-landing-cream-muted sm:prose-base",
-                "prose-headings:font-display prose-headings:font-normal prose-headings:tracking-[-0.02em] prose-headings:text-landing-cream",
-                "prose-strong:text-landing-cream",
+                "prose-headings:font-display prose-headings:font-normal prose-headings:tracking-[-0.02em] prose-headings:text-landing-fg",
+                "prose-strong:text-landing-fg",
                 "prose-a:text-landing-lamp-glow prose-a:underline-offset-4 prose-a:decoration-landing-lamp-glow/40 hover:prose-a:decoration-landing-lamp-glow",
                 "prose-img:rounded-2xl prose-img:border prose-img:border-landing-border",
                 "prose-pre:border prose-pre:border-landing-border prose-pre:bg-landing-surface",
                 "prose-code:text-landing-lamp-glow",
-                "prose-th:text-landing-cream",
+                "prose-th:text-landing-fg",
                 "prose-hr:border-landing-border",
-                "prose-blockquote:border-landing-lamp-glow/50 prose-blockquote:text-landing-cream-soft",
+                "prose-blockquote:border-landing-lamp-glow/50 prose-blockquote:text-landing-fg-soft",
                 "[&_p]:block",
               )}
               style={landingProseStyle}
@@ -630,7 +630,7 @@ export const EventDetail = ({
               className="mx-auto mt-10 flex max-w-3xl flex-wrap items-center justify-between gap-4 rounded-2xl border-2 border-landing-border bg-landing-surface/65 p-5"
             >
               <div className="space-y-1">
-                <p className="font-display text-lg font-medium leading-snug tracking-[-0.01em] text-landing-cream">
+                <p className="font-display text-lg font-medium leading-snug tracking-[-0.01em] text-landing-fg">
                   Pendaftaran acara
                 </p>
                 <p className="text-xs leading-relaxed text-landing-cream-muted sm:text-sm">
@@ -660,7 +660,7 @@ export const EventDetail = ({
                   <IconArrowUpRight aria-hidden className="size-4" />
                 </span>
                 <div className="space-y-1">
-                  <p className="font-display text-lg font-medium leading-snug tracking-[-0.01em] text-landing-cream">
+                  <p className="font-display text-lg font-medium leading-snug tracking-[-0.01em] text-landing-fg">
                     Ikuti acara di portal PPI Bartın
                   </p>
                   <p className="text-xs leading-relaxed text-landing-cream-muted sm:text-sm">
@@ -703,7 +703,7 @@ export const EventDetail = ({
           />
           <DialogClose
             aria-label="Tutup pratinjau gambar"
-            className="absolute top-5 right-5 z-10 flex size-10 items-center justify-center rounded-full border border-landing-border bg-landing-bg/85 text-landing-cream transition-colors hover:border-landing-cream/25 hover:bg-landing-surface hover:text-landing-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-2 focus-visible:ring-offset-landing-bg"
+            className="absolute top-5 right-5 z-10 flex size-10 items-center justify-center rounded-full border border-landing-border bg-landing-bg/85 text-landing-fg transition-colors hover:border-landing-fg/25 hover:bg-landing-surface hover:text-landing-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-2 focus-visible:ring-offset-landing-bg"
           >
             <IconX size={16} aria-hidden />
           </DialogClose>

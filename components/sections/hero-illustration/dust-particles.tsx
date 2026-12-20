@@ -60,7 +60,7 @@ export function DustParticles({ dimmed, reduced }: DustParticlesProps) {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const creamRgb = parseCssColorToRgb(colors.cream);
+    const fgRgb = parseCssColorToRgb(colors.fg);
     const glowRgb = parseCssColorToRgb(colors.lampGlow);
 
     let width = 0;
@@ -121,7 +121,7 @@ export function DustParticles({ dimmed, reduced }: DustParticlesProps) {
         const inConeY = p.y <= height * 0.72;
         const inCone = inConeX && inConeY;
 
-        const [r, g, b] = inCone ? glowRgb : creamRgb;
+        const [r, g, b] = inCone ? glowRgb : fgRgb;
         const maxAlpha = inCone ? 0.75 : 0.24;
         const alpha = maxAlpha * p.baseAlpha * dimFactor;
 
@@ -171,7 +171,7 @@ export function DustParticles({ dimmed, reduced }: DustParticlesProps) {
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
     };
-  }, [colors.cream, colors.lampGlow, reduced]);
+  }, [colors.fg, colors.lampGlow, reduced]);
 
   return (
     <canvas

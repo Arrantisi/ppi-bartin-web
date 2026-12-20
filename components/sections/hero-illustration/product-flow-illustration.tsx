@@ -344,7 +344,7 @@ export function ProductFlowIllustration({
           <svg width="46" height="54" viewBox="0 0 46 54" fill="none">
             <motion.path
               d="M16 17C14 13 18 10 16 6"
-              stroke="var(--landing-cream)"
+              stroke="var(--landing-fg)"
               strokeOpacity="0.4"
               strokeWidth="2"
               strokeLinecap="round"
@@ -379,7 +379,7 @@ export function ProductFlowIllustration({
             {/* Gagang mug */}
             <path
               d="M32 27H36C39.3137 27 42 29.6863 42 33C42 36.3137 39.3137 39 36 39H32"
-              stroke="var(--landing-cream)"
+              stroke="var(--landing-fg)"
               strokeWidth="2.8"
               strokeLinecap="round"
             />
@@ -427,14 +427,14 @@ export function ProductFlowIllustration({
                 className={`group relative flex w-full cursor-pointer items-start gap-2.5 rounded-xl border-2 px-3 py-2.5 text-left transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow ${item.chaosRotate} ${
                   isSelected
                     ? "z-10 translate-x-1 border-landing-cream bg-landing-cream text-landing-ink"
-                    : "border-landing-cream/16 bg-landing-surface/90 text-landing-cream hover:border-landing-cream/35"
+                    : "border-landing-fg/16 bg-landing-surface/90 text-landing-fg hover:border-landing-fg/35"
                 }`}
               >
                 <span
                   className={`mt-0.5 inline-flex size-7 shrink-0 items-center justify-center rounded-lg border ${
                     isSelected
                       ? "border-landing-ink bg-landing-burgundy text-landing-cream"
-                      : "border-landing-cream/15 bg-landing-bg text-landing-cream-muted"
+                      : "border-landing-fg/15 bg-landing-bg text-landing-cream-muted"
                   }`}
                 >
                   <Icon aria-hidden className="size-3.5" />
@@ -444,7 +444,7 @@ export function ProductFlowIllustration({
                   <div className="flex items-center justify-between gap-1.5">
                     <span
                       className={`truncate text-[11px] font-bold ${
-                        isSelected ? "text-landing-ink" : "text-landing-cream"
+                        isSelected ? "text-landing-ink" : "text-landing-fg"
                       }`}
                     >
                       {item.chaosSource}
@@ -453,7 +453,7 @@ export function ProductFlowIllustration({
                       className={`shrink-0 rounded-full px-1.5 py-0.5 font-mono text-[9px] font-bold ${
                         isSelected
                           ? "bg-landing-burgundy text-landing-cream"
-                          : "bg-landing-burgundy/45 text-landing-cream"
+                          : "bg-landing-burgundy text-landing-cream"
                       }`}
                     >
                       {item.chaosBadge}
@@ -499,7 +499,7 @@ export function ProductFlowIllustration({
                     stroke={
                       isSelected
                         ? "var(--landing-lamp-glow)"
-                        : "var(--landing-cream)"
+                        : "var(--landing-fg)"
                     }
                     strokeOpacity={isSelected ? 0.9 : 0.2}
                     strokeWidth={isSelected ? 2.6 : 1.8}
@@ -524,7 +524,7 @@ export function ProductFlowIllustration({
                     fill={
                       isSelected
                         ? "var(--landing-lamp-glow)"
-                        : "var(--landing-cream)"
+                        : "var(--landing-fg)"
                     }
                     fillOpacity={isSelected ? 1 : 0.35}
                   />
@@ -584,7 +584,7 @@ export function ProductFlowIllustration({
               r="23"
               fill="var(--landing-bg)"
               fillOpacity="0.85"
-              stroke="var(--landing-cream)"
+              stroke="var(--landing-fg)"
               strokeOpacity="0.32"
               strokeWidth="1.8"
               strokeDasharray="4 4"
@@ -616,7 +616,7 @@ export function ProductFlowIllustration({
             {/* Simbol Bintang Konvergensi 4-Sudut di dalam Hub */}
             <path
               d="M62 98L64.3 103.7L70 106L64.3 108.3L62 114L59.7 108.3L54 106L59.7 103.7L62 98Z"
-              fill="var(--landing-lamp-glow)"
+              fill="var(--landing-lamp-bright)"
             />
           </svg>
         </div>
@@ -650,7 +650,7 @@ export function ProductFlowIllustration({
               stroke="var(--landing-cream)"
               strokeWidth="2"
             />
-            <circle cx="28" cy="22" r="3.5" fill="var(--landing-lamp-glow)" />
+            <circle cx="28" cy="22" r="3.5" fill="var(--landing-lamp-bright)" />
           </svg>
         </div>
 
@@ -662,12 +662,12 @@ export function ProductFlowIllustration({
               {/* 3 titik jendela */}
               <div className="flex items-center gap-1.5" aria-hidden="true">
                 <span className="size-2.5 rounded-full bg-landing-burgundy-hover" />
-                <span className="size-2.5 rounded-full bg-landing-lamp-glow" />
-                <span className="size-2.5 rounded-full bg-landing-leaf-light" />
+                <span className="size-2.5 rounded-full bg-landing-lamp-bright" />
+                <span className="size-2.5 rounded-full bg-landing-leaf-bright" />
               </div>
 
               {/* Pill domain */}
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-landing-cream/15 bg-landing-surface px-2.5 py-0.5 font-mono text-[10px] text-landing-cream-muted">
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-landing-fg/15 bg-landing-surface px-2.5 py-0.5 font-mono text-[10px] text-landing-cream-muted">
                 <span className="size-1.5 rounded-full bg-landing-leaf-light" />
                 portal.ppibartin
               </div>
@@ -679,10 +679,10 @@ export function ProductFlowIllustration({
                     key={s.key}
                     type="button"
                     onClick={() => setActiveIndex(idx)}
-                    className={`cursor-pointer rounded-md px-1.5 py-0.5 font-mono text-[9.5px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-landing-lamp-glow ${
+                    className={`cursor-pointer rounded-md px-1.5 py-0.5 font-mono text-[9.5px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-landing-lamp-bright ${
                       idx === activeIndex
                         ? "bg-landing-burgundy text-landing-cream"
-                        : "text-landing-cream-muted hover:text-landing-cream"
+                        : "text-landing-cream/70 hover:text-landing-cream"
                     }`}
                   >
                     {s.shortTab}

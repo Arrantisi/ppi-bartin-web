@@ -30,7 +30,7 @@ export function FeatureVectorScene({
           cx="116"
           cy="72"
           r="52"
-          fill="var(--landing-lamp-glow)"
+          fill="var(--landing-lamp-bright)"
           fillOpacity={isActive ? 0.14 : 0.05}
           style={{ transition: "fill-opacity 350ms ease" }}
         />
@@ -151,7 +151,7 @@ export function FeatureVectorScene({
         {/* Bintang Sparkle */}
         <motion.path
           d="M194 28L196.2 33.8L202 36L196.2 38.2L194 44L191.8 38.2L186 36L191.8 33.8L194 28Z"
-          fill="var(--landing-lamp-glow)"
+          fill="var(--landing-lamp-bright)"
           style={{ transformOrigin: "194px 36px" }}
           animate={
             reduced
@@ -180,7 +180,7 @@ export function FeatureVectorScene({
           cx="116"
           cy="72"
           r="52"
-          fill="var(--landing-lamp-glow)"
+          fill="var(--landing-lamp-bright)"
           fillOpacity={isActive ? 0.14 : 0.05}
           style={{ transition: "fill-opacity 350ms ease" }}
         />
@@ -354,7 +354,7 @@ export function FeatureVectorScene({
           cx="116"
           cy="66"
           r="52"
-          fill="var(--landing-lamp-glow)"
+          fill="var(--landing-lamp-bright)"
           fillOpacity={isActive ? 0.16 : 0.05}
           style={{ transition: "fill-opacity 350ms ease" }}
         />
@@ -362,7 +362,7 @@ export function FeatureVectorScene({
         {/* Gelombang bunyi kiri & kanan lonceng */}
         <motion.path
           d="M72 40C65 47 65 59 72 66"
-          stroke="var(--landing-lamp-glow)"
+          stroke="var(--landing-lamp-bright)"
           strokeWidth="2.4"
           strokeLinecap="round"
           animate={
@@ -378,7 +378,7 @@ export function FeatureVectorScene({
         />
         <motion.path
           d="M62 33C52 44 52 62 62 73"
-          stroke="var(--landing-lamp-glow)"
+          stroke="var(--landing-lamp-bright)"
           strokeOpacity="0.65"
           strokeWidth="2.2"
           strokeLinecap="round"
@@ -400,7 +400,7 @@ export function FeatureVectorScene({
         />
         <motion.path
           d="M160 40C167 47 167 59 160 66"
-          stroke="var(--landing-lamp-glow)"
+          stroke="var(--landing-lamp-bright)"
           strokeWidth="2.4"
           strokeLinecap="round"
           animate={
@@ -416,7 +416,7 @@ export function FeatureVectorScene({
         />
         <motion.path
           d="M170 33C180 44 180 62 170 73"
-          stroke="var(--landing-lamp-glow)"
+          stroke="var(--landing-lamp-bright)"
           strokeOpacity="0.65"
           strokeWidth="2.2"
           strokeLinecap="round"
@@ -477,7 +477,7 @@ export function FeatureVectorScene({
           {/* Kubah lonceng */}
           <path
             d="M92 68C92 68 95 61 95 49C95 37.402 104.402 28 116 28C127.598 28 137 37.402 137 49C137 61 140 68 140 68H92Z"
-            fill="var(--landing-lamp-glow)"
+            fill="var(--landing-lamp-bright)"
             stroke="var(--landing-ink)"
             strokeWidth="2.4"
             strokeLinejoin="round"
@@ -557,7 +557,7 @@ export function FeatureVectorScene({
         cx="116"
         cy="72"
         r="52"
-        fill="var(--landing-lamp-glow)"
+        fill="var(--landing-lamp-bright)"
         fillOpacity={isActive ? 0.14 : 0.05}
         style={{ transition: "fill-opacity 350ms ease" }}
       />
@@ -698,7 +698,7 @@ export function FeatureVectorScene({
           cx="156"
           cy="74"
           r="20"
-          fill="var(--landing-lamp-glow)"
+          fill="var(--landing-lamp-bright)"
           fillOpacity="0.22"
           stroke="var(--landing-ink)"
           strokeWidth="2.8"
