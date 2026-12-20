@@ -109,3 +109,7 @@ Hero section pada `/` dirancang ulang dengan lampu gantung vektor 2D di atas jud
 ## Update: Smooth Scroll & Features Section Vektor 2D Beranimasi
 
 Menambahkan smooth scroll berbasis CSS yang menghormati `prefers-reduced-motion` serta merombak `components/sections/features-section.tsx` menjadi full-bleed satu layar dengan 4 ilustrasi vektor 2D beranimasi per fitur. Lihat detail lengkap di [`docs/landing-features-plan.md`](./landing-features-plan.md).
+
+## Update: NewsEventsSection & FinanceSection Vektor 2D Beranimasi
+
+Merombak `components/sections/news-events-section.tsx` dan `components/sections/finance-section.tsx` ke palet landing full-bleed satu layar dengan tile kalender vektor 2D, ilustrasi empty-state vektor beranimasi, serta diorama vektor 2D buku besar & spreadsheet terbuka. Lihat detail lengkap di [`docs/landing-news-finance-plan.md`](./landing-news-finance-plan.md).

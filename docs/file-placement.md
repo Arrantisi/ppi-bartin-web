@@ -104,7 +104,7 @@ components/
 ├── cards/            # Reusable cards: card-event, card-news
 ├── field/            # Form fields: event-form, calendar-event-form, news-form, create-bantuan (Bantuan/CS form sederhana tanpa upload)
 ├── providers/        # React context: realtime, tanstack-query, theme
-├── sections/         # Landing & public shell: navbar, hero (+ hero-copy, hero-illustration/), story (+ story-illustration/), features (+ features-illustration/), news-events, finance, cta, footer
+├── sections/         # Landing & public shell: navbar, hero (+ hero-copy, hero-illustration/), story (+ story-illustration/), features (+ features-illustration/), news-events (+ news-events-illustration/), finance (+ finance-illustration/), cta, footer
 ├── efferd/           # Helper visual from Efferd registry: decor-icon
 ├── skeletons/        # Loading skeletons (finance, admin-* per halaman /dashboard)
 ├── sidebar/          # App sidebar: nav-main (submenu collapsible), nav-user, app-sidebar
@@ -131,8 +131,10 @@ membuat frame sendiri. Section memakai helper visual Efferd dari
 | `sections/story-illustration/` | Ilustrasi SVG vektor 2D beranimasi perjalanan mahasiswa di Bartın (`bartin-journey-vector.tsx`) |
 | `sections/features-section.tsx` | Section fitur satu layar penuh (`/#features`) berpalet `--landing-*` dengan 4 kartu fitur interaktif |
 | `sections/features-illustration/` | 4 ilustrasi SVG vektor 2D beranimasi per fitur (`feature-vector-scenes.tsx`) |
-| `sections/news-events-section.tsx` | Berita & agenda live dari React Query |
-| `sections/finance-section.tsx` | Transparansi keuangan + tautan Google Sheets |
+| `sections/news-events-section.tsx` | Server Component fetch berita & agenda publik lalu merender `NewsEventsClient` |
+| `sections/news-events-illustration/` | Papan berita & agenda berpalet `--landing-*` dengan tile tanggal vektor 2D & ilustrasi empty state beranimasi (`news-events-client.tsx`) |
+| `sections/finance-section.tsx` | Section transparansi keuangan satu layar penuh (`/#finance`) berpalet `--landing-*` + tautan Google Sheets |
+| `sections/finance-illustration/` | Diorama vektor 2D beranimasi buku besar ke spreadsheet terbuka (`finance-ledger-vector.tsx`) |
 | `sections/faq-section.tsx` | FAQ accordion (block Efferd `faqs-1`, konten PPI Bartın) |
 | `sections/contact-section.tsx` | Kontak (block Efferd `contact-2`, kanal nyata PPI Bartın) |
 | `sections/cta-section.tsx` | CTA masuk portal berbingkai |
