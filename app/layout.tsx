@@ -25,6 +25,16 @@ const mono = localFont({
   variable: "--font-mono",
 });
 
+const fraunces = localFont({
+  src: [
+    { path: "../public/fonts/fraunces-latin-var.woff2", style: "normal" },
+    { path: "../public/fonts/fraunces-latin-var-italic.woff2", style: "italic" },
+  ],
+  weight: "100 900",
+  display: "swap",
+  variable: "--font-fraunces",
+});
+
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
   title: "Portal PPI Bartin",
@@ -78,7 +88,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${mono.variable}`} suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`${inter.variable} ${mono.variable} ${fraunces.variable}`}
+      suppressHydrationWarning
+    >
       <meta name="theme-color" content="#2563eb" />
       <body className={`antialiased min-h-screen w-full relative`}>
         <main>
