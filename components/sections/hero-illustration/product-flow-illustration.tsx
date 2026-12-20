@@ -11,116 +11,299 @@ import {
 } from "@tabler/icons-react";
 import { AnimatePresence, motion } from "motion/react";
 
-type FlowKey = "pengumuman" | "agenda" | "keuangan";
+type StreamKey = "berita" | "acara" | "kas";
 
-type FlowItem = {
-  key: FlowKey;
-  tabLabel: string;
-  slipStamp: string;
-  slipCount: string;
-  phoneTitle: string;
-  phoneCode: string;
-  categoryMeta: string;
-  headline: string;
-  badgeText: string;
-  badgeMeta: string;
+type StreamConfig = {
+  key: StreamKey;
+  shortTab: string;
+  chaosSource: string;
+  chaosBadge: string;
+  chaosSnippet: string;
+  chaosRotate: string;
+  yAnchor: number;
+  portalCategory: string;
+  portalTitle: string;
+  portalSummary: string;
+  chips: [string, string];
   ctaLabel: string;
   ctaHref: string;
   icon: typeof IconSpeakerphone;
 };
 
-const FLOW_ITEMS: FlowItem[] = [
+const STREAMS: StreamConfig[] = [
   {
-    key: "pengumuman",
-    tabLabel: "Pengumuman",
-    slipStamp: "TENGGELAM",
-    slipCount: "99+ chat grup",
-    phoneTitle: "Pengumuman Resmi",
-    phoneCode: "PPI-BARTIN · INFO",
-    categoryMeta: "Berita & Beasiswa Mahasiswa",
-    headline: "Info Akademik & Beasiswa",
-    badgeText: "TERVERIFIKASI",
-    badgeMeta: "Pengurus PPI · Tersimpan rapi",
-    ctaLabel: "Lihat Berita",
+    key: "berita",
+    shortTab: "Berita",
+    chaosSource: "Grup Chat Angkatan",
+    chaosBadge: "128+",
+    chaosSnippet: "“Link daftar beasiswa tadi ketimbun di mana?”",
+    chaosRotate: "-rotate-[1.5deg]",
+    yAnchor: 36,
+    portalCategory: "Arsip Pengumuman & Akademik",
+    portalTitle: "Info Beasiswa & Kabar Kampus",
+    portalSummary: "Tersusun rapi per kategori, mudah dicari kapan saja.",
+    chips: ["Resmi Pengurus", "Arsip Permanen"],
+    ctaLabel: "Jelajahi Berita",
     ctaHref: "/berita",
     icon: IconSpeakerphone,
   },
   {
-    key: "agenda",
-    tabLabel: "Agenda",
-    slipStamp: "KELEWAT",
-    slipCount: "Tersebar di story",
-    phoneTitle: "Agenda Kegiatan",
-    phoneCode: "PPI-BARTIN · ACARA",
-    categoryMeta: "Kalender Komunitas Bartın",
-    headline: "Kumpul & Diskusi Anggota",
-    badgeText: "TERJADWAL",
-    badgeMeta: "Pengingat & lokasi jelas",
-    ctaLabel: "Cek Agenda",
+    key: "acara",
+    shortTab: "Acara",
+    chaosSource: "Poster & Story 24 Jam",
+    chaosBadge: "Hilang",
+    chaosSnippet: "“Kumpul Sabtu jadi jam berapa & di mana?”",
+    chaosRotate: "rotate-[1.2deg]",
+    yAnchor: 106,
+    portalCategory: "Kalender Kegiatan Bartın",
+    portalTitle: "Agenda, Lokasi & Pendaftaran",
+    portalSummary: "Jadwal jelas lengkap dengan titik kumpul & kuota.",
+    chips: ["Jadwal Terpusat", "Daftar 1-Klik"],
+    ctaLabel: "Lihat Agenda",
     ctaHref: "/acara",
     icon: IconCalendarEvent,
   },
   {
-    key: "keuangan",
-    tabLabel: "Keuangan",
-    slipStamp: "TERCECER",
-    slipCount: "File lama di grup",
-    phoneTitle: "Transparansi Kas",
-    phoneCode: "PPI-BARTIN · REKAP",
-    categoryMeta: "Laporan Terbuka Anggota",
-    headline: "Buku Besar & Wajib Kas",
-    badgeText: "TRANSPARAN",
-    badgeMeta: "Sinkron berkala · Terbuka",
-    ctaLabel: "Masuk Portal",
+    key: "kas",
+    shortTab: "Kas",
+    chaosSource: "File Lama di Chat",
+    chaosBadge: "v3_final",
+    chaosSnippet: "“Rekap kas terbaru yang file mana ya?”",
+    chaosRotate: "-rotate-[1deg]",
+    yAnchor: 176,
+    portalCategory: "Transparansi Organisasi",
+    portalTitle: "Buku Besar & Status Wajib Kas",
+    portalSummary: "Catatan pemasukan, pengeluaran, dan rekap terbuka.",
+    chips: ["Terbuka Anggota", "Sinkron Berkala"],
+    ctaLabel: "Buka Portal",
     ctaHref: "/home",
     icon: IconChartBar,
   },
 ];
 
+function PortalMicroGraphic({ streamKey }: { streamKey: StreamKey }) {
+  if (streamKey === "berita") {
+    return (
+      <svg
+        width="56"
+        height="56"
+        viewBox="0 0 56 56"
+        fill="none"
+        aria-hidden="true"
+        className="size-13 shrink-0"
+      >
+        <rect
+          x="3"
+          y="3"
+          width="50"
+          height="50"
+          rx="13"
+          fill="var(--landing-cream-soft)"
+          stroke="var(--landing-ink)"
+          strokeWidth="2.2"
+        />
+        {/* Pita bookmark burgundy di kanan atas kartu */}
+        <path
+          d="M36 4H45V21L40.5 17.5L36 21V4Z"
+          fill="var(--landing-burgundy)"
+          stroke="var(--landing-ink)"
+          strokeWidth="1.8"
+          strokeLinejoin="round"
+        />
+        {/* Ilustrasi baris artikel rapi */}
+        <rect
+          x="11"
+          y="14"
+          width="18"
+          height="6"
+          rx="3"
+          fill="var(--landing-burgundy)"
+        />
+        <rect
+          x="11"
+          y="25"
+          width="32"
+          height="4.5"
+          rx="2.25"
+          fill="var(--landing-ink)"
+        />
+        <rect
+          x="11"
+          y="33"
+          width="26"
+          height="4.5"
+          rx="2.25"
+          fill="var(--landing-ink)"
+          fillOpacity="0.65"
+        />
+        <rect
+          x="11"
+          y="41"
+          width="16"
+          height="4.5"
+          rx="2.25"
+          fill="var(--landing-leaf)"
+        />
+      </svg>
+    );
+  }
+
+  if (streamKey === "acara") {
+    return (
+      <svg
+        width="56"
+        height="56"
+        viewBox="0 0 56 56"
+        fill="none"
+        aria-hidden="true"
+        className="size-13 shrink-0"
+      >
+        <rect
+          x="4"
+          y="7"
+          width="48"
+          height="45"
+          rx="12"
+          fill="var(--landing-cream-soft)"
+          stroke="var(--landing-ink)"
+          strokeWidth="2.2"
+        />
+        {/* Kepala kalender sobek burgundy */}
+        <path
+          d="M4 19C4 12.3726 9.37258 7 16 7H40C46.6274 7 52 12.3726 52 19V21H4V19Z"
+          fill="var(--landing-burgundy)"
+          stroke="var(--landing-ink)"
+          strokeWidth="2.2"
+        />
+        {/* Ring penjepit kalender */}
+        <line
+          x1="18"
+          y1="3"
+          x2="18"
+          y2="11"
+          stroke="var(--landing-ink)"
+          strokeWidth="3"
+          strokeLinecap="round"
+        />
+        <line
+          x1="38"
+          y1="3"
+          x2="38"
+          y2="11"
+          stroke="var(--landing-ink)"
+          strokeWidth="3"
+          strokeLinecap="round"
+        />
+        {/* Grid tanggal & tanda acara */}
+        <rect
+          x="13"
+          y="28"
+          width="8"
+          height="7"
+          rx="2"
+          fill="var(--landing-ink)"
+          fillOpacity="0.22"
+        />
+        <rect
+          x="24"
+          y="28"
+          width="8"
+          height="7"
+          rx="2"
+          fill="var(--landing-leaf)"
+        />
+        <rect
+          x="35"
+          y="28"
+          width="8"
+          height="7"
+          rx="2"
+          fill="var(--landing-ink)"
+          fillOpacity="0.22"
+        />
+        <rect
+          x="13"
+          y="39"
+          width="19"
+          height="5"
+          rx="2.5"
+          fill="var(--landing-ink)"
+          fillOpacity="0.55"
+        />
+      </svg>
+    );
+  }
+
+  return (
+    <svg
+      width="56"
+      height="56"
+      viewBox="0 0 56 56"
+      fill="none"
+      aria-hidden="true"
+      className="size-13 shrink-0"
+    >
+      <rect
+        x="3"
+        y="3"
+        width="50"
+        height="50"
+        rx="13"
+        fill="var(--landing-cream-soft)"
+        stroke="var(--landing-ink)"
+        strokeWidth="2.2"
+      />
+      {/* Grafik batang buku besar visual (tanpa angka palsu) */}
+      <rect
+        x="12"
+        y="30"
+        width="6.5"
+        height="13"
+        rx="2.5"
+        fill="var(--landing-ink)"
+        fillOpacity="0.3"
+      />
+      <rect
+        x="21.5"
+        y="23"
+        width="6.5"
+        height="20"
+        rx="2.5"
+        fill="var(--landing-burgundy)"
+      />
+      <rect
+        x="31"
+        y="26"
+        width="6.5"
+        height="17"
+        rx="2.5"
+        fill="var(--landing-ink)"
+        fillOpacity="0.3"
+      />
+      <rect
+        x="40.5"
+        y="16"
+        width="6.5"
+        height="27"
+        rx="2.5"
+        fill="var(--landing-leaf)"
+      />
+      <line
+        x1="10"
+        y1="43.5"
+        x2="49"
+        y2="43.5"
+        stroke="var(--landing-ink)"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
 type ProductFlowIllustrationProps = {
   reduced: boolean;
 };
-
-function CategorySwitcher({
-  activeIndex,
-  onSelect,
-  className = "",
-}: {
-  activeIndex: number;
-  onSelect: (index: number) => void;
-  className?: string;
-}) {
-  return (
-    <div
-      role="tablist"
-      aria-label="Pilih contoh alur informasi Portal PPI Bartın"
-      className={`inline-flex flex-wrap items-center justify-center gap-1 rounded-full border border-landing-border bg-landing-surface/90 p-1 backdrop-blur-xs ${className}`}
-    >
-      {FLOW_ITEMS.map((item, idx) => {
-        const Icon = item.icon;
-        const isSelected = idx === activeIndex;
-
-        return (
-          <button
-            key={item.key}
-            type="button"
-            role="tab"
-            aria-selected={isSelected}
-            onClick={() => onSelect(idx)}
-            className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 font-mono text-[10px] font-medium tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow ${
-              isSelected
-                ? "bg-landing-burgundy text-landing-cream"
-                : "text-landing-cream-muted hover:bg-landing-bg/60 hover:text-landing-cream"
-            }`}
-          >
-            <Icon aria-hidden className="size-3" />
-            {item.tabLabel}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
 
 export function ProductFlowIllustration({
   reduced,
@@ -128,527 +311,388 @@ export function ProductFlowIllustration({
   const [activeIndex, setActiveIndex] = useState(0);
   const [paused, setPaused] = useState(false);
 
-  const active = FLOW_ITEMS[activeIndex];
-  const ActiveIcon = active.icon;
+  const active = STREAMS[activeIndex];
 
   useEffect(() => {
     if (reduced || paused) return;
 
     const timer = window.setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % FLOW_ITEMS.length);
-    }, 4200);
+      setActiveIndex((prev) => (prev + 1) % STREAMS.length);
+    }, 4000);
 
     return () => window.clearInterval(timer);
   }, [paused, reduced]);
 
   return (
     <motion.div
-      initial={reduced ? false : { opacity: 0, y: 20 }}
+      initial={reduced ? false : { opacity: 0, y: 18 }}
       animate={reduced ? undefined : { opacity: 1, y: 0 }}
-      transition={{ duration: 0.75, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.7, delay: 0.32, ease: [0.22, 1, 0.36, 1] }}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}
       onBlurCapture={() => setPaused(false)}
-      className="relative z-10 mx-auto mt-5 flex w-full max-w-[920px] flex-col items-center px-4 sm:mt-6 sm:px-6"
+      className="relative z-10 mx-auto mt-7 w-full max-w-[760px] px-4 sm:mt-8 sm:px-6"
     >
-      {/* Pemilih kategori di atas khusus layar mobile */}
-      <CategorySwitcher
-        activeIndex={activeIndex}
-        onSelect={setActiveIndex}
-        className="mb-5 md:hidden"
-      />
-
-      {/* Panggung Ilustrasi Vektor 2D Seimbang: Kiri (Dispenser Chat) -> Tengah (Jembatan & Tab) -> Kanan (Mockup HP) */}
-      <div className="flex w-full flex-col items-center justify-center gap-2 md:flex-row md:items-end md:justify-between md:gap-3">
-        {/* KIRI: Dispenser Chat Grup & Lembaran Info Tercecer */}
-        <div className="relative flex shrink-0 flex-col items-center">
-          <svg
-            viewBox="0 0 340 318"
-            fill="none"
-            aria-hidden="true"
-            className="h-auto w-[240px] select-none sm:w-[254px] lg:w-[268px]"
-          >
-            {/* Bayangan oval datar di lantai */}
-            <ellipse
-              cx="166"
-              cy="304"
-              rx="114"
-              ry="9"
-              fill="var(--landing-cream)"
-              fillOpacity="0.1"
-            />
-
-            {/* Orbit lingkaran putus-putus berputar pelan */}
-            <motion.circle
-              cx="166"
-              cy="156"
-              r="124"
+      {/* Panggung Meja Komunitas Terpadu (rapat, tanpa celah jauh) */}
+      <div className="relative mx-auto flex flex-col items-center justify-center md:flex-row md:items-center md:gap-0">
+        {/* Dekorasi kiri bawah meja: Mug hangat dengan uap halus (desktop/tablet) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-2 -left-4 z-20 hidden sm:block"
+        >
+          <svg width="46" height="54" viewBox="0 0 46 54" fill="none">
+            <motion.path
+              d="M16 17C14 13 18 10 16 6"
               stroke="var(--landing-cream)"
-              strokeOpacity="0.22"
+              strokeOpacity="0.4"
               strokeWidth="2"
-              strokeDasharray="7 7"
-              style={{ transformOrigin: "166px 156px" }}
-              animate={reduced ? undefined : { rotate: 360 }}
+              strokeLinecap="round"
+              animate={
+                reduced
+                  ? undefined
+                  : { y: [0, -3, 0], opacity: [0.25, 0.6, 0.25] }
+              }
               transition={
                 reduced
                   ? undefined
-                  : { duration: 54, repeat: Infinity, ease: "linear" }
+                  : { duration: 2.6, repeat: Infinity, ease: "easeInOut" }
               }
             />
-
-            {/* Lingkaran latar panggung kiri */}
-            <circle
-              cx="166"
-              cy="156"
-              r="104"
-              fill="var(--landing-surface)"
-              stroke="var(--landing-cream)"
-              strokeOpacity="0.14"
+            <motion.path
+              d="M24 15C22 11 26 8 24 4"
+              stroke="var(--landing-lamp-glow)"
+              strokeOpacity="0.45"
               strokeWidth="2"
+              strokeLinecap="round"
+              animate={
+                reduced
+                  ? undefined
+                  : { y: [-2, 1, -2], opacity: [0.55, 0.2, 0.55] }
+              }
+              transition={
+                reduced
+                  ? undefined
+                  : { duration: 3, repeat: Infinity, ease: "easeInOut" }
+              }
             />
-
-            {/* Mesin / Header Slot Notifikasi Grup Chat */}
-            <rect
-              x="56"
-              y="44"
-              width="200"
-              height="58"
-              rx="16"
-              fill="var(--landing-ink)"
+            {/* Gagang mug */}
+            <path
+              d="M32 27H36C39.3137 27 42 29.6863 42 33C42 36.3137 39.3137 39 36 39H32"
               stroke="var(--landing-cream)"
-              strokeOpacity="0.32"
               strokeWidth="2.8"
+              strokeLinecap="round"
             />
-            {/* Pill badge 99+ */}
+            {/* Badan mug burgundy & bibir cream */}
             <rect
-              x="72"
-              y="55"
-              width="40"
-              height="16"
-              rx="8"
-              fill="var(--landing-burgundy)"
-            />
-            <text
-              x="92"
-              y="66.5"
-              textAnchor="middle"
-              fill="var(--landing-cream)"
-              fontSize="9.5"
-              fontWeight="700"
-              fontFamily="var(--font-mono)"
-            >
-              99+
-            </text>
-
-            {/* Dua lampu indikator mesin */}
-            <motion.circle
-              cx="218"
-              cy="62"
-              r="4.5"
-              fill="var(--landing-lamp-glow)"
-              animate={reduced ? undefined : { opacity: [0.45, 1, 0.45] }}
-              transition={
-                reduced
-                  ? undefined
-                  : { duration: 1.8, repeat: Infinity, ease: "easeInOut" }
-              }
-            />
-            <circle cx="233" cy="62" r="4.5" fill="var(--landing-leaf-light)" />
-
-            {/* Celah slot keluarnya kertas chat */}
-            <rect
-              x="76"
-              y="77"
-              width="160"
-              height="12"
+              x="8"
+              y="22"
+              width="25"
+              height="24"
               rx="6"
-              fill="var(--landing-bg)"
+              fill="var(--landing-burgundy)"
+              stroke="var(--landing-ink)"
+              strokeWidth="2.5"
             />
-
-            {/* Lembaran Kertas Chat Bergerigi yang keluar dari slot */}
-            <motion.g
-              key={active.key}
-              initial={reduced ? false : { y: -10, opacity: 0.85 }}
-              animate={
-                reduced
-                  ? undefined
-                  : {
-                      y: [0, 3.5, 0],
-                      opacity: 1,
-                    }
-              }
-              transition={{
-                y: {
-                  duration: 3.4,
-                  repeat: Infinity,
-                  ease: "easeInOut",
-                },
-                opacity: { duration: 0.28 },
-              }}
-            >
-              <path
-                d="M90 83H222V266L210 256L198 266L186 256L174 266L162 256L150 266L138 256L126 266L114 256L102 266L90 256V83Z"
-                fill="var(--landing-cream)"
-                stroke="var(--landing-ink)"
-                strokeWidth="3"
-                strokeLinejoin="round"
-              />
-
-              {/* Baris kepala pesan */}
-              <rect
-                x="104"
-                y="100"
-                width="25"
-                height="25"
-                rx="7"
-                fill="var(--landing-burgundy)"
-              />
-              <path
-                d="M111 112.5C113.5 109 119.5 109 122 112.5"
-                stroke="var(--landing-cream)"
-                strokeWidth="2.3"
-                strokeLinecap="round"
-              />
-              <rect
-                x="138"
-                y="103"
-                width="66"
-                height="8"
-                rx="4"
-                fill="var(--landing-ink)"
-              />
-              <rect
-                x="138"
-                y="116"
-                width="46"
-                height="6"
-                rx="3"
-                fill="var(--landing-wood)"
-                fillOpacity="0.55"
-              />
-
-              {/* Garis putus-putus pembatas 1 */}
-              <line
-                x1="104"
-                y1="139"
-                x2="207"
-                y2="139"
-                stroke="var(--landing-ink)"
-                strokeOpacity="0.28"
-                strokeWidth="2"
-                strokeDasharray="4 4"
-              />
-
-              {/* Baris-baris chat menumpuk */}
-              <rect
-                x="104"
-                y="151"
-                width="60"
-                height="8"
-                rx="4"
-                fill="var(--landing-ink)"
-                fillOpacity="0.78"
-              />
-              <rect
-                x="173"
-                y="151"
-                width="34"
-                height="8"
-                rx="4"
-                fill="var(--landing-ink)"
-              />
-              <rect
-                x="104"
-                y="167"
-                width="45"
-                height="7"
-                rx="3.5"
-                fill="var(--landing-wood)"
-                fillOpacity="0.55"
-              />
-              <rect
-                x="180"
-                y="167"
-                width="27"
-                height="7"
-                rx="3.5"
-                fill="var(--landing-wood)"
-                fillOpacity="0.55"
-              />
-
-              {/* Garis putus-putus pembatas 2 */}
-              <line
-                x1="104"
-                y1="186"
-                x2="207"
-                y2="186"
-                stroke="var(--landing-ink)"
-                strokeOpacity="0.28"
-                strokeWidth="2"
-                strokeDasharray="4 4"
-              />
-
-              <rect
-                x="104"
-                y="198"
-                width="40"
-                height="8"
-                rx="4"
-                fill="var(--landing-ink)"
-                fillOpacity="0.65"
-              />
-              <rect
-                x="160"
-                y="198"
-                width="47"
-                height="8"
-                rx="4"
-                fill="var(--landing-burgundy)"
-              />
-
-              {/* Kotak cap miring di bagian bawah kertas */}
-              <g transform="rotate(-2.5 156 232)">
-                <rect
-                  x="110"
-                  y="217"
-                  width="92"
-                  height="27"
-                  rx="7"
-                  fill="var(--landing-burgundy)"
-                  fillOpacity="0.12"
-                  stroke="var(--landing-burgundy)"
-                  strokeWidth="2.2"
-                />
-                <text
-                  x="156"
-                  y="234.5"
-                  textAnchor="middle"
-                  fill="var(--landing-burgundy)"
-                  fontSize="10.5"
-                  fontWeight="800"
-                  letterSpacing="0.08em"
-                  fontFamily="var(--font-mono)"
-                >
-                  {active.slipStamp}
-                </text>
-              </g>
-            </motion.g>
-
-            {/* Stempel Vektor 2D di kanan kertas */}
-            <motion.g
-              key={`stamp-${active.key}`}
-              initial={reduced ? false : { y: -8, rotate: 6 }}
-              animate={
-                reduced
-                  ? undefined
-                  : {
-                      y: [0, -5, 0],
-                      rotate: [0, 2.5, 0],
-                    }
-              }
-              transition={{
-                duration: 3.2,
-                repeat: Infinity,
-                ease: "easeInOut",
-              }}
-              style={{ transformOrigin: "266px 218px" }}
-            >
-              <circle
-                cx="266"
-                cy="176"
-                r="13.5"
-                fill="var(--landing-cream)"
-                stroke="var(--landing-ink)"
-                strokeWidth="3"
-              />
-              <path
-                d="M259 188H273L278 212H254L259 188Z"
-                fill="var(--landing-cream)"
-                stroke="var(--landing-ink)"
-                strokeWidth="3"
-                strokeLinejoin="round"
-              />
-              <rect
-                x="236"
-                y="212"
-                width="60"
-                height="15"
-                rx="7"
-                fill="var(--landing-burgundy)"
-                stroke="var(--landing-ink)"
-                strokeWidth="3"
-              />
-              <rect
-                x="242"
-                y="227"
-                width="48"
-                height="8"
-                rx="3.5"
-                fill="var(--landing-leaf)"
-                stroke="var(--landing-ink)"
-                strokeWidth="2.8"
-              />
-            </motion.g>
-
-            {/* Bintang Sparkle 4-sudut */}
-            <motion.path
-              d="M62 208L66 218L76 222L66 226L62 236L58 226L48 222L58 218L62 208Z"
-              fill="var(--landing-leaf-light)"
-              style={{ transformOrigin: "62px 222px" }}
-              animate={
-                reduced
-                  ? undefined
-                  : { scale: [0.85, 1.15, 0.85], opacity: [0.7, 1, 0.7] }
-              }
-              transition={
-                reduced
-                  ? undefined
-                  : { duration: 2.8, repeat: Infinity, ease: "easeInOut" }
-              }
-            />
-            <motion.path
-              d="M282 90L284.8 97.2L292 100L284.8 102.8L282 110L279.2 102.8L272 100L279.2 97.2L282 90Z"
-              fill="var(--landing-lamp-glow)"
-              style={{ transformOrigin: "282px 100px" }}
-              animate={
-                reduced
-                  ? undefined
-                  : { scale: [1.1, 0.82, 1.1], opacity: [0.95, 0.55, 0.95] }
-              }
-              transition={
-                reduced
-                  ? undefined
-                  : { duration: 3.4, repeat: Infinity, ease: "easeInOut" }
-              }
+            <rect
+              x="8"
+              y="22"
+              width="25"
+              height="5"
+              rx="2.5"
+              fill="var(--landing-cream)"
+              stroke="var(--landing-ink)"
+              strokeWidth="2"
             />
           </svg>
-
-          <span className="mt-0.5 font-mono text-[10px] text-landing-cream-muted">
-            Grup chat · {active.slipCount}
-          </span>
         </div>
 
-        {/* TENGAH (Desktop): Jembatan Garis Lengkung Putus-Putus + Pemilih Kategori Terintegrasi */}
-        <div className="mb-7 hidden flex-1 flex-col items-center justify-center gap-3 md:flex">
+        {/* SISI KIRI: 3 Kartu Info Tercecer yang Bertumpuk & Bisa Diklik */}
+        <div
+          role="tablist"
+          aria-label="Sumber informasi mahasiswa sebelum masuk portal"
+          className="relative z-10 flex w-full max-w-[260px] shrink-0 flex-col gap-2.5 md:w-[234px]"
+        >
+          {STREAMS.map((item, idx) => {
+            const Icon = item.icon;
+            const isSelected = idx === activeIndex;
+
+            return (
+              <button
+                key={item.key}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                onClick={() => setActiveIndex(idx)}
+                className={`group relative flex w-full cursor-pointer items-start gap-2.5 rounded-xl border-2 px-3 py-2.5 text-left transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow ${item.chaosRotate} ${
+                  isSelected
+                    ? "z-10 translate-x-1 border-landing-cream bg-landing-cream text-landing-ink"
+                    : "border-landing-cream/16 bg-landing-surface/90 text-landing-cream hover:border-landing-cream/35"
+                }`}
+              >
+                <span
+                  className={`mt-0.5 inline-flex size-7 shrink-0 items-center justify-center rounded-lg border ${
+                    isSelected
+                      ? "border-landing-ink bg-landing-burgundy text-landing-cream"
+                      : "border-landing-cream/15 bg-landing-bg text-landing-cream-muted"
+                  }`}
+                >
+                  <Icon aria-hidden className="size-3.5" />
+                </span>
+
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between gap-1.5">
+                    <span
+                      className={`truncate text-[11px] font-bold ${
+                        isSelected ? "text-landing-ink" : "text-landing-cream"
+                      }`}
+                    >
+                      {item.chaosSource}
+                    </span>
+                    <span
+                      className={`shrink-0 rounded-full px-1.5 py-0.5 font-mono text-[9px] font-bold ${
+                        isSelected
+                          ? "bg-landing-burgundy text-landing-cream"
+                          : "bg-landing-burgundy/45 text-landing-cream"
+                      }`}
+                    >
+                      {item.chaosBadge}
+                    </span>
+                  </div>
+                  <p
+                    className={`mt-0.5 line-clamp-1 text-[10.5px] leading-snug ${
+                      isSelected
+                        ? "font-medium text-landing-ink/80"
+                        : "text-landing-cream-muted"
+                    }`}
+                  >
+                    {item.chaosSnippet}
+                  </p>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* TENGAH (Desktop): Jalur Konvergensi Vektor 3-ke-1 + Node Hub PPI (rapat 116px) */}
+        <div
+          aria-hidden="true"
+          className="relative z-0 hidden shrink-0 items-center justify-center md:flex"
+        >
           <svg
-            aria-hidden="true"
-            width="216"
-            height="96"
-            viewBox="0 0 216 96"
+            width="118"
+            height="212"
+            viewBox="0 0 118 212"
             fill="none"
-            className="w-[176px] lg:w-[216px]"
+            className="w-[106px] lg:w-[118px]"
           >
-            {/* Jalur lengkung putus-putus */}
-            <motion.path
-              d="M 10 74 Q 108 12 206 58"
-              stroke="var(--landing-cream)"
-              strokeOpacity="0.55"
-              strokeWidth="2.6"
+            {/* 3 Jalur Konvergensi dari 3 Kartu Kiri ke Node Hub (62, 106) */}
+            {STREAMS.map((stream, idx) => {
+              const isSelected = idx === activeIndex;
+              const y0 = stream.yAnchor;
+              const pathD = `M 0 ${y0} C 32 ${y0}, 32 106, 62 106`;
+
+              return (
+                <g key={stream.key}>
+                  <motion.path
+                    d={pathD}
+                    stroke={
+                      isSelected
+                        ? "var(--landing-lamp-glow)"
+                        : "var(--landing-cream)"
+                    }
+                    strokeOpacity={isSelected ? 0.9 : 0.2}
+                    strokeWidth={isSelected ? 2.6 : 1.8}
+                    strokeDasharray={isSelected ? "6 5" : "4 5"}
+                    strokeLinecap="round"
+                    animate={
+                      isSelected && !reduced
+                        ? { strokeDashoffset: [0, -44] }
+                        : undefined
+                    }
+                    transition={
+                      isSelected && !reduced
+                        ? { duration: 1.4, repeat: Infinity, ease: "linear" }
+                        : undefined
+                    }
+                  />
+                  {/* Titik jangkar kiri tiap kartu */}
+                  <circle
+                    cx="3"
+                    cy={y0}
+                    r={isSelected ? 4 : 2.5}
+                    fill={
+                      isSelected
+                        ? "var(--landing-lamp-glow)"
+                        : "var(--landing-cream)"
+                    }
+                    fillOpacity={isSelected ? 1 : 0.35}
+                  />
+                </g>
+              );
+            })}
+
+            {/* Jalur Keluaran Tunggal dari Hub (62, 106) ke Jendela Portal (118, 106) */}
+            <motion.line
+              x1="62"
+              y1="106"
+              x2="116"
+              y2="106"
+              stroke="var(--landing-lamp-glow)"
+              strokeWidth="2.8"
+              strokeDasharray="6 5"
               strokeLinecap="round"
-              strokeDasharray="7 8"
-              animate={reduced ? undefined : { strokeDashoffset: [0, -60] }}
+              animate={reduced ? undefined : { strokeDashoffset: [0, -44] }}
               transition={
                 reduced
                   ? undefined
-                  : { duration: 2.2, repeat: Infinity, ease: "linear" }
+                  : { duration: 1.2, repeat: Infinity, ease: "linear" }
               }
             />
 
-            {/* Halo luar node tengah */}
-            <motion.circle
-              cx="108"
-              cy="40"
-              r="20"
-              fill="var(--landing-surface)"
-              fillOpacity="0.78"
-              stroke="var(--landing-cream)"
-              strokeOpacity="0.3"
-              strokeWidth="2.4"
-              style={{ transformOrigin: "108px 40px" }}
-              animate={reduced ? undefined : { scale: [0.95, 1.08, 0.95] }}
-              transition={
-                reduced
-                  ? undefined
-                  : { duration: 2.4, repeat: Infinity, ease: "easeInOut" }
-              }
-            />
-
-            {/* Titik inti node tengah */}
-            <circle cx="108" cy="40" r="6" fill="var(--landing-lamp-glow)" />
-
-            {/* Titik paket data yang meluncur dari kiri ke kanan */}
+            {/* Paket data bercahaya yang meluncur dari kartu aktif -> Hub -> Jendela Portal */}
             {!reduced && (
               <motion.circle
+                key={active.key}
                 r="4.5"
-                fill="var(--landing-burgundy-hover)"
-                stroke="var(--landing-cream)"
-                strokeWidth="1.5"
+                fill="var(--landing-cream)"
+                stroke="var(--landing-burgundy)"
+                strokeWidth="2"
                 animate={{
-                  cx: [10, 58, 108, 158, 206],
-                  cy: [74, 49, 40, 44, 58],
+                  cx: [4, 32, 62, 92, 114],
+                  cy: [
+                    active.yAnchor,
+                    (active.yAnchor + 106) * 0.5,
+                    106,
+                    106,
+                    106,
+                  ],
                   opacity: [0, 1, 1, 1, 0],
                 }}
                 transition={{
-                  duration: 2.2,
+                  duration: 1.7,
                   repeat: Infinity,
                   ease: "easeInOut",
                 }}
               />
             )}
-          </svg>
 
-          {/* Pemilih kategori tepat di bawah lengkungan jembatan */}
-          <CategorySwitcher
-            activeIndex={activeIndex}
-            onSelect={setActiveIndex}
-          />
-        </div>
-
-        {/* TENGAH (Mobile): Konektor Vertikal Putus-Putus */}
-        <div
-          aria-hidden="true"
-          className="my-0.5 flex items-center justify-center md:hidden"
-        >
-          <svg width="68" height="64" viewBox="0 0 68 64" fill="none">
-            <motion.line
-              x1="34"
-              y1="5"
-              x2="34"
-              y2="59"
+            {/* Lingkaran Orbit Putus-Putus di sekeliling Hub Tengah */}
+            <motion.circle
+              cx="62"
+              cy="106"
+              r="23"
+              fill="var(--landing-bg)"
+              fillOpacity="0.85"
               stroke="var(--landing-cream)"
-              strokeOpacity="0.55"
-              strokeWidth="2.6"
-              strokeLinecap="round"
-              strokeDasharray="6 7"
-              animate={reduced ? undefined : { strokeDashoffset: [0, -52] }}
+              strokeOpacity="0.32"
+              strokeWidth="1.8"
+              strokeDasharray="4 4"
+              style={{ transformOrigin: "62px 106px" }}
+              animate={reduced ? undefined : { rotate: 360 }}
               transition={
                 reduced
                   ? undefined
-                  : { duration: 2, repeat: Infinity, ease: "linear" }
+                  : { duration: 24, repeat: Infinity, ease: "linear" }
               }
             />
-            <circle
-              cx="34"
-              cy="32"
+
+            {/* Medali Hub Tengah Burgundy */}
+            <motion.circle
+              cx="62"
+              cy="106"
               r="15"
-              fill="var(--landing-surface)"
+              fill="var(--landing-burgundy)"
               stroke="var(--landing-cream)"
-              strokeOpacity="0.28"
-              strokeWidth="2"
+              strokeWidth="2.4"
+              style={{ transformOrigin: "62px 106px" }}
+              animate={reduced ? undefined : { scale: [0.96, 1.06, 0.96] }}
+              transition={
+                reduced
+                  ? undefined
+                  : { duration: 2.2, repeat: Infinity, ease: "easeInOut" }
+              }
             />
-            <circle cx="34" cy="32" r="5" fill="var(--landing-lamp-glow)" />
+            {/* Simbol Bintang Konvergensi 4-Sudut di dalam Hub */}
+            <path
+              d="M62 98L64.3 103.7L70 106L64.3 108.3L62 114L59.7 108.3L54 106L59.7 103.7L62 98Z"
+              fill="var(--landing-lamp-glow)"
+            />
           </svg>
         </div>
 
-        {/* KANAN: Mockup Smartphone 2D Flat Vector (proporsi seimbang dengan sisi kiri) */}
-        <div className="relative flex shrink-0 flex-col items-center">
-          <div className="w-[258px] rounded-[32px] border-[3px] border-landing-cream/25 bg-landing-ink p-2.5 sm:w-[272px]">
-            {/* Speaker atas */}
-            <div className="mx-auto mb-2 h-1 w-12 rounded-full bg-landing-surface" />
+        {/* TENGAH (Mobile): Konektor Vertikal Rapat */}
+        <div
+          aria-hidden="true"
+          className="my-1 flex items-center justify-center md:hidden"
+        >
+          <svg width="56" height="44" viewBox="0 0 56 44" fill="none">
+            <motion.line
+              x1="28"
+              y1="2"
+              x2="28"
+              y2="42"
+              stroke="var(--landing-lamp-glow)"
+              strokeWidth="2.5"
+              strokeDasharray="5 5"
+              animate={reduced ? undefined : { strokeDashoffset: [0, -30] }}
+              transition={
+                reduced
+                  ? undefined
+                  : { duration: 1.4, repeat: Infinity, ease: "linear" }
+              }
+            />
+            <circle
+              cx="28"
+              cy="22"
+              r="10"
+              fill="var(--landing-burgundy)"
+              stroke="var(--landing-cream)"
+              strokeWidth="2"
+            />
+            <circle cx="28" cy="22" r="3.5" fill="var(--landing-lamp-glow)" />
+          </svg>
+        </div>
 
-            {/* Layar dalam Butter Cream */}
-            <div className="rounded-[20px] border-2 border-landing-ink bg-landing-cream p-3 text-left text-landing-ink">
+        {/* SISI KANAN: Jendela Aplikasi 2D Flat Vector `ppi-bartin.org` */}
+        <div className="relative z-10 w-full max-w-[364px] flex-1">
+          <div className="rounded-2xl border-[2.5px] border-landing-cream/30 bg-landing-ink p-2">
+            {/* Bar Atas Jendela Web/Portal */}
+            <div className="mb-2 flex items-center justify-between gap-2 px-1.5 pt-0.5">
+              {/* 3 titik jendela */}
+              <div className="flex items-center gap-1.5" aria-hidden="true">
+                <span className="size-2.5 rounded-full bg-landing-burgundy-hover" />
+                <span className="size-2.5 rounded-full bg-landing-lamp-glow" />
+                <span className="size-2.5 rounded-full bg-landing-leaf-light" />
+              </div>
+
+              {/* Pill domain */}
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-landing-cream/15 bg-landing-surface px-2.5 py-0.5 font-mono text-[10px] text-landing-cream-muted">
+                <span className="size-1.5 rounded-full bg-landing-leaf-light" />
+                portal.ppibartin
+              </div>
+
+              {/* Mini-tab switcher terintegrasi di toolbar jendela */}
+              <div className="flex items-center gap-0.5">
+                {STREAMS.map((s, idx) => (
+                  <button
+                    key={s.key}
+                    type="button"
+                    onClick={() => setActiveIndex(idx)}
+                    className={`cursor-pointer rounded-md px-1.5 py-0.5 font-mono text-[9.5px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-landing-lamp-glow ${
+                      idx === activeIndex
+                        ? "bg-landing-burgundy text-landing-cream"
+                        : "text-landing-cream-muted hover:text-landing-cream"
+                    }`}
+                  >
+                    {s.shortTab}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Kanvas Dalam Jendela Butter Cream */}
+            <div className="rounded-xl border-2 border-landing-ink bg-landing-cream p-3.5 text-left text-landing-ink">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={active.key}
@@ -657,75 +701,135 @@ export function ProductFlowIllustration({
                   exit={reduced ? undefined : { opacity: 0, y: -6 }}
                   transition={{ duration: 0.24, ease: "easeOut" }}
                 >
-                  {/* Header kartu dalam HP */}
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <p className="text-xs font-bold tracking-tight text-landing-ink">
-                        {active.phoneTitle}
+                  <div className="flex items-start gap-3">
+                    <PortalMicroGraphic streamKey={active.key} />
+
+                    <div className="min-w-0 flex-1">
+                      <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-landing-burgundy">
+                        {active.portalCategory}
                       </p>
-                      <p className="mt-0.5 font-mono text-[9.5px] font-semibold tracking-wider text-landing-burgundy">
-                        {active.phoneCode}
+                      <p className="mt-0.5 font-display text-[1.15rem] font-semibold leading-snug tracking-tight text-landing-ink">
+                        {active.portalTitle}
+                      </p>
+                      <p className="mt-1 text-[11px] leading-relaxed text-landing-ink/75">
+                        {active.portalSummary}
                       </p>
                     </div>
-                    <span className="inline-flex size-6.5 shrink-0 items-center justify-center rounded-lg bg-landing-burgundy text-landing-cream">
-                      <ActiveIcon aria-hidden className="size-3.5" />
-                    </span>
                   </div>
 
-                  <div className="my-2 h-px w-full bg-landing-ink/15" />
-
-                  {/* Judul konten utama (tanpa nominal uang palsu) */}
-                  <p className="text-[10.5px] font-medium text-landing-ink/65">
-                    {active.categoryMeta}
-                  </p>
-                  <p className="mt-0.5 font-display text-[1.1rem] font-semibold leading-snug tracking-tight text-landing-ink">
-                    {active.headline}
-                  </p>
-
-                  {/* Garis putus-putus ala referensi */}
-                  <div className="my-2 border-t-2 border-dashed border-landing-ink/20" />
-
-                  {/* Kartu Status Miring Bercentang */}
-                  <div className="-rotate-[1.6deg] rounded-xl border-2 border-landing-leaf bg-landing-leaf/14 px-3 py-1.5">
-                    <div className="flex items-center gap-1.5">
-                      <span className="inline-flex size-4 shrink-0 items-center justify-center rounded-full bg-landing-leaf text-landing-cream">
-                        <IconCheck aria-hidden className="size-3 stroke-[3]" />
-                      </span>
-                      <span className="font-mono text-[11px] font-extrabold tracking-wider text-landing-leaf">
-                        {active.badgeText}
-                      </span>
+                  {/* Baris Chip Terverifikasi + Tombol Aksi Rapat */}
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t-2 border-dashed border-landing-ink/15 pt-2.5">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {active.chips.map((chip) => (
+                        <span
+                          key={chip}
+                          className="inline-flex items-center gap-1 rounded-md border border-landing-leaf/50 bg-landing-leaf/12 px-2 py-0.5 font-mono text-[9.5px] font-bold text-landing-leaf"
+                        >
+                          <IconCheck
+                            aria-hidden
+                            className="size-2.5 stroke-[3]"
+                          />
+                          {chip}
+                        </span>
+                      ))}
                     </div>
-                    <p className="mt-0.5 text-[10.5px] font-medium text-landing-ink/75">
-                      {active.badgeMeta}
-                    </p>
-                  </div>
 
-                  {/* Tombol bawah layar HP */}
-                  <Link
-                    href={active.ctaHref}
-                    className="mt-2.5 flex h-8 w-full items-center justify-center gap-1 rounded-lg border-2 border-landing-ink/20 bg-landing-cream-soft text-[11px] font-bold text-landing-ink transition-colors hover:border-landing-burgundy hover:bg-landing-burgundy hover:text-landing-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-burgundy"
-                  >
-                    {active.ctaLabel}
-                    <IconArrowUpRight aria-hidden className="size-3.5" />
-                  </Link>
+                    <Link
+                      href={active.ctaHref}
+                      className="inline-flex h-7 items-center gap-1 rounded-lg border-2 border-landing-ink bg-landing-burgundy px-2.5 text-[11px] font-bold text-landing-cream transition-colors hover:bg-landing-burgundy-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-burgundy"
+                    >
+                      {active.ctaLabel}
+                      <IconArrowUpRight aria-hidden className="size-3" />
+                    </Link>
+                  </div>
                 </motion.div>
               </AnimatePresence>
             </div>
-
-            {/* Home bar bawah */}
-            <div className="mx-auto mt-2 h-1 w-16 rounded-full bg-landing-surface" />
           </div>
 
-          {/* Bayangan oval datar di bawah HP (sejajar lantai kiri) */}
+          {/* Tanaman Pot Vektor 2D di Sudut Kanan Meja (membuat suasana sejuk & hangat) */}
           <div
             aria-hidden="true"
-            className="mt-2 h-2 w-48 rounded-full bg-landing-cream/10"
-          />
-          <span className="mt-1 font-mono text-[10px] text-landing-cream-muted">
-            Portal PPI Bartın · Satu pintu
-          </span>
+            className="pointer-events-none absolute -right-6 -bottom-2.5 z-20 hidden sm:block"
+          >
+            <svg width="64" height="78" viewBox="0 0 64 78" fill="none">
+              <motion.g
+                style={{ transformOrigin: "32px 52px" }}
+                animate={reduced ? undefined : { rotate: [-2.2, 2.2, -2.2] }}
+                transition={
+                  reduced
+                    ? undefined
+                    : { duration: 4.4, repeat: Infinity, ease: "easeInOut" }
+                }
+              >
+                {/* Daun kiri & kanan vektor 2D */}
+                <path
+                  d="M31 50C18 46 10 35 12 23C22 25 30 35 31 50Z"
+                  fill="var(--landing-leaf)"
+                  stroke="var(--landing-ink)"
+                  strokeWidth="2.3"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M33 50C46 45 54 34 52 21C42 24 34 35 33 50Z"
+                  fill="var(--landing-leaf-light)"
+                  stroke="var(--landing-ink)"
+                  strokeWidth="2.3"
+                  strokeLinejoin="round"
+                />
+                {/* Daun tengah tegak */}
+                <path
+                  d="M32 51C24 37 25 19 32 9C39 19 40 37 32 51Z"
+                  fill="var(--landing-leaf-light)"
+                  stroke="var(--landing-ink)"
+                  strokeWidth="2.3"
+                  strokeLinejoin="round"
+                />
+                {/* Tulang daun tengah */}
+                <line
+                  x1="32"
+                  y1="17"
+                  x2="32"
+                  y2="49"
+                  stroke="var(--landing-ink)"
+                  strokeOpacity="0.45"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                />
+              </motion.g>
+
+              {/* Bibir & badan pot keramik butter cream + pita burgundy */}
+              <path
+                d="M20 53H44L41 74H23L20 53Z"
+                fill="var(--landing-cream)"
+                stroke="var(--landing-ink)"
+                strokeWidth="2.4"
+                strokeLinejoin="round"
+              />
+              <rect
+                x="18"
+                y="49"
+                width="28"
+                height="6"
+                rx="3"
+                fill="var(--landing-burgundy)"
+                stroke="var(--landing-ink)"
+                strokeWidth="2.3"
+              />
+            </svg>
+          </div>
         </div>
       </div>
+
+      {/* Garis Lantai / Meja Tipis Pemersatu Panggung */}
+      <div
+        aria-hidden="true"
+        className="mx-auto mt-2.5 h-px w-full max-w-[680px]"
+        style={{
+          background:
+            "linear-gradient(to right, transparent, var(--landing-border) 20%, var(--landing-border) 80%, transparent)",
+        }}
+      />
     </motion.div>
   );
 }

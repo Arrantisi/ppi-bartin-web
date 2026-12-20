@@ -44,7 +44,7 @@ export function VectorLamp({ on, reduced, onToggle }: VectorLampProps) {
           onAnimationComplete={() => {
             if (!hasBooted) setHasBooted(true);
           }}
-          className="pointer-events-none absolute top-[62px] left-1/2 h-[520px] w-[620px] -translate-x-1/2 mix-blend-screen blur-[34px] sm:w-[900px]"
+          className="pointer-events-none absolute top-[62px] left-1/2 h-[600px] w-[640px] -translate-x-1/2 mix-blend-screen blur-[36px] sm:w-[940px]"
         >
           <div
             className="h-full w-full"
