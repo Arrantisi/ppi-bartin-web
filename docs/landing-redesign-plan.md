@@ -94,6 +94,6 @@ Tidak ada server action baru.
 - [x] Contact section menampilkan kanal nyata (Instagram, Bantuan Portal, Agenda) dengan tautan yang benar.
 - [x] `pnpm lint` dan `pnpm build` lolos.
 
-## Update: Hero 3D
+## Update: Hero Parallax 2.5D
 
-Hero section pada `/` dirancang ulang menjadi ruang keluarga 3D interaktif dengan palet soft black, butter cream, dan burgundy serta font display Fraunces. Lihat detail lengkap di [`docs/landing-3d-hero-plan.md`](./landing-3d-hero-plan.md).
+Hero section pada `/` dirancang ulang menjadi panggung ruang keluarga 2.5D parallax dengan layer gambar fotorealistis, palet soft black, butter cream, dan burgundy, lampu gantung interaktif, partikel debu canvas, serta font display Fraunces. Lihat detail lengkap di [`docs/landing-hero-parallax-plan.md`](./landing-hero-parallax-plan.md).

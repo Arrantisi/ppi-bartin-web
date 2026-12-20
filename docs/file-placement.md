@@ -104,7 +104,7 @@ components/
 ├── cards/            # Reusable cards: card-event, card-news
 ├── field/            # Form fields: event-form, calendar-event-form, news-form, create-bantuan (Bantuan/CS form sederhana tanpa upload)
 ├── providers/        # React context: realtime, tanstack-query, theme
-├── sections/         # Landing & public shell: navbar, hero (+ hero-copy, hero-scene/), story, features, news-events, finance, cta, footer
+├── sections/         # Landing & public shell: navbar, hero (+ hero-copy, hero-parallax/), story, features, news-events, finance, cta, footer
 ├── efferd/           # Helper visual from Efferd registry: decor-icon
 ├── skeletons/        # Loading skeletons (finance, admin-* per halaman /dashboard)
 ├── sidebar/          # App sidebar: nav-main (submenu collapsible), nav-user, app-sidebar
@@ -124,9 +124,9 @@ membuat frame sendiri. Section memakai helper visual Efferd dari
 | File | Isi |
 | --- | --- |
 | `sections/navbar.tsx` | Header sticky publik: nav, theme toggle, CTA masuk, menu mobile inline |
-| `sections/hero.tsx` | Hero full-bleed 3D ruang keluarga (fallback glow, `.landing-grain`, `HeroSceneLoader`, `HeroCopy`) |
-| `sections/hero-copy.tsx` | Judul Fraunces, deskripsi, dan CTA hero dengan animasi entrance Motion |
-| `sections/hero-scene/` | Scene 3D React Three Fiber (`hero-scene-loader.tsx`, `hero-scene.tsx`, `lamp.tsx`, `sofa.tsx`, `armchair.tsx`, `coffee-table.tsx`, `plant.tsx`, `room-particles.tsx`, `camera-rig.tsx`) |
+| `sections/hero.tsx` | Hero full-bleed 2.5D parallax ruang keluarga (`.landing-grain`, `HeroParallax`, text scrim, `HeroCopy`) |
+| `sections/hero-copy.tsx` | Judul Fraunces editorial, deskripsi, dan CTA hero dengan animasi entrance Motion |
+| `sections/hero-parallax/` | Layer 2.5D parallax berbasis Motion (`parallax-context.tsx`, `parallax-layer.tsx`, `hanging-lamp.tsx`, `dust-particles.tsx`, `hero-parallax.tsx`); aset gambar di `public/landing/` |
 | `sections/story-section.tsx` | Cerita singkat dua kolom |
 | `sections/features-section.tsx` | Empat fitur dengan pemisah grid |
 | `sections/news-events-section.tsx` | Berita & agenda live dari React Query |
@@ -263,7 +263,7 @@ hooks/
 ├── use-customer-service.ts
 ├── use-mobile.ts
 ├── use-scroll.ts            # Hysteresis scroll state untuk header sticky
-├── use-css-var-colors.ts    # Membaca token CSS `--landing-*` untuk material 3D hero
+├── use-css-var-colors.ts    # Membaca token CSS `--landing-*` untuk canvas partikel debu hero
 ├── use-client-list.ts        # Filter + pagination client-side (search + halaman daftar berita/acara)
 ├── use-construct-url.ts
 ├── use-push-notifications.ts
