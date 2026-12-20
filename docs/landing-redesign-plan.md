@@ -105,3 +105,7 @@ Hero section pada `/` dirancang ulang dengan lampu gantung vektor 2D di atas jud
 ## Update: Story Section Satu Layar + Vektor 2D Perjalanan Bartın
 
 `components/sections/story-section.tsx` dirancang ulang menjadi satu layar utuh (`min-h-[calc(100svh-3.5rem)]`, full-bleed `--landing-bg` + `.landing-grain`) dengan tipografi Fraunces dan ilustrasi vektor 2D beranimasi peta perjalanan mahasiswa di Bartın. Lihat detail lengkap di [`docs/landing-story-plan.md`](./landing-story-plan.md).
+
+## Update: Smooth Scroll & Features Section Vektor 2D Beranimasi
+
+Menambahkan smooth scroll berbasis CSS yang menghormati `prefers-reduced-motion` serta merombak `components/sections/features-section.tsx` menjadi full-bleed satu layar dengan 4 ilustrasi vektor 2D beranimasi per fitur. Lihat detail lengkap di [`docs/landing-features-plan.md`](./landing-features-plan.md).
