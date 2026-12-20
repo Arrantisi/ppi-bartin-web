@@ -6,12 +6,12 @@ status: done
 
 Mengganti pendekatan hero 3D / 2.5D fotorealistis menjadi **hero editorial dengan ilustrasi vektor 2D flat beranimasi** (tanpa 3D) yang menceritakan alur produk Portal PPI Bartın secara visual dan interaktif:
 
-1. **Tata letak:** Lampu gantung vektor 2D di atas tengah menyinari judul besar **Fraunces**, deskripsi, dan tombol CTA di tengah; tepat di bawahnya terdapat panggung ilustrasi alur produk 2D beranimasi.
-2. **Alur ilustrasi 2D (gaya flat vector bergaris tegas):**
-   - **Sisi kiri (Info Tercecer):** Dispenser/notifikasi grup chat dengan lembaran pesan menumpuk (`99+ chat`), stempel/pin vektor, lingkaran orbit putus-putus berputar pelan, dan bintang sparkle.
-   - **Tengah (Jembatan Sinkronisasi):** Garis lengkung putus-putus beranimasi dengan titik paket data yang mengalir menuju node tengah berhalo menuju portal (horizontal di desktop, vertikal di mobile).
-   - **Sisi kanan (Mockup HP Portal PPI Bartın):** Smartphone vektor 2D berlayar butter cream hangat yang menampilkan kartu status miring bergaya stempel terverifikasi, tab/daftar tiga pilar informasi (**Pengumuman**, **Agenda**, **Keuangan** — tanpa angka keuangan palsu), dan tombol aksi menuju portal. Pengguna dapat mengeklik kategori untuk mengganti fokus alur secara interaktif, atau membiarkannya berganti otomatis secara halus.
-3. **Palet & Atmosfer:** Latar **Soft Black** (`--landing-bg`) yang tidak polos (tekstur `.landing-grain` + partikel debu `<canvas>`), aksen sekunder **Butter Cream** (`--landing-cream`), dan warna utama **Burgundy** (`--landing-burgundy`).
+1. **Tata letak utuh satu layar (above-the-fold):** Seluruh elemen hero — lampu gantung vektor 2D di atas tengah, judul **Fraunces**, deskripsi, tombol CTA, hingga panggung ilustrasi alur produk 2D beserta bayangan lantai dan label bawahnya — diproporsikan agar muat utuh di dalam satu layar laptop (`calc(100svh - 3.5rem)`) tanpa terpotong di tepi bawah.
+2. **Alur ilustrasi 2D seimbang (gaya flat vector bergaris tegas):**
+   - **Sisi kiri (Info Tercecer):** Dispenser/notifikasi grup chat dengan lembaran pesan menumpuk (`99+ chat`), stempel/pin vektor, lingkaran orbit putus-putus berputar pelan, bintang sparkle, dan bayangan oval utuh.
+   - **Tengah (Jembatan Sinkronisasi & Pemilih Alur):** Garis lengkung putus-putus beranimasi dengan titik paket data yang mengalir melewati node tengah berhalo, dipadukan langsung dengan tab pemilih kategori (**Pengumuman**, **Agenda**, **Keuangan**) di area jembatan tengah agar hemat ruang vertikal dan mengisi ruang antar-elemen secara seimbang.
+   - **Sisi kanan (Mockup HP Portal PPI Bartın):** Smartphone vektor 2D proporsional (sejajar tinggi dengan panggung kiri) berlayar butter cream hangat yang menampilkan kartu status miring bercentang, informasi kategori (tanpa angka keuangan palsu), dan tombol aksi menuju portal.
+3. **Sorotan lampu lembut & Atmosfer:** Kerucut cahaya dibungkus container blur terpisah dari `clip-path` agar tepi sorotan memudar lembut tanpa garis potong tajam, di atas latar **Soft Black** (`--landing-bg`) bertekstur `.landing-grain` + partikel debu `<canvas>`.
 
 ## Database Model (Prisma)
 
