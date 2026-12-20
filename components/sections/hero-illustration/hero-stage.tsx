@@ -12,7 +12,7 @@ export function HeroStage() {
   const reduced = Boolean(useReducedMotion());
 
   return (
-    <div className="relative flex w-full flex-col items-center pb-16 sm:pb-20">
+    <div className="relative flex min-h-[calc(100svh-3.5rem)] w-full flex-col items-center justify-between pb-5 sm:pb-7">
       {/* Warm wash latar yang bereaksi terhadap tombol lampu */}
       <div
         aria-hidden
@@ -20,24 +20,24 @@ export function HeroStage() {
         style={{
           opacity: lampOn ? 1 : 0.16,
           background:
-            "radial-gradient(ellipse 64% 46% at 50% 16%, color-mix(in srgb, var(--landing-lamp-glow) 18%, transparent) 0%, color-mix(in srgb, var(--landing-burgundy-deep) 24%, transparent) 46%, transparent 78%)",
+            "radial-gradient(ellipse 66% 48% at 50% 18%, color-mix(in srgb, var(--landing-lamp-glow) 18%, transparent) 0%, color-mix(in srgb, var(--landing-burgundy-deep) 24%, transparent) 48%, transparent 80%)",
         }}
       />
 
       {/* Partikel debu halus di latar */}
       <DustParticles dimmed={!lampOn} reduced={reduced} />
 
-      {/* Lampu gantung vektor 2D tepat di atas judul */}
-      <VectorLamp
-        on={lampOn}
-        reduced={reduced}
-        onToggle={() => setLampOn((prev) => !prev)}
-      />
+      {/* Bagian atas: Lampu 2D + Teks Tengah Fraunces & CTA */}
+      <div className="flex w-full flex-col items-center">
+        <VectorLamp
+          on={lampOn}
+          reduced={reduced}
+          onToggle={() => setLampOn((prev) => !prev)}
+        />
+        <HeroCopy />
+      </div>
 
-      {/* Judul Fraunces, deskripsi, dan CTA di tengah */}
-      <HeroCopy />
-
-      {/* Ilustrasi Vektor 2D Beranimasi: Chat Tercecer -> Garis Putus-putus -> Mockup HP */}
+      {/* Bagian bawah: Panggung Ilustrasi Vektor 2D Beranimasi */}
       <ProductFlowIllustration reduced={reduced} />
     </div>
   );

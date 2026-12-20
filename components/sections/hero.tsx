@@ -4,7 +4,7 @@ export const Hero = () => {
   return (
     <section
       aria-labelledby="hero-title"
-      className="landing-grain relative isolate min-h-[calc(100svh-3.5rem)] w-full overflow-hidden border-b border-border bg-landing-bg"
+      className="landing-grain relative isolate w-full overflow-hidden border-b border-border bg-landing-bg"
     >
       <HeroStage />
 
@@ -14,7 +14,7 @@ export const Hero = () => {
         className="pointer-events-none absolute inset-0 z-[2]"
         style={{
           background:
-            "radial-gradient(ellipse at center, transparent 58%, color-mix(in srgb, var(--landing-bg) 78%, transparent) 100%)",
+            "radial-gradient(ellipse at center, transparent 60%, color-mix(in srgb, var(--landing-bg) 76%, transparent) 100%)",
         }}
       />
     </section>

@@ -13,7 +13,7 @@ export function VectorLamp({ on, reduced, onToggle }: VectorLampProps) {
   const [hasBooted, setHasBooted] = useState(false);
 
   const coneAnimate = !on
-    ? { opacity: 0.04 }
+    ? { opacity: 0.03 }
     : reduced || hasBooted
       ? { opacity: 1 }
       : { opacity: [0, 0.72, 0.18, 0.92, 0.48, 1] };
@@ -27,7 +27,7 @@ export function VectorLamp({ on, reduced, onToggle }: VectorLampProps) {
     <div className="relative z-10 flex w-full justify-center">
       <motion.div
         style={{ transformOrigin: "top center" }}
-        animate={reduced ? undefined : { rotate: [-1.3, 1.3, -1.3] }}
+        animate={reduced ? undefined : { rotate: [-1.2, 1.2, -1.2] }}
         transition={
           reduced
             ? undefined
@@ -35,7 +35,7 @@ export function VectorLamp({ on, reduced, onToggle }: VectorLampProps) {
         }
         className="relative flex flex-col items-center"
       >
-        {/* Kerucut sorotan cahaya lampu 2D */}
+        {/* Wrapper blur di luar clip-path agar tepi kerucut cahaya memudar lembut tanpa garis tajam */}
         <motion.div
           aria-hidden
           initial={reduced ? { opacity: 1 } : { opacity: 0 }}
@@ -44,13 +44,17 @@ export function VectorLamp({ on, reduced, onToggle }: VectorLampProps) {
           onAnimationComplete={() => {
             if (!hasBooted) setHasBooted(true);
           }}
-          className="pointer-events-none absolute top-[84px] left-1/2 h-[540px] w-[620px] -translate-x-1/2 mix-blend-screen blur-[22px] sm:w-[860px]"
-          style={{
-            clipPath: "polygon(43% 0, 57% 0, 100% 100%, 0 100%)",
-            background:
-              "linear-gradient(to bottom, color-mix(in srgb, var(--landing-lamp-glow) 34%, transparent) 0%, color-mix(in srgb, var(--landing-lamp-glow) 12%, transparent) 48%, transparent 92%)",
-          }}
-        />
+          className="pointer-events-none absolute top-[62px] left-1/2 h-[520px] w-[620px] -translate-x-1/2 mix-blend-screen blur-[34px] sm:w-[900px]"
+        >
+          <div
+            className="h-full w-full"
+            style={{
+              clipPath: "polygon(44% 0, 56% 0, 100% 100%, 0 100%)",
+              background:
+                "linear-gradient(to bottom, color-mix(in srgb, var(--landing-lamp-glow) 36%, transparent) 0%, color-mix(in srgb, var(--landing-lamp-glow) 15%, transparent) 44%, transparent 82%)",
+            }}
+          />
+        </motion.div>
 
         {/* Halo bohlam */}
         <motion.div
@@ -72,112 +76,112 @@ export function VectorLamp({ on, reduced, onToggle }: VectorLampProps) {
                 ? { duration: 3.6, repeat: Infinity, ease: "easeInOut" }
                 : { duration: 1.0, delay: 0.2, ease: "easeInOut" }
           }
-          className="pointer-events-none absolute top-[82px] left-1/2 size-24 -translate-x-1/2 -translate-y-1/2 rounded-full mix-blend-screen blur-lg"
+          className="pointer-events-none absolute top-[64px] left-1/2 size-24 -translate-x-1/2 -translate-y-1/2 rounded-full mix-blend-screen blur-xl"
           style={{
             background:
-              "radial-gradient(circle, color-mix(in srgb, var(--landing-lamp-glow) 75%, transparent) 0%, transparent 70%)",
+              "radial-gradient(circle, color-mix(in srgb, var(--landing-lamp-glow) 78%, transparent) 0%, transparent 72%)",
           }}
         />
 
-        {/* Lampu Gantung Vektor 2D Flat (interaktif klik) */}
+        {/* Lampu Gantung Vektor 2D Flat (proporsi ringkas, interaktif klik) */}
         <button
           type="button"
           onClick={onToggle}
           aria-label="Nyalakan atau matikan lampu sorot"
           aria-pressed={on}
           title={on ? "Klik untuk mematikan lampu" : "Klik untuk menyalakan lampu"}
-          className="group relative cursor-pointer rounded-b-3xl px-2 pb-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-2 focus-visible:ring-offset-landing-bg"
+          className="group relative cursor-pointer rounded-b-3xl px-2 pb-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-2 focus-visible:ring-offset-landing-bg"
         >
           <svg
-            width="156"
-            height="104"
-            viewBox="0 0 156 104"
+            width="140"
+            height="82"
+            viewBox="0 0 140 82"
             fill="none"
             aria-hidden="true"
-            className="h-[88px] w-auto transition-transform duration-300 group-hover:scale-[1.03] sm:h-[100px]"
+            className="h-[66px] w-auto transition-transform duration-300 group-hover:scale-[1.03] sm:h-[74px]"
           >
             {/* Dudukan plafon */}
             <path
-              d="M64 0H92V8C92 11.3137 89.3137 14 86 14H70C66.6863 14 64 11.3137 64 8V0Z"
+              d="M57 0H83V6C83 8.76142 80.7614 11 78 11H62C59.2386 11 57 8.76142 57 6V0Z"
               fill="var(--landing-surface)"
               stroke="var(--landing-cream)"
               strokeOpacity="0.28"
-              strokeWidth="2.5"
+              strokeWidth="2.2"
             />
 
             {/* Kabel lampu */}
             <line
-              x1="78"
-              y1="14"
-              x2="78"
-              y2="44"
+              x1="70"
+              y1="11"
+              x2="70"
+              y2="31"
               stroke="var(--landing-cream)"
               strokeOpacity="0.45"
-              strokeWidth="3"
+              strokeWidth="2.8"
               strokeLinecap="round"
             />
 
             {/* Leher kayu/kuningan kap */}
             <rect
-              x="68"
-              y="42"
-              width="20"
-              height="12"
-              rx="4"
+              x="61"
+              y="29"
+              width="18"
+              height="10"
+              rx="3.5"
               fill="var(--landing-wood)"
               stroke="var(--landing-ink)"
-              strokeWidth="2.5"
+              strokeWidth="2.3"
             />
             <rect
-              x="63"
-              y="51"
-              width="30"
-              height="6"
-              rx="3"
+              x="56"
+              y="37"
+              width="28"
+              height="5"
+              rx="2.5"
               fill="var(--landing-cream-soft)"
               stroke="var(--landing-ink)"
-              strokeWidth="2.2"
+              strokeWidth="2"
             />
 
             {/* Bohlam berpijar di bawah kap */}
             <circle
-              cx="78"
-              cy="86"
-              r="11"
+              cx="70"
+              cy="68"
+              r="9.5"
               fill={on ? "var(--landing-lamp-glow)" : "var(--landing-surface)"}
               stroke="var(--landing-ink)"
-              strokeWidth="2.5"
+              strokeWidth="2.3"
               style={{ transition: "fill 350ms ease" }}
             />
 
             {/* Kubah kap lampu burgundy 2D */}
             <path
-              d="M24 84C26 62 50 54 78 54C106 54 130 62 132 84H24Z"
+              d="M22 66C24 47 45 40 70 40C95 40 116 47 118 66H22Z"
               fill="var(--landing-burgundy)"
               stroke="var(--landing-ink)"
-              strokeWidth="3"
+              strokeWidth="2.8"
               strokeLinejoin="round"
             />
 
             {/* Highlight lengkung vektor di sisi kiri kap */}
             <path
-              d="M38 77C42 66 55 61 68 60"
+              d="M35 60C39 51 50 46.5 62 45.5"
               stroke="var(--landing-cream)"
               strokeOpacity="0.35"
-              strokeWidth="3"
+              strokeWidth="2.6"
               strokeLinecap="round"
             />
 
             {/* Rim bawah kap butter cream */}
             <rect
-              x="20"
-              y="81"
-              width="116"
-              height="8"
-              rx="4"
+              x="18"
+              y="63"
+              width="104"
+              height="7"
+              rx="3.5"
               fill="var(--landing-cream-soft)"
               stroke="var(--landing-ink)"
-              strokeWidth="2.5"
+              strokeWidth="2.3"
             />
           </svg>
         </button>

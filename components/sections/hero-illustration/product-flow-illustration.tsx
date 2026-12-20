@@ -5,8 +5,8 @@ import { useEffect, useState } from "react";
 import {
   IconArrowUpRight,
   IconCalendarEvent,
-  IconCheck,
   IconChartBar,
+  IconCheck,
   IconSpeakerphone,
 } from "@tabler/icons-react";
 import { AnimatePresence, motion } from "motion/react";
@@ -81,6 +81,47 @@ type ProductFlowIllustrationProps = {
   reduced: boolean;
 };
 
+function CategorySwitcher({
+  activeIndex,
+  onSelect,
+  className = "",
+}: {
+  activeIndex: number;
+  onSelect: (index: number) => void;
+  className?: string;
+}) {
+  return (
+    <div
+      role="tablist"
+      aria-label="Pilih contoh alur informasi Portal PPI Bartın"
+      className={`inline-flex flex-wrap items-center justify-center gap-1 rounded-full border border-landing-border bg-landing-surface/90 p-1 backdrop-blur-xs ${className}`}
+    >
+      {FLOW_ITEMS.map((item, idx) => {
+        const Icon = item.icon;
+        const isSelected = idx === activeIndex;
+
+        return (
+          <button
+            key={item.key}
+            type="button"
+            role="tab"
+            aria-selected={isSelected}
+            onClick={() => onSelect(idx)}
+            className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 font-mono text-[10px] font-medium tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow ${
+              isSelected
+                ? "bg-landing-burgundy text-landing-cream"
+                : "text-landing-cream-muted hover:bg-landing-bg/60 hover:text-landing-cream"
+            }`}
+          >
+            <Icon aria-hidden className="size-3" />
+            {item.tabLabel}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 export function ProductFlowIllustration({
   reduced,
 }: ProductFlowIllustrationProps) {
@@ -102,75 +143,52 @@ export function ProductFlowIllustration({
 
   return (
     <motion.div
-      initial={reduced ? false : { opacity: 0, y: 28 }}
+      initial={reduced ? false : { opacity: 0, y: 20 }}
       animate={reduced ? undefined : { opacity: 1, y: 0 }}
-      transition={{ duration: 0.8, delay: 0.45, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.75, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}
       onBlurCapture={() => setPaused(false)}
-      className="relative z-10 mx-auto mt-12 flex w-full max-w-4xl flex-col items-center px-4 sm:mt-14 sm:px-6"
+      className="relative z-10 mx-auto mt-5 flex w-full max-w-[920px] flex-col items-center px-4 sm:mt-6 sm:px-6"
     >
-      {/* Tab pemilih alur interaktif */}
-      <div
-        role="tablist"
-        aria-label="Pilih contoh alur informasi Portal PPI Bartın"
-        className="mb-8 inline-flex flex-wrap items-center justify-center gap-1.5 rounded-full border border-landing-border bg-landing-surface/85 p-1.5 backdrop-blur-xs"
-      >
-        {FLOW_ITEMS.map((item, idx) => {
-          const Icon = item.icon;
-          const isSelected = idx === activeIndex;
+      {/* Pemilih kategori di atas khusus layar mobile */}
+      <CategorySwitcher
+        activeIndex={activeIndex}
+        onSelect={setActiveIndex}
+        className="mb-5 md:hidden"
+      />
 
-          return (
-            <button
-              key={item.key}
-              type="button"
-              role="tab"
-              aria-selected={isSelected}
-              onClick={() => setActiveIndex(idx)}
-              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 font-mono text-[11px] font-medium tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow ${
-                isSelected
-                  ? "bg-landing-burgundy text-landing-cream"
-                  : "text-landing-cream-muted hover:bg-landing-bg/60 hover:text-landing-cream"
-              }`}
-            >
-              <Icon aria-hidden className="size-3.5" />
-              {item.tabLabel}
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Panggung Ilustrasi Vektor 2D: Kiri (Chat Tercecer) -> Tengah (Garis Alur) -> Kanan (Mockup HP) */}
-      <div className="flex w-full flex-col items-center justify-center gap-2 md:flex-row md:items-center md:justify-between md:gap-3 lg:px-4">
-        {/* KIRI: Dispenser Chat Grup & Lembaran Info Tercecer (gaya flat vector 2D) */}
-        <div className="relative flex flex-col items-center">
+      {/* Panggung Ilustrasi Vektor 2D Seimbang: Kiri (Dispenser Chat) -> Tengah (Jembatan & Tab) -> Kanan (Mockup HP) */}
+      <div className="flex w-full flex-col items-center justify-center gap-2 md:flex-row md:items-end md:justify-between md:gap-3">
+        {/* KIRI: Dispenser Chat Grup & Lembaran Info Tercecer */}
+        <div className="relative flex shrink-0 flex-col items-center">
           <svg
-            viewBox="0 0 340 330"
+            viewBox="0 0 340 318"
             fill="none"
             aria-hidden="true"
-            className="h-auto w-[280px] select-none sm:w-[320px]"
+            className="h-auto w-[240px] select-none sm:w-[254px] lg:w-[268px]"
           >
             {/* Bayangan oval datar di lantai */}
             <ellipse
               cx="166"
-              cy="314"
+              cy="304"
               rx="114"
-              ry="10"
+              ry="9"
               fill="var(--landing-cream)"
-              fillOpacity="0.08"
+              fillOpacity="0.1"
             />
 
             {/* Orbit lingkaran putus-putus berputar pelan */}
             <motion.circle
               cx="166"
-              cy="164"
-              r="128"
+              cy="156"
+              r="124"
               stroke="var(--landing-cream)"
               strokeOpacity="0.22"
               strokeWidth="2"
               strokeDasharray="7 7"
-              style={{ transformOrigin: "166px 164px" }}
+              style={{ transformOrigin: "166px 156px" }}
               animate={reduced ? undefined : { rotate: 360 }}
               transition={
                 reduced
@@ -182,8 +200,8 @@ export function ProductFlowIllustration({
             {/* Lingkaran latar panggung kiri */}
             <circle
               cx="166"
-              cy="164"
-              r="108"
+              cy="156"
+              r="104"
               fill="var(--landing-surface)"
               stroke="var(--landing-cream)"
               strokeOpacity="0.14"
@@ -192,28 +210,28 @@ export function ProductFlowIllustration({
 
             {/* Mesin / Header Slot Notifikasi Grup Chat */}
             <rect
-              x="54"
-              y="50"
-              width="204"
-              height="60"
+              x="56"
+              y="44"
+              width="200"
+              height="58"
               rx="16"
               fill="var(--landing-ink)"
               stroke="var(--landing-cream)"
               strokeOpacity="0.32"
               strokeWidth="2.8"
             />
-            {/* Pill badge 99+ di kiri mesin */}
+            {/* Pill badge 99+ */}
             <rect
-              x="70"
-              y="62"
+              x="72"
+              y="55"
               width="40"
               height="16"
               rx="8"
               fill="var(--landing-burgundy)"
             />
             <text
-              x="90"
-              y="73.5"
+              x="92"
+              y="66.5"
               textAnchor="middle"
               fill="var(--landing-cream)"
               fontSize="9.5"
@@ -223,10 +241,10 @@ export function ProductFlowIllustration({
               99+
             </text>
 
-            {/* Dua lampu indikator mesin (seperti gambar referensi) */}
+            {/* Dua lampu indikator mesin */}
             <motion.circle
-              cx="220"
-              cy="69"
+              cx="218"
+              cy="62"
               r="4.5"
               fill="var(--landing-lamp-glow)"
               animate={reduced ? undefined : { opacity: [0.45, 1, 0.45] }}
@@ -236,13 +254,13 @@ export function ProductFlowIllustration({
                   : { duration: 1.8, repeat: Infinity, ease: "easeInOut" }
               }
             />
-            <circle cx="235" cy="69" r="4.5" fill="var(--landing-leaf-light)" />
+            <circle cx="233" cy="62" r="4.5" fill="var(--landing-leaf-light)" />
 
             {/* Celah slot keluarnya kertas chat */}
             <rect
-              x="74"
-              y="84"
-              width="164"
+              x="76"
+              y="77"
+              width="160"
               height="12"
               rx="6"
               fill="var(--landing-bg)"
@@ -251,12 +269,12 @@ export function ProductFlowIllustration({
             {/* Lembaran Kertas Chat Bergerigi yang keluar dari slot */}
             <motion.g
               key={active.key}
-              initial={reduced ? false : { y: -12, opacity: 0.85 }}
+              initial={reduced ? false : { y: -10, opacity: 0.85 }}
               animate={
                 reduced
                   ? undefined
                   : {
-                      y: [0, 4, 0],
+                      y: [0, 3.5, 0],
                       opacity: 1,
                     }
               }
@@ -266,44 +284,44 @@ export function ProductFlowIllustration({
                   repeat: Infinity,
                   ease: "easeInOut",
                 },
-                opacity: { duration: 0.3 },
+                opacity: { duration: 0.28 },
               }}
             >
               <path
-                d="M88 90H224V276L212 266L200 276L188 266L176 276L164 266L152 276L140 266L128 276L116 266L104 276L88 266V90Z"
+                d="M90 83H222V266L210 256L198 266L186 256L174 266L162 256L150 266L138 256L126 266L114 256L102 266L90 256V83Z"
                 fill="var(--landing-cream)"
                 stroke="var(--landing-ink)"
                 strokeWidth="3"
                 strokeLinejoin="round"
               />
 
-              {/* Baris kepala pesan di dalam kertas */}
+              {/* Baris kepala pesan */}
               <rect
-                x="103"
-                y="108"
-                width="26"
-                height="26"
+                x="104"
+                y="100"
+                width="25"
+                height="25"
                 rx="7"
                 fill="var(--landing-burgundy)"
               />
               <path
-                d="M110 121C112.5 117.5 119.5 117.5 122 121"
+                d="M111 112.5C113.5 109 119.5 109 122 112.5"
                 stroke="var(--landing-cream)"
-                strokeWidth="2.4"
+                strokeWidth="2.3"
                 strokeLinecap="round"
               />
               <rect
                 x="138"
-                y="111"
-                width="68"
+                y="103"
+                width="66"
                 height="8"
                 rx="4"
                 fill="var(--landing-ink)"
               />
               <rect
                 x="138"
-                y="124"
-                width="48"
+                y="116"
+                width="46"
                 height="6"
                 rx="3"
                 fill="var(--landing-wood)"
@@ -312,10 +330,10 @@ export function ProductFlowIllustration({
 
               {/* Garis putus-putus pembatas 1 */}
               <line
-                x1="103"
-                y1="148"
-                x2="209"
-                y2="148"
+                x1="104"
+                y1="139"
+                x2="207"
+                y2="139"
                 stroke="var(--landing-ink)"
                 strokeOpacity="0.28"
                 strokeWidth="2"
@@ -324,34 +342,34 @@ export function ProductFlowIllustration({
 
               {/* Baris-baris chat menumpuk */}
               <rect
-                x="103"
-                y="160"
-                width="62"
+                x="104"
+                y="151"
+                width="60"
                 height="8"
                 rx="4"
                 fill="var(--landing-ink)"
                 fillOpacity="0.78"
               />
               <rect
-                x="175"
-                y="160"
+                x="173"
+                y="151"
                 width="34"
                 height="8"
                 rx="4"
                 fill="var(--landing-ink)"
               />
               <rect
-                x="103"
-                y="176"
-                width="46"
+                x="104"
+                y="167"
+                width="45"
                 height="7"
                 rx="3.5"
                 fill="var(--landing-wood)"
                 fillOpacity="0.55"
               />
               <rect
-                x="182"
-                y="176"
+                x="180"
+                y="167"
                 width="27"
                 height="7"
                 rx="3.5"
@@ -361,10 +379,10 @@ export function ProductFlowIllustration({
 
               {/* Garis putus-putus pembatas 2 */}
               <line
-                x1="103"
-                y1="196"
-                x2="209"
-                y2="196"
+                x1="104"
+                y1="186"
+                x2="207"
+                y2="186"
                 stroke="var(--landing-ink)"
                 strokeOpacity="0.28"
                 strokeWidth="2"
@@ -372,17 +390,17 @@ export function ProductFlowIllustration({
               />
 
               <rect
-                x="103"
-                y="208"
-                width="42"
+                x="104"
+                y="198"
+                width="40"
                 height="8"
                 rx="4"
                 fill="var(--landing-ink)"
                 fillOpacity="0.65"
               />
               <rect
-                x="162"
-                y="208"
+                x="160"
+                y="198"
                 width="47"
                 height="8"
                 rx="4"
@@ -390,12 +408,12 @@ export function ProductFlowIllustration({
               />
 
               {/* Kotak cap miring di bagian bawah kertas */}
-              <g transform="rotate(-2.5 156 242)">
+              <g transform="rotate(-2.5 156 232)">
                 <rect
                   x="110"
-                  y="227"
+                  y="217"
                   width="92"
-                  height="28"
+                  height="27"
                   rx="7"
                   fill="var(--landing-burgundy)"
                   fillOpacity="0.12"
@@ -404,7 +422,7 @@ export function ProductFlowIllustration({
                 />
                 <text
                   x="156"
-                  y="245"
+                  y="234.5"
                   textAnchor="middle"
                   fill="var(--landing-burgundy)"
                   fontSize="10.5"
@@ -417,10 +435,10 @@ export function ProductFlowIllustration({
               </g>
             </motion.g>
 
-            {/* Stempel Vektor 2D di kanan kertas (persis gaya referensi) */}
+            {/* Stempel Vektor 2D di kanan kertas */}
             <motion.g
               key={`stamp-${active.key}`}
-              initial={reduced ? false : { y: -10, rotate: 6 }}
+              initial={reduced ? false : { y: -8, rotate: 6 }}
               animate={
                 reduced
                   ? undefined
@@ -434,29 +452,26 @@ export function ProductFlowIllustration({
                 repeat: Infinity,
                 ease: "easeInOut",
               }}
-              style={{ transformOrigin: "268px 226px" }}
+              style={{ transformOrigin: "266px 218px" }}
             >
-              {/* Gagang bulat stempel */}
               <circle
-                cx="268"
-                cy="184"
-                r="14"
+                cx="266"
+                cy="176"
+                r="13.5"
                 fill="var(--landing-cream)"
                 stroke="var(--landing-ink)"
                 strokeWidth="3"
               />
-              {/* Leher stempel */}
               <path
-                d="M261 196H275L280 220H256L261 196Z"
+                d="M259 188H273L278 212H254L259 188Z"
                 fill="var(--landing-cream)"
                 stroke="var(--landing-ink)"
                 strokeWidth="3"
                 strokeLinejoin="round"
               />
-              {/* Bantalan atas stempel (burgundy) */}
               <rect
-                x="238"
-                y="220"
+                x="236"
+                y="212"
                 width="60"
                 height="15"
                 rx="7"
@@ -464,10 +479,9 @@ export function ProductFlowIllustration({
                 stroke="var(--landing-ink)"
                 strokeWidth="3"
               />
-              {/* Alas karet stempel (hijau daun) */}
               <rect
-                x="244"
-                y="235"
+                x="242"
+                y="227"
                 width="48"
                 height="8"
                 rx="3.5"
@@ -477,11 +491,11 @@ export function ProductFlowIllustration({
               />
             </motion.g>
 
-            {/* Bintang Sparkle 4-sudut kiri bawah & kanan atas */}
+            {/* Bintang Sparkle 4-sudut */}
             <motion.path
-              d="M62 216L66 226L76 230L66 234L62 244L58 234L48 230L58 226L62 216Z"
+              d="M62 208L66 218L76 222L66 226L62 236L58 226L48 222L58 218L62 208Z"
               fill="var(--landing-leaf-light)"
-              style={{ transformOrigin: "62px 230px" }}
+              style={{ transformOrigin: "62px 222px" }}
               animate={
                 reduced
                   ? undefined
@@ -494,9 +508,9 @@ export function ProductFlowIllustration({
               }
             />
             <motion.path
-              d="M284 96L286.8 103.2L294 106L286.8 108.8L284 116L281.2 108.8L274 106L281.2 103.2L284 96Z"
+              d="M282 90L284.8 97.2L292 100L284.8 102.8L282 110L279.2 102.8L272 100L279.2 97.2L282 90Z"
               fill="var(--landing-lamp-glow)"
-              style={{ transformOrigin: "284px 106px" }}
+              style={{ transformOrigin: "282px 100px" }}
               animate={
                 reduced
                   ? undefined
@@ -510,29 +524,27 @@ export function ProductFlowIllustration({
             />
           </svg>
 
-          <span className="-mt-1 font-mono text-[11px] text-landing-cream-muted">
+          <span className="mt-0.5 font-mono text-[10px] text-landing-cream-muted">
             Grup chat · {active.slipCount}
           </span>
         </div>
 
-        {/* TENGAH (Desktop): Garis Lengkung Putus-Putus + Node Berhalo + Paket Mengalir */}
-        <div
-          aria-hidden="true"
-          className="hidden shrink-0 items-center justify-center md:flex"
-        >
+        {/* TENGAH (Desktop): Jembatan Garis Lengkung Putus-Putus + Pemilih Kategori Terintegrasi */}
+        <div className="mb-7 hidden flex-1 flex-col items-center justify-center gap-3 md:flex">
           <svg
-            width="176"
-            height="120"
-            viewBox="0 0 176 120"
+            aria-hidden="true"
+            width="216"
+            height="96"
+            viewBox="0 0 216 96"
             fill="none"
-            className="w-[140px] lg:w-[176px]"
+            className="w-[176px] lg:w-[216px]"
           >
             {/* Jalur lengkung putus-putus */}
             <motion.path
-              d="M 8 88 Q 88 16 168 68"
+              d="M 10 74 Q 108 12 206 58"
               stroke="var(--landing-cream)"
               strokeOpacity="0.55"
-              strokeWidth="2.8"
+              strokeWidth="2.6"
               strokeLinecap="round"
               strokeDasharray="7 8"
               animate={reduced ? undefined : { strokeDashoffset: [0, -60] }}
@@ -543,17 +555,17 @@ export function ProductFlowIllustration({
               }
             />
 
-            {/* Halo luar node tengah (persis referensi) */}
+            {/* Halo luar node tengah */}
             <motion.circle
-              cx="88"
-              cy="47"
-              r="22"
+              cx="108"
+              cy="40"
+              r="20"
               fill="var(--landing-surface)"
-              fillOpacity="0.7"
+              fillOpacity="0.78"
               stroke="var(--landing-cream)"
-              strokeOpacity="0.28"
-              strokeWidth="2.5"
-              style={{ transformOrigin: "88px 47px" }}
+              strokeOpacity="0.3"
+              strokeWidth="2.4"
+              style={{ transformOrigin: "108px 40px" }}
               animate={reduced ? undefined : { scale: [0.95, 1.08, 0.95] }}
               transition={
                 reduced
@@ -563,7 +575,7 @@ export function ProductFlowIllustration({
             />
 
             {/* Titik inti node tengah */}
-            <circle cx="88" cy="47" r="6.5" fill="var(--landing-lamp-glow)" />
+            <circle cx="108" cy="40" r="6" fill="var(--landing-lamp-glow)" />
 
             {/* Titik paket data yang meluncur dari kiri ke kanan */}
             {!reduced && (
@@ -573,8 +585,8 @@ export function ProductFlowIllustration({
                 stroke="var(--landing-cream)"
                 strokeWidth="1.5"
                 animate={{
-                  cx: [8, 48, 88, 128, 168],
-                  cy: [88, 56, 47, 52, 68],
+                  cx: [10, 58, 108, 158, 206],
+                  cy: [74, 49, 40, 44, 58],
                   opacity: [0, 1, 1, 1, 0],
                 }}
                 transition={{
@@ -585,22 +597,28 @@ export function ProductFlowIllustration({
               />
             )}
           </svg>
+
+          {/* Pemilih kategori tepat di bawah lengkungan jembatan */}
+          <CategorySwitcher
+            activeIndex={activeIndex}
+            onSelect={setActiveIndex}
+          />
         </div>
 
-        {/* TENGAH (Mobile): Konektor Vertikal Putus-Putus + Node Berhalo */}
+        {/* TENGAH (Mobile): Konektor Vertikal Putus-Putus */}
         <div
           aria-hidden="true"
-          className="my-1 flex items-center justify-center md:hidden"
+          className="my-0.5 flex items-center justify-center md:hidden"
         >
-          <svg width="72" height="76" viewBox="0 0 72 76" fill="none">
+          <svg width="68" height="64" viewBox="0 0 68 64" fill="none">
             <motion.line
-              x1="36"
-              y1="6"
-              x2="36"
-              y2="70"
+              x1="34"
+              y1="5"
+              x2="34"
+              y2="59"
               stroke="var(--landing-cream)"
               strokeOpacity="0.55"
-              strokeWidth="2.8"
+              strokeWidth="2.6"
               strokeLinecap="round"
               strokeDasharray="6 7"
               animate={reduced ? undefined : { strokeDashoffset: [0, -52] }}
@@ -611,82 +629,81 @@ export function ProductFlowIllustration({
               }
             />
             <circle
-              cx="36"
-              cy="38"
-              r="17"
+              cx="34"
+              cy="32"
+              r="15"
               fill="var(--landing-surface)"
               stroke="var(--landing-cream)"
               strokeOpacity="0.28"
-              strokeWidth="2.2"
+              strokeWidth="2"
             />
-            <circle cx="36" cy="38" r="5.5" fill="var(--landing-lamp-glow)" />
+            <circle cx="34" cy="32" r="5" fill="var(--landing-lamp-glow)" />
           </svg>
         </div>
 
-        {/* KANAN: Mockup Smartphone 2D Flat Vector Portal PPI Bartın */}
-        <div className="relative flex flex-col items-center">
-          {/* Bingkai Smartphone 2D */}
-          <div className="w-[274px] rounded-[38px] border-[3px] border-landing-cream/25 bg-landing-ink p-3.5 sm:w-[292px]">
+        {/* KANAN: Mockup Smartphone 2D Flat Vector (proporsi seimbang dengan sisi kiri) */}
+        <div className="relative flex shrink-0 flex-col items-center">
+          <div className="w-[258px] rounded-[32px] border-[3px] border-landing-cream/25 bg-landing-ink p-2.5 sm:w-[272px]">
             {/* Speaker atas */}
-            <div className="mx-auto mb-2.5 h-1.5 w-14 rounded-full bg-landing-surface" />
+            <div className="mx-auto mb-2 h-1 w-12 rounded-full bg-landing-surface" />
 
-            {/* Layar dalam Butter Cream (persis kontras layar HP pada gambar referensi) */}
-            <div className="rounded-[24px] border-2 border-landing-ink bg-landing-cream p-4 text-left text-landing-ink">
+            {/* Layar dalam Butter Cream */}
+            <div className="rounded-[20px] border-2 border-landing-ink bg-landing-cream p-3 text-left text-landing-ink">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={active.key}
-                  initial={reduced ? false : { opacity: 0, y: 8 }}
+                  initial={reduced ? false : { opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={reduced ? undefined : { opacity: 0, y: -8 }}
-                  transition={{ duration: 0.28, ease: "easeOut" }}
+                  exit={reduced ? undefined : { opacity: 0, y: -6 }}
+                  transition={{ duration: 0.24, ease: "easeOut" }}
                 >
                   {/* Header kartu dalam HP */}
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <p className="text-[13px] font-bold tracking-tight text-landing-ink">
+                      <p className="text-xs font-bold tracking-tight text-landing-ink">
                         {active.phoneTitle}
                       </p>
-                      <p className="mt-0.5 font-mono text-[10px] font-semibold tracking-wider text-landing-burgundy">
+                      <p className="mt-0.5 font-mono text-[9.5px] font-semibold tracking-wider text-landing-burgundy">
                         {active.phoneCode}
                       </p>
                     </div>
-                    <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-lg bg-landing-burgundy text-landing-cream">
-                      <ActiveIcon aria-hidden className="size-4" />
+                    <span className="inline-flex size-6.5 shrink-0 items-center justify-center rounded-lg bg-landing-burgundy text-landing-cream">
+                      <ActiveIcon aria-hidden className="size-3.5" />
                     </span>
                   </div>
 
-                  <div className="my-3 h-px w-full bg-landing-ink/15" />
+                  <div className="my-2 h-px w-full bg-landing-ink/15" />
 
                   {/* Judul konten utama (tanpa nominal uang palsu) */}
-                  <p className="text-[11px] font-medium text-landing-ink/65">
+                  <p className="text-[10.5px] font-medium text-landing-ink/65">
                     {active.categoryMeta}
                   </p>
-                  <p className="mt-0.5 font-display text-[1.35rem] font-semibold leading-tight tracking-tight text-landing-ink">
+                  <p className="mt-0.5 font-display text-[1.1rem] font-semibold leading-snug tracking-tight text-landing-ink">
                     {active.headline}
                   </p>
 
-                  {/* Garis putus-putus ala struk/kartu referensi */}
-                  <div className="my-3.5 border-t-2 border-dashed border-landing-ink/20" />
+                  {/* Garis putus-putus ala referensi */}
+                  <div className="my-2 border-t-2 border-dashed border-landing-ink/20" />
 
-                  {/* Kartu Status Miring Bercentang (persis kartu miring "LUNAS" di referensi) */}
-                  <div className="-rotate-[1.8deg] rounded-2xl border-2 border-landing-leaf bg-landing-leaf/14 px-3.5 py-2.5">
-                    <div className="flex items-center gap-2">
-                      <span className="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-landing-leaf text-landing-cream">
-                        <IconCheck aria-hidden className="size-3.5 stroke-[2.8]" />
+                  {/* Kartu Status Miring Bercentang */}
+                  <div className="-rotate-[1.6deg] rounded-xl border-2 border-landing-leaf bg-landing-leaf/14 px-3 py-1.5">
+                    <div className="flex items-center gap-1.5">
+                      <span className="inline-flex size-4 shrink-0 items-center justify-center rounded-full bg-landing-leaf text-landing-cream">
+                        <IconCheck aria-hidden className="size-3 stroke-[3]" />
                       </span>
-                      <span className="font-mono text-xs font-extrabold tracking-wider text-landing-leaf">
+                      <span className="font-mono text-[11px] font-extrabold tracking-wider text-landing-leaf">
                         {active.badgeText}
                       </span>
                     </div>
-                    <p className="mt-1 text-[11px] font-medium text-landing-ink/75">
+                    <p className="mt-0.5 text-[10.5px] font-medium text-landing-ink/75">
                       {active.badgeMeta}
                     </p>
                   </div>
 
-                  {/* Tombol bawah layar HP (persis tombol bawah di referensi) */}
+                  {/* Tombol bawah layar HP */}
                   <Link
                     href={active.ctaHref}
-                    className="mt-3.5 flex h-10 w-full items-center justify-center gap-1.5 rounded-xl border-2 border-landing-ink/20 bg-landing-cream-soft text-xs font-bold text-landing-ink transition-colors hover:border-landing-burgundy hover:bg-landing-burgundy hover:text-landing-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-burgundy"
+                    className="mt-2.5 flex h-8 w-full items-center justify-center gap-1 rounded-lg border-2 border-landing-ink/20 bg-landing-cream-soft text-[11px] font-bold text-landing-ink transition-colors hover:border-landing-burgundy hover:bg-landing-burgundy hover:text-landing-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-burgundy"
                   >
                     {active.ctaLabel}
                     <IconArrowUpRight aria-hidden className="size-3.5" />
@@ -696,15 +713,15 @@ export function ProductFlowIllustration({
             </div>
 
             {/* Home bar bawah */}
-            <div className="mx-auto mt-2.5 h-1.5 w-20 rounded-full bg-landing-surface" />
+            <div className="mx-auto mt-2 h-1 w-16 rounded-full bg-landing-surface" />
           </div>
 
-          {/* Bayangan oval datar di bawah HP */}
+          {/* Bayangan oval datar di bawah HP (sejajar lantai kiri) */}
           <div
             aria-hidden="true"
-            className="mt-2.5 h-2.5 w-52 rounded-full bg-landing-cream/8"
+            className="mt-2 h-2 w-48 rounded-full bg-landing-cream/10"
           />
-          <span className="mt-1 font-mono text-[11px] text-landing-cream-muted">
+          <span className="mt-1 font-mono text-[10px] text-landing-cream-muted">
             Portal PPI Bartın · Satu pintu
           </span>
         </div>
