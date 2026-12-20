@@ -264,8 +264,11 @@ features/
 │   │   └── finance-empty-state.tsx     # Empty state + CTA
 │   └── finance-page.tsx               # Wrapper HomeLayoutComponent
 ├── home/
-│   ├── events/
-│   ├── news/
+│   ├── events/                 # acara-mendatang & render-event (carousel kartu kegiatan bergaya landing)
+│   ├── news/                   # berita-terbaru & render-news (daftar berita terbaru bergaya landing)
+│   ├── header.tsx              # Hero sapaan anggota berbingkai DecorIcon + CTA pill burgundy
+│   ├── home-lounge-vector.tsx  # Ilustrasi vektor 2D beranimasi meja anggota & papan info PPI Bartın
+│   ├── home-empty-vector.tsx   # Ilustrasi vektor 2D beranimasi empty state kegiatan & berita di /home
 │   ├── content.tsx             # Grid 12 kolom + Suspense untuk ringkasan keuangan
 │   ├── finance-shortcut.tsx    # Server async: getFinanceSnapshot + fallback netral
 │   ├── finance-summary.tsx     # Ringkasan DKE server-only (4 kartu, tanpa daftar transaksi)
