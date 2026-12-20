@@ -104,7 +104,7 @@ components/
 ├── cards/            # Reusable cards: card-event, card-news
 ├── field/            # Form fields: event-form, calendar-event-form, news-form, create-bantuan (Bantuan/CS form sederhana tanpa upload)
 ├── providers/        # React context: realtime, tanstack-query, theme
-├── sections/         # Landing & public shell: navbar, hero (+ hero-copy, hero-parallax/), story, features, news-events, finance, cta, footer
+├── sections/         # Landing & public shell: navbar, hero (+ hero-copy, hero-illustration/), story, features, news-events, finance, cta, footer
 ├── efferd/           # Helper visual from Efferd registry: decor-icon
 ├── skeletons/        # Loading skeletons (finance, admin-* per halaman /dashboard)
 ├── sidebar/          # App sidebar: nav-main (submenu collapsible), nav-user, app-sidebar
@@ -124,9 +124,9 @@ membuat frame sendiri. Section memakai helper visual Efferd dari
 | File | Isi |
 | --- | --- |
 | `sections/navbar.tsx` | Header sticky publik: nav, theme toggle, CTA masuk, menu mobile inline |
-| `sections/hero.tsx` | Hero full-bleed 2.5D parallax ruang keluarga (`.landing-grain`, `HeroParallax`, text scrim, `HeroCopy`) |
+| `sections/hero.tsx` | Hero full-bleed dengan lampu vektor 2D, teks tengah Fraunces, dan ilustrasi alur produk 2D beranimasi (`.landing-grain`, `HeroStage`) |
 | `sections/hero-copy.tsx` | Judul Fraunces editorial, deskripsi, dan CTA hero dengan animasi entrance Motion |
-| `sections/hero-parallax/` | Layer 2.5D parallax berbasis Motion (`parallax-context.tsx`, `parallax-layer.tsx`, `hanging-lamp.tsx`, `dust-particles.tsx`, `hero-parallax.tsx`); aset gambar di `public/landing/` |
+| `sections/hero-illustration/` | Komponen hero vektor 2D beranimasi berbasis Motion (`hero-stage.tsx`, `vector-lamp.tsx`, `product-flow-illustration.tsx`, `dust-particles.tsx`) |
 | `sections/story-section.tsx` | Cerita singkat dua kolom |
 | `sections/features-section.tsx` | Empat fitur dengan pemisah grid |
 | `sections/news-events-section.tsx` | Berita & agenda live dari React Query |

@@ -94,6 +94,6 @@ Tidak ada server action baru.
 - [x] Contact section menampilkan kanal nyata (Instagram, Bantuan Portal, Agenda) dengan tautan yang benar.
 - [x] `pnpm lint` dan `pnpm build` lolos.
 
-## Update: Hero Parallax 2.5D
+## Update: Hero Ilustrasi Vektor 2D Beranimasi
 
-Hero section pada `/` dirancang ulang menjadi panggung ruang keluarga 2.5D parallax dengan layer gambar fotorealistis, palet soft black, butter cream, dan burgundy, lampu gantung interaktif, partikel debu canvas, serta font display Fraunces. Lihat detail lengkap di [`docs/landing-hero-parallax-plan.md`](./landing-hero-parallax-plan.md).
+Hero section pada `/` dirancang ulang dengan lampu gantung vektor 2D di atas judul Fraunces di tengah dan ilustrasi vektor 2D flat beranimasi di bawahnya (alur info grup chat tercecer → garis putus-putus beranimasi → mockup HP Portal PPI Bartın) dalam palet soft black, butter cream, dan burgundy disertai tekstur grain dan partikel. Lihat detail lengkap di [`docs/landing-hero-illustration-plan.md`](./landing-hero-illustration-plan.md).
