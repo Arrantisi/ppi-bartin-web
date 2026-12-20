@@ -9,6 +9,8 @@ import { Navbar } from "@/components/sections/navbar";
 import { NewsEventsSection } from "@/components/sections/news-events-section";
 import { StorySection } from "@/components/sections/story-section";
 
+export const revalidate = 60;
+
 export default function PublicHomePage() {
   return (
     <div className="bg-bg">

@@ -1,5 +1,3 @@
-"use client";
-
 import Link from "next/link";
 import { format } from "date-fns";
 import { id as localeId } from "date-fns/locale";
@@ -11,11 +9,9 @@ import {
   IconUsers,
 } from "@tabler/icons-react";
 import { FrameNews } from "@/components/cards/card-news";
-import { NewsCaratogorySkeleton } from "@/components/skeletons/news-catagory-skeleton";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
-import { useEvents } from "@/hooks/use-events";
-import { useNews } from "@/hooks/use-news";
+import { getPublicUpcomingEvents } from "@/server/data/events";
+import { getPublicRecentNews } from "@/server/data/news";
 
 const EmptyPanel = ({ kind }: { kind: "Berita" | "Acara" }) => {
   const href = kind === "Berita" ? "/berita" : "/acara";
@@ -43,25 +39,11 @@ const EmptyPanel = ({ kind }: { kind: "Berita" | "Acara" }) => {
   );
 };
 
-const AgendaSkeleton = () => {
-  return (
-    <div className="flex gap-3 border-b border-border py-3 last:border-b-0">
-      <Skeleton className="size-12 shrink-0 rounded-md" />
-      <div className="min-w-0 flex-1 space-y-2">
-        <Skeleton className="h-4 w-full" />
-        <Skeleton className="h-3 w-3/4" />
-        <Skeleton className="h-3 w-2/5" />
-      </div>
-    </div>
-  );
-};
-
-export const NewsEventsSection = () => {
-  const { data: newsData, isLoading: newsLoading } = useNews();
-  const { data: eventsData, isLoading: eventsLoading } = useEvents();
-
-  const recentNews = newsData?.slice(0, 4) ?? [];
-  const upcomingEvents = eventsData?.slice(0, 3) ?? [];
+export const NewsEventsSection = async () => {
+  const [recentNews, upcomingEvents] = await Promise.all([
+    getPublicRecentNews(4).catch(() => []),
+    getPublicUpcomingEvents(3).catch(() => []),
+  ]);
 
   return (
     <section
@@ -104,20 +86,12 @@ export const NewsEventsSection = () => {
               Berita
             </h3>
             <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-text-disabled">
-              {newsLoading
-                ? "memuat"
-                : `${recentNews.length.toString().padStart(2, "0")} artikel`}
+              {`${recentNews.length.toString().padStart(2, "0")} artikel`}
             </span>
           </div>
 
           <div className="mt-3">
-            {newsLoading ? (
-              <div className="space-y-2.5">
-                {Array.from({ length: 3 }).map((_, index) => (
-                  <NewsCaratogorySkeleton key={index} />
-                ))}
-              </div>
-            ) : recentNews.length === 0 ? (
+            {recentNews.length === 0 ? (
               <EmptyPanel kind="Berita" />
             ) : (
               <div className="space-y-2.5">
@@ -139,20 +113,12 @@ export const NewsEventsSection = () => {
               Agenda
             </h3>
             <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-text-disabled">
-              {eventsLoading
-                ? "memuat"
-                : `${upcomingEvents.length.toString().padStart(2, "0")} acara`}
+              {`${upcomingEvents.length.toString().padStart(2, "0")} acara`}
             </span>
           </div>
 
           <div className="mt-1">
-            {eventsLoading ? (
-              <div>
-                {Array.from({ length: 3 }).map((_, index) => (
-                  <AgendaSkeleton key={index} />
-                ))}
-              </div>
-            ) : upcomingEvents.length === 0 ? (
+            {upcomingEvents.length === 0 ? (
               <div className="mt-3">
                 <EmptyPanel kind="Acara" />
               </div>
@@ -187,7 +153,7 @@ export const NewsEventsSection = () => {
                           </span>
                           <span className="inline-flex items-center gap-1">
                             <IconUsers aria-hidden className="size-3" />
-                            {event.participants.length}/{event.maxCapacity}
+                            {event._count.participants}/{event.maxCapacity}
                           </span>
                         </div>
                         <span className="mt-1.5 inline-flex items-center gap-1 text-[11px] text-text-secondary transition-colors group-hover:text-text-primary">

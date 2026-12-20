@@ -66,3 +66,19 @@ export const getNews = async () => {
 };
 
 export type TgetNews = Awaited<ReturnType<typeof getNews>>[0];
+
+export const getPublicRecentNews = async (limit = 4) => {
+  return await prisma.news.findMany({
+    where: { environment: "production" },
+    orderBy: { createdAt: "desc" },
+    take: limit,
+    select: {
+      slug: true,
+      catagory: true,
+      judul: true,
+      fileKey: true,
+      createdAt: true,
+      environment: true,
+    },
+  });
+};

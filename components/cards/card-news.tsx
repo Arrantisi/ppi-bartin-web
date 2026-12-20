@@ -16,7 +16,10 @@ import {
 export const FrameNews = memo(function FrameNews({
   hrefBase = "/berita",
   ...news
-}: TgetNews & { hrefBase?: string }) {
+}: Pick<
+  TgetNews,
+  "slug" | "catagory" | "judul" | "fileKey" | "createdAt" | "environment"
+> & { hrefBase?: string }) {
   const categoryTone = getNewsCategoryTone(news.catagory);
 
   return (
