@@ -13,7 +13,7 @@ export const HomeLayoutComponent = ({
         className="pointer-events-none fixed inset-0 -z-10"
         style={{
           background:
-            "radial-gradient(ellipse 58% 46% at 16% 14%, color-mix(in srgb, var(--landing-burgundy-deep) 20%, transparent) 0%, transparent 72%), radial-gradient(ellipse 46% 42% at 86% 78%, color-mix(in srgb, var(--landing-lamp-glow) 8%, transparent) 0%, transparent 72%)",
+            "radial-gradient(ellipse 56% 42% at 16% 12%, color-mix(in srgb, var(--landing-burgundy-deep) 10%, transparent) 0%, transparent 72%), radial-gradient(ellipse 44% 38% at 86% 80%, color-mix(in srgb, var(--landing-lamp-glow) 4%, transparent) 0%, transparent 72%)",
         }}
       />
 

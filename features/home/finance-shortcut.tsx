@@ -1,6 +1,5 @@
-import { IconArrowRight, IconChartBar } from "@tabler/icons-react";
+import { IconArrowUpRight } from "@tabler/icons-react";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
 import { getFinanceSnapshot } from "@/server/data/finance";
 import { FinanceSummary } from "./finance-summary";
 
@@ -13,38 +12,27 @@ export async function FinanceShortcut() {
   }
 
   return (
-    <section className="rounded-2xl border-2 border-landing-border bg-landing-surface/80 p-5 md:p-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-start gap-3.5">
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-landing-border bg-landing-bg/80 text-landing-lamp-glow">
-            <IconChartBar className="size-5" aria-hidden />
-          </div>
-          <div className="space-y-0.5">
-            <p className="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-landing-cream-muted">
-              Keuangan Terbuka
-            </p>
-            <h2 className="font-display text-xl font-medium tracking-[-0.015em] text-landing-fg">
-              Transparansi Keuangan
-            </h2>
-            <p className="text-xs leading-relaxed text-landing-cream-muted">
-              Ringkasan pemasukan, pengeluaran, dan saldo PPI Bartın.
-            </p>
-          </div>
+    <section className="rounded-2xl border border-landing-border bg-landing-surface/70 p-5 sm:p-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1">
+          <h2 className="font-display text-xl font-normal tracking-[-0.015em] text-landing-fg sm:text-2xl">
+            Transparansi Keuangan
+          </h2>
+          <p className="text-xs text-landing-cream-muted sm:text-sm">
+            Ringkasan saldo, arus kas, wajib kas, dan penyerapan anggaran.
+          </p>
         </div>
 
-        <Button
-          render={<Link href="/home/finance" />}
-          size="sm"
-          className="group h-9.5 shrink-0 self-start rounded-full border-landing-burgundy bg-landing-burgundy pr-1.5 pl-4 text-xs font-medium text-landing-cream hover:bg-landing-burgundy-hover focus-visible:ring-landing-lamp-glow sm:self-center"
+        <Link
+          href="/home/finance"
+          className="group inline-flex shrink-0 items-center gap-1 self-start text-xs font-medium text-landing-fg underline decoration-landing-border underline-offset-4 transition-colors hover:text-landing-lamp-glow hover:decoration-landing-lamp-glow sm:self-auto sm:text-sm"
         >
-          Lihat Laporan Keuangan
-          <span className="ml-0.5 flex size-6 items-center justify-center rounded-full bg-landing-cream text-landing-burgundy">
-            <IconArrowRight
-              aria-hidden
-              className="size-3.5 transition-transform group-hover:translate-x-0.5"
-            />
-          </span>
-        </Button>
+          Lihat laporan lengkap
+          <IconArrowUpRight
+            aria-hidden
+            className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+          />
+        </Link>
       </div>
 
       {snapshot ? (

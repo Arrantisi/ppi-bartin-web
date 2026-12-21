@@ -71,7 +71,7 @@ function ElectionInfoBanner({
   return (
     <section
       aria-label="Pemilihan ketua"
-      className="mt-5 rounded-2xl border-2 border-landing-border bg-landing-surface/85 p-4 sm:p-5"
+      className="mt-6 rounded-2xl border border-landing-border bg-landing-surface/70 p-4 sm:p-5"
     >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0 space-y-1">
@@ -159,7 +159,7 @@ function ElectionResultBanner({
     <section
       aria-label="Hasil pemilihan"
       className={cn(
-        "mt-5 rounded-2xl border-2 bg-landing-surface/85 p-4 sm:p-5",
+        "mt-6 rounded-2xl border bg-landing-surface/70 p-4 sm:p-5",
         tone,
       )}
     >

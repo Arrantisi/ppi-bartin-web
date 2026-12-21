@@ -97,7 +97,7 @@ function HomeEventCard({
 
   return (
     <Dialog>
-      <article className="flex h-full flex-col overflow-hidden rounded-xl border border-landing-border bg-landing-bg/75 transition-colors hover:border-landing-fg/25">
+      <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-landing-border bg-landing-surface/75 transition-colors hover:border-landing-fg/25">
         <Link
           href={`/home/acara/${event.slug}`}
           className="group flex grow flex-col text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow"
@@ -111,8 +111,8 @@ function HomeEventCard({
               className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
             />
 
-            {/* Tile Tanggal Kalender Sobek Vektor 2D di Pojok Kiri Atas */}
-            <span className="absolute top-3 left-3 flex w-12 flex-col overflow-hidden rounded-xl border-2 border-landing-ink bg-landing-cream text-center">
+            {/* Tile Tanggal Kalender */}
+            <span className="absolute top-3 left-3 flex w-11 flex-col overflow-hidden rounded-lg border border-landing-ink/20 bg-landing-cream text-center">
               <span className="bg-landing-burgundy py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-landing-cream">
                 {format(rawDate, "LLL", { locale: localeId })}
               </span>
