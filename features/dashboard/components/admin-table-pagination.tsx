@@ -31,7 +31,7 @@ export function AdminTablePagination({
         disabled={page <= 1}
         onClick={() => onNavigate(page - 1)}
         aria-label="Halaman sebelumnya"
-        className="min-h-9 min-w-9 sm:min-h-8 sm:min-w-8"
+        className="min-h-9 min-w-9 rounded-full border-landing-border bg-landing-surface/70 text-landing-fg hover:border-landing-fg/25 hover:bg-landing-surface sm:min-h-8 sm:min-w-8"
       >
         <IconChevronLeft aria-hidden />
         <span className="hidden sm:inline">Sebelumnya</span>
@@ -42,7 +42,7 @@ export function AdminTablePagination({
           <span
             key={`ellipsis-${index}`}
             aria-hidden
-            className="px-1 text-sm text-text-disabled"
+            className="px-1 text-sm text-landing-cream-muted"
           >
             …
           </span>
@@ -55,8 +55,10 @@ export function AdminTablePagination({
             aria-current={item === page ? "page" : undefined}
             onClick={() => onNavigate(item)}
             className={cn(
-              "min-h-9 min-w-9 px-2 font-mono tabular-nums sm:min-h-8 sm:min-w-8",
-              item === page && "font-semibold",
+              "min-h-9 min-w-9 rounded-full px-2 font-mono tabular-nums sm:min-h-8 sm:min-w-8",
+              item === page
+                ? "border-landing-burgundy bg-landing-burgundy font-semibold text-landing-cream hover:bg-landing-burgundy-hover"
+                : "border-landing-border bg-landing-surface/70 text-landing-fg hover:border-landing-fg/25 hover:bg-landing-surface",
             )}
           >
             {item}
@@ -70,7 +72,7 @@ export function AdminTablePagination({
         disabled={page >= totalPages}
         onClick={() => onNavigate(page + 1)}
         aria-label="Halaman berikutnya"
-        className="min-h-9 min-w-9 sm:min-h-8 sm:min-w-8"
+        className="min-h-9 min-w-9 rounded-full border-landing-border bg-landing-surface/70 text-landing-fg hover:border-landing-fg/25 hover:bg-landing-surface sm:min-h-8 sm:min-w-8"
       >
         <span className="hidden sm:inline">Berikutnya</span>
         <IconChevronRight aria-hidden />

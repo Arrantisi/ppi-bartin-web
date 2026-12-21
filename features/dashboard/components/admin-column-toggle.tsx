@@ -52,13 +52,20 @@ export function AdminColumnToggle<TKey extends string>({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="sm" className={className}>
+        <Button
+          variant="outline"
+          size="sm"
+          className={`rounded-xl border-landing-border bg-landing-surface/70 text-landing-fg hover:border-landing-fg/25 hover:bg-landing-surface ${className ?? ""}`}
+        >
           <IconColumns3 aria-hidden />
-          Customize Column
+          Kolom
           {hiddenCount > 0 ? ` (${hiddenCount})` : ""}
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
+      <DropdownMenuContent
+        align="end"
+        className="border-landing-border bg-landing-surface text-landing-fg"
+      >
         <DropdownMenuLabel>Kolom yang ditampilkan</DropdownMenuLabel>
         <DropdownMenuSeparator />
         {columns.map((column) => (

@@ -44,7 +44,7 @@ export function MobileTableCard({
       className={cn(
         "min-w-0 rounded-xl p-3.5 transition-colors",
         isLanding
-          ? "border-2 border-landing-border bg-landing-surface/75"
+          ? "border border-landing-border bg-landing-surface/70"
           : "border border-border bg-card",
         interactive &&
           (isLanding
@@ -169,7 +169,7 @@ export function MobileTableEmpty({
       className={cn(
         "flex flex-col items-center justify-center gap-2 rounded-xl px-4 py-10 text-center",
         isLanding
-          ? "border-2 border-landing-border bg-landing-surface/65 text-sm text-landing-cream-muted"
+          ? "border border-landing-border bg-landing-surface/65 text-sm text-landing-cream-muted"
           : "border border-border bg-card text-text-disabled",
       )}
     >
