@@ -73,17 +73,15 @@ export function FinanceSkeleton({
       {navigation === "tabs" ? (
         <div
           className={cn(
-            "flex gap-3 pb-3",
-            isLanding
-              ? "rounded-2xl border-2 border-landing-border bg-landing-surface/65 p-2"
-              : "border-b border-border",
+            "flex gap-6 border-b pb-3",
+            isLanding ? "border-landing-border" : "border-border",
           )}
         >
           {Array.from({ length: 4 }).map((_, index) => (
             <Skeleton
               key={`tab-${index}`}
               className={cn(
-                "h-7 w-24 rounded-xl",
+                "h-5 w-20 rounded-md",
                 isLanding && "bg-landing-fg/10",
               )}
             />

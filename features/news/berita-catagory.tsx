@@ -83,10 +83,13 @@ const BeritaCatagory = () => {
           setActiveCategory(value);
           list.setPage(1);
         }}
-        className="mt-4 w-full"
+        className="mt-5 w-full"
       >
         <div className="w-full overflow-x-auto overflow-y-hidden scrollbar-none">
-          <TabsList className="flex h-auto w-max gap-1 rounded-full border border-landing-border bg-landing-surface/80 p-1">
+          <TabsList
+            variant="line"
+            className="flex h-auto w-full min-w-max flex-nowrap justify-start gap-6 rounded-none border-b border-landing-border bg-transparent p-0"
+          >
             {catagoryTrigger.map((item) => {
               const isSelected = activeCategory === item.ctg;
 
@@ -95,18 +98,19 @@ const BeritaCatagory = () => {
                   key={item.ctg}
                   value={item.ctg}
                   className={cn(
-                    "inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-transparent px-3.5 py-1.5 text-xs font-medium transition-colors",
+                    "flex-none cursor-pointer rounded-none border-0 bg-transparent px-1 pt-1.5 pb-3 text-sm font-medium transition-colors",
                     "text-landing-cream-muted hover:text-landing-fg",
-                    "data-[state=active]:border-landing-burgundy data-[state=active]:bg-landing-burgundy data-[state=active]:text-landing-cream",
+                    "data-active:bg-transparent data-active:font-semibold data-active:text-landing-fg dark:data-active:bg-transparent",
+                    "after:inset-x-0 after:bottom-0! after:h-0.5 after:rounded-full after:bg-landing-burgundy",
                   )}
                 >
                   <span
                     aria-hidden
                     className={cn(
-                      "size-1.5 shrink-0 rounded-full",
+                      "size-1.5 shrink-0 rounded-full transition-colors",
                       isSelected
-                        ? "bg-landing-lamp-bright"
-                        : "bg-landing-lamp-glow/60",
+                        ? "bg-landing-burgundy"
+                        : "bg-landing-lamp-glow/50",
                     )}
                   />
                   {item.label}

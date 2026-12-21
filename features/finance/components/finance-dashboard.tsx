@@ -599,10 +599,10 @@ export function FinanceDashboard({
           className="w-full"
         >
           <TabsList
-            variant={isLanding ? "default" : "line"}
+            variant="line"
             className={
               isLanding
-                ? "flex h-auto w-full flex-nowrap justify-start gap-1.5 overflow-x-auto rounded-2xl border-2 border-landing-border bg-landing-surface/65 p-1.5"
+                ? "flex h-auto w-full flex-nowrap justify-start gap-6 overflow-x-auto rounded-none border-b border-landing-border bg-transparent p-0 scrollbar-none"
                 : "w-full justify-start gap-0 overflow-x-auto border-b border-border"
             }
           >
@@ -612,7 +612,7 @@ export function FinanceDashboard({
                 value={section.value}
                 className={
                   isLanding
-                    ? "shrink-0 rounded-xl px-4 py-2 text-xs font-medium text-landing-cream-muted transition-colors hover:text-landing-fg data-active:bg-landing-burgundy data-active:text-landing-cream data-active:shadow-none sm:text-sm"
+                    ? "flex-none rounded-none border-0 bg-transparent px-1 pt-1.5 pb-3 text-sm font-medium text-landing-cream-muted transition-colors hover:text-landing-fg data-active:bg-transparent data-active:font-semibold data-active:text-landing-fg after:inset-x-0 after:bottom-0! after:h-0.5 after:rounded-full after:bg-landing-burgundy dark:data-active:bg-transparent"
                     : "rounded-none after:bg-text-primary data-[variant=line]:data-active:after:opacity-100"
                 }
               >
