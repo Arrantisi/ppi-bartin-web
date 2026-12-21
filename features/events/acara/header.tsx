@@ -5,14 +5,9 @@ import { IconHome } from "@/components/shared/icon-home";
 const HeaderAcara = () => {
   return (
     <ContentPageHeader
-      eyebrow="Portal Kegiatan · PPI Bartın"
-      title={
-        <>
-          Agenda kegiatan di{" "}
-          <em className="italic text-landing-lamp-glow">Bartın</em>.
-        </>
-      }
-      description="Temukan jadwal kajian, olahraga, diskusi, dan kegiatan komunitas PPI Bartın terdekat — daftar cukup satu klik."
+      eyebrow="Kegiatan · PPI Bartın"
+      title="Agenda kegiatan di Bartın."
+      description="Jadwal kajian, olahraga, diskusi, dan kegiatan komunitas PPI Bartın."
       action={<IconHome />}
       illustration={<EventsCalendarVector />}
     />

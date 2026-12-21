@@ -90,33 +90,20 @@ const BeritaCatagory = () => {
             variant="line"
             className="flex h-auto w-full min-w-max flex-nowrap justify-start gap-6 rounded-none border-b border-landing-border bg-transparent p-0"
           >
-            {catagoryTrigger.map((item) => {
-              const isSelected = activeCategory === item.ctg;
-
-              return (
-                <TabsTrigger
-                  key={item.ctg}
-                  value={item.ctg}
-                  className={cn(
-                    "flex-none cursor-pointer rounded-none border-0 bg-transparent px-1 pt-1.5 pb-3 text-sm font-medium transition-colors",
-                    "text-landing-cream-muted hover:text-landing-fg",
-                    "data-active:bg-transparent data-active:font-semibold data-active:text-landing-fg dark:data-active:bg-transparent",
-                    "after:inset-x-0 after:bottom-0! after:h-0.5 after:rounded-full after:bg-landing-burgundy",
-                  )}
-                >
-                  <span
-                    aria-hidden
-                    className={cn(
-                      "size-1.5 shrink-0 rounded-full transition-colors",
-                      isSelected
-                        ? "bg-landing-burgundy"
-                        : "bg-landing-lamp-glow/50",
-                    )}
-                  />
-                  {item.label}
-                </TabsTrigger>
-              );
-            })}
+            {catagoryTrigger.map((item) => (
+              <TabsTrigger
+                key={item.ctg}
+                value={item.ctg}
+                className={cn(
+                  "flex-none cursor-pointer rounded-none border-0 bg-transparent px-1 pt-1.5 pb-3 text-sm font-medium transition-colors",
+                  "text-landing-cream-muted hover:text-landing-fg",
+                  "data-active:bg-transparent data-active:font-semibold data-active:text-landing-fg dark:data-active:bg-transparent",
+                  "after:inset-x-0 after:bottom-0! after:h-0.5 after:rounded-full after:bg-landing-burgundy",
+                )}
+              >
+                {item.label}
+              </TabsTrigger>
+            ))}
           </TabsList>
         </div>
 

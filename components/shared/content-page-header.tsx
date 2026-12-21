@@ -18,13 +18,9 @@ export function ContentPageHeader({
       <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
           <div className="flex items-center justify-between gap-3">
-            <span className="inline-flex items-center gap-2 rounded-full border border-landing-border bg-landing-surface/75 px-3 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-landing-cream-muted">
-              <span
-                aria-hidden="true"
-                className="size-1.5 shrink-0 rounded-full bg-landing-lamp-glow"
-              />
+            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-landing-cream-muted">
               {eyebrow}
-            </span>
+            </p>
             {action && (
               <div className="flex shrink-0 items-center gap-2 sm:hidden">
                 {action}
