@@ -4,7 +4,16 @@ status: done
 
 ## Overview
 
-Menyelaraskan shell admin (`/dashboard/layout.tsx` + sidebar) dan halaman overview `/dashboard` (serta `/dashboard/finance` melalui `appearance="landing"`) dengan palet adaptif Light/Dark `--landing-*` (Soft Black / Butter Cream / Burgundy), tekstur `.landing-grain`, tipografi Fraunces (`font-display`) untuk heading, `font-mono` untuk angka KPI & timestamp, serta kartu berbingkai `border-2 border-landing-border bg-landing-surface/75`.
+Menyelaraskan shell admin (`/dashboard/layout.tsx` + sidebar) dan halaman overview `/dashboard` (serta `/dashboard/finance` melalui `appearance="landing"`) dengan palet adaptif Light/Dark `--landing-*` (Soft Black / Butter Cream / Burgundy), tekstur `.landing-grain`, tipografi Fraunces (`font-display`) untuk heading, `font-mono` untuk angka KPI & timestamp, serta kartu berbingkai `border border-landing-border bg-landing-surface/70`.
+
+**Update 2026-12-21 — Perombakan Arsitektur Informasi & Visualisasi `/dashboard` (Editorial Command Center):**
+Menggantikan dinding 12 kotak KPI seragam + 6 kotak antrean kosong + 5 daftar demografi bertumpuk menjadi 6 blok fokus yang jauh lebih terstruktur, interaktif, dan kaya konteks visual:
+1. **Header + Pintasan Kreasi Primer:** Mengintegrasikan tombol `+ Buat Acara` & `+ Buat Berita` langsung di header sehingga kartu `AdminQuickActions` yang menduplikasi sidebar dihapus dari overview.
+2. **4 Domain Pillar Cards (`AdminKpiGrid`):** Mengonsolidasikan 12 metrik lepas menjadi 4 pilar domain yang dapat diklik langsung (`Anggota`, `Kegiatan`, `Berita`, `Tiket Bantuan`), masing-masing dengan angka utama, meter progres proporsional, dan sub-metrik kontekstual.
+3. **Interactive 14-Day SVG Pulse Chart (`AdminTrendChart`):** Grafik area/kurva SVG ganda dengan filter seri (`Semua`, `Anggota`, `Pendaftar`), garis panduan skala, dan panel detail interaktif saat kursor/fokus menyentuh tanggal.
+4. **Smart Action Inbox (`AdminActionQueue`):** Menggabungkan 6 kategori antrean ke dalam satu panel Inbox terpadu yang hanya menonjolkan kategori aktif (`count > 0`) dengan chip filter, sementara kategori bersih (`0`) diringkas menjadi satu baris status aman di kaki panel (tidak ada lagi 6 kartu kosong).
+5. **Tabbed Demographics Breakdown (`AdminDistributionChart`):** Mengubah 5 daftar bertumpuk menjadi panel bertab editorial underline (`Fakultas`, `Angkatan`, `Role`, `Gender`, `Tiket`) dengan bar proporsional berpersentase (`%`) dan sorotan segmen dominan.
+6. **Event Capacity Radial Gauges (`AdminCapacityList`) + System Telemetry Strip (`AdminSystemStrip`):** Menampilkan okupansi acara dengan indikator cincin SVG (`radial progress`) dan menempatkan telemetri sistem (`Sesi aktif`, `Subscriber push`, `Akun diblokir`) sebagai strip ringkas di bagian bawah.
 
 Perbaikan tambahan di layout: mengganti breadcrumb template `"Building Your Application"` menjadi `"Portal Admin"` yang mengarah ke `/dashboard`, dan mengganti wrapper `h-screen m-3` menjadi `flex-1 px-4 pt-2 pb-10 md:px-6`.
 
@@ -36,6 +45,8 @@ Tidak ada server action baru.
 | `features/dashboard/components/admin-capacity-list.tsx` | Kartu okupansi event berbingkai landing + progress bar `bg-landing-burgundy` / `bg-warning`. |
 | `features/dashboard/components/admin-empty-state.tsx` | Empty state berbingkai `border-landing-border` + tombol pill landing. |
 | `features/dashboard/components/admin-finance-page.tsx` | Mengaktifkan `appearance="landing"` pada `FinanceDashboard` untuk `/dashboard/finance`. |
+| `features/dashboard/components/admin-users-table.tsx`, `admin-events-table.tsx`, `admin-news-table.tsx` | Update 2026-12-21: menyelaraskan toolbar filter, mobile cards (`appearance="landing"`), dan tabel desktop (`border` 1px, header mono, hover halus) dengan palet `--landing-*` bergaya *no-slop*. |
+| `features/dashboard/components/admin-table-pagination.tsx`, `admin-column-toggle.tsx`, `admin-detail-dialog.tsx`, `admin-row-actions.tsx` | Update 2026-12-21: pagination pill burgundy, dropdown kolom & aksi, serta dialog detail bertoken `--landing-*`. |
 
 ## Routes
 
