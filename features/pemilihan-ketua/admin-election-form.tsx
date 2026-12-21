@@ -53,14 +53,14 @@ const SectionHeading = ({
   title: string;
   description: string;
 }) => (
-  <div className="flex items-start gap-3">
-    <span className="flex size-8 shrink-0 items-center justify-center rounded-full border border-border bg-bg font-mono text-[0.6875rem] text-text-secondary">
-      {index}
-    </span>
-    <div className="space-y-1">
-      <h2 className="subheadline text-text-primary">{title}</h2>
-      <p className="footnote text-text-secondary">{description}</p>
-    </div>
+  <div className="space-y-1 border-b border-landing-border pb-3">
+    <p className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-landing-cream-muted">
+      Bagian {index}
+    </p>
+    <h2 className="font-display text-xl font-medium text-landing-fg">
+      {title}
+    </h2>
+    <p className="text-xs text-landing-cream-muted">{description}</p>
   </div>
 );
 
@@ -449,14 +449,21 @@ const AdminElectionForm = ({
           </div>
         </section>
 
-        <div className="flex flex-col-reverse gap-2 border-t border-border pt-4 sm:flex-row sm:justify-end">
+        <div className="flex flex-col-reverse gap-2 border-t border-landing-border pt-4 sm:flex-row sm:justify-end">
           <Link
             href={isEdit ? `${basePath}/${election!.slug}` : basePath}
-            className={buttonVariants({ variant: "outline" })}
+            className={
+              buttonVariants({ variant: "outline" }) +
+              " rounded-full border-landing-border bg-landing-bg/70 text-landing-fg hover:border-landing-fg/25"
+            }
           >
             Batal
           </Link>
-          <Button type="submit" disabled={isLoading}>
+          <Button
+            type="submit"
+            disabled={isLoading}
+            className="rounded-full border-landing-burgundy bg-landing-burgundy px-5 text-landing-cream hover:bg-landing-burgundy-hover"
+          >
             {isLoading
               ? "Menyimpan..."
               : isEdit

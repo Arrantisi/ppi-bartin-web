@@ -37,7 +37,7 @@ export function Notice({
   action?: ReactNode;
 }) {
   return (
-    <section className="rounded-2xl border-2 border-landing-border bg-landing-surface/75 p-5">
+    <section className="rounded-2xl border border-landing-border bg-landing-surface/75 p-5">
       <h2 className="font-display text-xl font-medium leading-snug tracking-[-0.015em] text-landing-fg">
         {title}
       </h2>

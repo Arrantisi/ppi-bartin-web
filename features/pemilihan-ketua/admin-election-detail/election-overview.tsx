@@ -24,7 +24,7 @@ import {
   winnerRuleLabel,
 } from "@/utils/pemilihan-ketua";
 
-function StatCard({
+function StatCell({
   label,
   value,
   hint,
@@ -36,17 +36,17 @@ function StatCard({
   icon: React.ReactNode;
 }) {
   return (
-    <div className="rounded-xl border border-border bg-card p-4">
+    <div className="bg-landing-surface/75 p-4">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-medium uppercase tracking-wide text-text-secondary">
+        <p className="font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-landing-cream-muted">
           {label}
         </p>
-        <span className="text-accent">{icon}</span>
+        <span className="text-landing-lamp-glow">{icon}</span>
       </div>
-      <p className="mt-2 font-mono text-2xl font-semibold text-text-primary">
+      <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-landing-fg">
         {value}
       </p>
-      {hint && <p className="mt-1 text-xs text-text-secondary">{hint}</p>}
+      {hint && <p className="mt-1 text-xs text-landing-cream-muted">{hint}</p>}
     </div>
   );
 }
@@ -62,12 +62,12 @@ function InfoRow({
 }) {
   return (
     <div className="flex items-start gap-3 py-2">
-      <span className="mt-0.5 text-text-disabled">{icon}</span>
+      <span className="mt-0.5 text-landing-lamp-glow">{icon}</span>
       <div className="min-w-0">
-        <p className="text-xs font-medium uppercase tracking-wide text-text-secondary">
+        <p className="font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-landing-cream-muted">
           {label}
         </p>
-        <div className="text-sm text-text-primary">{value}</div>
+        <div className="mt-0.5 text-sm text-landing-fg">{value}</div>
       </div>
     </div>
   );
@@ -82,45 +82,52 @@ export function ElectionHeader({ election }: Props) {
     <div className="flex flex-wrap items-center gap-2">
       <Link
         href={basePath}
-        className="inline-flex items-center gap-1.5 text-sm text-text-secondary transition-colors hover:text-text-primary"
+        className="inline-flex items-center gap-1.5 text-sm text-landing-cream-muted transition-colors hover:text-landing-fg"
       >
         <IconArrowLeft className="size-4" aria-hidden />
         Kembali ke daftar
       </Link>
-      <span className="text-text-disabled">/</span>
+      <span className="text-landing-cream-muted/50">/</span>
       <Badge
         variant="outline"
         className={cn("capitalize", electionStatusClass[election.status])}
       >
         {electionStatusLabel[election.status] ?? election.status}
       </Badge>
-      {election.period && <Badge variant="secondary">{election.period}</Badge>}
+      {election.period && (
+        <Badge
+          variant="outline"
+          className="border-landing-border bg-landing-bg/65 text-landing-fg-soft"
+        >
+          {election.period}
+        </Badge>
+      )}
     </div>
   );
 }
 
 export function ElectionStats({ election }: Props) {
   return (
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-      <StatCard
+    <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-landing-border bg-landing-border lg:grid-cols-4">
+      <StatCell
         label="Calon"
         value={election.candidates.length}
         hint="Kandidat terdaftar"
         icon={<IconUsers className="size-4" />}
       />
-      <StatCard
+      <StatCell
         label="Suara masuk"
         value={election._count?.receipts ?? 0}
         hint="Pemilih yang sudah memilih"
         icon={<IconCheck className="size-4" />}
       />
-      <StatCard
+      <StatCell
         label="Pemilih"
         value={election.eligibleCount ?? "-"}
         hint={voterScopeLabel[election.voterScope] ?? election.voterScope}
         icon={<IconUsers className="size-4" />}
       />
-      <StatCard
+      <StatCell
         label="Aturan"
         value={
           election.winnerRule === "ABSOLUTE_MAJORITY" ? ">50%" : "Plurality"
@@ -141,9 +148,16 @@ export function ElectionInfoCard({
   className,
 }: Props & { className?: string }) {
   return (
-    <Card className={className}>
-      <CardHeader>
-        <CardTitle>Informasi pemilihan</CardTitle>
+    <Card
+      className={cn(
+        "rounded-2xl border border-landing-border bg-landing-surface/75 shadow-none",
+        className,
+      )}
+    >
+      <CardHeader className="border-b border-landing-border pb-3">
+        <CardTitle className="font-display text-lg font-medium text-landing-fg">
+          Informasi pemilihan
+        </CardTitle>
       </CardHeader>
       <CardContent className="grid gap-x-8 gap-y-1 sm:grid-cols-2">
         <InfoRow

@@ -55,6 +55,8 @@ export function ElectionStatusAction({
   const isPublish = copy.to === "PUBLISHED";
   const isPending = isPublish ? publish.isPending : setStatus.isPending;
 
+  const isSecondary = copy.to === "ARCHIVED" || copy.to === "CLOSED";
+
   return (
     <div className={cn("flex flex-col gap-1.5", fullWidth && "*:w-full", className)}>
       <ConfirmStatusDialog
@@ -62,7 +64,12 @@ export function ElectionStatusAction({
         description={copy.description}
         triggerLabel={copy.triggerLabel}
         triggerIcon={TRIGGER_ICON[copy.to]}
-        triggerVariant={copy.to === "ARCHIVED" || copy.to === "CLOSED" ? "outline" : "default"}
+        triggerVariant={isSecondary ? "outline" : "default"}
+        triggerClassName={
+          isSecondary
+            ? "rounded-full border-landing-border bg-landing-bg/70 text-landing-fg hover:border-landing-fg/25"
+            : "rounded-full border-landing-burgundy bg-landing-burgundy text-landing-cream hover:bg-landing-burgundy-hover"
+        }
         confirmLabel={copy.confirmLabel}
         isPending={isPending}
         onConfirm={() =>
@@ -72,7 +79,7 @@ export function ElectionStatusAction({
         }
       />
       {showHint && (
-        <p className="text-xs text-text-secondary">{copy.hint}</p>
+        <p className="text-xs text-landing-cream-muted">{copy.hint}</p>
       )}
     </div>
   );

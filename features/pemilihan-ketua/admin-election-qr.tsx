@@ -109,7 +109,7 @@ const AdminElectionQrPage = () => {
       >
         <Link
           href={basePath}
-          className="inline-flex items-center gap-1.5 text-sm text-text-secondary transition-colors hover:text-text-primary"
+          className="inline-flex items-center gap-1.5 text-sm text-landing-cream-muted transition-colors hover:text-landing-fg"
         >
           <IconArrowLeft className="size-4" aria-hidden />
           Kembali ke daftar pemilihan
@@ -121,18 +121,23 @@ const AdminElectionQrPage = () => {
   const qrContent = (
     <div className="flex flex-col items-center gap-5 text-center">
       {loadingQr && !qrData ? (
-        <Skeleton className="size-72 rounded-2xl" />
+        <Skeleton className="size-72 rounded-2xl bg-landing-fg/10" />
       ) : qrError ? (
-        <div className="max-w-md space-y-3 rounded-xl border border-danger/30 bg-card p-6">
+        <div className="max-w-md space-y-3 rounded-2xl border border-danger/30 bg-landing-surface/75 p-6">
           <p className="text-sm font-medium text-danger">{qrError}</p>
-          <Button size="sm" variant="outline" onClick={() => void refetch()}>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => void refetch()}
+            className="rounded-full border-landing-border bg-landing-bg/70 text-landing-fg"
+          >
             <IconRefresh className="size-4" aria-hidden />
             Coba lagi
           </Button>
         </div>
       ) : qrData ? (
         <>
-          <div className="rounded-2xl border border-border bg-white p-5">
+          <div className="rounded-2xl border border-landing-border bg-white p-5">
             <QRCodeSVG
               value={qrData.token}
               size={stageMode ? 340 : 280}
@@ -145,17 +150,17 @@ const AdminElectionQrPage = () => {
           </div>
 
           <div className="w-full max-w-xs space-y-2">
-            <div className="flex items-center justify-between text-xs text-text-secondary">
+            <div className="flex items-center justify-between text-xs text-landing-cream-muted">
               <span className="inline-flex items-center gap-1.5">
                 <IconShieldCheck className="size-4 text-success" aria-hidden />
                 QR Dinamis Aktif
               </span>
-              <span className="font-mono font-medium text-text-primary">
+              <span className="font-mono font-medium text-landing-fg">
                 {fetchingQr ? "Memperbarui..." : `${remainingSeconds} dtk`}
               </span>
             </div>
             <Progress value={progressPercent} />
-            <p className="text-xs text-text-secondary">
+            <p className="text-xs text-landing-cream-muted">
               QR berganti otomatis setiap {rotationSeconds} detik. Setelah
               dipindai, pemilih punya waktu 5 menit untuk menyelesaikan pilihan.
             </p>
@@ -168,17 +173,17 @@ const AdminElectionQrPage = () => {
   if (stageMode) {
     return (
       <div
-        className="fixed inset-0 z-50 flex flex-col items-center justify-between bg-bg p-6 sm:p-10"
+        className="fixed inset-0 z-50 flex flex-col items-center justify-between bg-landing-bg p-6 sm:p-10"
         role="dialog"
         aria-modal="true"
         aria-label={`Layar QR Panggung ${election.title}`}
       >
         <div className="flex w-full max-w-4xl items-center justify-between gap-4">
           <div className="min-w-0">
-            <p className="text-xs font-medium tracking-wide text-text-secondary uppercase">
+            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-landing-cream-muted">
               Layar Panggung KPU · PPI Bartin
             </p>
-            <h1 className="truncate text-xl font-semibold text-text-primary sm:text-2xl">
+            <h1 className="truncate font-display text-xl font-medium text-landing-fg sm:text-2xl">
               {election.title}
             </h1>
           </div>
@@ -193,6 +198,7 @@ const AdminElectionQrPage = () => {
               variant="outline"
               size="sm"
               onClick={() => setStageMode(false)}
+              className="rounded-full border-landing-border bg-landing-surface/75 text-landing-fg"
             >
               <IconMinimize className="size-4" aria-hidden />
               Keluar layar penuh
@@ -202,14 +208,14 @@ const AdminElectionQrPage = () => {
 
         <div className="my-auto flex flex-col items-center gap-4 py-6">
           {qrContent}
-          <p className="max-w-md text-center text-sm text-text-secondary">
+          <p className="max-w-md text-center text-sm text-landing-cream-muted">
             Buka halaman pemilu di HP Anda, tekan{" "}
-            <strong className="text-text-primary">Scan QR Pemilu</strong>, lalu
+            <strong className="text-landing-fg">Scan QR Pemilu</strong>, lalu
             arahkan kamera ke QR di layar ini.
           </p>
         </div>
 
-        <div className="flex items-center gap-3 text-xs text-text-disabled">
+        <div className="flex items-center gap-3 text-xs text-landing-cream-muted/75">
           <span>Tekan Esc untuk keluar dari mode layar penuh</span>
         </div>
       </div>
@@ -225,7 +231,7 @@ const AdminElectionQrPage = () => {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
             href={`${basePath}/${slug}`}
-            className="inline-flex items-center gap-1.5 text-sm text-text-secondary transition-colors hover:text-text-primary"
+            className="inline-flex items-center gap-1.5 text-sm text-landing-cream-muted transition-colors hover:text-landing-fg"
           >
             <IconArrowLeft className="size-4" aria-hidden />
             Kembali ke detail pemilihan
@@ -243,6 +249,7 @@ const AdminElectionQrPage = () => {
               size="sm"
               onClick={() => void refetch()}
               disabled={fetchingQr}
+              className="rounded-full border-landing-border bg-landing-surface/75 text-landing-fg"
             >
               <IconRefresh
                 className={fetchingQr ? "size-4 animate-spin" : "size-4"}
@@ -250,7 +257,11 @@ const AdminElectionQrPage = () => {
               />
               Perbarui QR
             </Button>
-            <Button size="sm" onClick={() => setStageMode(true)}>
+            <Button
+              size="sm"
+              onClick={() => setStageMode(true)}
+              className="rounded-full border-landing-burgundy bg-landing-burgundy px-4 text-landing-cream hover:bg-landing-burgundy-hover"
+            >
               <IconMaximize className="size-4" aria-hidden />
               Mode layar penuh
             </Button>
@@ -258,21 +269,24 @@ const AdminElectionQrPage = () => {
         </div>
 
         {!election.requireQrScan && (
-          <div className="flex items-start gap-3 rounded-xl border border-warning/40 bg-card p-4 text-sm">
+          <div className="flex items-start gap-3 rounded-2xl border border-warning/40 bg-landing-surface/75 p-4 text-sm">
             <IconAlertTriangle
               className="mt-0.5 size-4 shrink-0 text-warning"
               aria-hidden
             />
             <div className="space-y-1">
-              <p className="font-medium text-text-primary">
+              <p className="font-medium text-landing-fg">
                 Mode wajib scan QR belum diaktifkan pada pemilihan ini
               </p>
-              <p className="text-xs text-text-secondary">
+              <p className="text-xs text-landing-cream-muted">
                 Saat ini pemilih masih bisa memilih tanpa memindai QR. Aktifkan{" "}
-                <strong>Wajib scan QR di lokasi (panggung)</strong> di halaman{" "}
+                <strong className="text-landing-fg">
+                  Wajib scan QR di lokasi (panggung)
+                </strong>{" "}
+                di halaman{" "}
                 <Link
                   href={`${basePath}/${slug}/edit`}
-                  className="underline hover:text-text-primary"
+                  className="underline hover:text-landing-fg"
                 >
                   Edit pemilihan
                 </Link>{" "}
@@ -283,26 +297,30 @@ const AdminElectionQrPage = () => {
         )}
 
         {election.status !== "OPEN" && (
-          <div className="flex items-start gap-3 rounded-xl border border-info/40 bg-card p-4 text-sm">
+          <div className="flex items-start gap-3 rounded-2xl border border-info/40 bg-landing-surface/75 p-4 text-sm">
             <IconQrcode
               className="mt-0.5 size-4 shrink-0 text-info"
               aria-hidden
             />
-            <p className="text-xs text-text-secondary">
+            <p className="text-xs text-landing-cream-muted">
               Status pemilihan saat ini{" "}
-              <strong className="text-text-primary">
+              <strong className="text-landing-fg">
                 {electionStatusLabel[election.status] ?? election.status}
               </strong>
-              . Pastikan status sudah diubah ke <strong>Dibuka</strong> sebelum
+              . Pastikan status sudah diubah ke{" "}
+              <strong className="text-landing-fg">Dibuka</strong> sebelum
               pemilih mulai memindai QR di panggung.
             </p>
           </div>
         )}
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <IconQrcode className="size-4 text-accent" aria-hidden />
+        <Card className="rounded-2xl border border-landing-border bg-landing-surface/75 shadow-none">
+          <CardHeader className="border-b border-landing-border pb-3">
+            <CardTitle className="flex items-center gap-2 font-display text-lg font-medium text-landing-fg">
+              <IconQrcode
+                className="size-4 text-landing-lamp-glow"
+                aria-hidden
+              />
               QR Code Panggung
             </CardTitle>
           </CardHeader>

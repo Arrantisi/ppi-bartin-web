@@ -68,7 +68,7 @@ const STATUS_FILTERS = [
   { value: "ARCHIVED", label: "Arsip" },
 ];
 
-function StatCard({
+function StatCell({
   label,
   value,
   hint,
@@ -80,16 +80,14 @@ function StatCard({
   icon: React.ReactNode;
 }) {
   return (
-    <div className="rounded-2xl border-2 border-landing-border bg-landing-surface/75 p-4">
+    <div className="bg-landing-surface/75 p-4">
       <div className="flex items-center justify-between gap-2">
         <p className="font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-landing-cream-muted">
           {label}
         </p>
-        <span className="flex size-8 items-center justify-center rounded-xl border border-landing-border bg-landing-bg/75 text-landing-lamp-glow">
-          {icon}
-        </span>
+        <span className="text-landing-lamp-glow">{icon}</span>
       </div>
-      <p className="mt-2 font-mono text-2xl font-semibold text-landing-fg">
+      <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-landing-fg">
         {value}
       </p>
       {hint && <p className="mt-1 text-xs text-landing-cream-muted">{hint}</p>}
@@ -157,26 +155,26 @@ const AdminElectionList = () => {
           </Link>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <StatCard
+        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-landing-border bg-landing-border lg:grid-cols-4">
+          <StatCell
             label="Total pemilihan"
             value={stats.total}
             hint="Semua status"
             icon={<IconCalendarEvent className="size-4" />}
           />
-          <StatCard
+          <StatCell
             label="Sedang dibuka"
             value={stats.open}
             hint="Voting aktif"
             icon={<IconCheck className="size-4" />}
           />
-          <StatCard
+          <StatCell
             label="Menunggu"
             value={stats.pending}
             hint="Draft & terjadwal"
             icon={<IconClock className="size-4" />}
           />
-          <StatCard
+          <StatCell
             label="Suara masuk"
             value={stats.totalVotes}
             hint={`${stats.published} hasil dipublikasikan`}
@@ -194,13 +192,13 @@ const AdminElectionList = () => {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Cari judul, masa jabatan, atau slug..."
-              className="h-10 rounded-xl border-2 border-landing-border bg-landing-surface/75 pl-10 text-landing-fg placeholder:text-landing-cream-muted focus-visible:border-landing-fg/30 focus-visible:ring-landing-lamp-glow"
+              className="h-10 rounded-xl border border-landing-border bg-landing-surface/75 pl-10 text-landing-fg placeholder:text-landing-cream-muted focus-visible:border-landing-fg/30 focus-visible:ring-landing-lamp-glow"
               aria-label="Cari pemilihan"
             />
           </div>
           <Select value={statusFilter} onValueChange={setStatusFilter}>
             <SelectTrigger
-              className="h-10 w-full rounded-xl border-2 border-landing-border bg-landing-surface/75 text-landing-fg sm:w-52"
+              className="h-10 w-full rounded-xl border border-landing-border bg-landing-surface/75 text-landing-fg sm:w-52"
               aria-label="Filter status"
             >
               <SelectValue />
@@ -225,7 +223,7 @@ const AdminElectionList = () => {
             ))}
           </div>
         ) : filtered.length === 0 ? (
-          <Card className="rounded-2xl border-2 border-landing-border bg-landing-surface/65 shadow-none">
+          <Card className="rounded-2xl border border-landing-border bg-landing-surface/65 shadow-none">
             <CardContent className="space-y-3 p-10 text-center">
               <p className="font-display text-lg font-medium text-landing-fg">
                 {elections.length === 0
@@ -272,7 +270,7 @@ const AdminElectionList = () => {
               return (
                 <Card
                   key={e.id}
-                  className="overflow-hidden rounded-2xl border-2 border-landing-border bg-landing-surface/75 shadow-none"
+                  className="overflow-hidden rounded-2xl border border-landing-border bg-landing-surface/75 shadow-none"
                 >
                   <CardContent className="space-y-4 p-4 sm:p-5">
                     <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">

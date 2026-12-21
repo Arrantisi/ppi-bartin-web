@@ -63,10 +63,13 @@ export function AdminSheetSyncCard({
   };
 
   return (
-    <Card>
-      <CardHeader className="flex flex-row items-center justify-between gap-2">
-        <CardTitle className="flex items-center gap-2">
-          <IconTableImport className="size-4 text-accent" aria-hidden />
+    <Card className="rounded-2xl border border-landing-border bg-landing-surface/75 shadow-none">
+      <CardHeader className="flex flex-row items-center justify-between gap-2 border-b border-landing-border pb-3">
+        <CardTitle className="flex items-center gap-2 font-display text-lg font-medium text-landing-fg">
+          <IconTableImport
+            className="size-4 text-landing-lamp-glow"
+            aria-hidden
+          />
           Sinkronkan pemilih dari Google Sheet
         </CardTitle>
         <Badge variant="outline" className="border-info/40 text-info">
@@ -74,11 +77,13 @@ export function AdminSheetSyncCard({
         </Badge>
       </CardHeader>
       <CardContent className="space-y-4">
-        <p className="text-sm text-text-secondary">
+        <p className="text-sm text-landing-cream-muted">
           Tarik daftar pendaftar dari Google Sheet hasil Google Form KPU. Sistem
-          otomatis mencocokkan berdasarkan <strong>Nomor Siswa</strong> atau{" "}
-          <strong>Nama</strong> ke akun web PPI Bartin yang sudah terverifikasi,
-          lalu mengatur cakupan ke <strong>Daftar pemilih kustom</strong>.
+          otomatis mencocokkan berdasarkan{" "}
+          <strong className="text-landing-fg">Nomor Siswa</strong> atau{" "}
+          <strong className="text-landing-fg">Nama</strong> ke akun web PPI
+          Bartin yang sudah terverifikasi, lalu mengatur cakupan ke{" "}
+          <strong className="text-landing-fg">Daftar pemilih kustom</strong>.
         </p>
 
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -121,7 +126,7 @@ export function AdminSheetSyncCard({
 
           <label
             htmlFor="voter-sheet-replace"
-            className="flex cursor-pointer items-start gap-3 rounded-xl border border-border bg-surface/60 p-3.5 transition-colors hover:bg-surface"
+            className="flex cursor-pointer items-start gap-3 rounded-xl border border-landing-border bg-landing-bg/60 p-3.5 transition-colors hover:bg-landing-bg/80"
           >
             <Checkbox
               id="voter-sheet-replace"
@@ -131,10 +136,10 @@ export function AdminSheetSyncCard({
               className="mt-0.5 size-5 shrink-0"
             />
             <div className="space-y-0.5">
-              <p className="text-sm font-medium text-text-primary">
+              <p className="text-sm font-medium text-landing-fg">
                 Samakan daftar pemilih persis dengan Google Sheet
               </p>
-              <p className="text-xs text-text-secondary">
+              <p className="text-xs text-landing-cream-muted">
                 Hapus pemilih kustom lain yang tidak ada di Sheet (pemilih yang
                 sudah memilih tidak akan dihapus). Matikan jika hanya ingin
                 menambahkan tanpa menghapus daftar lama.
@@ -146,7 +151,7 @@ export function AdminSheetSyncCard({
             <Button
               type="submit"
               disabled={disabled || !sheetUrlOrId.trim()}
-              className="w-full sm:w-auto"
+              className="w-full rounded-full border-landing-burgundy bg-landing-burgundy px-5 text-landing-cream hover:bg-landing-burgundy-hover sm:w-auto"
             >
               <IconRefresh
                 className={
@@ -161,12 +166,12 @@ export function AdminSheetSyncCard({
           </div>
 
           {isClosed && (
-            <p className="text-xs text-text-disabled">
+            <p className="text-xs text-landing-cream-muted/80">
               Sinkronisasi dikunci karena pemilihan sudah ditutup.
             </p>
           )}
           {isOpenNonCustom && (
-            <p className="text-xs text-text-disabled">
+            <p className="text-xs text-landing-cream-muted/80">
               Pemilihan sedang dibuka dengan cakupan selain kustom sehingga
               tidak bisa disinkronkan dari Google Sheet.
             </p>
@@ -174,9 +179,9 @@ export function AdminSheetSyncCard({
         </form>
 
         {lastResult && (
-          <div className="space-y-3 rounded-xl border border-border bg-surface p-4">
+          <div className="space-y-3 rounded-xl border border-landing-border bg-landing-bg/60 p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-sm font-medium text-text-primary">
+              <div className="flex items-center gap-2 text-sm font-medium text-landing-fg">
                 <IconCheck className="size-4 text-success" aria-hidden />
                 Hasil sinkronisasi ({lastResult.resolvedRange})
               </div>

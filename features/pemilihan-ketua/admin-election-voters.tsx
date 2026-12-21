@@ -71,7 +71,7 @@ const matchesSearch = (user: any, query: string) => {
     .some((v: string) => v.toLowerCase().includes(q));
 };
 
-function StatCard({
+function StatCell({
   label,
   value,
   hint,
@@ -83,17 +83,17 @@ function StatCard({
   icon: React.ReactNode;
 }) {
   return (
-    <div className="rounded-xl border border-border bg-card p-4">
+    <div className="bg-landing-surface/75 p-4">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-medium tracking-wide text-text-secondary uppercase">
+        <p className="font-mono text-[11px] font-medium tracking-[0.1em] text-landing-cream-muted uppercase">
           {label}
         </p>
-        <span className="text-accent">{icon}</span>
+        <span className="text-landing-lamp-glow">{icon}</span>
       </div>
-      <p className="mt-2 font-mono text-2xl font-semibold text-text-primary">
+      <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-landing-fg">
         {value}
       </p>
-      {hint && <p className="mt-1 text-xs text-text-secondary">{hint}</p>}
+      {hint && <p className="mt-1 text-xs text-landing-cream-muted">{hint}</p>}
     </div>
   );
 }
@@ -108,15 +108,15 @@ function VoterRow({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="flex items-center gap-3 rounded-xl border border-border bg-surface px-3 py-2.5">
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-border bg-card font-mono text-sm text-text-secondary">
+    <div className="flex items-center gap-3 rounded-xl border border-landing-border bg-landing-surface/75 px-3 py-2.5">
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-landing-border bg-landing-bg/70 font-mono text-sm text-landing-cream-muted">
         {initials(user.name ?? user.username)}
       </span>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium text-text-primary">
+        <p className="truncate text-sm font-medium text-landing-fg">
           {user.name ?? user.username ?? user.email}
         </p>
-        <p className="truncate text-xs text-text-secondary">
+        <p className="truncate text-xs text-landing-cream-muted">
           {[user.nomorSiswa, user.statusPelajar].filter(Boolean).join(" · ") ||
             user.email}
         </p>
@@ -129,9 +129,9 @@ function VoterRow({
 
 function EmptyState({ title, description }: { title: string; description: string }) {
   return (
-    <div className="rounded-xl border border-dashed border-border p-8 text-center">
-      <p className="text-sm font-medium text-text-secondary">{title}</p>
-      <p className="mt-1 text-xs text-text-disabled">{description}</p>
+    <div className="rounded-2xl border border-dashed border-landing-border bg-landing-surface/50 p-8 text-center">
+      <p className="text-sm font-medium text-landing-fg">{title}</p>
+      <p className="mt-1 text-xs text-landing-cream-muted">{description}</p>
     </div>
   );
 }
@@ -229,7 +229,7 @@ const AdminElectionVoters = () => {
       >
         <Link
           href={basePath}
-          className="inline-flex items-center gap-1.5 text-sm text-text-secondary transition-colors hover:text-text-primary"
+          className="inline-flex items-center gap-1.5 text-sm text-landing-cream-muted transition-colors hover:text-landing-fg"
         >
           <IconArrowLeft className="size-4" aria-hidden />
           Kembali ke daftar pemilihan
@@ -246,32 +246,32 @@ const AdminElectionVoters = () => {
       <div className="space-y-6">
         <Link
           href={`${basePath}/${slug}`}
-          className="inline-flex items-center gap-1.5 text-sm text-text-secondary transition-colors hover:text-text-primary"
+          className="inline-flex items-center gap-1.5 text-sm text-landing-cream-muted transition-colors hover:text-landing-fg"
         >
           <IconArrowLeft className="size-4" aria-hidden />
           Kembali ke detail pemilihan
         </Link>
 
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <StatCard
+        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-landing-border bg-landing-border lg:grid-cols-4">
+          <StatCell
             label="Total pemilih"
             value={eligibleCount}
             hint={voterScopeLabel[scope] ?? scope}
             icon={<IconUsers className="size-4" />}
           />
-          <StatCard
+          <StatCell
             label="Sudah memilih"
             value={votedCount}
             hint="Suara sudah tercatat"
             icon={<IconCheck className="size-4" />}
           />
-          <StatCard
+          <StatCell
             label="Belum memilih"
             value={remaining}
             hint="Masih punya hak pilih"
             icon={<IconClock className="size-4" />}
           />
-          <StatCard
+          <StatCell
             label="Turnout"
             value={`${turnout.toFixed(1)}%`}
             hint="Partisipasi pemilih"
@@ -279,9 +279,11 @@ const AdminElectionVoters = () => {
           />
         </div>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Cakupan pemilih</CardTitle>
+        <Card className="rounded-2xl border border-landing-border bg-landing-surface/75 shadow-none">
+          <CardHeader className="border-b border-landing-border pb-3">
+            <CardTitle className="font-display text-lg font-medium text-landing-fg">
+              Cakupan pemilih
+            </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
@@ -292,7 +294,7 @@ const AdminElectionVoters = () => {
                 >
                   {voterScopeLabel[scope] ?? scope}
                 </Badge>
-                <p className="max-w-2xl text-sm text-text-secondary">
+                <p className="max-w-2xl text-sm text-landing-cream-muted">
                   {scopeDescription[scope]}
                 </p>
               </div>
@@ -304,12 +306,12 @@ const AdminElectionVoters = () => {
                 disabled={!canEditScope || setScope.isPending}
               >
                 <SelectTrigger
-                  className="w-full sm:w-56"
+                  className="w-full rounded-xl border-landing-border bg-landing-bg/70 text-landing-fg sm:w-56"
                   aria-label="Ubah cakupan pemilih"
                 >
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent className="border-landing-border bg-landing-surface text-landing-fg">
                   <SelectItem value="MEMBERS">Semua member aktif</SelectItem>
                   <SelectItem value="PENGURUS">Pengurus & admin</SelectItem>
                   <SelectItem value="CUSTOM">Daftar pemilih kustom</SelectItem>
@@ -317,7 +319,7 @@ const AdminElectionVoters = () => {
               </Select>
             </div>
             {!canEditScope && (
-              <p className="text-xs text-text-disabled">
+              <p className="text-xs text-landing-cream-muted/80">
                 Cakupan pemilih hanya bisa diubah saat status Draft atau
                 Terjadwal.
               </p>
@@ -335,23 +337,38 @@ const AdminElectionVoters = () => {
         />
 
         <Tabs value={activeTab} onValueChange={setTab}>
-          <TabsList variant="line">
+          <TabsList
+            variant="line"
+            className="w-full justify-start gap-6 rounded-none border-b border-landing-border bg-transparent p-0"
+          >
             {isCustom ? (
               <>
-                <TabsTrigger value="kustom">
+                <TabsTrigger
+                  value="kustom"
+                  className="flex-none rounded-none border-0 bg-transparent px-0.5 py-2.5 text-sm font-medium text-landing-cream-muted after:bottom-0! after:bg-landing-burgundy hover:text-landing-fg data-active:bg-transparent! data-active:text-landing-fg!"
+                >
                   Pemilih terpilih ({snapshot?.length ?? 0})
                 </TabsTrigger>
-                <TabsTrigger value="tambah">
+                <TabsTrigger
+                  value="tambah"
+                  className="flex-none rounded-none border-0 bg-transparent px-0.5 py-2.5 text-sm font-medium text-landing-cream-muted after:bottom-0! after:bg-landing-burgundy hover:text-landing-fg data-active:bg-transparent! data-active:text-landing-fg!"
+                >
                   Tambah pemilih
                   {availableUsers.length > 0 && ` (${availableUsers.length})`}
                 </TabsTrigger>
               </>
             ) : (
-              <TabsTrigger value="daftar">
+              <TabsTrigger
+                value="daftar"
+                className="flex-none rounded-none border-0 bg-transparent px-0.5 py-2.5 text-sm font-medium text-landing-cream-muted after:bottom-0! after:bg-landing-burgundy hover:text-landing-fg data-active:bg-transparent! data-active:text-landing-fg!"
+              >
                 Daftar pemilih ({eligibleCount})
               </TabsTrigger>
             )}
-            <TabsTrigger value="sudah">
+            <TabsTrigger
+              value="sudah"
+              className="flex-none rounded-none border-0 bg-transparent px-0.5 py-2.5 text-sm font-medium text-landing-cream-muted after:bottom-0! after:bg-landing-burgundy hover:text-landing-fg data-active:bg-transparent! data-active:text-landing-fg!"
+            >
               Sudah memilih ({votedCount})
             </TabsTrigger>
           </TabsList>
@@ -474,21 +491,21 @@ const AdminElectionVoters = () => {
                     {availableUsers.map((u: any) => (
                       <label
                         key={u.id}
-                        className="flex cursor-pointer items-center gap-3 rounded-xl border border-border bg-surface px-3 py-2.5"
+                        className="flex cursor-pointer items-center gap-3 rounded-xl border border-landing-border bg-landing-surface/75 px-3 py-2.5"
                       >
                         <Checkbox
                           checked={selected.includes(u.id)}
                           onCheckedChange={() => toggle(u.id)}
                           aria-label={`Pilih ${u.name ?? u.email}`}
                         />
-                        <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-border bg-card font-mono text-sm text-text-secondary">
+                        <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-landing-border bg-landing-bg/70 font-mono text-sm text-landing-cream-muted">
                           {initials(u.name ?? u.username)}
                         </span>
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate text-sm font-medium text-text-primary">
+                          <span className="block truncate text-sm font-medium text-landing-fg">
                             {u.name ?? u.username ?? u.email}
                           </span>
-                          <span className="block truncate text-xs text-text-secondary">
+                          <span className="block truncate text-xs text-landing-cream-muted">
                             {[u.nomorSiswa, u.statusPelajar]
                               .filter(Boolean)
                               .join(" · ") || u.email}
@@ -499,8 +516,8 @@ const AdminElectionVoters = () => {
                   </div>
                 )}
 
-                <div className="flex items-center justify-between gap-3 border-t border-border pt-3">
-                  <p className="text-xs text-text-secondary">
+                <div className="flex items-center justify-between gap-3 border-t border-landing-border pt-3">
+                  <p className="text-xs text-landing-cream-muted">
                     {selected.length} dipilih
                   </p>
                   <Button
@@ -511,6 +528,7 @@ const AdminElectionVoters = () => {
                       addVoters.isPending ||
                       !canEditScope
                     }
+                    className="rounded-full border-landing-burgundy bg-landing-burgundy px-4 text-landing-cream hover:bg-landing-burgundy-hover"
                   >
                     <IconUserPlus className="size-4" />
                     {addVoters.isPending

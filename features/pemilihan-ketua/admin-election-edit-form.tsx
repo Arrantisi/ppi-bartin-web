@@ -36,6 +36,7 @@ const AdminElectionEditForm = () => {
           href={basePath}
           className={cn(
             buttonVariants({ variant: "outline", size: "sm" }),
+            "rounded-full border-landing-border bg-landing-surface/75 text-landing-fg hover:border-landing-fg/25",
           )}
         >
           <IconArrowLeft className="size-4" aria-hidden />

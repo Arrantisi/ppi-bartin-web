@@ -88,9 +88,11 @@ export function CandidateForm({ electionId, candidate, onClose }: Props) {
   });
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{isEdit ? "Edit calon" : "Tambah calon"}</CardTitle>
+    <Card className="rounded-2xl border border-landing-border bg-landing-surface/75 shadow-none">
+      <CardHeader className="border-b border-landing-border pb-3">
+        <CardTitle className="font-display text-lg font-medium text-landing-fg">
+          {isEdit ? "Edit calon" : "Tambah calon"}
+        </CardTitle>
       </CardHeader>
       <CardContent>
         <form
@@ -283,13 +285,22 @@ export function CandidateForm({ electionId, candidate, onClose }: Props) {
             )}
           </form.Field>
 
-          <div className="flex justify-end gap-2 border-t border-border pt-4">
-            <Button type="button" variant="outline" onClick={onClose}>
+          <div className="flex justify-end gap-2 border-t border-landing-border pt-4">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onClose}
+              className="rounded-full border-landing-border bg-landing-bg/70 text-landing-fg hover:border-landing-fg/25"
+            >
               Batal
             </Button>
             <form.Subscribe selector={(s) => s.isSubmitting}>
               {(isSubmitting) => (
-                <Button type="submit" disabled={isSubmitting}>
+                <Button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="rounded-full border-landing-burgundy bg-landing-burgundy px-5 text-landing-cream hover:bg-landing-burgundy-hover"
+                >
                   {isSubmitting
                     ? "Menyimpan..."
                     : isEdit

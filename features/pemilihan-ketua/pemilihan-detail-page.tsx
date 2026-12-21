@@ -58,7 +58,7 @@ function StatePanel({
   return (
     <section
       className={cn(
-        "rounded-2xl border-2 bg-landing-surface/75 p-4 sm:p-5",
+        "rounded-2xl border bg-landing-surface/75 p-4 sm:p-5",
         styles.border,
       )}
     >

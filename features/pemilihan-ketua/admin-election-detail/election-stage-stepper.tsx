@@ -24,14 +24,14 @@ export function ElectionStageStepper({ status }: { status: string }) {
                 className={cn(
                   "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs",
                   active
-                    ? "border-text-primary font-medium text-text-primary"
+                    ? "border-landing-burgundy bg-landing-burgundy/10 font-medium text-landing-fg"
                     : done
-                      ? "border-border text-text-secondary"
-                      : "border-dashed border-border text-text-disabled",
+                      ? "border-landing-border bg-landing-surface/75 text-landing-fg-soft"
+                      : "border-dashed border-landing-border text-landing-cream-muted/70",
                 )}
               >
                 {done ? (
-                  <IconCheck className="size-3" aria-hidden />
+                  <IconCheck className="size-3 text-landing-leaf-light" aria-hidden />
                 ) : (
                   <span aria-hidden className="font-mono">
                     {i + 1}
@@ -45,7 +45,7 @@ export function ElectionStageStepper({ status }: { status: string }) {
                   aria-hidden
                   className={cn(
                     "h-px w-3 sm:w-5",
-                    done ? "bg-text-secondary" : "bg-border",
+                    done ? "bg-landing-fg/35" : "bg-landing-border",
                   )}
                 />
               )}

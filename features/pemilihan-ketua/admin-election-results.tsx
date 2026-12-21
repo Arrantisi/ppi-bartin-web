@@ -41,7 +41,7 @@ import {
 } from "@/utils/pemilihan-ketua";
 import { ConfirmStatusDialog } from "./confirm-status-dialog";
 
-function StatCard({
+function StatCell({
   label,
   value,
   hint,
@@ -53,17 +53,17 @@ function StatCard({
   icon: React.ReactNode;
 }) {
   return (
-    <div className="rounded-xl border border-border bg-card p-4">
+    <div className="bg-landing-surface/75 p-4">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-medium tracking-wide text-text-secondary uppercase">
+        <p className="font-mono text-[11px] font-medium tracking-[0.1em] text-landing-cream-muted uppercase">
           {label}
         </p>
-        <span className="text-accent">{icon}</span>
+        <span className="text-landing-lamp-glow">{icon}</span>
       </div>
-      <p className="mt-2 font-mono text-2xl font-semibold text-text-primary">
+      <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-landing-fg">
         {value}
       </p>
-      {hint && <p className="mt-1 text-xs text-text-secondary">{hint}</p>}
+      {hint && <p className="mt-1 text-xs text-landing-cream-muted">{hint}</p>}
     </div>
   );
 }
@@ -79,12 +79,12 @@ function InfoRow({
 }) {
   return (
     <div className="flex items-start gap-3 py-2">
-      <span className="mt-0.5 text-text-disabled">{icon}</span>
+      <span className="mt-0.5 text-landing-lamp-glow">{icon}</span>
       <div className="min-w-0">
-        <p className="text-xs font-medium tracking-wide text-text-secondary uppercase">
+        <p className="font-mono text-[11px] font-medium tracking-[0.1em] text-landing-cream-muted uppercase">
           {label}
         </p>
-        <div className="text-sm text-text-primary">{value}</div>
+        <div className="mt-0.5 text-sm text-landing-fg">{value}</div>
       </div>
     </div>
   );
@@ -140,7 +140,7 @@ const AdminElectionResults = () => {
       >
         <Link
           href={basePath}
-          className="inline-flex items-center gap-1.5 text-sm text-text-secondary transition-colors hover:text-text-primary"
+          className="inline-flex items-center gap-1.5 text-sm text-landing-cream-muted transition-colors hover:text-landing-fg"
         >
           <IconArrowLeft className="size-4" aria-hidden />
           Kembali ke daftar pemilihan
@@ -184,20 +184,20 @@ const AdminElectionResults = () => {
 
   const bannerTone =
     !results || totalVotes === 0
-      ? { border: "border-border", icon: "border-border text-text-secondary" }
+      ? { border: "border-landing-border", icon: "text-landing-cream-muted" }
       : winner
         ? {
             border: "border-success/40",
-            icon: "border-success/40 text-success",
+            icon: "text-success",
           }
         : results.isTie
           ? {
               border: "border-warning/40",
-              icon: "border-warning/40 text-warning",
+              icon: "text-warning",
             }
           : {
-              border: "border-border",
-              icon: "border-border text-text-secondary",
+              border: "border-landing-border",
+              icon: "text-landing-cream-muted",
             };
 
   const bannerTitle =
@@ -229,12 +229,12 @@ const AdminElectionResults = () => {
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href={`${basePath}/${slug}`}
-            className="inline-flex items-center gap-1.5 text-sm text-text-secondary transition-colors hover:text-text-primary"
+            className="inline-flex items-center gap-1.5 text-sm text-landing-cream-muted transition-colors hover:text-landing-fg"
           >
             <IconArrowLeft className="size-4" aria-hidden />
             Kembali ke detail
           </Link>
-          <span className="text-text-disabled">/</span>
+          <span className="text-landing-cream-muted/50">/</span>
           <Badge
             variant="outline"
             className={cn("capitalize", electionStatusClass[election.status])}
@@ -242,7 +242,12 @@ const AdminElectionResults = () => {
             {electionStatusLabel[election.status] ?? election.status}
           </Badge>
           {election.period && (
-            <Badge variant="secondary">{election.period}</Badge>
+            <Badge
+              variant="outline"
+              className="border-landing-border bg-landing-bg/65 text-landing-fg-soft"
+            >
+              {election.period}
+            </Badge>
           )}
           {visibleToMembers && (
             <Badge variant="outline" className="border-info/40 text-info">
@@ -252,26 +257,26 @@ const AdminElectionResults = () => {
           )}
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <StatCard
+        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-landing-border bg-landing-border lg:grid-cols-4">
+          <StatCell
             label="Total suara"
             value={totalVotes}
             hint="Suara sah masuk"
             icon={<IconChartBar className="size-4" />}
           />
-          <StatCard
+          <StatCell
             label="Pemilih"
             value={eligibleCount}
             hint={voterScopeLabel[election.voterScope] ?? election.voterScope}
             icon={<IconUsers className="size-4" />}
           />
-          <StatCard
+          <StatCell
             label="Turnout"
             value={results ? formatVotePercent(turnout) : "—"}
             hint={`${totalVotes} dari ${eligibleCount} pemilih`}
             icon={<IconPercentage className="size-4" />}
           />
-          <StatCard
+          <StatCell
             label="Quorum"
             value={quorumValue}
             hint={quorumHint}
@@ -279,30 +284,32 @@ const AdminElectionResults = () => {
           />
         </div>
 
-        <Card className={cn("border", bannerTone.border)}>
+        <Card
+          className={cn(
+            "rounded-2xl border bg-landing-surface/75 shadow-none",
+            bannerTone.border,
+          )}
+        >
           <CardContent className="flex flex-wrap items-center gap-4 p-5">
-            <span
-              className={cn(
-                "flex size-12 shrink-0 items-center justify-center rounded-full border",
-                bannerTone.icon,
-              )}
-            >
+            <span className={cn("shrink-0", bannerTone.icon)}>
               {winner ? (
-                <IconTrophy className="size-5" aria-hidden />
+                <IconTrophy className="size-6" aria-hidden />
               ) : results?.isTie ? (
-                <IconAlertTriangle className="size-5" aria-hidden />
+                <IconAlertTriangle className="size-6" aria-hidden />
               ) : (
-                <IconChartBar className="size-5" aria-hidden />
+                <IconChartBar className="size-6" aria-hidden />
               )}
             </span>
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-medium tracking-wide text-text-secondary uppercase">
+              <p className="font-mono text-[11px] font-medium tracking-[0.12em] text-landing-cream-muted uppercase">
                 {resultIsFinal ? "Hasil akhir" : "Hasil sementara"}
               </p>
-              <p className="text-lg font-semibold text-text-primary">
+              <p className="font-display text-lg font-medium text-landing-fg">
                 {bannerTitle}
               </p>
-              <p className="text-sm text-text-secondary">{bannerDescription}</p>
+              <p className="text-sm text-landing-cream-muted">
+                {bannerDescription}
+              </p>
             </div>
             {published ? (
               <Badge variant="outline" className="border-info/40 text-info">
@@ -320,28 +327,30 @@ const AdminElectionResults = () => {
         </Card>
 
         <div className="grid gap-4 lg:grid-cols-3">
-          <Card className="lg:col-span-2">
-            <CardHeader>
-              <CardTitle>Perolehan suara</CardTitle>
+          <Card className="rounded-2xl border border-landing-border bg-landing-surface/75 shadow-none lg:col-span-2">
+            <CardHeader className="border-b border-landing-border pb-3">
+              <CardTitle className="font-display text-lg font-medium text-landing-fg">
+                Perolehan suara
+              </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               {!results ? (
-                <p className="text-sm text-text-secondary">
+                <p className="text-sm text-landing-cream-muted">
                   Memuat rekapitulasi...
                 </p>
               ) : results.tallies.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-border p-8 text-center">
-                  <p className="text-sm font-medium text-text-secondary">
+                <div className="rounded-2xl border border-dashed border-landing-border bg-landing-bg/50 p-8 text-center">
+                  <p className="text-sm font-medium text-landing-fg">
                     Belum ada calon
                   </p>
-                  <p className="mt-1 text-xs text-text-disabled">
+                  <p className="mt-1 text-xs text-landing-cream-muted">
                     Tambahkan calon di halaman detail sebelum voting dibuka.
                   </p>
                   <Link
                     href={`${basePath}/${slug}`}
                     className={cn(
                       buttonVariants({ size: "sm", variant: "outline" }),
-                      "mt-3",
+                      "mt-3 rounded-full border-landing-border bg-landing-bg/70 text-landing-fg",
                     )}
                   >
                     Kembali ke detail
@@ -355,7 +364,7 @@ const AdminElectionResults = () => {
                       return (
                         <div key={t.candidateId} className="space-y-2">
                           <div className="flex items-center gap-3">
-                            <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-border bg-surface font-mono text-sm text-text-secondary">
+                            <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-landing-border bg-landing-bg/70 font-mono text-sm text-landing-cream-muted">
                               {t.number}
                             </span>
                             {t.imageKey ? (
@@ -364,15 +373,15 @@ const AdminElectionResults = () => {
                                 alt=""
                                 width={40}
                                 height={40}
-                                className="size-10 shrink-0 rounded-full object-cover"
+                                className="size-10 shrink-0 rounded-full border border-landing-border object-cover"
                               />
                             ) : (
-                              <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-border bg-card font-mono text-sm text-text-secondary">
+                              <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-landing-border bg-landing-bg/70 font-mono text-sm text-landing-cream-muted">
                                 {(t.name.trim()[0] ?? "?").toUpperCase()}
                               </span>
                             )}
                             <div className="min-w-0 flex-1">
-                              <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-text-primary">
+                              <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-landing-fg">
                                 <span className="truncate">{t.name}</span>
                                 {isWinner && (
                                   <Badge
@@ -386,19 +395,19 @@ const AdminElectionResults = () => {
                               </p>
                             </div>
                             <div className="text-right">
-                              <p className="font-mono text-sm font-semibold text-text-primary">
+                              <p className="font-mono text-sm font-semibold tabular-nums text-landing-fg">
                                 {t.votes}
                               </p>
-                              <p className="text-xs text-text-secondary">
+                              <p className="font-mono text-xs tabular-nums text-landing-cream-muted">
                                 {formatVotePercent(t.percent)}
                               </p>
                             </div>
                           </div>
-                          <div className="h-2 overflow-hidden rounded-full bg-muted">
+                          <div className="h-2 overflow-hidden rounded-full border border-landing-border bg-landing-bg">
                             <div
                               className={cn(
                                 "h-full rounded-full transition-all",
-                                isWinner ? "bg-success" : "bg-text-disabled",
+                                isWinner ? "bg-success" : "bg-landing-burgundy",
                               )}
                               style={{ width: formatVotePercent(t.percent) }}
                             />
@@ -410,10 +419,10 @@ const AdminElectionResults = () => {
 
                   <div
                     className={cn(
-                      "flex flex-wrap items-center gap-2 rounded-lg border px-3 py-2 text-xs",
+                      "flex flex-wrap items-center gap-2 rounded-xl border px-3 py-2 text-xs",
                       reconciled
-                        ? "border-border bg-surface text-text-secondary"
-                        : "border-warning/40 bg-surface text-warning",
+                        ? "border-landing-border bg-landing-bg/60 text-landing-cream-muted"
+                        : "border-warning/40 bg-landing-bg/60 text-warning",
                     )}
                   >
                     {reconciled ? (
@@ -427,7 +436,7 @@ const AdminElectionResults = () => {
                     </span>
                   </div>
 
-                  <p className="text-xs text-text-secondary">
+                  <p className="text-xs text-landing-cream-muted">
                     Persentase dihitung dari total suara sah, bukan dari jumlah
                     pemilih.
                   </p>
@@ -437,9 +446,11 @@ const AdminElectionResults = () => {
           </Card>
 
           <div className="space-y-4">
-            <Card>
-              <CardHeader>
-                <CardTitle>Aksi</CardTitle>
+            <Card className="rounded-2xl border border-landing-border bg-landing-surface/75 shadow-none">
+              <CardHeader className="border-b border-landing-border pb-3">
+                <CardTitle className="font-display text-lg font-medium text-landing-fg">
+                  Aksi
+                </CardTitle>
               </CardHeader>
               <CardContent className="flex flex-col gap-3">
                 {canPublish ? (
@@ -449,19 +460,21 @@ const AdminElectionResults = () => {
                       "Memublikasikan hasil memindahkan status pemilihan ke Dipublikasikan dan mengirim notifikasi ke semua anggota. Status tidak bisa dikembalikan ke Ditutup. Pastikan rekapitulasi sudah benar."
                     }
                     triggerLabel="Publikasikan hasil"
+                    triggerVariant="default"
+                    triggerClassName="w-full rounded-full border-landing-burgundy bg-landing-burgundy text-landing-cream hover:bg-landing-burgundy-hover"
                     confirmLabel="Ya, publikasikan"
                     isPending={publish.isPending}
                     onConfirm={() => publish.mutate(electionId)}
                   />
                 ) : published ? (
-                  <div className="rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text-secondary">
+                  <div className="rounded-xl border border-landing-border bg-landing-bg/60 px-3 py-2 text-sm text-landing-cream-muted">
                     Hasil sudah dipublikasikan
                     {election.resultPublishedAt
                       ? ` pada ${formatElectionDateTime(election.resultPublishedAt)}.`
                       : "."}
                   </div>
                 ) : (
-                  <p className="text-sm text-text-secondary">
+                  <p className="text-sm text-landing-cream-muted">
                     Tutup voting terlebih dahulu untuk mempublikasikan hasil.
                   </p>
                 )}
@@ -470,6 +483,7 @@ const AdminElectionResults = () => {
                   variant="outline"
                   onClick={downloadCsv}
                   disabled={!results || totalVotes === 0}
+                  className="rounded-full border-landing-border bg-landing-bg/70 text-landing-fg hover:border-landing-fg/25"
                 >
                   <IconDownload className="size-4" />
                   Export CSV
@@ -480,7 +494,7 @@ const AdminElectionResults = () => {
                     href={`/home/pemilihan/${slug}/hasil`}
                     className={cn(
                       buttonVariants({ variant: "outline" }),
-                      "w-full",
+                      "w-full rounded-full border-landing-border bg-landing-bg/70 text-landing-fg hover:border-landing-fg/25",
                     )}
                   >
                     <IconEye className="size-4" />
@@ -488,16 +502,18 @@ const AdminElectionResults = () => {
                   </Link>
                 )}
 
-                <p className="text-xs text-text-secondary">
+                <p className="text-xs text-landing-cream-muted">
                   Publikasi mengirim notifikasi ke semua anggota dan mengunci
                   status pemilihan menjadi Dipublikasikan.
                 </p>
               </CardContent>
             </Card>
 
-            <Card>
-              <CardHeader>
-                <CardTitle>Aturan & status</CardTitle>
+            <Card className="rounded-2xl border border-landing-border bg-landing-surface/75 shadow-none">
+              <CardHeader className="border-b border-landing-border pb-3">
+                <CardTitle className="font-display text-lg font-medium text-landing-fg">
+                  Aturan & status
+                </CardTitle>
               </CardHeader>
               <CardContent className="space-y-0.5">
                 <InfoRow
