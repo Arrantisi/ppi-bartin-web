@@ -66,7 +66,238 @@ export function FinanceBudgetTable({
         </CardDescription>
       </CardHeader>
       <CardContent className="p-0">
-        <div className="overflow-x-auto">
+        {/* Mobile (< md): structured cards with explicit labels & right-aligned amounts */}
+        <div className="space-y-2.5 px-4 pb-4 md:hidden">
+          {items.map((item) => {
+            const used = percentUsed(item);
+            return (
+              <article
+                key={`${item.no}-${item.lembaga}`}
+                className={cn(
+                  "rounded-xl p-3.5",
+                  isLanding
+                    ? "border border-landing-border bg-landing-bg/55"
+                    : "border border-border bg-surface",
+                )}
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0 flex-1">
+                    <p
+                      className={cn(
+                        "text-sm font-medium leading-snug",
+                        isLanding ? "text-landing-fg" : "text-text-primary",
+                      )}
+                    >
+                      {item.lembaga}
+                    </p>
+                    {item.unit ? (
+                      <p
+                        className={cn(
+                          "mt-0.5 text-xs",
+                          isLanding
+                            ? "text-landing-cream-muted"
+                            : "text-text-secondary",
+                        )}
+                      >
+                        {item.unit}
+                      </p>
+                    ) : null}
+                  </div>
+                  <div className="shrink-0 text-right">
+                    <p
+                      className={cn(
+                        "text-[11px]",
+                        isLanding
+                          ? "font-mono uppercase tracking-[0.06em] text-landing-cream-muted"
+                          : "text-text-disabled",
+                      )}
+                    >
+                      Terpakai
+                    </p>
+                    <p
+                      className={cn(
+                        "font-mono text-xs font-semibold tabular-nums",
+                        isLanding ? "text-landing-fg" : "text-text-primary",
+                      )}
+                    >
+                      {used}%
+                    </p>
+                  </div>
+                </div>
+
+                <div
+                  className={cn(
+                    "mt-2.5 h-1.5 w-full overflow-hidden rounded-full",
+                    isLanding
+                      ? "border border-landing-border bg-landing-bg"
+                      : "bg-surface-hover",
+                  )}
+                  role="progressbar"
+                  aria-label={`Penyerapan anggaran ${item.lembaga}`}
+                  aria-valuenow={used}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                >
+                  <div
+                    className={cn(
+                      "h-full rounded-full",
+                      isLanding ? "bg-landing-burgundy" : "bg-text-primary",
+                    )}
+                    style={{ width: `${used}%` }}
+                  />
+                </div>
+
+                <dl
+                  className={cn(
+                    "mt-3 space-y-1.5 border-t pt-2.5 text-xs",
+                    isLanding ? "border-landing-border" : "border-border",
+                  )}
+                >
+                  <div className="flex items-baseline justify-between gap-3">
+                    <dt
+                      className={cn(
+                        isLanding
+                          ? "text-landing-cream-muted"
+                          : "text-text-secondary",
+                      )}
+                    >
+                      Pagu Awal
+                    </dt>
+                    <dd
+                      className={cn(
+                        "font-mono tabular-nums",
+                        isLanding ? "text-landing-fg" : "text-text-primary",
+                      )}
+                    >
+                      {formatFinanceAmount(item.pagu, "IDR")}
+                    </dd>
+                  </div>
+                  <div className="flex items-baseline justify-between gap-3">
+                    <dt
+                      className={cn(
+                        isLanding
+                          ? "text-landing-cream-muted"
+                          : "text-text-secondary",
+                      )}
+                    >
+                      Realisasi Belanja
+                    </dt>
+                    <dd
+                      className={cn(
+                        "font-mono tabular-nums",
+                        isLanding ? "text-landing-fg" : "text-text-primary",
+                      )}
+                    >
+                      {formatFinanceAmount(item.realisasi, "IDR")}
+                    </dd>
+                  </div>
+                  <div className="flex items-baseline justify-between gap-3">
+                    <dt
+                      className={cn(
+                        "font-medium",
+                        isLanding
+                          ? "text-landing-fg"
+                          : "text-text-primary",
+                      )}
+                    >
+                      Sisa Anggaran
+                    </dt>
+                    <dd
+                      className={cn(
+                        "font-mono font-semibold tabular-nums",
+                        isLanding ? "text-landing-fg" : "text-text-primary",
+                      )}
+                    >
+                      {formatFinanceAmount(item.sisa, "IDR")}
+                    </dd>
+                  </div>
+                </dl>
+              </article>
+            );
+          })}
+
+          <div
+            className={cn(
+              "rounded-xl p-3.5",
+              isLanding
+                ? "border border-landing-border bg-landing-bg/80"
+                : "border border-border bg-surface",
+            )}
+          >
+            <p
+              className={cn(
+                "text-xs font-semibold uppercase tracking-[0.08em]",
+                isLanding
+                  ? "font-mono text-landing-fg"
+                  : "text-text-primary",
+              )}
+            >
+              Total Keseluruhan
+            </p>
+            <dl className="mt-2 space-y-1.5 text-xs">
+              <div className="flex items-baseline justify-between gap-3">
+                <dt
+                  className={cn(
+                    isLanding
+                      ? "text-landing-cream-muted"
+                      : "text-text-secondary",
+                  )}
+                >
+                  Total Pagu Awal
+                </dt>
+                <dd
+                  className={cn(
+                    "font-mono font-semibold tabular-nums",
+                    isLanding ? "text-landing-fg" : "text-text-primary",
+                  )}
+                >
+                  {formatFinanceAmount(totals.pagu, "IDR")}
+                </dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-3">
+                <dt
+                  className={cn(
+                    isLanding
+                      ? "text-landing-cream-muted"
+                      : "text-text-secondary",
+                  )}
+                >
+                  Total Realisasi
+                </dt>
+                <dd
+                  className={cn(
+                    "font-mono font-semibold tabular-nums",
+                    isLanding ? "text-landing-fg" : "text-text-primary",
+                  )}
+                >
+                  {formatFinanceAmount(totals.realisasi, "IDR")}
+                </dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-3">
+                <dt
+                  className={cn(
+                    isLanding
+                      ? "text-landing-cream-muted"
+                      : "text-text-secondary",
+                  )}
+                >
+                  Total Sisa Anggaran
+                </dt>
+                <dd
+                  className={cn(
+                    "font-mono font-semibold tabular-nums",
+                    isLanding ? "text-landing-fg" : "text-text-primary",
+                  )}
+                >
+                  {formatFinanceAmount(totals.sisa, "IDR")}
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+
+        {/* Desktop (md+): original table */}
+        <div className="hidden overflow-x-auto md:block">
           <table className="w-full min-w-[760px] border-collapse text-left">
             <caption className="sr-only">
               Laporan penyerapan anggaran per lembaga

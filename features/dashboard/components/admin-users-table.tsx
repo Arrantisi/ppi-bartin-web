@@ -9,6 +9,12 @@ import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { toast } from "sonner";
 
+import {
+  MobileTableCard,
+  MobileTableEmpty,
+  MobileTableList,
+  MobileTableMetaItem,
+} from "@/components/shared/responsive-table-card";
 import { AdminColumnToggle } from "@/features/dashboard/components/admin-column-toggle";
 import {
   AdminDetailDialog,
@@ -238,17 +244,31 @@ export function AdminUsersTable({
               ))}
             </SelectContent>
           </Select>
-          <Button type="submit" variant="outline" size="sm">
-            Terapkan
-          </Button>
-          <Button type="button" variant="ghost" size="sm" onClick={resetFilters}>
-            Reset
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              type="submit"
+              variant="outline"
+              size="sm"
+              className="flex-1 sm:flex-initial"
+            >
+              Terapkan
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="flex-1 sm:flex-initial"
+              onClick={resetFilters}
+            >
+              Reset
+            </Button>
+          </div>
         </form>
         <AdminColumnToggle
           columns={COLUMNS}
           visible={visibleColumns}
           onChange={setVisibleColumns}
+          className="hidden lg:inline-flex"
         />
       </div>
 
@@ -261,7 +281,136 @@ export function AdminUsersTable({
         </p>
       </div>
 
-      <div className="rounded-[10px] border border-border bg-card">
+      {/* Mobile (< lg): 2-line structured user cards */}
+      <div className="lg:hidden">
+        {page.rows.length === 0 ? (
+          <MobileTableEmpty
+            message="Tidak ada user cocok."
+            action={
+              <Button variant="ghost" size="sm" onClick={resetFilters}>
+                Reset filter
+              </Button>
+            }
+          />
+        ) : (
+          <MobileTableList>
+            {page.rows.map((user) => {
+              const isSelf = user.id === currentUserId;
+              return (
+                <MobileTableCard key={user.id}>
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0 flex-1 space-y-0.5">
+                      <button
+                        type="button"
+                        className="block max-w-full truncate text-left text-sm font-medium text-text-primary hover:underline"
+                        onClick={() => setSelectedUser(user)}
+                      >
+                        {user.name ?? user.username ?? "Tanpa nama"}
+                      </button>
+                      <p className="footnote truncate">{user.email}</p>
+                    </div>
+
+                    <div className="flex shrink-0 items-center gap-1">
+                      <Badge
+                        variant="outline"
+                        className={
+                          user.banned
+                            ? "border-danger/30 text-danger"
+                            : "border-success/30 text-success"
+                        }
+                      >
+                        {user.banned ? "Diblokir" : "Aktif"}
+                      </Badge>
+                      <AdminRowActions
+                        label={`Aksi ${user.name ?? user.username ?? user.email}`}
+                        onDetail={() => setSelectedUser(user)}
+                        deleteTitle="Hapus user ini?"
+                        deleteDescription="Tiket CS, event, berita, peserta, dan file terkait ikut terhapus. Tindakan ini tidak dapat dibatalkan."
+                        onDelete={() => handleDelete(user.id)}
+                        deleteDisabled={removeUser.isPending || isSelf}
+                      >
+                        <DropdownMenuItem
+                          disabled={setBan.isPending || isSelf}
+                          onSelect={() =>
+                            user.banned ? handleUnban(user) : setBanTarget(user)
+                          }
+                        >
+                          {user.banned ? (
+                            <IconCircleCheck aria-hidden />
+                          ) : (
+                            <IconBan aria-hidden />
+                          )}
+                          {user.banned ? "Buka blokir" : "Blokir"}
+                        </DropdownMenuItem>
+                      </AdminRowActions>
+                    </div>
+                  </div>
+
+                  {isSelf || user.banExpires ? (
+                    <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                      {isSelf ? (
+                        <Badge
+                          variant="outline"
+                          className="border-border text-text-secondary"
+                        >
+                          Akun Anda
+                        </Badge>
+                      ) : null}
+                      {user.banExpires ? (
+                        <span className="footnote">
+                          Blokir s/d {formatDateShort(user.banExpires)}
+                        </span>
+                      ) : null}
+                    </div>
+                  ) : null}
+
+                  <div className="mt-2.5 grid grid-cols-1 items-end gap-2.5 border-t border-border pt-2.5 min-[380px]:grid-cols-2">
+                    <MobileTableMetaItem
+                      label="Angkatan / Fakultas"
+                      value={
+                        <span className="block truncate text-text-secondary">
+                          {[user.angkatan, user.fakultas]
+                            .filter(Boolean)
+                            .join(" · ") || "—"}
+                        </span>
+                      }
+                    />
+                    <MobileTableMetaItem
+                      label="Role"
+                      value={
+                        <Select
+                          value={user.role}
+                          onValueChange={(value) =>
+                            handleRoleChange(user.id, value)
+                          }
+                          disabled={updateRole.isPending || isSelf}
+                        >
+                          <SelectTrigger
+                            className="mt-0.5 h-8 w-full"
+                            aria-label={`Role ${user.name ?? user.email}`}
+                          >
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {ROLES.map((roleOption) => (
+                              <SelectItem key={roleOption} value={roleOption}>
+                                {roleOption}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      }
+                    />
+                  </div>
+                </MobileTableCard>
+              );
+            })}
+          </MobileTableList>
+        )}
+      </div>
+
+      {/* Desktop (lg+): original full table */}
+      <div className="hidden rounded-[10px] border border-border bg-card lg:block">
         <Table>
           <TableHeader>
             <TableRow>

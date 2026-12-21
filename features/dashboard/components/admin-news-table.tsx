@@ -4,6 +4,12 @@ import { IconSearch } from "@tabler/icons-react";
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 
+import {
+  MobileTableCard,
+  MobileTableEmpty,
+  MobileTableList,
+  MobileTableMetaItem,
+} from "@/components/shared/responsive-table-card";
 import { AdminColumnToggle } from "@/features/dashboard/components/admin-column-toggle";
 import {
   AdminDetailDialog,
@@ -176,17 +182,31 @@ export function AdminNewsTable({
               ))}
             </SelectContent>
           </Select>
-          <Button type="submit" variant="outline" size="sm">
-            Terapkan
-          </Button>
-          <Button type="button" variant="ghost" size="sm" onClick={resetFilters}>
-            Reset
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              type="submit"
+              variant="outline"
+              size="sm"
+              className="flex-1 sm:flex-initial"
+            >
+              Terapkan
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="flex-1 sm:flex-initial"
+              onClick={resetFilters}
+            >
+              Reset
+            </Button>
+          </div>
         </form>
         <AdminColumnToggle
           columns={COLUMNS}
           visible={visibleColumns}
           onChange={setVisibleColumns}
+          className="hidden lg:inline-flex"
         />
       </div>
 
@@ -199,7 +219,98 @@ export function AdminNewsTable({
         </p>
       </div>
 
-      <div className="min-w-0 w-full rounded-[10px] border border-border bg-card">
+      {/* Mobile (< lg): 2-line structured news cards */}
+      <div className="lg:hidden">
+        {page.rows.length === 0 ? (
+          <MobileTableEmpty
+            message="Tidak ada berita cocok."
+            action={
+              <Button variant="ghost" size="sm" onClick={resetFilters}>
+                Reset filter
+              </Button>
+            }
+          />
+        ) : (
+          <MobileTableList>
+            {page.rows.map((news) => (
+              <MobileTableCard key={news.id}>
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0 flex-1 space-y-0.5">
+                    <button
+                      type="button"
+                      className="line-clamp-2 break-words text-left text-sm font-medium text-text-primary hover:underline"
+                      onClick={() => setSelectedNews(news)}
+                      title={news.judul}
+                    >
+                      {news.judul}
+                    </button>
+                    <p className="footnote truncate">
+                      {news.creatorName ?? "—"} ·{" "}
+                      <span className="font-mono tabular-nums">
+                        {formatDateShort(news.updatedAt)}
+                      </span>
+                    </p>
+                  </div>
+
+                  <div className="shrink-0">
+                    <AdminRowActions
+                      label={`Aksi ${news.judul}`}
+                      onDetail={() => setSelectedNews(news)}
+                      deleteTitle="Hapus berita ini?"
+                      deleteDescription="Gambar terkait ikut dihapus dari storage. Tindakan ini tidak dapat dibatalkan."
+                      onDelete={() => handleDelete(news.id)}
+                      deleteDisabled={removeNews.isPending}
+                    />
+                  </div>
+                </div>
+
+                <div className="mt-2.5 grid grid-cols-1 items-end gap-2.5 border-t border-border pt-2.5 min-[380px]:grid-cols-2">
+                  <MobileTableMetaItem
+                    label="Kategori"
+                    value={
+                      <Badge
+                        variant="outline"
+                        className="mt-0.5 max-w-full border-border text-text-secondary"
+                      >
+                        <span className="truncate">{news.category}</span>
+                      </Badge>
+                    }
+                  />
+                  <MobileTableMetaItem
+                    label="Environment"
+                    value={
+                      <Select
+                        value={news.environment}
+                        onValueChange={(value) =>
+                          handleEnvironmentChange(news.id, value)
+                        }
+                        disabled={setEnvironment.isPending}
+                      >
+                        <SelectTrigger
+                          className="mt-0.5 h-8 w-full"
+                          aria-label={`Environment ${news.judul}`}
+                        >
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {ENVIRONMENTS.map((option) => (
+                            <SelectItem key={option} value={option}>
+                              {option}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    }
+                  />
+                </div>
+              </MobileTableCard>
+            ))}
+          </MobileTableList>
+        )}
+      </div>
+
+      {/* Desktop (lg+): original full table */}
+      <div className="hidden min-w-0 w-full rounded-[10px] border border-border bg-card lg:block">
         <Table className="table-fixed">
           <TableHeader>
             <TableRow>

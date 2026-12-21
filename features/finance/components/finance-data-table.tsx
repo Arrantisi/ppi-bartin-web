@@ -1,6 +1,11 @@
 "use client";
 
-import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
+import {
+  IconChevronLeft,
+  IconChevronRight,
+  IconPencil,
+  IconTrash,
+} from "@tabler/icons-react";
 import {
   flexRender,
   getCoreRowModel,
@@ -9,6 +14,12 @@ import {
 } from "@tanstack/react-table";
 import { useEffect, useMemo, useState } from "react";
 
+import {
+  MobileTableAmount,
+  MobileTableCard,
+  MobileTableEmpty,
+  MobileTableList,
+} from "@/components/shared/responsive-table-card";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -27,8 +38,13 @@ import {
 } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import type { TFinanceTransaction } from "@/types/finance";
+import {
+  formatDateForSheet,
+  formatFinanceAmount,
+} from "@/utils/finance-parser";
 
 import { getFinanceColumns } from "./finance-columns";
+import { FinanceArusBadge, FinanceDokumenBadge } from "./finance-tokens";
 import { FinanceTransactionCard } from "./finance-transaction-card";
 
 type TFinanceDataTableProps = {
@@ -118,9 +134,148 @@ export function FinanceDataTable({
         Urutan: transaksi terbaru lebih dulu · klik baris untuk melihat detail
       </p>
 
+      {/* Mobile (< lg): 2-line structured rows with consistent right-aligned amount slot */}
+      <div className="lg:hidden">
+        {rows.length ? (
+          <MobileTableList>
+            {rows.map((row) => {
+              const tx = row.original;
+              const amount = formatFinanceAmount(
+                tx.mataUang === "TRY" ? tx.nominalTry : tx.nominalIdr,
+                tx.mataUang,
+              );
+
+              return (
+                <MobileTableCard
+                  key={`${tx.rowNumber}-${tx.no}`}
+                  appearance={appearance}
+                  interactive
+                  tabIndex={0}
+                  role="button"
+                  aria-label={`Lihat detail transaksi ${tx.no}`}
+                  onClick={() => setDetailTransaction(tx)}
+                  onKeyDown={(event) => {
+                    if (event.target !== event.currentTarget) return;
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      setDetailTransaction(tx);
+                    }
+                  }}
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <p
+                        className={cn(
+                          "line-clamp-2 text-sm font-medium leading-snug",
+                          isLanding ? "text-landing-fg" : "text-text-primary",
+                        )}
+                      >
+                        {tx.keterangan}
+                      </p>
+                      <p
+                        className={cn(
+                          "truncate text-xs",
+                          isLanding
+                            ? "text-landing-cream-muted"
+                            : "text-text-secondary",
+                        )}
+                      >
+                        <span className="font-mono tabular-nums">
+                          {formatDateForSheet(tx.tanggal)}
+                        </span>
+                        {tx.kategori ? ` · ${tx.kategori}` : ""}
+                      </p>
+                    </div>
+
+                    <MobileTableAmount
+                      appearance={appearance}
+                      value={amount}
+                      sublabel={
+                        <FinanceArusBadge
+                          arusKas={tx.arusKas}
+                          appearance={appearance}
+                        />
+                      }
+                    />
+                  </div>
+
+                  {tx.tautanDokumen || canWrite ? (
+                    <div
+                      className={cn(
+                        "mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t pt-2.5",
+                        isLanding ? "border-landing-border" : "border-border",
+                      )}
+                    >
+                      <div className="min-w-0 flex items-center gap-2">
+                        <span
+                          className={cn(
+                            "font-mono text-[11px]",
+                            isLanding
+                              ? "text-landing-cream-muted"
+                              : "text-text-disabled",
+                          )}
+                        >
+                          #{tx.no}
+                        </span>
+                        {tx.tautanDokumen ? (
+                          <FinanceDokumenBadge
+                            url={tx.tautanDokumen}
+                            transactionNo={tx.no}
+                            appearance={appearance}
+                          />
+                        ) : null}
+                      </div>
+
+                      {canWrite ? (
+                        <div className="flex items-center gap-1">
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            className="h-8 px-2.5 text-xs"
+                            aria-label={`Edit transaksi ${tx.no}`}
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              onEdit(tx);
+                            }}
+                          >
+                            <IconPencil aria-hidden className="size-3.5" />
+                            Edit
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            className="h-8 px-2.5 text-xs text-danger hover:text-danger"
+                            aria-label={`Hapus transaksi ${tx.no}`}
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              onDelete(tx);
+                            }}
+                          >
+                            <IconTrash aria-hidden className="size-3.5" />
+                            Hapus
+                          </Button>
+                        </div>
+                      ) : null}
+                    </div>
+                  ) : null}
+                </MobileTableCard>
+              );
+            })}
+          </MobileTableList>
+        ) : (
+          <MobileTableEmpty
+            appearance={appearance}
+            message="Tidak ada transaksi yang cocok dengan filter."
+          />
+        )}
+      </div>
+
+      {/* Desktop (lg+): original full table */}
       <div
         className={cn(
-          "overflow-hidden rounded-2xl",
+          "hidden overflow-hidden rounded-2xl lg:block",
           isLanding
             ? "border-2 border-landing-border bg-landing-surface/75"
             : "border border-border",

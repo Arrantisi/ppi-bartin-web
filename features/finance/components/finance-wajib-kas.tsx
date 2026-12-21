@@ -1,6 +1,11 @@
 "use client";
 
-import { IconCheck, IconMinus, IconSearch } from "@tabler/icons-react";
+import {
+  IconCheck,
+  IconChevronDown,
+  IconMinus,
+  IconSearch,
+} from "@tabler/icons-react";
 import { useMemo, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
@@ -82,6 +87,13 @@ export function FinanceWajibKas({
   const [search, setSearch] = useState("");
   const [angkatan, setAngkatan] = useState(ALL);
   const [status, setStatus] = useState<TStatusFilter>("all");
+  const [expandedMembers, setExpandedMembers] = useState<Record<string, boolean>>(
+    {},
+  );
+
+  const toggleMember = (key: string) => {
+    setExpandedMembers((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
 
   const angkatanOptions = useMemo(() => {
     const years = new Set<number>();
@@ -125,8 +137,8 @@ export function FinanceWajibKas({
   }
 
   const selectTriggerClass = isLanding
-    ? "h-10 w-[170px] rounded-xl border-2 border-landing-border bg-landing-surface/75 text-landing-fg focus-visible:ring-landing-lamp-glow"
-    : "w-[170px]";
+    ? "h-10 w-full rounded-xl border-2 border-landing-border bg-landing-surface/75 text-landing-fg focus-visible:ring-landing-lamp-glow sm:w-[170px]"
+    : "w-full sm:w-[170px]";
   const selectContentClass = isLanding
     ? "border-landing-border bg-landing-surface text-landing-fg"
     : undefined;
@@ -267,7 +279,189 @@ export function FinanceWajibKas({
               </CardDescription>
             </CardHeader>
             <CardContent className="p-0">
-              <div className="overflow-x-auto">
+              {/* Mobile (< lg): compact member rows with expandable 12-month quarter grid */}
+              <div className="space-y-2 px-4 pb-4 lg:hidden">
+                {block.members.map((member) => {
+                  const memberKey = `${member.angkatan}-${member.no}-${member.nama}`;
+                  const isExpanded = Boolean(expandedMembers[memberKey]);
+                  const paidCount = member.months.filter((m) => m.paid).length;
+                  const totalMonths = member.months.length;
+
+                  return (
+                    <article
+                      key={memberKey}
+                      className={cn(
+                        "overflow-hidden rounded-xl",
+                        isLanding
+                          ? "border border-landing-border bg-landing-bg/55"
+                          : "border border-border bg-surface",
+                      )}
+                    >
+                      <button
+                        type="button"
+                        aria-expanded={isExpanded}
+                        aria-controls={`kas-detail-${memberKey}`}
+                        onClick={() => toggleMember(memberKey)}
+                        className={cn(
+                          "flex w-full items-center justify-between gap-3 p-3.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-ring",
+                          isLanding
+                            ? "hover:bg-landing-bg/75"
+                            : "hover:bg-surface-hover",
+                        )}
+                      >
+                        <div className="min-w-0 flex-1 space-y-0.5">
+                          <p
+                            className={cn(
+                              "truncate text-sm font-medium",
+                              isLanding
+                                ? "text-landing-fg"
+                                : "text-text-primary",
+                            )}
+                          >
+                            {member.nama}
+                          </p>
+                          <p
+                            className={cn(
+                              "text-xs",
+                              isLanding
+                                ? "text-landing-cream-muted"
+                                : "text-text-secondary",
+                            )}
+                          >
+                            Lunas{" "}
+                            <span className="font-mono tabular-nums">
+                              {paidCount}/{totalMonths}
+                            </span>{" "}
+                            bln
+                            {member.tunggakan > 0 ? (
+                              <>
+                                {" · "}
+                                <span className="text-danger">
+                                  Tunggakan{" "}
+                                  <span className="font-mono tabular-nums">
+                                    {member.tunggakan}
+                                  </span>
+                                </span>
+                              </>
+                            ) : null}
+                          </p>
+                        </div>
+
+                        <div className="flex shrink-0 items-center gap-2">
+                          <Badge
+                            variant="outline"
+                            className={cn(
+                              isLanding &&
+                                "border-landing-border bg-landing-bg/65",
+                              member.status === "lunas"
+                                ? "border-success/30 text-success"
+                                : "border-danger/30 text-danger",
+                            )}
+                          >
+                            {member.status === "lunas" ? "Lunas" : "Tunggakan"}
+                          </Badge>
+                          <IconChevronDown
+                            aria-hidden
+                            className={cn(
+                              "size-4 transition-transform",
+                              isLanding
+                                ? "text-landing-cream-muted"
+                                : "text-text-secondary",
+                              isExpanded && "rotate-180",
+                            )}
+                          />
+                        </div>
+                      </button>
+
+                      {isExpanded ? (
+                        <div
+                          id={`kas-detail-${memberKey}`}
+                          className={cn(
+                            "border-t px-3.5 py-3",
+                            isLanding
+                              ? "border-landing-border bg-landing-surface/40"
+                              : "border-border bg-card",
+                          )}
+                        >
+                          <div className="grid grid-cols-1 gap-2.5 min-[360px]:grid-cols-2">
+                            {QUARTERS.map((quarter, qIndex) => {
+                              const quarterMonths = member.months.slice(
+                                qIndex * 3,
+                                qIndex * 3 + 3,
+                              );
+                              if (quarterMonths.length === 0) return null;
+                              return (
+                                <div
+                                  key={quarter}
+                                  className={cn(
+                                    "rounded-lg p-2.5",
+                                    isLanding
+                                      ? "border border-landing-border bg-landing-bg/50"
+                                      : "border border-border bg-surface",
+                                  )}
+                                >
+                                  <p
+                                    className={cn(
+                                      "mb-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.08em]",
+                                      isLanding
+                                        ? "text-landing-cream-muted"
+                                        : "text-text-disabled",
+                                    )}
+                                  >
+                                    {quarter}
+                                  </p>
+                                  <div className="grid grid-cols-3 gap-1">
+                                    {quarterMonths.map((month) => (
+                                      <div
+                                        key={month.label}
+                                        className="flex flex-col items-center gap-0.5 text-center"
+                                      >
+                                        <span
+                                          className={cn(
+                                            "font-mono text-[10px]",
+                                            isLanding
+                                              ? "text-landing-cream-muted"
+                                              : "text-text-secondary",
+                                          )}
+                                        >
+                                          {month.label}
+                                        </span>
+                                        {month.paid ? (
+                                          <IconCheck
+                                            aria-hidden
+                                            className="size-3.5 text-success"
+                                          />
+                                        ) : (
+                                          <IconMinus
+                                            aria-hidden
+                                            className={cn(
+                                              "size-3.5",
+                                              isLanding
+                                                ? "text-landing-cream-muted/50"
+                                                : "text-text-disabled",
+                                            )}
+                                          />
+                                        )}
+                                        <span className="sr-only">
+                                          {month.paid ? "Lunas" : "Belum bayar"}{" "}
+                                          {month.label}
+                                        </span>
+                                      </div>
+                                    ))}
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      ) : null}
+                    </article>
+                  );
+                })}
+              </div>
+
+              {/* Desktop (lg+): original 17-column matrix table */}
+              <div className="hidden overflow-x-auto lg:block">
                 <table className="w-full min-w-[1040px] border-collapse text-left">
                   <caption className="sr-only">
                     Status pembayaran kas anggota — penanggung jawab{" "}
