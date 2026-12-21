@@ -67,7 +67,7 @@ export function AdminDistributionChart({
   return (
     <section
       aria-label="Komposisi dan demografi"
-      className="flex h-full flex-col gap-5 rounded-2xl border border-landing-border bg-landing-surface/70 p-5"
+      className="flex h-full min-w-0 flex-col gap-5 overflow-hidden rounded-2xl border border-landing-border bg-landing-surface/70 p-5"
     >
       <div className="space-y-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">

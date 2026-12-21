@@ -48,7 +48,7 @@ const DashboardLayout = async ({ children }: { children: React.ReactNode }) => {
   return (
     <SidebarProvider className="bg-landing-bg text-landing-fg">
       <AppSidebar variant="floating" />
-      <SidebarInset className="landing-grain relative isolate min-h-svh bg-landing-bg text-landing-fg">
+      <SidebarInset className="landing-grain relative isolate min-h-svh min-w-0 overflow-x-clip bg-landing-bg text-landing-fg">
         <div
           aria-hidden="true"
           className="pointer-events-none fixed inset-0 -z-10"

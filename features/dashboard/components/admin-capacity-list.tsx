@@ -58,7 +58,7 @@ export function AdminCapacityList({ items }: TAdminCapacityListProps) {
   return (
     <section
       aria-label="Okupansi acara"
-      className="flex h-full flex-col justify-between gap-4 rounded-2xl border border-landing-border bg-landing-surface/70 p-5"
+      className="flex h-full min-w-0 flex-col justify-between gap-4 overflow-hidden rounded-2xl border border-landing-border bg-landing-surface/70 p-5"
     >
       <div className="space-y-4">
         <div className="flex items-start justify-between gap-3">

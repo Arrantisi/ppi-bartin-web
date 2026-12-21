@@ -79,6 +79,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
   viewportFit: "cover",
 };
 
@@ -95,7 +97,7 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <meta name="theme-color" content="#f5edd8" />
-      <body className={`antialiased min-h-screen w-full relative`}>
+      <body className="relative min-h-screen w-full overflow-x-clip antialiased">
         <main>
           <ThemeProvider
             attribute="data-theme"

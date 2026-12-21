@@ -31,7 +31,7 @@ export async function AdminDashboardPage() {
   const snapshot = await getAdminDashboardSnapshot();
 
   return (
-    <div className="flex flex-col space-y-6 pb-16">
+    <div className="flex min-w-0 flex-col space-y-6 pb-16">
       <header className="flex flex-col gap-4 border-b border-landing-border pb-5 lg:flex-row lg:items-end lg:justify-between">
         <div className="space-y-1.5">
           <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-landing-cream-muted">
@@ -75,20 +75,20 @@ export async function AdminDashboardPage() {
 
       {/* Baris 2: Grafik Denyut 14 Hari + Smart Action Inbox */}
       <div className="grid gap-4 lg:grid-cols-12">
-        <div className="lg:col-span-7">
+        <div className="min-w-0 lg:col-span-7">
           <AdminTrendChart items={snapshot.trends} />
         </div>
-        <div className="lg:col-span-5">
+        <div className="min-w-0 lg:col-span-5">
           <AdminActionQueue queue={snapshot.actionQueue} />
         </div>
       </div>
 
       {/* Baris 3: Demografi Bertab + Okupansi Kuota Radial */}
       <div className="grid gap-4 lg:grid-cols-12">
-        <div className="lg:col-span-7">
+        <div className="min-w-0 lg:col-span-7">
           <AdminDistributionChart distributions={snapshot.distributions} />
         </div>
-        <div className="lg:col-span-5">
+        <div className="min-w-0 lg:col-span-5">
           <AdminCapacityList items={snapshot.capacity} />
         </div>
       </div>
