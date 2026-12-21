@@ -17,6 +17,13 @@ Mendesain ulang shell navigasi portal (`HomeLayoutComponent` & `NavMainEvent`) s
    - **`FinanceShortcut`, `FinanceSummary`, `FinanceInfoHint`, `FinanceHomeSkeleton`:** Kartu transparansi keuangan bertoken `--landing-*` yang tetap mematuhi aturan ketat `design-guideline.md` (angka & teks tetap netral, aksen semantik hanya pada ikon `--success` / `--danger` dan badge contoh `--warning`, tanpa latar/garis KPI berwarna).
    - **`AcaraMendatang` (`RenderAcara`) & `BeritaTerbaru` (`RenderNews`):** Kartu kegiatan (carousel dengan tile tanggal kalender vektor 2D, `AvatarParticipant`, `DialogTableParticipant`, dan `EventActionButton appearance="landing"`, menaut ke `/home/acara/[slug]`) serta daftar berita terbaru (menaut ke `/home/berita/[slug]`), lengkap dengan skeleton bertoken `--landing-*` dan **ilustrasi vektor 2D beranimasi untuk empty state**.
 
+**Update 2026-12-21 — Audit *no-slop / declutter* (`/home`):**
+- **`HomeLayoutComponent`:** Meredam intensitas ambient radial agar latar portal lebih tenang dan fokus pada konten.
+- **`ProfileHome` (`features/home/header.tsx`):** Menghapus kotak `border-2`, 4 `DecorIcon`, pill eyebrow, dan italic glow berulang; diganti header editorial terbuka dengan metadata polos `{greeting} · {today}`, judul Fraunces bersih, dan `HomeLoungeVector` hanya tampil di desktop (`hidden lg:block`) agar mobile tidak sesak.
+- **`FinanceShortcut` & `FinanceSummary`:** Menghilangkan 3 lapis *nested cards* (Card → SummaryBlock → KasStat) menjadi satu permukaan `border` 1px dengan 4 kolom terpisah garis tipis (`divide-y lg:divide-y-0 lg:divide-x`), tanpa ikon berkotak/eyebrow redundan, dan CTA ringan agar tidak bersaing dengan CTA utama hero.
+- **`AcaraMendatang`, `BeritaTerbaru`, `RenderAcara`, `RenderNews`:** Menghapus kotak pembungkus luar dan ikon berkotak pada section Kegiatan & Berita; daftar berita diubah menjadi layout editorial bergaris pemisah (`divide-y divide-landing-border`) tanpa tumpukan 4 kotak terpisah; kartu acara memakai `border` 1px halus.
+- **`HomeContent` & `PemilihanHomeBanner`:** Menambah ruang napas antar section (`mt-8 gap-8`) dan menurunkan `border-2` menjadi `border` 1px.
+
 ## Database Model (Prisma)
 
 Tidak ada perubahan database.

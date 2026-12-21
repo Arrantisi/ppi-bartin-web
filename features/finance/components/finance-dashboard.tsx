@@ -362,24 +362,20 @@ export function FinanceDashboard({
       {isLanding ? (
         <header className="border-b border-landing-border pb-5 md:pb-7">
           <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
-            <div className="min-w-0 space-y-3">
+            <div className="min-w-0 space-y-2.5">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-2 rounded-full border border-landing-border bg-landing-surface/75 px-3 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-landing-cream-muted">
-                  <span
-                    aria-hidden="true"
-                    className="size-1.5 shrink-0 rounded-full bg-landing-lamp-glow"
-                  />
-                  Keuangan · Portal
-                </span>
+                <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-landing-cream-muted">
+                  Keuangan · PPI Bartın
+                </p>
                 {!isDemo && financeQuery.isFetching && !isInitialLoading && (
                   <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-landing-lamp-glow">
-                    Memperbarui…
+                    · Memperbarui…
                   </span>
                 )}
                 {isDemo && (
                   <Badge
                     variant="outline"
-                    className="border-landing-border bg-landing-surface/75 font-mono text-[10px] uppercase tracking-[0.1em] text-warning"
+                    className="border-landing-border bg-landing-surface/70 font-mono text-[10px] uppercase tracking-[0.1em] text-warning"
                   >
                     Data contoh
                   </Badge>
@@ -390,14 +386,7 @@ export function FinanceDashboard({
                 className="text-balance font-display text-4xl font-normal leading-[1.05] tracking-[-0.025em] text-landing-fg sm:text-5xl lg:text-[3.25rem]"
                 style={{ fontVariationSettings: '"opsz" 144, "SOFT" 50' }}
               >
-                {report?.title ? (
-                  report.title
-                ) : (
-                  <>
-                    Keuangan{" "}
-                    <em className="italic text-landing-lamp-glow">PPI Bartın</em>
-                  </>
-                )}
+                {report?.title ?? "Keuangan PPI Bartın"}
               </h1>
 
               <div className="space-y-1 text-xs leading-relaxed text-landing-cream-muted sm:text-sm">
@@ -408,39 +397,22 @@ export function FinanceDashboard({
                       .join(" · ")}
                   </p>
                 ) : null}
-                <p>Sumber data: DKE - DATA KEUANGAN KESELURUHAN PPI BARTIN</p>
-                {financeQuery.data && (
-                  <p className="font-mono text-[11px] text-landing-cream-muted/85">
-                    Diperbarui:{" "}
-                    {new Date(financeQuery.data.updatedAt).toLocaleString(
-                      "id-ID",
-                      {
+                <p className="font-mono text-[11px] text-landing-cream-muted/85">
+                  Sumber DKE Google Sheets
+                  {financeQuery.data
+                    ? ` · diperbarui ${new Date(
+                        financeQuery.data.updatedAt,
+                      ).toLocaleString("id-ID", {
                         dateStyle: "medium",
                         timeStyle: "short",
-                      },
-                    )}
-                  </p>
-                )}
+                      })}`
+                    : ""}
+                  {!isDemo ? " · sinkron otomatis" : ""}
+                </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2.5 pt-1">
+              <div className="pt-1.5">
                 <FinanceSheetLink href={sheetUrl} appearance="landing" />
-                {!isDemo && (
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <Badge
-                      variant="outline"
-                      className="border-landing-border bg-landing-surface/75 font-mono text-[10px] tracking-[0.06em] text-landing-cream-muted"
-                    >
-                      KPI dari buku besar
-                    </Badge>
-                    <Badge
-                      variant="outline"
-                      className="border-landing-border bg-landing-surface/75 font-mono text-[10px] tracking-[0.06em] text-landing-cream-muted"
-                    >
-                      Sinkron 5 detik
-                    </Badge>
-                  </div>
-                )}
               </div>
             </div>
 
@@ -509,7 +481,7 @@ export function FinanceDashboard({
           className={cn(
             "flex items-start gap-3 rounded-2xl p-4",
             isLanding
-              ? "border-2 border-landing-border bg-landing-surface/75"
+              ? "border border-landing-border bg-landing-surface/70"
               : "border border-border bg-surface",
           )}
         >
@@ -544,7 +516,7 @@ export function FinanceDashboard({
           className={cn(
             "rounded-2xl p-6",
             isLanding
-              ? "border-2 border-landing-border bg-landing-surface/75"
+              ? "border border-landing-border bg-landing-surface/70"
               : "border border-border bg-surface",
           )}
         >

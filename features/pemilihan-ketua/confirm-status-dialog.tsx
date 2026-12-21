@@ -66,16 +66,26 @@ export function ConfirmStatusDialog({
         {triggerIcon}
         {isPending ? "Memproses..." : triggerLabel}
       </AlertDialogTrigger>
-      <AlertDialogContent>
+      <AlertDialogContent className="rounded-2xl border-landing-border bg-landing-surface text-landing-fg">
         <AlertDialogHeader>
-          <AlertDialogTitle>{title}</AlertDialogTitle>
-          <AlertDialogDescription>{description}</AlertDialogDescription>
+          <AlertDialogTitle className="font-display text-lg font-medium text-landing-fg">
+            {title}
+          </AlertDialogTitle>
+          <AlertDialogDescription className="text-landing-cream-muted">
+            {description}
+          </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={isPending}>{cancelLabel}</AlertDialogCancel>
+          <AlertDialogCancel
+            disabled={isPending}
+            className="rounded-full border-landing-border bg-landing-bg/70 text-landing-fg hover:border-landing-fg/25"
+          >
+            {cancelLabel}
+          </AlertDialogCancel>
           <AlertDialogAction
             onClick={onConfirm}
             disabled={isPending}
+            className="rounded-full border-landing-burgundy bg-landing-burgundy text-landing-cream hover:bg-landing-burgundy-hover"
           >
             {confirmLabel}
           </AlertDialogAction>

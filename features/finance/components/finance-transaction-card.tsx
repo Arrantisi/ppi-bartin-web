@@ -51,7 +51,7 @@ export function FinanceTransactionCard({
       className={cn(
         "rounded-2xl p-4 transition-colors",
         isLanding
-          ? "border-2 border-landing-border bg-landing-bg/70"
+          ? "border border-landing-border bg-landing-bg/70"
           : "border border-border bg-surface hover:bg-surface-hover",
       )}
     >

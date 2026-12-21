@@ -1,10 +1,15 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
+import { IconCalendarPlus, IconPlus } from "@tabler/icons-react";
 
+import { Button } from "@/components/ui/button";
 import { AdminActionQueue } from "@/features/dashboard/components/admin-action-queue";
 import { AdminCapacityList } from "@/features/dashboard/components/admin-capacity-list";
 import { AdminDistributionChart } from "@/features/dashboard/components/admin-distribution-chart";
-import { AdminKpiGrid, AdminSystemStrip } from "@/features/dashboard/components/admin-kpi-grid";
-import { AdminQuickActions } from "@/features/dashboard/components/admin-quick-actions";
+import {
+  AdminKpiGrid,
+  AdminSystemStrip,
+} from "@/features/dashboard/components/admin-kpi-grid";
 import { AdminTrendChart } from "@/features/dashboard/components/admin-trend-chart";
 import { getCurrentUserRole } from "@/server/actions/account";
 import { getAdminDashboardSnapshot } from "@/server/data/admin-dashboard";
@@ -26,56 +31,73 @@ export async function AdminDashboardPage() {
   const snapshot = await getAdminDashboardSnapshot();
 
   return (
-    <div className="flex flex-col space-y-6 pb-20">
-      <header className="flex flex-col gap-4 border-b border-landing-border pb-6 sm:flex-row sm:items-end sm:justify-between">
-        <div className="space-y-2">
-          <span className="inline-flex items-center gap-2 rounded-full border border-landing-border bg-landing-surface/75 px-3 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-landing-cream-muted">
-            <span
-              aria-hidden="true"
-              className="size-1.5 shrink-0 rounded-full bg-landing-lamp-glow"
-            />
-            Ringkasan · Admin
-          </span>
+    <div className="flex flex-col space-y-6 pb-16">
+      <header className="flex flex-col gap-4 border-b border-landing-border pb-5 lg:flex-row lg:items-end lg:justify-between">
+        <div className="space-y-1.5">
+          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-landing-cream-muted">
+            Pusat Kendali · Diperbarui {formatDateShort(snapshot.generatedAt)}
+          </p>
           <h1
             className="font-display text-3xl font-normal leading-[1.06] tracking-[-0.025em] text-landing-fg sm:text-4xl"
             style={{ fontVariationSettings: '"opsz" 144, "SOFT" 50' }}
           >
-            Dashboard <em className="italic text-landing-lamp-glow">Admin</em>
+            Dashboard Admin
           </h1>
           <p className="text-sm leading-relaxed text-landing-cream-muted">
-            Pantau anggota, acara, berita, dan pesan masuk dari satu tempat.
+            Ringkasan operasional komunitas, denyut pendaftaran, dan antrean
+            yang butuh keputusan.
           </p>
         </div>
-        <div className="w-fit space-y-1 rounded-2xl border-2 border-landing-border bg-landing-surface/75 px-4 py-2.5 text-left sm:text-right">
-          <p className="flex items-center gap-1.5 font-mono text-[11px] text-landing-fg sm:justify-end">
-            <span
-              aria-hidden
-              className="size-1.5 rounded-full bg-landing-lamp-glow"
-            />
-            Diperbarui {formatDateShort(snapshot.generatedAt)}
-          </p>
-          <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-landing-cream-muted">
-            {scopeLabels[snapshot.accessScope]}
-          </p>
+
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Button
+            render={<Link href="/dashboard/acara/create" />}
+            size="sm"
+            className="h-9 rounded-full border-landing-burgundy bg-landing-burgundy px-4 text-xs font-medium text-landing-cream hover:bg-landing-burgundy-hover"
+          >
+            <IconCalendarPlus className="size-4" aria-hidden />
+            Buat Acara
+          </Button>
+          <Button
+            render={<Link href="/dashboard/berita/create" />}
+            size="sm"
+            variant="outline"
+            className="h-9 rounded-full border-landing-border bg-landing-surface/70 px-4 text-xs font-medium text-landing-fg hover:border-landing-fg/30 hover:bg-landing-surface"
+          >
+            <IconPlus className="size-4" aria-hidden />
+            Buat Berita
+          </Button>
         </div>
       </header>
 
+      {/* Baris 1: 4 Pilar Domain */}
       <AdminKpiGrid kpis={snapshot.kpis} />
-      <AdminSystemStrip kpis={snapshot.kpis} />
 
-      <div className="grid gap-4 xl:grid-cols-3">
-        <div className="xl:col-span-2">
+      {/* Baris 2: Grafik Denyut 14 Hari + Smart Action Inbox */}
+      <div className="grid gap-4 lg:grid-cols-12">
+        <div className="lg:col-span-7">
           <AdminTrendChart items={snapshot.trends} />
         </div>
-        <AdminQuickActions />
+        <div className="lg:col-span-5">
+          <AdminActionQueue queue={snapshot.actionQueue} />
+        </div>
       </div>
 
-      <AdminActionQueue queue={snapshot.actionQueue} />
-
-      <div className="grid gap-4 lg:grid-cols-2">
-        <AdminDistributionChart distributions={snapshot.distributions} />
-        <AdminCapacityList items={snapshot.capacity} />
+      {/* Baris 3: Demografi Bertab + Okupansi Kuota Radial */}
+      <div className="grid gap-4 lg:grid-cols-12">
+        <div className="lg:col-span-7">
+          <AdminDistributionChart distributions={snapshot.distributions} />
+        </div>
+        <div className="lg:col-span-5">
+          <AdminCapacityList items={snapshot.capacity} />
+        </div>
       </div>
+
+      {/* Kaki: Telemetri Sistem Ringkas */}
+      <AdminSystemStrip
+        kpis={snapshot.kpis}
+        scopeLabel={scopeLabels[snapshot.accessScope]}
+      />
     </div>
   );
 }

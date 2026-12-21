@@ -177,7 +177,7 @@ export function Ballot({
   return (
     <div>
       {canVote && requireQrScan && !scannedQrToken && (
-        <div className="mb-5 flex flex-col gap-3 rounded-2xl border-2 border-landing-border bg-landing-surface/75 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mb-5 flex flex-col gap-3 rounded-2xl border border-landing-border bg-landing-surface/75 p-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0 space-y-1">
             <p className="flex items-center gap-2 text-sm font-semibold text-landing-fg">
               <IconQrcode className="size-4 shrink-0 text-landing-lamp-glow" aria-hidden />
@@ -199,7 +199,7 @@ export function Ballot({
       )}
 
       {canVote && requireQrScan && scannedQrToken && (
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-success/40 bg-landing-surface/75 px-4 py-3">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-success/40 bg-landing-surface/75 px-4 py-3">
           <p className="flex items-center gap-2 text-sm font-medium text-landing-fg">
             <IconCircleCheck
               className="size-4 shrink-0 text-success"
@@ -242,7 +242,7 @@ export function Ballot({
           ref={panel}
           className={cn(
             CLEAR_NAV,
-            "mt-3 flex min-h-17 flex-wrap items-center justify-end gap-2 rounded-2xl border-2 border-landing-border bg-landing-surface/80 py-3 pr-3 pl-4",
+            "mt-3 flex min-h-17 flex-wrap items-center justify-end gap-2 rounded-2xl border border-landing-border bg-landing-surface/80 py-3 pr-3 pl-4",
           )}
         >
           <div className="min-w-28 flex-1">
@@ -403,7 +403,7 @@ function BallotRow({
       ref={ref}
       className={cn(
         CLEAR_NAV,
-        "scroll-mt-4 rounded-2xl border-2 bg-landing-surface/75 transition-colors duration-150 md:scroll-mt-20",
+        "scroll-mt-4 rounded-2xl border bg-landing-surface/75 transition-colors duration-150 md:scroll-mt-20",
         // Garis fokus mengelilingi seluruh kartu, bukan hanya kepalanya.
         "outline-offset-2 has-[input:focus-visible,button:focus-visible]:outline-2 has-[input:focus-visible,button:focus-visible]:outline-landing-lamp-glow",
         open && canVote

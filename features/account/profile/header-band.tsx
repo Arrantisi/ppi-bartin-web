@@ -29,15 +29,7 @@ export const HeaderBand = ({ user }: Props) => {
           />
         </div>
 
-        <div className="flex min-w-0 flex-1 flex-col items-center gap-2 md:items-start">
-          <span className="inline-flex items-center gap-2 rounded-full border border-landing-border bg-landing-surface/75 px-3 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-landing-cream-muted">
-            <span
-              aria-hidden="true"
-              className="size-1.5 shrink-0 rounded-full bg-landing-lamp-glow"
-            />
-            Profil Anggota · PPI Bartın
-          </span>
-
+        <div className="flex min-w-0 flex-1 flex-col items-center gap-1.5 md:items-start">
           <h1
             className="w-full truncate text-center font-display text-3xl font-normal leading-[1.08] tracking-[-0.025em] text-landing-fg sm:text-4xl md:text-left"
             style={{ fontVariationSettings: '"opsz" 144, "SOFT" 50' }}
@@ -46,7 +38,7 @@ export const HeaderBand = ({ user }: Props) => {
           </h1>
 
           <div className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 text-xs text-landing-cream-muted sm:text-sm md:justify-start">
-            <span className="font-mono text-landing-lamp-glow">
+            <span className="font-mono text-landing-fg-soft">
               @{user.username}
             </span>
             <span aria-hidden="true" className="text-landing-cream-muted/50">
@@ -57,22 +49,26 @@ export const HeaderBand = ({ user }: Props) => {
             </span>
           </div>
 
-          <div className="mt-1 flex flex-wrap justify-center gap-2 md:justify-start">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-landing-border bg-landing-surface/75 px-3 py-1 text-xs font-medium text-landing-fg">
+          <p className="mt-0.5 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-landing-cream-muted md:justify-start">
+            <span className="inline-flex items-center gap-1 font-medium text-landing-fg-soft">
               <IconBintangProfile />
               Anggota PPI Bartın
             </span>
-            <span className="inline-flex items-center rounded-full border border-landing-border bg-landing-surface/75 px-3 py-1 font-mono text-[11px] font-medium text-landing-fg-soft">
-              Aktif 2026
+            <span aria-hidden="true" className="text-landing-cream-muted/50">
+              ·
             </span>
+            <span className="font-mono text-[11px]">Aktif 2026</span>
             {user.statusPelajar && (
-              <span className="inline-flex items-center rounded-full border border-landing-border bg-landing-surface/75 px-3 py-1 text-xs font-medium text-landing-fg-soft">
-                {user.statusPelajar}
-              </span>
+              <>
+                <span aria-hidden="true" className="text-landing-cream-muted/50">
+                  ·
+                </span>
+                <span>{user.statusPelajar}</span>
+              </>
             )}
-          </div>
+          </p>
 
-          <div className="pt-1 md:hidden">
+          <div className="pt-2 md:hidden">
             <Link
               href="/home/profile/update"
               className="inline-flex h-9 items-center justify-center gap-2 rounded-full border border-landing-burgundy bg-landing-burgundy px-4 text-xs font-medium text-landing-cream transition-colors hover:bg-landing-burgundy-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-2 focus-visible:ring-offset-landing-bg"

@@ -79,7 +79,7 @@ export function VotingDeadline({
   }
 
   return (
-    <div className="rounded-2xl border-2 border-landing-border bg-landing-surface/75">
+    <div className="rounded-2xl border border-landing-border bg-landing-surface/75">
       {lead && (
         <p className="flex items-center gap-2 border-b border-landing-border px-4 py-3 text-sm font-semibold text-landing-fg sm:text-base">
           {tone === "success" && (

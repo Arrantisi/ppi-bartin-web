@@ -29,10 +29,10 @@ export function PushNotificationSwitch({
       <div className="flex min-w-0 flex-1 items-center gap-3">
         <div
           className={cn(
-            "flex shrink-0 items-center justify-center rounded-xl p-2",
+            "flex shrink-0 items-center justify-center",
             isLanding
-              ? "border border-landing-border bg-landing-bg/75 text-landing-lamp-glow"
-              : "rounded-lg bg-surface-hover text-text-primary",
+              ? "text-landing-cream-muted"
+              : "rounded-lg bg-surface-hover p-2 text-text-primary",
           )}
         >
           {pushEnabled ? (

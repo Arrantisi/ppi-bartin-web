@@ -29,8 +29,8 @@ function SummaryBlock({
   children: ReactNode;
 }) {
   return (
-    <section className="flex flex-col gap-3 rounded-xl border border-landing-border bg-landing-bg/70 p-4">
-      <h3 className="flex items-center gap-2 text-xs font-semibold tracking-tight text-landing-fg">
+    <section className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 lg:px-5 lg:py-0 lg:first:pl-0 lg:last:pr-0">
+      <h3 className="flex items-center gap-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-landing-cream-muted">
         {icon}
         <span>{title}</span>
         <FinanceInfoHint label={title}>{hint}</FinanceInfoHint>
@@ -89,12 +89,14 @@ function KasStat({
   icon: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center gap-1 rounded-xl border border-landing-border bg-landing-surface/80 p-2 text-center">
-      {icon}
-      <span className="font-mono text-sm font-semibold text-landing-fg">
+    <div className="flex flex-col gap-1">
+      <span className="flex items-center gap-1 text-[11px] text-landing-cream-muted">
+        {icon}
+        {label}
+      </span>
+      <span className="font-mono text-lg font-semibold text-landing-fg">
         {value}
       </span>
-      <span className="text-[11px] text-landing-cream-muted">{label}</span>
     </div>
   );
 }
@@ -131,7 +133,7 @@ export function FinanceSummary({ snapshot }: { snapshot: TFinanceSnapshot }) {
         </Badge>
       ) : null}
 
-      <div className="grid gap-3 lg:grid-cols-4">
+      <div className="grid divide-y divide-landing-border lg:grid-cols-4 lg:divide-x lg:divide-y-0">
         <SummaryBlock
           title="Saldo dana"
           icon={

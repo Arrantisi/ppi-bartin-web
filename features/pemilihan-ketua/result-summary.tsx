@@ -31,7 +31,7 @@ export function ResultSummary({ results }: { results: TElectionResult }) {
 
   return (
     <div className="space-y-6">
-      <section className="rounded-2xl border-2 border-landing-border bg-landing-surface/75">
+      <section className="rounded-2xl border border-landing-border bg-landing-surface/75">
         <div className="border-b border-landing-border px-4 py-3.5">
           <h2 className="flex items-center gap-2 font-display text-xl font-medium leading-snug tracking-[-0.015em] text-landing-fg">
             {winner && final && (
@@ -97,7 +97,7 @@ export function ResultSummary({ results }: { results: TElectionResult }) {
                 <li
                   key={t.candidateId}
                   className={cn(
-                    "rounded-2xl border-2 bg-landing-surface/75 p-4",
+                    "rounded-2xl border bg-landing-surface/75 p-4",
                     won
                       ? "border-success ring-1 ring-success"
                       : "border-landing-border",

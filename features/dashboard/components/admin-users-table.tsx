@@ -221,21 +221,24 @@ export function AdminUsersTable({
           <div className="relative flex-1">
             <IconSearch
               aria-hidden
-              className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-text-disabled"
+              className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-landing-cream-muted"
             />
             <Input
               value={queryInput}
               onChange={(event) => setQueryInput(event.target.value)}
               placeholder="Cari nama, email, username, atau no. siswa"
               aria-label="Cari user"
-              className="pl-9"
+              className="h-10 rounded-xl border-landing-border bg-landing-surface/70 pl-10 text-landing-fg placeholder:text-landing-cream-muted focus-visible:border-landing-fg/30 focus-visible:ring-landing-lamp-glow"
             />
           </div>
           <Select value={roleFilter} onValueChange={setRoleFilter}>
-            <SelectTrigger className="w-full sm:w-40" aria-label="Filter role">
+            <SelectTrigger
+              className="h-10 w-full rounded-xl border-landing-border bg-landing-surface/70 text-landing-fg sm:w-40"
+              aria-label="Filter role"
+            >
               <SelectValue placeholder="Semua role" />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent className="border-landing-border bg-landing-surface text-landing-fg">
               <SelectItem value="ALL">Semua role</SelectItem>
               {ROLES.map((roleOption) => (
                 <SelectItem key={roleOption} value={roleOption}>
@@ -249,7 +252,7 @@ export function AdminUsersTable({
               type="submit"
               variant="outline"
               size="sm"
-              className="flex-1 sm:flex-initial"
+              className="h-10 flex-1 rounded-xl border-landing-border bg-landing-surface/70 text-landing-fg hover:border-landing-fg/25 hover:bg-landing-surface sm:flex-initial"
             >
               Terapkan
             </Button>
@@ -257,7 +260,7 @@ export function AdminUsersTable({
               type="button"
               variant="ghost"
               size="sm"
-              className="flex-1 sm:flex-initial"
+              className="h-10 flex-1 rounded-xl text-landing-cream-muted hover:text-landing-fg sm:flex-initial"
               onClick={resetFilters}
             >
               Reset
@@ -272,11 +275,11 @@ export function AdminUsersTable({
         />
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="footnote">
+      <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-landing-cream-muted">
+        <p>
           Menampilkan {page.rows.length} dari {page.total} user yang cocok
         </p>
-        <p className="footnote">
+        <p>
           Halaman {page.page} dari {page.totalPages}
         </p>
       </div>
@@ -285,6 +288,7 @@ export function AdminUsersTable({
       <div className="lg:hidden">
         {page.rows.length === 0 ? (
           <MobileTableEmpty
+            appearance="landing"
             message="Tidak ada user cocok."
             action={
               <Button variant="ghost" size="sm" onClick={resetFilters}>
@@ -297,17 +301,19 @@ export function AdminUsersTable({
             {page.rows.map((user) => {
               const isSelf = user.id === currentUserId;
               return (
-                <MobileTableCard key={user.id}>
+                <MobileTableCard key={user.id} appearance="landing">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0 flex-1 space-y-0.5">
                       <button
                         type="button"
-                        className="block max-w-full truncate text-left text-sm font-medium text-text-primary hover:underline"
+                        className="block max-w-full truncate text-left text-sm font-medium text-landing-fg hover:text-landing-lamp-glow hover:underline"
                         onClick={() => setSelectedUser(user)}
                       >
                         {user.name ?? user.username ?? "Tanpa nama"}
                       </button>
-                      <p className="footnote truncate">{user.email}</p>
+                      <p className="truncate text-xs text-landing-cream-muted">
+                        {user.email}
+                      </p>
                     </div>
 
                     <div className="flex shrink-0 items-center gap-1">
@@ -410,25 +416,47 @@ export function AdminUsersTable({
       </div>
 
       {/* Desktop (lg+): original full table */}
-      <div className="hidden rounded-[10px] border border-border bg-card lg:block">
+      <div className="hidden overflow-hidden rounded-2xl border border-landing-border bg-landing-surface/70 lg:block">
         <Table>
           <TableHeader>
-            <TableRow>
-              {visibleColumns.user ? <TableHead>Pengguna</TableHead> : null}
-              {visibleColumns.role ? <TableHead>Role</TableHead> : null}
-              {visibleColumns.angkatan ? (
-                <TableHead>Angkatan / Fakultas</TableHead>
+            <TableRow className="border-landing-border bg-landing-bg/55 hover:bg-landing-bg/55">
+              {visibleColumns.user ? (
+                <TableHead className="font-mono text-[11px] uppercase tracking-[0.08em] text-landing-cream-muted">
+                  Pengguna
+                </TableHead>
               ) : null}
-              {visibleColumns.status ? <TableHead>Status</TableHead> : null}
-              {visibleColumns.createdAt ? <TableHead>Bergabung</TableHead> : null}
-              <TableHead className="text-right">Aksi</TableHead>
+              {visibleColumns.role ? (
+                <TableHead className="font-mono text-[11px] uppercase tracking-[0.08em] text-landing-cream-muted">
+                  Role
+                </TableHead>
+              ) : null}
+              {visibleColumns.angkatan ? (
+                <TableHead className="font-mono text-[11px] uppercase tracking-[0.08em] text-landing-cream-muted">
+                  Angkatan / Fakultas
+                </TableHead>
+              ) : null}
+              {visibleColumns.status ? (
+                <TableHead className="font-mono text-[11px] uppercase tracking-[0.08em] text-landing-cream-muted">
+                  Status
+                </TableHead>
+              ) : null}
+              {visibleColumns.createdAt ? (
+                <TableHead className="font-mono text-[11px] uppercase tracking-[0.08em] text-landing-cream-muted">
+                  Bergabung
+                </TableHead>
+              ) : null}
+              <TableHead className="text-right font-mono text-[11px] uppercase tracking-[0.08em] text-landing-cream-muted">
+                Aksi
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {page.rows.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={visibleCount + 1} className="py-12 text-center">
-                  <p className="body text-text-disabled">Tidak ada user cocok.</p>
+                  <p className="text-sm text-landing-cream-muted">
+                    Tidak ada user cocok.
+                  </p>
                   <Button variant="ghost" size="sm" onClick={resetFilters}>
                     Reset filter
                   </Button>
@@ -438,18 +466,23 @@ export function AdminUsersTable({
               page.rows.map((user) => {
                 const isSelf = user.id === currentUserId;
                 return (
-                  <TableRow key={user.id}>
+                  <TableRow
+                    key={user.id}
+                    className="border-landing-border hover:bg-landing-bg/45"
+                  >
                     {visibleColumns.user ? (
                       <TableCell>
                         <div className="space-y-0.5">
                           <button
                             type="button"
-                            className="text-left text-sm text-text-primary hover:underline"
+                            className="text-left text-sm font-medium text-landing-fg hover:text-landing-lamp-glow hover:underline"
                             onClick={() => setSelectedUser(user)}
                           >
                             {user.name ?? user.username ?? "Tanpa nama"}
                           </button>
-                          <p className="footnote">{user.email}</p>
+                          <p className="text-xs text-landing-cream-muted">
+                            {user.email}
+                          </p>
                         </div>
                       </TableCell>
                     ) : null}

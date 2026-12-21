@@ -23,41 +23,27 @@ export default async function PublicNewsPage() {
       />
 
       <div className="relative z-10 mx-auto w-full max-w-5xl px-4">
-        <header className="mb-8 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+        <header className="mb-8 flex flex-col gap-6 border-b border-landing-border pb-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-landing-border bg-landing-surface/70 px-3 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-landing-cream-muted">
-              <span
-                aria-hidden="true"
-                className="size-1.5 rounded-full bg-landing-lamp-glow"
-              />
-              PPI Bartın · Berita
-            </span>
-
-            <h1
-              className="mt-4 text-balance font-display text-3xl font-normal leading-[1.06] tracking-[-0.025em] text-landing-fg sm:text-4xl lg:text-[2.75rem]"
-              style={{ fontVariationSettings: '"opsz" 144, "SOFT" 50' }}
-            >
-              Kabar terbaru dari{" "}
-              <em className="italic text-landing-lamp-glow">Bartın</em>.
-            </h1>
-
-            <p className="mt-4 max-w-md text-pretty text-sm leading-relaxed text-landing-cream-muted sm:text-[15px]">
-              Artikel dan berita terbaru tentang PPI Bartın — pengumuman,
-              kegiatan, prestasi, dan kabar kampus dalam satu tempat.
+            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-landing-cream-muted">
+              Berita · PPI Bartın
+              {items.length > 0 ? ` · ${items.length} artikel` : ""}
             </p>
 
-            {items.length > 0 && (
-              <p className="mt-4 inline-flex items-center gap-2 rounded-full border border-landing-border bg-landing-bg/60 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-landing-cream-muted">
-                <span
-                  aria-hidden="true"
-                  className="size-1.5 rounded-full bg-landing-leaf-light"
-                />
-                {`${items.length.toString().padStart(2, "0")} artikel terbaru`}
-              </p>
-            )}
+            <h1
+              className="mt-2.5 text-balance font-display text-4xl font-normal leading-[1.05] tracking-[-0.025em] text-landing-fg sm:text-5xl"
+              style={{ fontVariationSettings: '"opsz" 144, "SOFT" 50' }}
+            >
+              Kabar terbaru dari Bartın.
+            </h1>
+
+            <p className="mt-3 max-w-md text-pretty text-sm leading-relaxed text-landing-cream-muted sm:text-[15px]">
+              Pengumuman resmi, liputan kegiatan, prestasi, dan kabar kampus
+              PPI Bartın.
+            </p>
           </div>
 
-          <div className="w-48 shrink-0 self-center sm:w-56 sm:self-end">
+          <div className="hidden w-48 shrink-0 self-end sm:block sm:w-56">
             <NewsBulletinVector />
           </div>
         </header>

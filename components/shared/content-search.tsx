@@ -21,7 +21,7 @@ export function ContentSearch({
   label: string;
 }) {
   return (
-    <InputGroup className="h-10.5 min-w-0 flex-1 rounded-full border-2 border-landing-border bg-landing-surface/80 px-1.5 transition-colors has-[[data-slot=input-group-control]:focus-visible]:border-landing-burgundy has-[[data-slot=input-group-control]:focus-visible]:ring-2 has-[[data-slot=input-group-control]:focus-visible]:ring-landing-lamp-glow/30">
+    <InputGroup className="h-10.5 min-w-0 flex-1 rounded-full border border-landing-border bg-landing-surface/75 px-1.5 transition-colors has-[[data-slot=input-group-control]:focus-visible]:border-landing-burgundy has-[[data-slot=input-group-control]:focus-visible]:ring-2 has-[[data-slot=input-group-control]:focus-visible]:ring-landing-lamp-glow/30">
       <InputGroupAddon>
         <IconSearch
           aria-hidden
@@ -64,7 +64,7 @@ export function ContentSearchEmpty({
   const reduced = Boolean(useReducedMotion());
 
   return (
-    <div className="col-span-full flex flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-landing-border bg-landing-surface/75 px-5 py-10 text-center">
+    <div className="col-span-full flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-landing-border bg-landing-surface/70 px-5 py-10 text-center">
       <svg
         width="124"
         height="88"

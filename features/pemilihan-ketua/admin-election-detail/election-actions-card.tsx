@@ -48,9 +48,11 @@ export function ElectionActionsCard({
   const showTransition = !isDraft || canSchedule;
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Aksi</CardTitle>
+    <Card className="rounded-2xl border border-landing-border bg-landing-surface/75 shadow-none">
+      <CardHeader className="border-b border-landing-border pb-3">
+        <CardTitle className="font-display text-lg font-medium text-landing-fg">
+          Aksi
+        </CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         {showTransition && (
@@ -62,15 +64,15 @@ export function ElectionActionsCard({
         )}
 
         {isDraft && !canSchedule && (
-          <div className="rounded-lg border border-border bg-surface p-3">
-            <p className="text-sm font-medium text-text-primary">
+          <div className="rounded-xl border border-landing-border bg-landing-bg/60 p-3">
+            <p className="text-sm font-medium text-landing-fg">
               Sebelum dijadwalkan
             </p>
             <ul className="mt-2 space-y-1.5">
               {readiness.map((item) => (
                 <li
                   key={item.label}
-                  className="flex items-center gap-2 text-sm text-text-secondary"
+                  className="flex items-center gap-2 text-sm text-landing-cream-muted"
                 >
                   {item.done ? (
                     <IconCircleCheck
@@ -79,7 +81,7 @@ export function ElectionActionsCard({
                     />
                   ) : (
                     <IconCircleDashed
-                      className="size-4 shrink-0 text-text-disabled"
+                      className="size-4 shrink-0 text-landing-cream-muted/60"
                       aria-hidden
                     />
                   )}
@@ -95,9 +97,14 @@ export function ElectionActionsCard({
           </div>
         )}
 
-        <div className="flex flex-col gap-2 border-t border-border pt-4">
+        <div className="flex flex-col gap-2 border-t border-landing-border pt-4">
           {editable && (
-            <Button size="sm" variant="outline" onClick={onToggleCreateForm}>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={onToggleCreateForm}
+              className="rounded-full border-landing-border bg-landing-bg/70 text-landing-fg hover:border-landing-fg/25"
+            >
               {isCreateFormOpen ? (
                 <>
                   <IconX className="size-4" aria-hidden /> Tutup form calon
@@ -112,7 +119,10 @@ export function ElectionActionsCard({
           {editable && (
             <Link
               href={`${basePath}/${slug}/edit`}
-              className={buttonVariants({ variant: "outline", size: "sm" })}
+              className={
+                buttonVariants({ variant: "outline", size: "sm" }) +
+                " rounded-full border-landing-border bg-landing-bg/70 text-landing-fg hover:border-landing-fg/25"
+              }
             >
               <IconPencil className="size-4" aria-hidden />
               Edit pemilihan
@@ -120,21 +130,30 @@ export function ElectionActionsCard({
           )}
           <Link
             href={`${basePath}/${slug}/pemilih`}
-            className={buttonVariants({ variant: "outline", size: "sm" })}
+            className={
+              buttonVariants({ variant: "outline", size: "sm" }) +
+              " rounded-full border-landing-border bg-landing-bg/70 text-landing-fg hover:border-landing-fg/25"
+            }
           >
             <IconUsers className="size-4" aria-hidden />
             Kelola pemilih
           </Link>
           <Link
             href={`${basePath}/${slug}/qr`}
-            className={buttonVariants({ variant: "outline", size: "sm" })}
+            className={
+              buttonVariants({ variant: "outline", size: "sm" }) +
+              " rounded-full border-landing-border bg-landing-bg/70 text-landing-fg hover:border-landing-fg/25"
+            }
           >
             <IconQrcode className="size-4" aria-hidden />
             Tampilkan QR Pemilu
           </Link>
           <Link
             href={`${basePath}/${slug}/hasil`}
-            className={buttonVariants({ variant: "outline", size: "sm" })}
+            className={
+              buttonVariants({ variant: "outline", size: "sm" }) +
+              " rounded-full border-landing-border bg-landing-bg/70 text-landing-fg hover:border-landing-fg/25"
+            }
           >
             <IconTrophy className="size-4" aria-hidden />
             Lihat hasil

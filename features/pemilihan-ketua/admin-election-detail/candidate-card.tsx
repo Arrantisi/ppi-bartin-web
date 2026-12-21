@@ -19,10 +19,10 @@ type Props = {
 function PreviewText({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <p className="text-xs font-medium uppercase tracking-wide text-text-secondary">
+      <p className="font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-landing-cream-muted">
         {label}
       </p>
-      <p className="line-clamp-2 text-text-primary">{value}</p>
+      <p className="line-clamp-2 text-landing-fg-soft">{value}</p>
     </div>
   );
 }
@@ -34,7 +34,7 @@ export function CandidateCard({ candidate: c, editable, onEdit }: Props) {
   const programPreview = stripHtml(c.program);
 
   return (
-    <Card className="overflow-hidden">
+    <Card className="overflow-hidden rounded-2xl border border-landing-border bg-landing-surface/75 shadow-none">
       <CardContent className="space-y-3 p-4">
         <div className="flex items-start gap-3">
           {c.imageKey ? (
@@ -43,20 +43,22 @@ export function CandidateCard({ candidate: c, editable, onEdit }: Props) {
               alt={c.name}
               width={64}
               height={64}
-              className="size-16 rounded-xl object-cover"
+              className="size-16 rounded-xl border border-landing-border object-cover"
             />
           ) : (
-            <div className="flex size-16 shrink-0 items-center justify-center rounded-xl border border-border bg-muted font-mono text-lg text-text-secondary">
+            <div className="flex size-16 shrink-0 items-center justify-center rounded-xl border border-landing-border bg-landing-bg/70 font-mono text-lg text-landing-cream-muted">
               {c.number}
             </div>
           )}
           <div className="min-w-0 flex-1">
-            <p className="font-mono text-xs text-text-secondary">
+            <p className="font-mono text-xs text-landing-lamp-glow">
               Calon #{c.number}
             </p>
-            <p className="truncate font-semibold text-text-primary">{c.name}</p>
+            <p className="truncate font-display text-lg font-medium text-landing-fg">
+              {c.name}
+            </p>
             {c.wakilName && (
-              <p className="text-xs text-text-secondary">
+              <p className="text-xs text-landing-cream-muted">
                 Wakil: {c.wakilName}
               </p>
             )}
@@ -68,6 +70,7 @@ export function CandidateCard({ candidate: c, editable, onEdit }: Props) {
                 variant="ghost"
                 aria-label={`Edit calon ${c.name}`}
                 onClick={() => onEdit(c)}
+                className="text-landing-cream-muted hover:text-landing-fg"
               >
                 <IconPencil className="size-4" />
               </Button>
@@ -100,7 +103,7 @@ export function CandidateCard({ candidate: c, editable, onEdit }: Props) {
             href={candidateAssetUrl(c.proposalFileKey)}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex text-xs font-medium text-primary underline-offset-4 hover:underline"
+            className="inline-flex text-xs font-medium text-landing-lamp-glow underline-offset-4 hover:underline"
           >
             Lihat proposal
           </a>

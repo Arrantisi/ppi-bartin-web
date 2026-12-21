@@ -55,7 +55,10 @@ const AdminElectionDetail = () => {
       >
         <Link
           href={basePath}
-          className={buttonVariants({ variant: "outline" })}
+          className={
+            buttonVariants({ variant: "outline" }) +
+            " rounded-full border-landing-border bg-landing-surface/75 text-landing-fg hover:border-landing-fg/25"
+          }
         >
           Kembali ke daftar pemilihan
         </Link>

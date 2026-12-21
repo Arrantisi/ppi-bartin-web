@@ -33,7 +33,7 @@ export const CalendarMini = ({ selectedDate, onSelect, events }: Props) => {
       onSelect={(date) => date && onSelect(date)}
       locale={id}
       showOutsideDays={false}
-      className="rounded-2xl border-2 border-landing-border bg-landing-surface/75 p-4"
+      className="rounded-2xl border border-landing-border bg-landing-surface/70 p-4"
       classNames={{
         root: "w-full",
         months: "flex flex-col",

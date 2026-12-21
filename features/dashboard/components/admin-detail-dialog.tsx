@@ -58,13 +58,15 @@ export function AdminDetailDialog<T>({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         className={cn(
-          "max-h-[85vh] min-w-0 overflow-x-hidden overflow-y-auto sm:max-w-2xl",
+          "max-h-[85vh] min-w-0 overflow-x-hidden overflow-y-auto border border-landing-border bg-landing-surface text-landing-fg sm:max-w-2xl",
           contentClassName,
         )}
       >
         <DialogHeader className="min-w-0">
-          <DialogTitle className="break-words">{title}</DialogTitle>
-          <DialogDescription className="break-words">
+          <DialogTitle className="break-words font-display text-xl font-normal text-landing-fg">
+            {title}
+          </DialogTitle>
+          <DialogDescription className="break-words text-landing-cream-muted">
             {description}
           </DialogDescription>
         </DialogHeader>
@@ -110,8 +112,10 @@ export function AdminDetailSection({
 }) {
   return (
     <section className="space-y-2">
-      <h3 className="subheadline text-text-secondary">{title}</h3>
-      <div className="min-w-0 rounded-[10px] border border-border bg-background p-4">
+      <h3 className="font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-landing-cream-muted">
+        {title}
+      </h3>
+      <div className="min-w-0 rounded-xl border border-landing-border bg-landing-bg/65 p-4">
         {children}
       </div>
     </section>
@@ -129,14 +133,18 @@ export function AdminDetailStats({
       {items.map((item) => (
         <div
           key={item.label}
-          className="rounded-[10px] border border-border bg-surface-hover p-3"
+          className="rounded-xl border border-landing-border bg-landing-bg/65 p-3"
         >
-          <p className="footnote text-text-secondary">{item.label}</p>
-          <p className="mt-1 break-words font-mono text-base text-text-primary">
+          <p className="font-mono text-[10px] uppercase tracking-wider text-landing-cream-muted">
+            {item.label}
+          </p>
+          <p className="mt-1 break-words font-mono text-base font-semibold text-landing-fg">
             {item.value}
           </p>
           {item.hint ? (
-            <p className="footnote mt-0.5 text-text-secondary">{item.hint}</p>
+            <p className="mt-0.5 text-xs text-landing-cream-muted">
+              {item.hint}
+            </p>
           ) : null}
         </div>
       ))}
@@ -158,12 +166,14 @@ export function AdminDetailField({
     value === null || value === undefined || value === "" ? "—" : value;
 
   return (
-    <div className="space-y-1 border-b border-border py-2 last:border-b-0">
-      <dt className="footnote text-text-secondary">{label}</dt>
+    <div className="space-y-1 border-b border-landing-border py-2 last:border-b-0">
+      <dt className="font-mono text-[10px] uppercase tracking-wider text-landing-cream-muted">
+        {label}
+      </dt>
       <dd
         className={cn(
-          "body whitespace-pre-wrap break-words text-text-primary",
-          mono && "break-all font-mono",
+          "whitespace-pre-wrap break-words text-sm text-landing-fg",
+          mono && "break-all font-mono text-xs",
         )}
       >
         {display}

@@ -118,4 +118,16 @@ Merombak `components/sections/news-events-section.tsx` dan `components/sections/
 
 ## Update: Closing Sections (FAQ, Contact, CTA, Footer)
 
+Merombak section penutup (`faq-section`, `contact-section`, `cta-section`, `footer`) ke palet landing adaptif. Lihat [`docs/landing-closing-sections-plan.md`](./landing-closing-sections-plan.md).
+
+## Update: Audit No-Slop & Declutter Halaman `(public)` (2026-12-21)
+
+Audit menyeluruh pada seluruh section landing (`story`, `features`, `news-events`, `finance`, `faq`, `contact`, `cta`), halaman daftar publik (`/acara`, `/berita` beserta editorial cards), serta `/login` — sambil mempertahankan Hero & ilustrasi vektor 2D beranimasi:
+
+- **Eyebrow & Heading:** Menghapus kapsul pill eyebrow ber-border dengan titik kuning yang berulang di setiap section, menggantinya dengan teks mono polos (`text-[11px] uppercase tracking-[0.18em]`), serta menghapus pola `<em className="italic text-landing-lamp-glow">` berulang di setiap `<h2>`/`<h1>` agar penekanan tetap fokus di Hero.
+- **Status & Dekorasi:** Menghapus badge `animate-ping` `"Live dari Database"` di `news-events-client.tsx` (diganti label mono `"Pembaruan Terkini"`), menghapus 4 `DecorIcon` sudut pada `cta-section.tsx` dan `login-page.tsx`, serta menyederhanakan ikon berbingkai kotak/lingkaran menjadi ikon polos yang bersih.
+- **Border & Kontainer:** Menurunkan ketebalan border kartu dan kontainer dari `border-2` ke `border` 1px (`border-landing-border`) agar tampilan lebih tenang dan editorial.
+- **Mobile Hierarchy:** Menyembunyikan ilustrasi vektor dekoratif header/sidebar pada viewport kecil (`hidden sm:block` / `hidden lg:block`) di `/acara`, `/berita`, `faq-section`, `contact-section`, dan `/login` agar konten utama dan CTA langsung terlihat tanpa tertumpuk ilustrasi.
+
+
 Menyelaraskan 4 bagian penutup landing (`FaqSection`, `ContactSection`, `CtaSection`, `Footer`) ke palet `--landing-*`, tipografi Fraunces, tekstur `.landing-grain`, dan ilustrasi vektor 2D beranimasi. Seluruh bagian penutup selesai: `FaqSection` (`/#faq`) dengan ilustrasi kartu panduan vektor 2D, `ContactSection` (`/#contact`) dengan aksen amplop & pesawat kertas vektor 2D, `CtaSection` dengan bingkai `DecorIcon`, tombol pill burgundy, dan aksen gerbang portal vektor 2D, `Footer` full-bleed berpalet landing dengan wordmark Fraunces, serta pembungkus `max-w-5xl border-x` di `app/page.tsx` dihapus agar seluruh section full-bleed. Lihat detail lengkap di [`docs/landing-closing-sections-plan.md`](./landing-closing-sections-plan.md).

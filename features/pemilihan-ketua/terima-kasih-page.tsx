@@ -137,15 +137,12 @@ const TerimaKasihPage = () => {
   return (
     <Shell>
       <header className="space-y-3">
-        <span className="inline-flex size-14 items-center justify-center rounded-2xl border-2 border-success/40 bg-landing-surface/75">
-          <IconCircleCheck className="size-8 text-success" stroke={1.75} aria-hidden />
-        </span>
+        <IconCircleCheck className="size-10 text-success" stroke={1.75} aria-hidden />
         <h1
           className="font-display text-3xl font-normal leading-[1.08] tracking-[-0.025em] text-landing-fg sm:text-4xl"
           style={{ fontVariationSettings: '"opsz" 144, "SOFT" 50' }}
         >
-          Terima kasih sudah{" "}
-          <em className="italic text-landing-lamp-glow">memilih</em>
+          Terima kasih sudah memilih
         </h1>
         <p className="text-sm leading-relaxed text-landing-cream-muted sm:text-[0.9375rem]">
           Suaramu untuk {election.title} sudah tercatat.

@@ -55,7 +55,7 @@ function KasSummary({
       className={cn(
         "rounded-2xl p-4",
         isLanding
-          ? "border-2 border-landing-border bg-landing-surface/75"
+          ? "border border-landing-border bg-landing-surface/75"
           : "border border-border",
       )}
     >
@@ -137,7 +137,7 @@ export function FinanceWajibKas({
   }
 
   const selectTriggerClass = isLanding
-    ? "h-10 w-full rounded-xl border-2 border-landing-border bg-landing-surface/75 text-landing-fg focus-visible:ring-landing-lamp-glow sm:w-[170px]"
+    ? "h-10 w-full rounded-xl border border-landing-border bg-landing-surface/75 text-landing-fg focus-visible:ring-landing-lamp-glow sm:w-[170px]"
     : "w-full sm:w-[170px]";
   const selectContentClass = isLanding
     ? "border-landing-border bg-landing-surface text-landing-fg"
@@ -197,7 +197,7 @@ export function FinanceWajibKas({
             className={cn(
               "pl-9",
               isLanding &&
-                "h-10 rounded-xl border-2 border-landing-border bg-landing-surface/75 pl-10 text-landing-fg placeholder:text-landing-cream-muted focus-visible:border-landing-fg/30 focus-visible:ring-landing-lamp-glow",
+                "h-10 rounded-xl border border-landing-border bg-landing-surface/75 pl-10 text-landing-fg placeholder:text-landing-cream-muted focus-visible:border-landing-fg/30 focus-visible:ring-landing-lamp-glow",
             )}
           />
         </div>
@@ -241,7 +241,7 @@ export function FinanceWajibKas({
         <p
           className={cn(
             isLanding
-              ? "rounded-2xl border-2 border-landing-border bg-landing-surface/65 p-6 text-center text-sm text-landing-cream-muted"
+              ? "rounded-2xl border border-landing-border bg-landing-surface/65 p-6 text-center text-sm text-landing-cream-muted"
               : "footnote text-text-secondary",
           )}
         >
@@ -255,7 +255,7 @@ export function FinanceWajibKas({
             key={`${block.members[0].angkatan}-${blockIndex}`}
             className={cn(
               isLanding &&
-                "overflow-hidden rounded-2xl border-2 border-landing-border bg-landing-surface/75 shadow-none",
+                "overflow-hidden rounded-2xl border border-landing-border bg-landing-surface/75 shadow-none",
             )}
           >
             <CardHeader className="pb-3">

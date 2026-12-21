@@ -56,7 +56,7 @@ export function FinanceToolbar({
   const categoryOptions = categories.filter((category) => category.trim() !== "");
 
   const selectTriggerClass = isLanding
-    ? "h-10 rounded-xl border-2 border-landing-border bg-landing-surface/75 text-landing-fg focus-visible:ring-landing-lamp-glow"
+    ? "h-10 rounded-xl border border-landing-border bg-landing-surface/70 text-landing-fg focus-visible:ring-landing-lamp-glow"
     : undefined;
   const selectContentClass = isLanding
     ? "border-landing-border bg-landing-surface text-landing-fg"
@@ -81,7 +81,7 @@ export function FinanceToolbar({
               className={cn(
                 "pl-9",
                 isLanding &&
-                  "h-10 rounded-xl border-2 border-landing-border bg-landing-surface/75 pl-10 text-landing-fg placeholder:text-landing-cream-muted focus-visible:border-landing-fg/30 focus-visible:ring-landing-lamp-glow",
+                  "h-10 rounded-xl border border-landing-border bg-landing-surface/70 pl-10 text-landing-fg placeholder:text-landing-cream-muted focus-visible:border-landing-fg/30 focus-visible:ring-landing-lamp-glow",
               )}
               value={filters.search}
               onChange={(event) => setFilter("search", event.target.value)}

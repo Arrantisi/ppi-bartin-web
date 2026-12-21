@@ -40,7 +40,7 @@ export const TabKegiatan = ({ user }: Props) => {
           view={state.view}
           onViewChange={setView}
           participantEvents={participantEvents}
-          className="overflow-hidden rounded-2xl border-2 border-landing-border bg-landing-surface/75"
+          className="overflow-hidden rounded-2xl border border-landing-border bg-landing-surface/70"
         />
       </div>
     </div>

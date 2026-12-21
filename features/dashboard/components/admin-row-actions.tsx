@@ -46,12 +46,15 @@ export function AdminRowActions({
             size="icon-sm"
             aria-label={label}
             title={label}
-            className="size-9 sm:size-8"
+            className="size-9 text-landing-cream-muted hover:bg-landing-bg/70 hover:text-landing-fg sm:size-8"
           >
             <IconDotsVertical aria-hidden />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
+        <DropdownMenuContent
+          align="end"
+          className="border-landing-border bg-landing-surface text-landing-fg"
+        >
           <DropdownMenuItem onSelect={onDetail}>
             <IconEye aria-hidden />
             Lihat detail

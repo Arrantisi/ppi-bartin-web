@@ -44,7 +44,7 @@ export function FinanceBudgetTable({
     <Card
       className={cn(
         isLanding &&
-          "overflow-hidden rounded-2xl border-2 border-landing-border bg-landing-surface/75 shadow-none",
+          "overflow-hidden rounded-2xl border border-landing-border bg-landing-surface/70 shadow-none",
       )}
     >
       <CardHeader className="pb-3">

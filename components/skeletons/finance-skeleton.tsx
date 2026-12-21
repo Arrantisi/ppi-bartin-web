@@ -7,7 +7,7 @@ function MetricCardSkeleton({ isLanding }: { isLanding: boolean }) {
       className={cn(
         "rounded-2xl p-4",
         isLanding
-          ? "border-2 border-landing-border bg-landing-surface/65"
+          ? "border border-landing-border bg-landing-surface/65"
           : "border border-border",
       )}
     >
@@ -36,7 +36,7 @@ function TableRowsSkeleton({
       className={cn(
         "space-y-2.5 rounded-2xl p-4",
         isLanding
-          ? "border-2 border-landing-border bg-landing-surface/65"
+          ? "border border-landing-border bg-landing-surface/65"
           : "border border-border",
       )}
     >

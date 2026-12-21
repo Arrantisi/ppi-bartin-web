@@ -277,7 +277,7 @@ export function FinanceDataTable({
         className={cn(
           "hidden overflow-hidden rounded-2xl lg:block",
           isLanding
-            ? "border-2 border-landing-border bg-landing-surface/75"
+            ? "border border-landing-border bg-landing-surface/75"
             : "border border-border",
         )}
       >
@@ -419,7 +419,7 @@ export function FinanceDataTable({
           className={cn(
             "sm:max-w-xl",
             isLanding &&
-              "border-2 border-landing-border bg-landing-surface text-landing-fg",
+              "border border-landing-border bg-landing-surface text-landing-fg",
           )}
         >
           <DialogHeader>
