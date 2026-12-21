@@ -35,7 +35,10 @@ const statusConfig: Record<
 };
 
 const levelBadge: Record<string, { label: string; className: string }> = {
-  rendah: { label: "Rendah", className: "text-text-disabled border-border" },
+  rendah: {
+    label: "Rendah",
+    className: "text-landing-cream-muted border-landing-border",
+  },
   sedang: { label: "Sedang", className: "text-warning border-warning/30" },
   darurat: {
     label: "Darurat",
@@ -59,21 +62,21 @@ const UserAvatar = ({
       ? user.image
       : imageUrl(user.image);
     return (
-      <div className="size-11 md:size-10 rounded-full overflow-hidden shrink-0 border border-border">
+      <div className="size-11 shrink-0 overflow-hidden rounded-full border border-landing-border md:size-10">
         <Image
           src={src}
           alt=""
           width={44}
           height={44}
-          className="object-cover size-full"
+          className="size-full object-cover"
         />
       </div>
     );
   }
 
   return (
-    <div className="size-11 md:size-10 rounded-full bg-surface-hover flex items-center justify-center shrink-0">
-      <span className="text-sm font-medium text-text-secondary">{initial}</span>
+    <div className="flex size-11 shrink-0 items-center justify-center rounded-full border border-landing-border bg-landing-bg/75 md:size-10">
+      <span className="text-sm font-medium text-landing-fg">{initial}</span>
     </div>
   );
 };
@@ -90,13 +93,16 @@ export const AdminTicketList = ({
     return (
       <div className="space-y-3">
         {[1, 2, 3, 4, 5].map((i) => (
-          <div key={i} className="p-4 border border-border rounded-xl">
+          <div
+            key={i}
+            className="rounded-2xl border-2 border-landing-border bg-landing-surface/65 p-4"
+          >
             <div className="flex gap-3">
-              <Skeleton className="size-11 md:size-10 rounded-full shrink-0" />
+              <Skeleton className="size-11 shrink-0 rounded-full bg-landing-fg/10 md:size-10" />
               <div className="flex-1 space-y-2">
-                <Skeleton className="h-4 w-48" />
-                <Skeleton className="h-3 w-32" />
-                <Skeleton className="h-3 w-20" />
+                <Skeleton className="h-4 w-48 bg-landing-fg/10" />
+                <Skeleton className="h-3 w-32 bg-landing-fg/10" />
+                <Skeleton className="h-3 w-20 bg-landing-fg/10" />
               </div>
             </div>
           </div>
@@ -109,10 +115,15 @@ export const AdminTicketList = ({
 
   if (tickets.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-20 text-center">
-        <IconMessage className="size-12 text-text-disabled mb-4" />
-        <p className="text-text-secondary text-sm">
-          Belum ada pesan customer service
+      <div className="flex flex-col items-center justify-center rounded-2xl border-2 border-landing-border bg-landing-surface/65 py-16 text-center">
+        <span className="mb-3 flex size-12 items-center justify-center rounded-2xl border border-landing-border bg-landing-bg/75 text-landing-lamp-glow">
+          <IconMessage className="size-6" />
+        </span>
+        <p className="font-display text-lg font-medium text-landing-fg">
+          Belum ada pesan masuk
+        </p>
+        <p className="mt-1 text-sm text-landing-cream-muted">
+          Pesan customer service dari anggota akan muncul di sini.
         </p>
       </div>
     );
@@ -128,40 +139,37 @@ export const AdminTicketList = ({
           <button
             key={ticket.id}
             type="button"
-            onClick={() =>
-              router.push(`${basePath}/${ticket.id}`)
-            }
-            className="w-full text-left p-4 border border-border rounded-xl hover:bg-surface-hover transition-colors"
+            onClick={() => router.push(`${basePath}/${ticket.id}`)}
+            className="group w-full rounded-2xl border-2 border-landing-border bg-landing-surface/75 p-4 text-left transition-colors hover:border-landing-fg/30 hover:bg-landing-surface"
           >
-            <div className="flex flex-col md:flex-row md:items-center gap-3">
+            <div className="flex flex-col gap-3 md:flex-row md:items-center">
               {/* Avatar + title/metadata */}
-              <div className="flex gap-3 flex-1 min-w-0">
+              <div className="flex min-w-0 flex-1 gap-3">
                 <div className="self-start md:self-center">
                   <UserAvatar user={ticket.user} />
                 </div>
-                <div className="flex-1 min-w-0">
+                <div className="min-w-0 flex-1">
                   {/* Row 1: Title + level badge */}
                   <div className="flex items-center gap-2">
-                    <span className="text-sm font-medium text-text-primary truncate leading-snug">
+                    <span className="truncate text-sm font-semibold leading-snug text-landing-fg transition-colors group-hover:text-landing-lamp-glow">
                       {ticket.subject}
                     </span>
                     <span
                       className={
-                        "shrink-0 " +
-                        level.className +
-                        " text-[0.625rem] uppercase tracking-wider font-medium px-1.5 py-0.5 rounded border"
+                        "shrink-0 rounded-full border px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider " +
+                        level.className
                       }
                     >
                       {level.label}
                     </span>
                   </div>
                   {/* Row 2 mobile: sender + date */}
-                  <div className="flex md:hidden items-center gap-1.5 mt-1">
-                    <span className="text-xs text-text-disabled truncate max-w-40">
+                  <div className="mt-1 flex items-center gap-1.5 md:hidden">
+                    <span className="max-w-40 truncate text-xs text-landing-cream-muted">
                       {ticket.user.name || ticket.user.username || "Unknown"}
                     </span>
-                    <span className="text-text-disabled shrink-0">·</span>
-                    <span className="text-xs text-text-disabled shrink-0">
+                    <span className="shrink-0 text-landing-cream-muted/60">·</span>
+                    <span className="shrink-0 font-mono text-[11px] text-landing-cream-muted">
                       {new Date(ticket.createdAt).toLocaleDateString("id-ID", {
                         day: "numeric",
                         month: "short",
@@ -169,13 +177,13 @@ export const AdminTicketList = ({
                       })}
                     </span>
                   </div>
-                  {/* Row 2 desktop: sender + date + files (original) */}
-                  <div className="hidden md:flex items-center gap-2 text-xs text-text-disabled mt-0.5">
+                  {/* Row 2 desktop: sender + date + files */}
+                  <div className="mt-0.5 hidden items-center gap-2 text-xs text-landing-cream-muted md:flex">
                     <span>
                       {ticket.user.name || ticket.user.username || "Unknown"}
                     </span>
                     <span>·</span>
-                    <span>
+                    <span className="font-mono text-[11px]">
                       {new Date(ticket.createdAt).toLocaleDateString("id-ID", {
                         day: "numeric",
                         month: "short",
@@ -191,31 +199,31 @@ export const AdminTicketList = ({
                   </div>
                 </div>
               </div>
-              {/* Desktop: status + chevron (original, right side) */}
-              <div className="hidden md:flex items-center gap-2 shrink-0">
+              {/* Desktop: status + chevron */}
+              <div className="hidden shrink-0 items-center gap-2 md:flex">
                 <div
                   className={
-                    "inline-flex items-center gap-1 text-[0.625rem] uppercase tracking-wider font-medium px-2 py-0.5 rounded-full border " +
+                    "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider " +
                     status.className
                   }
                 >
                   {status.icon}
                   {status.label}
                 </div>
-                <IconChevronRight className="size-4 text-text-disabled" />
+                <IconChevronRight className="size-4 text-landing-cream-muted transition-transform group-hover:translate-x-0.5" />
               </div>
               {/* Mobile: Row 3 — attachment + status */}
-              <div className="flex md:hidden items-center justify-between pl-14">
+              <div className="flex items-center justify-between pl-14 md:hidden">
                 <div>
                   {ticket.files && ticket.files.length > 0 && (
-                    <span className="text-xs text-text-disabled">
+                    <span className="font-mono text-[11px] text-landing-cream-muted">
                       {ticket.files.length} foto
                     </span>
                   )}
                 </div>
                 <div
                   className={
-                    "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-medium " +
+                    "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[11px] font-medium " +
                     status.className
                   }
                 >
