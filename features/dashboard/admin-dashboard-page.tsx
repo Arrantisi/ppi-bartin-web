@@ -26,23 +26,35 @@ export async function AdminDashboardPage() {
   const snapshot = await getAdminDashboardSnapshot();
 
   return (
-    <div className="flex flex-col space-y-6 pb-24">
-      <header className="flex flex-col gap-3 pt-2 sm:flex-row sm:items-start sm:justify-between">
-        <div className="space-y-1">
-          <p className="subheadline">Ringkasan</p>
-          <h1 className="text-3xl font-semibold text-text-primary">
-            Dashboard Admin
+    <div className="flex flex-col space-y-6 pb-20">
+      <header className="flex flex-col gap-4 border-b border-landing-border pb-6 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-2">
+          <span className="inline-flex items-center gap-2 rounded-full border border-landing-border bg-landing-surface/75 px-3 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-landing-cream-muted">
+            <span
+              aria-hidden="true"
+              className="size-1.5 shrink-0 rounded-full bg-landing-lamp-glow"
+            />
+            Ringkasan · Admin
+          </span>
+          <h1
+            className="font-display text-3xl font-normal leading-[1.06] tracking-[-0.025em] text-landing-fg sm:text-4xl"
+            style={{ fontVariationSettings: '"opsz" 144, "SOFT" 50' }}
+          >
+            Dashboard <em className="italic text-landing-lamp-glow">Admin</em>
           </h1>
-          <p className="body text-text-secondary">
+          <p className="text-sm leading-relaxed text-landing-cream-muted">
             Pantau anggota, acara, berita, dan pesan masuk dari satu tempat.
           </p>
         </div>
-        <div className="w-fit space-y-1 rounded-xl border border-accent/20 bg-accent/5 px-4 py-2 text-right">
-          <p className="footnote flex items-center justify-end gap-1.5">
-            <span aria-hidden className="size-1.5 rounded-full bg-accent" />
+        <div className="w-fit space-y-1 rounded-2xl border-2 border-landing-border bg-landing-surface/75 px-4 py-2.5 text-left sm:text-right">
+          <p className="flex items-center gap-1.5 font-mono text-[11px] text-landing-fg sm:justify-end">
+            <span
+              aria-hidden
+              className="size-1.5 rounded-full bg-landing-lamp-glow"
+            />
             Diperbarui {formatDateShort(snapshot.generatedAt)}
           </p>
-          <p className="text-xs text-text-secondary">
+          <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-landing-cream-muted">
             {scopeLabels[snapshot.accessScope]}
           </p>
         </div>

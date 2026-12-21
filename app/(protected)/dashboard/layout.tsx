@@ -46,26 +46,37 @@ const DashboardLayout = async ({ children }: { children: React.ReactNode }) => {
   if (role !== "ADMIN") redirect("/home");
 
   return (
-    <SidebarProvider>
+    <SidebarProvider className="bg-landing-bg text-landing-fg">
       <AppSidebar variant="floating" />
-      <SidebarInset>
-        <header className="flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
+      <SidebarInset className="landing-grain relative isolate min-h-svh bg-landing-bg text-landing-fg">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 -z-10"
+          style={{
+            background:
+              "radial-gradient(ellipse 56% 42% at 14% 10%, color-mix(in srgb, var(--landing-burgundy-deep) 18%, transparent) 0%, transparent 72%), radial-gradient(ellipse 44% 38% at 88% 82%, color-mix(in srgb, var(--landing-lamp-glow) 7%, transparent) 0%, transparent 72%)",
+          }}
+        />
+        <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 border-b border-landing-border bg-landing-bg/85 backdrop-blur-md transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
           <div className="flex items-center gap-2 px-4">
-            <SidebarTrigger className="-ml-1" />
+            <SidebarTrigger className="-ml-1 text-landing-fg hover:bg-landing-surface hover:text-landing-lamp-glow" />
             <Separator
               orientation="vertical"
-              className="mr-2 data-[orientation=vertical]:h-4"
+              className="mr-2 bg-landing-border data-[orientation=vertical]:h-4"
             />
             <Breadcrumb>
               <BreadcrumbList>
                 <BreadcrumbItem className="hidden md:block">
-                  <BreadcrumbLink href="#">
-                    Building Your Application
+                  <BreadcrumbLink
+                    href="/dashboard"
+                    className="font-mono text-xs uppercase tracking-[0.1em] text-landing-cream-muted hover:text-landing-fg"
+                  >
+                    Portal Admin
                   </BreadcrumbLink>
                 </BreadcrumbItem>
-                <BreadcrumbSeparator className="hidden md:block" />
+                <BreadcrumbSeparator className="hidden text-landing-cream-muted/60 md:block" />
                 <BreadcrumbItem>
-                  <BreadcrumbPage>
+                  <BreadcrumbPage className="text-sm font-medium text-landing-fg">
                     <DashboardTitle />
                   </BreadcrumbPage>
                 </BreadcrumbItem>
@@ -73,7 +84,9 @@ const DashboardLayout = async ({ children }: { children: React.ReactNode }) => {
             </Breadcrumb>
           </div>
         </header>
-        <div className="h-screen m-3 min-w-0">{children}</div>
+        <div className="relative z-10 min-w-0 flex-1 px-4 pt-4 pb-10 md:px-6">
+          {children}
+        </div>
       </SidebarInset>
     </SidebarProvider>
   );

@@ -30,23 +30,29 @@ import Link from "next/link";
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   return (
-    <Sidebar collapsible="icon" {...props}>
-      <SidebarHeader>
+    <Sidebar
+      collapsible="icon"
+      className="[&_[data-sidebar=sidebar]]:border-2 [&_[data-sidebar=sidebar]]:border-landing-border [&_[data-sidebar=sidebar]]:bg-landing-surface [&_[data-sidebar=sidebar]]:text-landing-fg [&_[data-sidebar=sidebar]]:shadow-none"
+      {...props}
+    >
+      <SidebarHeader className="border-b border-landing-border pb-3">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
               asChild
-              className="data-[slot=sidebar-menu-button]:p-1.5!"
+              className="hover:bg-landing-bg/70 data-[slot=sidebar-menu-button]:p-1.5!"
             >
-              <Link href="/home" className="flex items-center gap-2">
+              <Link href="/home" className="flex items-center gap-2.5">
                 <Image
                   src="/logo-ppi-webp.webp"
                   alt="Logo PPI Bartin"
                   width={200}
                   height={200}
-                  className="size-7"
+                  className="size-7 rounded-md"
                 />
-                <span className="text-base font-semibold">PPI Bartın</span>
+                <span className="font-display text-base font-medium tracking-[-0.015em] text-landing-fg">
+                  PPI Bartın
+                </span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>

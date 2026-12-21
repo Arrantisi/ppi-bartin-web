@@ -33,7 +33,11 @@ type TNavItem = {
   }[];
 };
 
-/** Submenu collapse yang membuka sendiri saat halaman terkait aktif. */
+const sidebarItemClass =
+  "rounded-xl text-landing-fg-soft transition-colors hover:bg-landing-bg/70 hover:text-landing-fg data-[active=true]:bg-landing-burgundy data-[active=true]:font-medium data-[active=true]:text-landing-cream data-[active=true]:hover:bg-landing-burgundy-hover";
+
+const sidebarSubItemClass =
+  "rounded-lg text-landing-cream-muted transition-colors hover:bg-landing-bg/65 hover:text-landing-fg data-[active=true]:bg-landing-bg/85 data-[active=true]:font-medium data-[active=true]:text-landing-lamp-glow";
 function NavCollapsibleItem({
   item,
   active,
@@ -62,7 +66,11 @@ function NavCollapsibleItem({
     >
       <SidebarMenuItem>
         <CollapsibleTrigger asChild>
-          <SidebarMenuButton tooltip={item.title} isActive={active}>
+          <SidebarMenuButton
+            tooltip={item.title}
+            isActive={active}
+            className={sidebarItemClass}
+          >
             {item.icon && <item.icon />}
             <span>{item.title}</span>
             <IconChevronRight
@@ -72,7 +80,7 @@ function NavCollapsibleItem({
           </SidebarMenuButton>
         </CollapsibleTrigger>
         <CollapsibleContent>
-          <SidebarMenuSub>
+          <SidebarMenuSub className="border-landing-border">
             {subItems.map((subItem) => {
               // Hash hanya menentukan submenu aktif bila induknya memang aktif,
               // sehingga anchor finance tidak menyalahi halaman lain.
@@ -92,7 +100,11 @@ function NavCollapsibleItem({
 
               return (
                 <SidebarMenuSubItem key={subItem.title}>
-                  <SidebarMenuSubButton asChild isActive={subActive}>
+                  <SidebarMenuSubButton
+                    asChild
+                    isActive={subActive}
+                    className={sidebarSubItemClass}
+                  >
                     {samePageAnchor ? (
                       <a href={subItem.url}>
                         <span>{subItem.title}</span>
@@ -135,7 +147,9 @@ export function NavMain({ items }: { items: TNavItem[] }) {
 
   return (
     <SidebarGroup>
-      <SidebarGroupLabel>Platform</SidebarGroupLabel>
+      <SidebarGroupLabel className="font-mono text-[10px] uppercase tracking-[0.16em] text-landing-cream-muted">
+        Platform
+      </SidebarGroupLabel>
       <SidebarMenu>
         {items.map((item) => {
           const active = isItemActive(item);
@@ -144,7 +158,11 @@ export function NavMain({ items }: { items: TNavItem[] }) {
             return (
               <SidebarMenuItem key={item.title}>
                 <Link href={item.url}>
-                  <SidebarMenuButton tooltip={item.title} isActive={active}>
+                  <SidebarMenuButton
+                    tooltip={item.title}
+                    isActive={active}
+                    className={sidebarItemClass}
+                  >
                     {item.icon && <item.icon />}
                     <span>{item.title}</span>
                   </SidebarMenuButton>

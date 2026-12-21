@@ -29,11 +29,11 @@ type TTone = "neutral" | "success" | "warning" | "danger" | "info";
 
 /** Chip ikon diberi tint tipis supaya kartu tidak monoton, tetap pakai token. */
 const chipStyles: Record<TTone, string> = {
-  neutral: "bg-surface-hover text-text-secondary",
-  success: "bg-success/10 text-success",
-  warning: "bg-warning/10 text-warning",
-  danger: "bg-danger/10 text-danger",
-  info: "bg-info/10 text-info",
+  neutral: "border-landing-border bg-landing-bg/75 text-landing-lamp-glow",
+  success: "border-success/25 bg-success/10 text-success",
+  warning: "border-warning/25 bg-warning/10 text-warning",
+  danger: "border-danger/25 bg-danger/10 text-danger",
+  info: "border-info/25 bg-info/10 text-info",
 };
 
 type TKpi = {
@@ -137,17 +137,28 @@ type TAdminKpiGridProps = {
 
 export function AdminKpiGrid({ kpis }: TAdminKpiGridProps) {
   return (
-    <section aria-label="Ringkasan admin" className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+    <section
+      aria-label="Ringkasan admin"
+      className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+    >
       {buildKpis(kpis).map((kpi) => (
-        <Card key={kpi.label} data-size="sm">
+        <Card
+          key={kpi.label}
+          data-size="sm"
+          className="rounded-2xl border-2 border-landing-border bg-landing-surface/75 shadow-none"
+        >
           <CardHeader className="flex flex-row items-start justify-between gap-3 pb-3">
             <div className="space-y-1">
-              <CardTitle className="subheadline">{kpi.label}</CardTitle>
-              <CardDescription className="footnote">{kpi.hint}</CardDescription>
+              <CardTitle className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-landing-cream-muted">
+                {kpi.label}
+              </CardTitle>
+              <CardDescription className="text-xs text-landing-cream-muted/85">
+                {kpi.hint}
+              </CardDescription>
             </div>
             <span
               className={cn(
-                "flex size-9 shrink-0 items-center justify-center rounded-xl",
+                "flex size-9 shrink-0 items-center justify-center rounded-xl border",
                 chipStyles[kpi.tone],
               )}
             >
@@ -155,7 +166,7 @@ export function AdminKpiGrid({ kpis }: TAdminKpiGridProps) {
             </span>
           </CardHeader>
           <CardContent>
-            <p className="font-mono text-xl font-semibold text-text-primary">
+            <p className="font-mono text-2xl font-semibold text-landing-fg">
               {kpi.value}
             </p>
           </CardContent>
@@ -199,12 +210,12 @@ export function AdminSystemStrip({ kpis }: TAdminSystemStripProps) {
       {items.map((item) => (
         <div
           key={item.label}
-          className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3"
+          className="flex items-center justify-between gap-3 rounded-2xl border-2 border-landing-border bg-landing-surface/75 px-4 py-3"
         >
-          <span className="flex items-center gap-2 text-sm text-text-secondary">
+          <span className="flex items-center gap-2.5 text-sm text-landing-fg-soft">
             <span
               className={cn(
-                "flex size-7 items-center justify-center rounded-lg",
+                "flex size-8 items-center justify-center rounded-xl border",
                 chipStyles[item.tone],
               )}
             >
@@ -212,7 +223,7 @@ export function AdminSystemStrip({ kpis }: TAdminSystemStripProps) {
             </span>
             {item.label}
           </span>
-          <span className="font-mono text-sm font-semibold text-text-primary">
+          <span className="font-mono text-sm font-semibold text-landing-fg">
             {item.value}
           </span>
         </div>

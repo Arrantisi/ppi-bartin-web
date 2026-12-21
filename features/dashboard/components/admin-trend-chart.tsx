@@ -19,18 +19,23 @@ export function AdminTrendChart({ items }: TAdminTrendChartProps) {
   );
 
   return (
-    <Card data-size="sm">
+    <Card
+      data-size="sm"
+      className="rounded-2xl border-2 border-landing-border bg-landing-surface/75 shadow-none"
+    >
       <CardHeader>
         <div className="space-y-1">
-          <CardTitle className="content-title">Aktivitas 14 hari</CardTitle>
-          <CardDescription className="footnote">
+          <CardTitle className="font-display text-lg font-medium tracking-[-0.015em] text-landing-fg">
+            Aktivitas 14 hari
+          </CardTitle>
+          <CardDescription className="text-xs text-landing-cream-muted">
             Anggota baru dan pendaftaran event per hari (UTC)
           </CardDescription>
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
         {items.length === 0 ? (
-          <p className="py-12 text-center text-sm text-text-disabled">
+          <p className="py-12 text-center text-sm text-landing-cream-muted">
             Belum ada aktivitas pada rentang ini.
           </p>
         ) : (
@@ -48,27 +53,33 @@ export function AdminTrendChart({ items }: TAdminTrendChartProps) {
                 >
                   <div className="flex h-full items-end gap-0.5">
                     <div
-                      className="w-1/2 rounded-t bg-chart-3"
+                      className="w-1/2 rounded-t bg-landing-burgundy"
                       style={{ height: `${(item.users / max) * 100}%` }}
                     />
                     <div
-                      className="w-1/2 rounded-t bg-chart-4"
+                      className="w-1/2 rounded-t bg-landing-lamp-glow"
                       style={{ height: `${(item.participants / max) * 100}%` }}
                     />
                   </div>
-                  <span className="text-center text-[0.625rem] text-text-disabled">
+                  <span className="text-center font-mono text-[10px] text-landing-cream-muted">
                     {formatDateShort(item.date)}
                   </span>
                 </div>
               ))}
             </div>
-            <div className="flex items-center gap-4 text-xs text-text-secondary">
+            <div className="flex items-center gap-4 text-xs text-landing-cream-muted">
               <span className="flex items-center gap-2">
-                <span aria-hidden className="size-2 rounded-sm bg-chart-3" />
+                <span
+                  aria-hidden
+                  className="size-2.5 rounded-sm bg-landing-burgundy"
+                />
                 Anggota baru
               </span>
               <span className="flex items-center gap-2">
-                <span aria-hidden className="size-2 rounded-sm bg-chart-4" />
+                <span
+                  aria-hidden
+                  className="size-2.5 rounded-sm bg-landing-lamp-glow"
+                />
                 Pendaftar event
               </span>
             </div>
