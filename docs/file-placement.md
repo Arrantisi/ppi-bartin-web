@@ -247,7 +247,8 @@ features/
 │   └── index.ts
 ├── finance/                  # Dashboard keuangan
 │   ├── components/
-│   │   ├── finance-dashboard.tsx       # Orkestrasi query; navigation="tabs" (home) | "sections" (dashboard)
+│   │   ├── finance-dashboard.tsx       # Orkestrasi query; navigation="tabs" (home) | "sections" (dashboard); appearance="default" | "landing"
+│   │   ├── finance-portal-vector.tsx   # Ilustrasi vektor 2D beranimasi header /home/finance (palet --landing-*)
 │   │   ├── finance-report-section.tsx   # Pembagi blok A/B/C/D + anchor untuk submenu sidebar
 │   │   ├── finance-metric-card.tsx     # Kartu satu metrik dengan pasangan nilai IDR + TRY
 │   │   ├── finance-fund-cards.tsx      # Blok A: saldo dana lembaga/darurat/abadi + legenda
