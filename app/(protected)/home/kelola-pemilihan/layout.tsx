@@ -11,11 +11,7 @@ const HomeLayoutPemilihan = async ({
   const role = await getCurrentUserRole();
   if (role !== "ADMIN" && role !== "KPU") redirect("/home");
 
-  return (
-    <div className="relative w-full px-0 md:px-5">
-      <HomeLayoutComponent>{children}</HomeLayoutComponent>
-    </div>
-  );
+  return <HomeLayoutComponent>{children}</HomeLayoutComponent>;
 };
 
 export default HomeLayoutPemilihan;
