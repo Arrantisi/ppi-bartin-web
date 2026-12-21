@@ -54,9 +54,9 @@ const HasilPage = () => {
 
   const loading = (
     <div className="space-y-4" aria-busy="true">
-      <Skeleton className="h-28 w-full rounded-2xl" />
-      <Skeleton className="h-28 w-full rounded-2xl" />
-      <Skeleton className="h-28 w-full rounded-2xl" />
+      <Skeleton className="h-28 w-full rounded-2xl bg-landing-fg/10" />
+      <Skeleton className="h-28 w-full rounded-2xl bg-landing-fg/10" />
+      <Skeleton className="h-28 w-full rounded-2xl bg-landing-fg/10" />
     </div>
   );
 
@@ -109,15 +109,18 @@ const HasilPage = () => {
         <BackLink href={`/home/pemilihan/${slug}`}>Kembali ke pemilihan</BackLink>
       }
     >
-      <header className="space-y-1">
-        <h1 className="text-2xl leading-tight font-bold tracking-tight text-balance text-text-primary">
+      <header className="space-y-1.5">
+        <h1
+          className="text-balance font-display text-3xl font-normal leading-[1.08] tracking-[-0.025em] text-landing-fg sm:text-4xl"
+          style={{ fontVariationSettings: '"opsz" 144, "SOFT" 50' }}
+        >
           Hasil {election.title}
           {election.period &&
             !election.title.includes(election.period) &&
             ` ${election.period}`}
         </h1>
         {results?.published && (
-          <p className="text-[0.9375rem] leading-normal text-text-secondary">
+          <p className="font-mono text-xs leading-normal text-landing-cream-muted sm:text-sm">
             {final ? "Hasil akhir" : "Hasil sementara, voting masih berjalan"}
             {final && publishedAt && `, diumumkan ${publishedAt}`}
           </p>

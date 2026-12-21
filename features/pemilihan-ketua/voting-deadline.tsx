@@ -79,9 +79,9 @@ export function VotingDeadline({
   }
 
   return (
-    <div className="rounded-2xl border border-border bg-surface">
+    <div className="rounded-2xl border-2 border-landing-border bg-landing-surface/75">
       {lead && (
-        <p className="flex items-center gap-2 border-b border-border px-4 py-3 text-base font-semibold text-text-primary">
+        <p className="flex items-center gap-2 border-b border-landing-border px-4 py-3 text-sm font-semibold text-landing-fg sm:text-base">
           {tone === "success" && (
             <IconCircleCheck className="size-5 shrink-0 text-success" aria-hidden />
           )}
@@ -91,10 +91,12 @@ export function VotingDeadline({
           {lead}
         </p>
       )}
-      <dl className="flex gap-4 px-4 py-3">
+      <dl className="flex gap-4 px-4 py-3.5">
         <div className="min-w-0 flex-1">
-          <dt className="text-[0.8125rem] text-text-secondary">{label}</dt>
-          <dd className="mt-0.5 text-[0.9375rem] leading-snug font-medium text-text-primary">
+          <dt className="font-mono text-[11px] uppercase tracking-[0.1em] text-landing-cream-muted">
+            {label}
+          </dt>
+          <dd className="mt-1 text-sm font-medium leading-snug text-landing-fg sm:text-[0.9375rem]">
             {date ? (
               <>
                 {longDate(date)}{" "}
@@ -106,11 +108,11 @@ export function VotingDeadline({
           </dd>
         </div>
         {remaining && (
-          <div className="shrink-0 border-l border-border pl-4">
-            <dt className="text-[0.8125rem] text-text-secondary">
+          <div className="shrink-0 border-l border-landing-border pl-4">
+            <dt className="font-mono text-[11px] uppercase tracking-[0.1em] text-landing-cream-muted">
               {remaining.label}
             </dt>
-            <dd className="mt-0.5 text-[0.9375rem] leading-snug font-medium text-text-primary tabular-nums">
+            <dd className="mt-1 font-mono text-sm font-semibold leading-snug tabular-nums text-landing-lamp-glow sm:text-[0.9375rem]">
               {remaining.value}
             </dd>
           </div>

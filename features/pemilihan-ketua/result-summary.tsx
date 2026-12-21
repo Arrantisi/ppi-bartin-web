@@ -31,9 +31,9 @@ export function ResultSummary({ results }: { results: TElectionResult }) {
 
   return (
     <div className="space-y-6">
-      <section className="rounded-2xl border border-border bg-surface">
-        <div className="border-b border-border px-4 py-3">
-          <h2 className="flex items-center gap-2 text-lg leading-snug font-semibold text-text-primary">
+      <section className="rounded-2xl border-2 border-landing-border bg-landing-surface/75">
+        <div className="border-b border-landing-border px-4 py-3.5">
+          <h2 className="flex items-center gap-2 font-display text-xl font-medium leading-snug tracking-[-0.015em] text-landing-fg">
             {winner && final && (
               <IconTrophy className="size-5 shrink-0 text-success" aria-hidden />
             )}
@@ -46,12 +46,12 @@ export function ResultSummary({ results }: { results: TElectionResult }) {
             {headline}
           </h2>
           {note && (
-            <p className="mt-1 text-[0.9375rem] leading-normal text-text-secondary">
+            <p className="mt-1 text-sm leading-relaxed text-landing-cream-muted">
               {note}
             </p>
           )}
         </div>
-        <dl className="flex gap-4 px-4 py-3">
+        <dl className="flex gap-4 px-4 py-3.5">
           <Stat
             label="Suara masuk"
             value={`${results.totalVotes} dari ${results.eligibleCount} pemilih`}
@@ -60,14 +60,16 @@ export function ResultSummary({ results }: { results: TElectionResult }) {
           <Stat
             label="Partisipasi"
             value={formatVotePercent(results.turnout)}
-            className="shrink-0 border-l border-border pl-4"
+            className="shrink-0 border-l border-landing-border pl-4"
           />
         </dl>
         {results.quorumPercent != null && (
           <p
             className={cn(
-              "border-t border-border px-4 py-3 text-sm leading-normal",
-              results.quorumMet === false ? "text-warning" : "text-text-secondary",
+              "border-t border-landing-border px-4 py-3 text-sm leading-normal",
+              results.quorumMet === false
+                ? "text-warning"
+                : "text-landing-cream-muted",
             )}
           >
             Kuorum {results.quorumPercent}%{" "}
@@ -77,14 +79,16 @@ export function ResultSummary({ results }: { results: TElectionResult }) {
       </section>
 
       <section>
-        <h2 className="text-lg leading-snug font-semibold text-text-primary">
+        <h2 className="font-display text-xl font-medium leading-snug tracking-[-0.015em] text-landing-fg">
           Perolehan suara
         </h2>
-        <p className="mt-1 text-[0.9375rem] leading-normal text-text-secondary">
+        <p className="mt-1 text-sm leading-normal text-landing-cream-muted">
           Persentase dihitung dari suara yang masuk.
         </p>
         {results.tallies.length === 0 ? (
-          <p className="body mt-4">Pemilihan ini belum memiliki calon.</p>
+          <p className="mt-4 text-sm text-landing-cream-muted">
+            Pemilihan ini belum memiliki calon.
+          </p>
         ) : (
           <ul className="mt-4 space-y-3">
             {results.tallies.map((t) => {
@@ -93,26 +97,28 @@ export function ResultSummary({ results }: { results: TElectionResult }) {
                 <li
                   key={t.candidateId}
                   className={cn(
-                    "rounded-2xl border bg-surface p-4",
-                    won ? "border-success ring-1 ring-success" : "border-border",
+                    "rounded-2xl border-2 bg-landing-surface/75 p-4",
+                    won
+                      ? "border-success ring-1 ring-success"
+                      : "border-landing-border",
                   )}
                 >
                   <div className="flex items-start gap-3">
                     <span
                       aria-hidden
                       className={cn(
-                        "w-8 shrink-0 text-[2.25rem] leading-none font-bold tracking-tight tabular-nums",
-                        won ? "text-success" : "text-text-primary",
+                        "w-8 shrink-0 font-display text-[2.25rem] leading-none font-normal tracking-tight tabular-nums",
+                        won ? "text-success" : "text-landing-fg",
                       )}
                     >
                       {t.number}
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="text-lg leading-snug font-semibold text-text-primary">
+                      <p className="font-display text-lg font-medium leading-snug text-landing-fg">
                         <span className="sr-only">Nomor {t.number}, </span>
                         {t.name}
                       </p>
-                      <p className="text-[0.9375rem] leading-normal text-text-secondary">
+                      <p className="text-sm leading-normal text-landing-cream-muted">
                         {t.votes} suara{won && ", terpilih"}
                       </p>
                     </div>
@@ -122,21 +128,21 @@ export function ResultSummary({ results }: { results: TElectionResult }) {
                         alt=""
                         width={56}
                         height={56}
-                        className="size-14 shrink-0 rounded-xl object-cover"
+                        className="size-14 shrink-0 rounded-xl border border-landing-border object-cover"
                       />
                     )}
-                    <p className="shrink-0 text-lg leading-snug font-semibold text-text-primary tabular-nums">
+                    <p className="shrink-0 font-mono text-lg font-semibold leading-snug tabular-nums text-landing-fg">
                       {formatVotePercent(t.percent)}
                     </p>
                   </div>
                   <div
                     aria-hidden
-                    className="mt-3 h-2 overflow-hidden rounded-full bg-border"
+                    className="mt-3 h-2 overflow-hidden rounded-full border border-landing-border bg-landing-bg"
                   >
                     <div
                       className={cn(
                         "h-full rounded-full",
-                        won ? "bg-success" : "bg-text-secondary",
+                        won ? "bg-success" : "bg-landing-burgundy",
                       )}
                       style={{ width: formatVotePercent(t.percent) }}
                     />
@@ -162,8 +168,10 @@ function Stat({
 }) {
   return (
     <div className={cn("min-w-0", className)}>
-      <dt className="text-[0.8125rem] text-text-secondary">{label}</dt>
-      <dd className="mt-0.5 text-[0.9375rem] leading-snug font-medium text-text-primary tabular-nums">
+      <dt className="font-mono text-[11px] uppercase tracking-[0.1em] text-landing-cream-muted">
+        {label}
+      </dt>
+      <dd className="mt-1 font-mono text-sm font-semibold leading-snug tabular-nums text-landing-fg sm:text-[0.9375rem]">
         {value}
       </dd>
     </div>
