@@ -61,3 +61,12 @@ Tidak ada server action baru.
 - [ ] Filter pencarian/status, kartu pemilihan, tombol aksi, dan hapus draft tetap berfungsi
 - [ ] Tidak ada warna hex/rgb hardcoded
 - [ ] `pnpm lint` dan `pnpm build` lolos
+
+## Update: Audit No-Slop & Redesign Penuh Sub-Halaman KPU (2026-12-21)
+
+Menuntaskan seluruh modul KPU (`features/pemilihan-ketua/`) untuk sisi pemilih (`/home/pemilihan/*`) maupun kelola admin/KPU (`/home/kelola-pemilihan/*` & `/dashboard/pemilihan/*`):
+
+- **Declutter Sisi Pemilih & Daftar KPU:** Menghapus pill eyebrow ber-border dengan titik kuning dan `<em className="italic text-landing-lamp-glow">` di `pemilihan-page.tsx` & `terima-kasih-page.tsx`, menurunkan `border-2` menjadi `border` 1px di seluruh kartu/input (`ballot.tsx`, `voting-deadline.tsx`, `result-summary.tsx`, `pemilihan-detail-page.tsx`, `election-ui.tsx`, `admin-election-list.tsx`), serta menyatukan 4 metrik KPI di `admin-election-list.tsx` menjadi strip 4 kolom (`gap-px`) tanpa kotak ikon.
+- **Redesign Detail Pemilihan & Kandidat (`admin-election-detail/*`):** Menyelaraskan `index.tsx`, `election-overview.tsx` (strip KPI 4 kolom + `ElectionInfoCard`), `election-stage-stepper.tsx`, `election-actions-card.tsx`, `candidate-list.tsx`, `candidate-card.tsx`, `candidate-form.tsx`, dan `election-audit-log.tsx` ke palet adaptif `--landing-*` dengan heading Fraunces dan border 1px.
+- **Redesign Form, Pemilih, QR Panggung, Hasil & Dialog Status:** Menyelaraskan `admin-election-form.tsx`, `admin-election-edit-form.tsx`, `admin-election-voters.tsx` (termasuk tab editorial underline `variant="line"` + strip KPI 4 kolom), `admin-sheet-sync-card.tsx`, `admin-election-qr.tsx` (termasuk mode panggung layar penuh), `admin-election-results.tsx`, `election-status-action.tsx`, dan `confirm-status-dialog.tsx`.
+
