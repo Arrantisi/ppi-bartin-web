@@ -37,11 +37,10 @@ const GroupHeader = ({ title }: { title: string }) => (
   </h3>
 );
 
-const iconWrap =
-  "flex shrink-0 items-center justify-center rounded-xl border border-landing-border bg-landing-bg/75 p-2 text-landing-lamp-glow";
+const iconWrap = "flex shrink-0 items-center justify-center text-landing-cream-muted";
 
 const destructiveIconWrap =
-  "flex shrink-0 items-center justify-center rounded-xl border border-destructive/30 bg-destructive-subtle p-2 text-destructive";
+  "flex shrink-0 items-center justify-center text-destructive";
 
 const SettingRow = ({
   icon,
@@ -159,7 +158,7 @@ export const TabPengaturan = ({ user }: Props) => {
     <div className="mt-5 flex flex-col gap-6">
       <div>
         <GroupHeader title="Akun" />
-        <div className="overflow-hidden rounded-2xl border-2 border-landing-border bg-landing-surface/75">
+        <div className="overflow-hidden rounded-2xl border border-landing-border bg-landing-surface/70">
           <ClickRow
             icon={<IconUser className="size-4.5" />}
             label="Edit profil"
@@ -175,7 +174,7 @@ export const TabPengaturan = ({ user }: Props) => {
 
       <div>
         <GroupHeader title="Preferensi" />
-        <div className="overflow-hidden rounded-2xl border-2 border-landing-border bg-landing-surface/75">
+        <div className="overflow-hidden rounded-2xl border border-landing-border bg-landing-surface/70">
           <SettingRow
             icon={<IconMoon className="size-4.5" />}
             label="Mode gelap"
@@ -215,7 +214,7 @@ export const TabPengaturan = ({ user }: Props) => {
 
       <div>
         <GroupHeader title="Lainnya" />
-        <div className="overflow-hidden rounded-2xl border-2 border-landing-border bg-landing-surface/75">
+        <div className="overflow-hidden rounded-2xl border border-landing-border bg-landing-surface/70">
           {isAdmin && (
             <ClickRow
               icon={<IconLayoutDashboard className="size-4.5" />}
@@ -262,7 +261,7 @@ export const TabPengaturan = ({ user }: Props) => {
 
       <div>
         <GroupHeader title="Sesi" />
-        <div className="overflow-hidden rounded-2xl border-2 border-landing-border bg-landing-surface/75">
+        <div className="overflow-hidden rounded-2xl border border-landing-border bg-landing-surface/70">
           <ClickRow
             icon={<IconLogout className="size-4.5" />}
             label="Logout"

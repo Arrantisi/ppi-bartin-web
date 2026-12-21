@@ -33,8 +33,8 @@ const InfoRow = ({
   value: string | null | undefined;
 }) => (
   <div className="flex items-center gap-3 border-b border-landing-border py-2.5 last:border-b-0">
-    <div className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-landing-border bg-landing-bg/75">
-      <div className="text-landing-lamp-glow [&_svg]:size-4">{icon}</div>
+    <div className="shrink-0 text-landing-cream-muted [&_svg]:size-4">
+      {icon}
     </div>
     <div className="min-w-0 flex-1">
       <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-landing-cream-muted">
@@ -54,9 +54,9 @@ const InfoCard = ({
   title: string;
   children: React.ReactNode;
 }) => (
-  <div className="rounded-2xl border-2 border-landing-border bg-landing-surface/75 p-4 sm:p-5">
+  <div className="rounded-2xl border border-landing-border bg-landing-surface/70 p-4 sm:p-5">
     <h3
-      className="mb-2 font-display text-lg font-medium tracking-[-0.015em] text-landing-fg"
+      className="mb-2 font-display text-lg font-normal tracking-[-0.015em] text-landing-fg"
       style={{ fontVariationSettings: '"opsz" 144, "SOFT" 50' }}
     >
       {title}
@@ -74,11 +74,9 @@ const StatCard = ({
   value: string | number;
   label: string;
 }) => (
-  <div className="flex flex-col items-center gap-1.5 rounded-2xl border-2 border-landing-border bg-landing-surface/75 p-4 text-center">
-    <div className="flex size-9 items-center justify-center rounded-xl border border-landing-border bg-landing-bg/75">
-      <div className="text-landing-lamp-glow [&_svg]:size-4.5">{icon}</div>
-    </div>
-    <span className="font-mono text-lg font-semibold capitalize text-landing-fg sm:text-xl">
+  <div className="flex flex-col items-center gap-1 rounded-2xl border border-landing-border bg-landing-surface/70 p-4 text-center">
+    <div className="text-landing-cream-muted [&_svg]:size-4">{icon}</div>
+    <span className="mt-0.5 font-mono text-lg font-semibold capitalize text-landing-fg sm:text-xl">
       {value}
     </span>
     <span className="text-xs text-landing-cream-muted">{label}</span>
@@ -128,9 +126,7 @@ export const TabProfil = ({ user }: Props) => {
               className="group flex cursor-pointer items-center justify-between border-b border-landing-border py-2.5 transition-colors hover:text-landing-lamp-glow"
             >
               <div className="flex items-center gap-3">
-                <div className="flex size-8 items-center justify-center rounded-xl border border-landing-border bg-landing-bg/75">
-                  <IconUser className="size-4 text-landing-lamp-glow" />
-                </div>
+                <IconUser className="size-4 text-landing-cream-muted" />
                 <span className="text-sm font-medium text-landing-fg group-hover:text-landing-lamp-glow">
                   Edit profil
                 </span>
@@ -139,9 +135,7 @@ export const TabProfil = ({ user }: Props) => {
             </Link>
             <div className="flex items-center justify-between border-b border-landing-border py-2.5">
               <div className="flex items-center gap-3">
-                <div className="flex size-8 items-center justify-center rounded-xl border border-landing-border bg-landing-bg/75">
-                  <IconMoon className="size-4 text-landing-lamp-glow" />
-                </div>
+                <IconMoon className="size-4 text-landing-cream-muted" />
                 <span className="text-sm font-medium text-landing-fg">
                   Mode gelap
                 </span>
