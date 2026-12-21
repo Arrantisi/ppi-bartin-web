@@ -51,7 +51,7 @@ export function FinanceMetricCard({
       className={cn(
         "h-full",
         isLanding &&
-          "rounded-2xl border-2 border-landing-border bg-landing-surface/75 shadow-none",
+          "rounded-2xl border border-landing-border bg-landing-surface/70 shadow-none",
       )}
     >
       <CardHeader className="flex flex-row items-start justify-between gap-3 pb-3">
@@ -60,7 +60,7 @@ export function FinanceMetricCard({
             className={cn(
               "flex items-baseline gap-1.5",
               isLanding
-                ? "font-display text-lg font-medium tracking-[-0.015em] text-landing-fg"
+                ? "font-display text-lg font-normal tracking-[-0.015em] text-landing-fg"
                 : "subheadline",
             )}
           >
@@ -71,7 +71,7 @@ export function FinanceMetricCard({
                 className={cn(
                   "font-mono",
                   isLanding
-                    ? "text-xs text-landing-lamp-glow"
+                    ? "text-xs text-landing-cream-muted"
                     : "text-text-disabled",
                 )}
               >
@@ -93,13 +93,10 @@ export function FinanceMetricCard({
         </div>
         <span
           className={cn(
-            "flex size-9 shrink-0 items-center justify-center rounded-xl",
+            "flex shrink-0 items-center justify-center",
             isLanding
-              ? cn(
-                  "border border-landing-border bg-landing-bg/75",
-                  landingIconToneStyles[iconTone],
-                )
-              : cn("bg-surface-hover", iconToneStyles[iconTone]),
+              ? cn("pt-0.5", landingIconToneStyles[iconTone])
+              : cn("size-9 rounded-xl bg-surface-hover", iconToneStyles[iconTone]),
           )}
         >
           {icon}

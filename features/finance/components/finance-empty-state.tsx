@@ -26,7 +26,7 @@ export function FinanceEmptyState({
         className={cn(
           "flex flex-col items-center justify-center gap-3 rounded-2xl px-6 py-16 text-center",
           isLanding
-            ? "border-2 border-landing-border bg-landing-surface/65"
+            ? "border border-landing-border bg-landing-surface/65"
             : "border border-border",
         )}
       >
@@ -81,7 +81,7 @@ export function FinanceEmptyState({
       className={cn(
         "flex flex-col items-center justify-center gap-3 rounded-2xl px-6 py-16 text-center",
         isLanding
-          ? "border-2 border-landing-border bg-landing-surface/65"
+          ? "border border-landing-border bg-landing-surface/65"
           : "border border-border",
       )}
     >
