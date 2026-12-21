@@ -25,6 +25,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { cn } from "@/lib/utils";
 import type { TFinanceTransaction } from "@/types/finance";
 
 import { getFinanceColumns } from "./finance-columns";
@@ -33,6 +34,7 @@ import { FinanceTransactionCard } from "./finance-transaction-card";
 type TFinanceDataTableProps = {
   data: TFinanceTransaction[];
   canWrite: boolean;
+  appearance?: "default" | "landing";
   onEdit: (transaction: TFinanceTransaction) => void;
   onDelete: (transaction: TFinanceTransaction) => void;
 };
@@ -40,9 +42,11 @@ type TFinanceDataTableProps = {
 export function FinanceDataTable({
   data,
   canWrite,
+  appearance = "default",
   onEdit,
   onDelete,
 }: TFinanceDataTableProps) {
+  const isLanding = appearance === "landing";
   const [detailTransaction, setDetailTransaction] =
     useState<TFinanceTransaction | null>(null);
   const [pagination, setPagination] = useState({
@@ -60,8 +64,8 @@ export function FinanceDataTable({
   );
 
   const columns = useMemo(
-    () => getFinanceColumns({ canWrite, onEdit, onDelete }),
-    [canWrite, onEdit, onDelete],
+    () => getFinanceColumns({ canWrite, appearance, onEdit, onDelete }),
+    [canWrite, appearance, onEdit, onDelete],
   );
 
   // eslint-disable-next-line react-hooks/incompatible-library -- TanStack Table API belum bisa dimemoisasi React Compiler.
@@ -104,17 +108,42 @@ export function FinanceDataTable({
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="footnote text-text-secondary">
+      <p
+        className={cn(
+          isLanding
+            ? "text-xs text-landing-cream-muted"
+            : "footnote text-text-secondary",
+        )}
+      >
         Urutan: transaksi terbaru lebih dulu · klik baris untuk melihat detail
       </p>
 
-      <div className="rounded-2xl border border-border">
+      <div
+        className={cn(
+          "overflow-hidden rounded-2xl",
+          isLanding
+            ? "border-2 border-landing-border bg-landing-surface/75"
+            : "border border-border",
+        )}
+      >
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow key={headerGroup.id}>
+              <TableRow
+                key={headerGroup.id}
+                className={cn(
+                  isLanding &&
+                    "border-landing-border bg-landing-bg/55 hover:bg-landing-bg/55",
+                )}
+              >
                 {headerGroup.headers.map((header) => (
-                  <TableHead key={header.id}>
+                  <TableHead
+                    key={header.id}
+                    className={cn(
+                      isLanding &&
+                        "font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-landing-cream-muted",
+                    )}
+                  >
                     {header.isPlaceholder
                       ? null
                       : flexRender(
@@ -133,7 +162,12 @@ export function FinanceDataTable({
                   key={`${row.original.rowNumber}-${row.original.no}`}
                   tabIndex={0}
                   aria-label={`Lihat detail transaksi ${row.original.no}`}
-                  className="cursor-pointer hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-ring"
+                  className={cn(
+                    "cursor-pointer focus-visible:outline-2 focus-visible:outline-ring",
+                    isLanding
+                      ? "border-landing-border hover:bg-landing-bg/55"
+                      : "hover:bg-surface-hover",
+                  )}
                   onClick={() => setDetailTransaction(row.original)}
                   onKeyDown={(event) => {
                     if (event.target !== event.currentTarget) return;
@@ -157,7 +191,12 @@ export function FinanceDataTable({
               <TableRow>
                 <TableCell
                   colSpan={columns.length}
-                  className="h-24 text-center text-text-disabled"
+                  className={cn(
+                    "h-24 text-center",
+                    isLanding
+                      ? "text-landing-cream-muted"
+                      : "text-text-disabled",
+                  )}
                 >
                   Tidak ada transaksi yang cocok dengan filter.
                 </TableCell>
@@ -167,8 +206,14 @@ export function FinanceDataTable({
         </Table>
       </div>
 
-      <div className="flex items-center justify-between gap-3">
-        <p className="footnote text-text-secondary">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p
+          className={cn(
+            isLanding
+              ? "font-mono text-xs text-landing-cream-muted"
+              : "footnote text-text-secondary",
+          )}
+        >
           Menampilkan {first}–{last} dari {sortedData.length} transaksi
         </p>
         <div className="flex items-center gap-2">
@@ -178,10 +223,19 @@ export function FinanceDataTable({
             aria-label="Halaman sebelumnya"
             disabled={!table.getCanPreviousPage()}
             onClick={() => table.previousPage()}
+            className={cn(
+              isLanding &&
+                "rounded-full border-landing-border bg-landing-surface/75 text-landing-fg hover:border-landing-fg/25 hover:bg-landing-surface",
+            )}
           >
             <IconChevronLeft aria-hidden />
           </Button>
-          <span className="font-mono text-sm text-text-secondary">
+          <span
+            className={cn(
+              "font-mono text-sm",
+              isLanding ? "text-landing-fg" : "text-text-secondary",
+            )}
+          >
             {pagination.pageIndex + 1} / {Math.max(pageCount, 1)}
           </span>
           <Button
@@ -190,6 +244,10 @@ export function FinanceDataTable({
             aria-label="Halaman berikutnya"
             disabled={!table.getCanNextPage()}
             onClick={() => table.nextPage()}
+            className={cn(
+              isLanding &&
+                "rounded-full border-landing-border bg-landing-surface/75 text-landing-fg hover:border-landing-fg/25 hover:bg-landing-surface",
+            )}
           >
             <IconChevronRight aria-hidden />
           </Button>
@@ -202,10 +260,25 @@ export function FinanceDataTable({
           if (!open) closeDetail();
         }}
       >
-        <DialogContent className="sm:max-w-xl">
+        <DialogContent
+          className={cn(
+            "sm:max-w-xl",
+            isLanding &&
+              "border-2 border-landing-border bg-landing-surface text-landing-fg",
+          )}
+        >
           <DialogHeader>
-            <DialogTitle>Detail transaksi</DialogTitle>
-            <DialogDescription>
+            <DialogTitle
+              className={cn(
+                isLanding &&
+                  "font-display text-xl font-normal tracking-[-0.02em] text-landing-fg",
+              )}
+            >
+              Detail transaksi
+            </DialogTitle>
+            <DialogDescription
+              className={cn(isLanding && "text-landing-cream-muted")}
+            >
               Data dibaca dari tab BUKU BESAR KEUANGAN.
             </DialogDescription>
           </DialogHeader>
@@ -213,6 +286,7 @@ export function FinanceDataTable({
             <FinanceTransactionCard
               transaction={detailTransaction}
               canWrite={canWrite}
+              appearance={appearance}
               onEdit={editFromDetail}
               onDelete={deleteFromDetail}
             />

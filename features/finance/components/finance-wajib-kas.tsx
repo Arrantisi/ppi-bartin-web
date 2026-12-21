@@ -19,6 +19,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { cn } from "@/lib/utils";
 import type { TWajibKasReport } from "@/types/finance";
 
 const ALL = "all";
@@ -31,21 +32,40 @@ function KasSummary({
   label,
   value,
   tone = "neutral",
+  isLanding = false,
 }: {
   label: string;
   value: number;
   tone?: "neutral" | "success" | "danger";
+  isLanding?: boolean;
 }) {
   const toneClass = {
-    neutral: "text-text-primary",
+    neutral: isLanding ? "text-landing-fg" : "text-text-primary",
     success: "text-success",
     danger: "text-danger",
   }[tone];
 
   return (
-    <div className="rounded-2xl border border-border p-4">
-      <p className="footnote text-text-secondary">{label}</p>
-      <p className={`font-mono text-2xl font-semibold ${toneClass}`}>{value}</p>
+    <div
+      className={cn(
+        "rounded-2xl p-4",
+        isLanding
+          ? "border-2 border-landing-border bg-landing-surface/75"
+          : "border border-border",
+      )}
+    >
+      <p
+        className={cn(
+          isLanding
+            ? "font-mono text-[11px] uppercase tracking-[0.12em] text-landing-cream-muted"
+            : "footnote text-text-secondary",
+        )}
+      >
+        {label}
+      </p>
+      <p className={cn("mt-1 font-mono text-2xl font-semibold", toneClass)}>
+        {value}
+      </p>
     </div>
   );
 }
@@ -53,9 +73,12 @@ function KasSummary({
 /** Blok D: status pembayaran kas anggota dari tab `WAJIB KAS` bendahara. */
 export function FinanceWajibKas({
   report,
+  appearance = "default",
 }: {
   report: TWajibKasReport | null;
+  appearance?: "default" | "landing";
 }) {
+  const isLanding = appearance === "landing";
   const [search, setSearch] = useState("");
   const [angkatan, setAngkatan] = useState(ALL);
   const [status, setStatus] = useState<TStatusFilter>("all");
@@ -89,34 +112,69 @@ export function FinanceWajibKas({
 
   if (!report) {
     return (
-      <p className="footnote text-text-secondary">
+      <p
+        className={cn(
+          isLanding
+            ? "text-sm text-landing-cream-muted"
+            : "footnote text-text-secondary",
+        )}
+      >
         Data WAJIB KAS belum tersedia di spreadsheet bendahara.
       </p>
     );
   }
 
+  const selectTriggerClass = isLanding
+    ? "h-10 w-[170px] rounded-xl border-2 border-landing-border bg-landing-surface/75 text-landing-fg focus-visible:ring-landing-lamp-glow"
+    : "w-[170px]";
+  const selectContentClass = isLanding
+    ? "border-landing-border bg-landing-surface text-landing-fg"
+    : undefined;
+  const thClass = isLanding
+    ? "px-3 py-2.5 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-landing-cream-muted"
+    : "subheadline px-3 py-2";
+
   return (
     <div className="space-y-4">
-      <p className="footnote text-text-secondary">
+      <p
+        className={cn(
+          isLanding
+            ? "text-xs text-landing-cream-muted"
+            : "footnote text-text-secondary",
+        )}
+      >
         {report.department} · {report.period} · Sumber: tab WAJIB KAS
         (read-only)
       </p>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <KasSummary label="Total anggota" value={report.summary.total} />
-        <KasSummary label="Lunas" value={report.summary.lunas} tone="success" />
+        <KasSummary
+          label="Total anggota"
+          value={report.summary.total}
+          isLanding={isLanding}
+        />
+        <KasSummary
+          label="Lunas"
+          value={report.summary.lunas}
+          tone="success"
+          isLanding={isLanding}
+        />
         <KasSummary
           label="Tunggakan"
           value={report.summary.tunggakan}
           tone="danger"
+          isLanding={isLanding}
         />
       </div>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2.5">
         <div className="relative min-w-[200px] flex-1">
           <IconSearch
             aria-hidden
-            className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-text-disabled"
+            className={cn(
+              "absolute top-1/2 left-3.5 size-4 -translate-y-1/2",
+              isLanding ? "text-landing-cream-muted" : "text-text-disabled",
+            )}
           />
           <Input
             type="search"
@@ -124,14 +182,22 @@ export function FinanceWajibKas({
             placeholder="Cari nama anggota..."
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            className="pl-9"
+            className={cn(
+              "pl-9",
+              isLanding &&
+                "h-10 rounded-xl border-2 border-landing-border bg-landing-surface/75 pl-10 text-landing-fg placeholder:text-landing-cream-muted focus-visible:border-landing-fg/30 focus-visible:ring-landing-lamp-glow",
+            )}
           />
         </div>
         <Select value={angkatan} onValueChange={setAngkatan}>
-          <SelectTrigger size="sm" aria-label="Filter angkatan" className="w-[170px]">
+          <SelectTrigger
+            size="sm"
+            aria-label="Filter angkatan"
+            className={selectTriggerClass}
+          >
             <SelectValue placeholder="Semua angkatan" />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent className={selectContentClass}>
             <SelectItem value={ALL}>Semua angkatan</SelectItem>
             {angkatanOptions.map((year) => (
               <SelectItem key={year} value={String(year)}>
@@ -144,10 +210,14 @@ export function FinanceWajibKas({
           value={status}
           onValueChange={(value) => setStatus(value as TStatusFilter)}
         >
-          <SelectTrigger size="sm" aria-label="Filter status kas" className="w-[170px]">
+          <SelectTrigger
+            size="sm"
+            aria-label="Filter status kas"
+            className={selectTriggerClass}
+          >
             <SelectValue placeholder="Semua status" />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent className={selectContentClass}>
             <SelectItem value="all">Semua status</SelectItem>
             <SelectItem value="lunas">Lunas</SelectItem>
             <SelectItem value="tunggakan">Tunggakan</SelectItem>
@@ -156,19 +226,43 @@ export function FinanceWajibKas({
       </div>
 
       {blocks.length === 0 ? (
-        <p className="footnote text-text-secondary">
+        <p
+          className={cn(
+            isLanding
+              ? "rounded-2xl border-2 border-landing-border bg-landing-surface/65 p-6 text-center text-sm text-landing-cream-muted"
+              : "footnote text-text-secondary",
+          )}
+        >
           Tidak ada anggota yang cocok dengan filter saat ini.
         </p>
       ) : (
         blocks.map((block, blockIndex) => (
           // Penanggung jawab bisa dipakai lebih dari satu blok angkatan, jadi
           // kuncinya memakai angkatan + posisi blok hasil filter.
-          <Card key={`${block.members[0].angkatan}-${blockIndex}`}>
+          <Card
+            key={`${block.members[0].angkatan}-${blockIndex}`}
+            className={cn(
+              isLanding &&
+                "overflow-hidden rounded-2xl border-2 border-landing-border bg-landing-surface/75 shadow-none",
+            )}
+          >
             <CardHeader className="pb-3">
-              <CardTitle className="subheadline">
+              <CardTitle
+                className={cn(
+                  isLanding
+                    ? "font-display text-lg font-medium tracking-[-0.015em] text-landing-fg"
+                    : "subheadline",
+                )}
+              >
                 Angkatan {block.members[0].angkatan}
               </CardTitle>
-              <CardDescription className="footnote">
+              <CardDescription
+                className={cn(
+                  isLanding
+                    ? "text-xs text-landing-cream-muted"
+                    : "footnote",
+                )}
+              >
                 Penanggung jawab: {block.penanggungJawab || "-"}
               </CardDescription>
             </CardHeader>
@@ -180,26 +274,21 @@ export function FinanceWajibKas({
                     {block.penanggungJawab || "tidak diketahui"}
                   </caption>
                   <thead>
-                    <tr className="border-y border-border bg-surface">
-                      <th
-                        scope="col"
-                        rowSpan={2}
-                        className="subheadline px-3 py-2"
-                      >
+                    <tr
+                      className={cn(
+                        "border-y",
+                        isLanding
+                          ? "border-landing-border bg-landing-bg/55"
+                          : "border-border bg-surface",
+                      )}
+                    >
+                      <th scope="col" rowSpan={2} className={thClass}>
                         No
                       </th>
-                      <th
-                        scope="col"
-                        rowSpan={2}
-                        className="subheadline px-3 py-2"
-                      >
+                      <th scope="col" rowSpan={2} className={thClass}>
                         Angkatan
                       </th>
-                      <th
-                        scope="col"
-                        rowSpan={2}
-                        className="subheadline px-3 py-2"
-                      >
+                      <th scope="col" rowSpan={2} className={thClass}>
                         Nama
                       </th>
                       {QUARTERS.map((quarter) => (
@@ -207,7 +296,13 @@ export function FinanceWajibKas({
                           key={quarter}
                           scope="colgroup"
                           colSpan={3}
-                          className="subheadline border-x border-border px-3 py-2 text-center"
+                          className={cn(
+                            thClass,
+                            "border-x text-center",
+                            isLanding
+                              ? "border-landing-border"
+                              : "border-border",
+                          )}
                         >
                           {quarter}
                         </th>
@@ -215,24 +310,36 @@ export function FinanceWajibKas({
                       <th
                         scope="col"
                         rowSpan={2}
-                        className="subheadline px-3 py-2 text-right"
+                        className={cn(thClass, "text-right")}
                       >
                         Tunggakan
                       </th>
                       <th
                         scope="col"
                         rowSpan={2}
-                        className="subheadline px-3 py-2 text-right"
+                        className={cn(thClass, "text-right")}
                       >
                         Status
                       </th>
                     </tr>
-                    <tr className="border-b border-border bg-surface">
+                    <tr
+                      className={cn(
+                        "border-b",
+                        isLanding
+                          ? "border-landing-border bg-landing-bg/45"
+                          : "border-border bg-surface",
+                      )}
+                    >
                       {block.members[0].months.map((month) => (
                         <th
                           key={month.label}
                           scope="col"
-                          className="footnote px-2 py-2 text-center"
+                          className={cn(
+                            "px-2 py-2 text-center",
+                            isLanding
+                              ? "font-mono text-[10px] uppercase tracking-[0.08em] text-landing-cream-muted"
+                              : "footnote",
+                          )}
                         >
                           {month.label}
                         </th>
@@ -243,16 +350,41 @@ export function FinanceWajibKas({
                     {block.members.map((member) => (
                       <tr
                         key={`${member.angkatan}-${member.no}-${member.nama}`}
-                        className="border-b border-border last:border-0"
+                        className={cn(
+                          "border-b last:border-0",
+                          isLanding
+                            ? "border-landing-border transition-colors hover:bg-landing-bg/45"
+                            : "border-border",
+                        )}
                       >
-                        <td className="px-3 py-3 font-mono text-text-secondary">
+                        <td
+                          className={cn(
+                            "px-3 py-3 font-mono text-sm",
+                            isLanding
+                              ? "text-landing-cream-muted"
+                              : "text-text-secondary",
+                          )}
+                        >
                           {member.no}
                         </td>
-                        <td className="px-3 py-3 font-mono text-text-primary">
+                        <td
+                          className={cn(
+                            "px-3 py-3 font-mono text-sm",
+                            isLanding ? "text-landing-fg" : "text-text-primary",
+                          )}
+                        >
                           {member.angkatan}
                         </td>
                         <td className="px-3 py-3">
-                          <p className="body text-text-primary">{member.nama}</p>
+                          <p
+                            className={cn(
+                              isLanding
+                                ? "text-sm font-medium text-landing-fg"
+                                : "body text-text-primary",
+                            )}
+                          >
+                            {member.nama}
+                          </p>
                         </td>
                         {member.months.map((month) => (
                           <td
@@ -262,12 +394,17 @@ export function FinanceWajibKas({
                             {month.paid ? (
                               <IconCheck
                                 aria-hidden
-                                className="size-4 text-success"
+                                className="mx-auto size-4 text-success"
                               />
                             ) : (
                               <IconMinus
                                 aria-hidden
-                                className="size-4 text-text-disabled"
+                                className={cn(
+                                  "mx-auto size-4",
+                                  isLanding
+                                    ? "text-landing-cream-muted/50"
+                                    : "text-text-disabled",
+                                )}
                               />
                             )}
                             <span className="sr-only">
@@ -276,17 +413,24 @@ export function FinanceWajibKas({
                             </span>
                           </td>
                         ))}
-                        <td className="px-3 py-3 text-right font-mono text-text-primary">
+                        <td
+                          className={cn(
+                            "px-3 py-3 text-right font-mono text-sm",
+                            isLanding ? "text-landing-fg" : "text-text-primary",
+                          )}
+                        >
                           {member.tunggakan}
                         </td>
                         <td className="px-3 py-3 text-right">
                           <Badge
                             variant="outline"
-                            className={
+                            className={cn(
+                              isLanding &&
+                                "border-landing-border bg-landing-bg/65",
                               member.status === "lunas"
                                 ? "text-success"
-                                : "text-danger"
-                            }
+                                : "text-danger",
+                            )}
                           >
                             {member.status === "lunas" ? "Lunas" : "Tunggakan"}
                           </Badge>
