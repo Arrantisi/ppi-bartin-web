@@ -219,7 +219,7 @@ features/
 │   └── components/         # calendar-view, calendar-mini, event-list, event-dialog, dll.
 ├── account/
 │   ├── auth/               # login-page (full-bleed landing palette + DecorIcon), login-portal-vector (ilustrasi vektor 2D gerbang portal)
-│   ├── profile/            # tab-kegiatan, profile-header, profile-content
+│   ├── profile/            # header-band (+ profile-portal-vector.tsx), tabs-section, tab-profil, tab-kegiatan, tab-pengaturan, profile-update-component
 │   └── registering/        # onboarding-shell (header 3-step + DecorIcon + split/wide), register-profile-vector (ilustrasi vektor 2D pencocokan kartu öğrenci), 01, 02, 03 step pages
 ├── events/
 │   ├── acara/              # header (EventsCalendarVector), content (search + CardEvent + pagination), create, update
