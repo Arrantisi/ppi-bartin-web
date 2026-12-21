@@ -70,35 +70,31 @@ export const ContactSection = () => {
           className="mb-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between"
         >
           <div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-landing-border bg-landing-surface/70 px-3 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-landing-cream-muted">
-              <span
-                aria-hidden="true"
-                className="size-1.5 rounded-full bg-landing-lamp-glow"
-              />
+            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-landing-cream-muted">
               Kontak
-            </span>
+            </p>
 
             <h2
               id="contact-heading"
-              className="mt-4 text-balance font-display text-3xl font-normal leading-[1.06] tracking-[-0.025em] text-landing-fg sm:text-4xl lg:text-[2.65rem]"
+              className="mt-3 text-balance font-display text-3xl font-normal leading-[1.06] tracking-[-0.025em] text-landing-fg sm:text-4xl lg:text-[2.65rem]"
               style={{ fontVariationSettings: '"opsz" 144, "SOFT" 50' }}
             >
-              Hubungi <em className="italic text-landing-lamp-glow">kami</em>.
+              Hubungi kami.
             </h2>
 
-            <p className="mt-4 max-w-md text-pretty text-sm leading-relaxed text-landing-cream-muted sm:text-[15px]">
+            <p className="mt-3 max-w-md text-pretty text-sm leading-relaxed text-landing-cream-muted sm:text-[15px]">
               Punya pertanyaan atau butuh bantuan? Kami siap membantu lewat
               kanal di bawah ini.
             </p>
           </div>
 
-          <div className="w-44 shrink-0 self-center sm:w-48 sm:self-end">
+          <div className="hidden w-44 shrink-0 self-end sm:block sm:w-48">
             <ContactPostcardVector />
           </div>
         </motion.div>
 
         {/* Tiga Kanal Kontak Nyata */}
-        <div className="grid gap-3.5 md:grid-cols-3">
+        <div className="grid gap-4 md:grid-cols-3">
           {contacts.map((item, idx) => {
             const Icon = item.icon;
             const linkProps = item.external
@@ -117,21 +113,14 @@ export const ContactSection = () => {
                   delay: idx * 0.08,
                   ease: [0.22, 1, 0.36, 1],
                 }}
-                className="group flex flex-col rounded-2xl border-2 border-landing-border bg-landing-surface/65 p-4 transition-colors duration-300 hover:border-landing-fg/30 hover:bg-landing-surface sm:p-5"
+                className="group flex flex-col rounded-2xl border border-landing-border bg-landing-surface/65 p-5 transition-colors duration-300 hover:border-landing-fg/30 hover:bg-landing-surface"
               >
-                <div className="flex items-center justify-between">
-                  <span className="flex size-9 items-center justify-center rounded-xl border border-landing-border bg-landing-bg/75 text-landing-lamp-glow transition-colors group-hover:border-landing-fg/25">
-                    <Icon aria-hidden className="size-4" />
-                  </span>
-                  <span
-                    aria-hidden="true"
-                    className="font-mono text-[10px] font-semibold tracking-[0.16em] text-landing-cream-muted"
-                  >
-                    0{idx + 1}
-                  </span>
-                </div>
+                <Icon
+                  aria-hidden
+                  className="size-5 text-landing-lamp-glow"
+                />
 
-                <h3 className="mt-3.5 font-display text-lg font-medium tracking-[-0.015em] text-landing-fg">
+                <h3 className="mt-3.5 font-display text-lg font-normal tracking-[-0.015em] text-landing-fg">
                   {item.title}
                 </h3>
 
@@ -143,15 +132,13 @@ export const ContactSection = () => {
                   <Link
                     href={item.href}
                     {...linkProps}
-                    className="inline-flex items-center gap-2 rounded-full border border-landing-border bg-landing-bg/60 py-1.5 pr-1.5 pl-3.5 text-xs font-medium text-landing-fg transition-colors hover:border-landing-fg/25 hover:bg-landing-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-2 focus-visible:ring-offset-landing-bg"
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-landing-fg underline decoration-landing-border underline-offset-4 transition-colors hover:text-landing-lamp-glow hover:decoration-landing-lamp-glow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-2 focus-visible:ring-offset-landing-bg"
                   >
                     {item.label}
-                    <span className="flex size-5 items-center justify-center rounded-full bg-landing-cream text-landing-burgundy">
-                      <ArrowIcon
-                        aria-hidden
-                        className="size-3 transition-transform group-hover:translate-x-0.5"
-                      />
-                    </span>
+                    <ArrowIcon
+                      aria-hidden
+                      className="size-3.5 transition-transform group-hover:translate-x-0.5"
+                    />
                   </Link>
                 </div>
               </motion.article>

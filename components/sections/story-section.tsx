@@ -50,21 +50,16 @@ export const StorySection = () => {
           viewport={{ once: true, amount: 0.3 }}
           transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
         >
-          <span className="inline-flex items-center gap-2 rounded-full border border-landing-border bg-landing-surface/70 px-3 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-landing-cream-muted">
-            <span
-              aria-hidden="true"
-              className="size-1.5 rounded-full bg-landing-lamp-glow"
-            />
+          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-landing-cream-muted">
             Cerita Singkat
-          </span>
+          </p>
 
           <h2
             id="story-heading"
-            className="mt-4 text-balance font-display text-3xl font-normal leading-[1.06] tracking-[-0.025em] text-landing-fg sm:text-4xl lg:text-[2.75rem]"
+            className="mt-3 text-balance font-display text-3xl font-normal leading-[1.06] tracking-[-0.025em] text-landing-fg sm:text-4xl lg:text-[2.75rem]"
             style={{ fontVariationSettings: '"opsz" 144, "SOFT" 50' }}
           >
-            Dibuat oleh mahasiswa, untuk{" "}
-            <em className="italic text-landing-lamp-glow">mahasiswa</em>.
+            Dibuat oleh mahasiswa, untuk mahasiswa.
           </h2>
 
           <div className="mt-4 space-y-3.5 text-pretty text-sm leading-relaxed text-landing-cream-muted sm:text-[15px]">

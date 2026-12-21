@@ -37,7 +37,7 @@ function EmptyFeedVector({
   const href = kind === "Berita" ? "/berita" : "/acara";
 
   return (
-    <div className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-landing-border bg-landing-bg/55 px-5 py-7 text-center">
+    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-landing-border bg-landing-bg/55 px-5 py-7 text-center">
       {kind === "Berita" ? (
         <svg
           width="148"
@@ -309,23 +309,16 @@ export function NewsEventsClient({
           className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between"
         >
           <div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-landing-border bg-landing-surface/75 px-3 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-landing-cream-muted">
-              <span className="relative flex size-2" aria-hidden="true">
-                {!reduced && (
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-landing-leaf-light opacity-75" />
-                )}
-                <span className="relative inline-flex size-2 rounded-full bg-landing-leaf-light" />
-              </span>
-              Live dari Database
-            </span>
+            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-landing-cream-muted">
+              Pembaruan Terkini
+            </p>
 
             <h2
               id="news-events-heading"
-              className="mt-3 text-balance font-display text-3xl font-normal leading-[1.06] tracking-[-0.025em] text-landing-fg sm:text-4xl"
+              className="mt-2.5 text-balance font-display text-3xl font-normal leading-[1.06] tracking-[-0.025em] text-landing-fg sm:text-4xl"
               style={{ fontVariationSettings: '"opsz" 144, "SOFT" 50' }}
             >
-              Berita dan{" "}
-              <em className="italic text-landing-lamp-glow">agenda terbaru</em>.
+              Berita dan agenda terbaru.
             </h2>
 
             <p className="mt-2 max-w-md text-pretty text-xs leading-relaxed text-landing-cream-muted sm:text-sm">
@@ -368,7 +361,7 @@ export function NewsEventsClient({
             whileInView={reduced ? undefined : { opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.6, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
-            className="flex flex-col rounded-2xl border-2 border-landing-border bg-landing-surface/65 p-4 sm:p-5"
+            className="flex flex-col rounded-2xl border border-landing-border bg-landing-surface/65 p-4 sm:p-5"
           >
             <div className="mb-3.5 flex items-center justify-between border-b border-landing-border pb-3">
               <div className="flex items-center gap-2.5">
@@ -489,7 +482,7 @@ export function NewsEventsClient({
             whileInView={reduced ? undefined : { opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.6, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
-            className="flex flex-col rounded-2xl border-2 border-landing-border bg-landing-surface/65 p-4 sm:p-5"
+            className="flex flex-col rounded-2xl border border-landing-border bg-landing-surface/65 p-4 sm:p-5"
           >
             <div className="mb-3.5 flex items-center justify-between border-b border-landing-border pb-3">
               <div className="flex items-center gap-2.5">

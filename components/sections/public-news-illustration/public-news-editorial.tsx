@@ -45,7 +45,7 @@ function NewsHero({ news }: { news: TgetNews }) {
   return (
     <Link
       href={`/berita/${news.slug}`}
-      className="group grid h-full overflow-hidden rounded-2xl border-2 border-landing-border bg-landing-surface/65 transition-colors duration-300 hover:border-landing-fg/30 hover:bg-landing-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow lg:grid-cols-[1.12fr_0.88fr]"
+      className="group grid h-full overflow-hidden rounded-2xl border border-landing-border bg-landing-surface/65 transition-colors duration-300 hover:border-landing-fg/30 hover:bg-landing-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow lg:grid-cols-[1.12fr_0.88fr]"
     >
       <div className="relative aspect-[16/10] w-full overflow-hidden bg-landing-surface lg:aspect-auto lg:min-h-[300px]">
         <EnvironmentBadge environment={news.environment} />
@@ -93,7 +93,7 @@ function NewsHero({ news }: { news: TgetNews }) {
 
 function NewsLatestList({ items }: { items: TgetNews[] }) {
   return (
-    <aside className="flex h-full flex-col rounded-2xl border-2 border-landing-border bg-landing-surface/65 p-4 sm:p-5">
+    <aside className="flex h-full flex-col rounded-2xl border border-landing-border bg-landing-surface/65 p-4 sm:p-5">
       <div className="flex items-baseline justify-between gap-2 border-b border-landing-border pb-3">
         <h2 className="font-display text-lg font-medium tracking-[-0.015em] text-landing-fg">
           Terbaru
@@ -144,7 +144,7 @@ function NewsCard({ news }: { news: TgetNews }) {
   return (
     <Link
       href={`/berita/${news.slug}`}
-      className="group flex h-full flex-col overflow-hidden rounded-2xl border-2 border-landing-border bg-landing-surface/65 transition-colors duration-300 hover:border-landing-fg/30 hover:bg-landing-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow"
+      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-landing-border bg-landing-surface/65 transition-colors duration-300 hover:border-landing-fg/30 hover:bg-landing-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow"
     >
       <div className="relative aspect-[16/10] w-full overflow-hidden bg-landing-surface">
         <EnvironmentBadge environment={news.environment} />

@@ -101,21 +101,16 @@ export const FeaturesSection = () => {
           className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"
         >
           <div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-landing-border bg-landing-surface/70 px-3 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-landing-cream-muted">
-              <span
-                aria-hidden="true"
-                className="size-1.5 rounded-full bg-landing-lamp-glow"
-              />
+            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-landing-cream-muted">
               Fitur Utama
-            </span>
+            </p>
 
             <h2
               id="features-heading"
-              className="mt-3 text-balance font-display text-3xl font-normal leading-[1.06] tracking-[-0.025em] text-landing-fg sm:text-4xl"
+              className="mt-2.5 text-balance font-display text-3xl font-normal leading-[1.06] tracking-[-0.025em] text-landing-fg sm:text-4xl"
               style={{ fontVariationSettings: '"opsz" 144, "SOFT" 50' }}
             >
-              Semuanya di{" "}
-              <em className="italic text-landing-lamp-glow">satu tempat</em>.
+              Semuanya di satu tempat.
             </h2>
           </div>
 
@@ -145,7 +140,7 @@ export const FeaturesSection = () => {
                 }}
                 onMouseEnter={() => setActiveIndex(idx)}
                 onFocus={() => setActiveIndex(idx)}
-                className={`group flex flex-col rounded-2xl border-2 p-3.5 transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow ${
+                className={`group flex flex-col rounded-2xl border p-3.5 transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow ${
                   isActive
                     ? "border-landing-fg/35 bg-landing-surface"
                     : "border-landing-border bg-landing-surface/55 hover:border-landing-fg/25"
@@ -153,7 +148,7 @@ export const FeaturesSection = () => {
               >
                 {/* Jendela Ilustrasi Vektor 2D */}
                 <div
-                  className={`overflow-hidden rounded-xl border-2 transition-colors duration-300 ${
+                  className={`overflow-hidden rounded-xl border transition-colors duration-300 ${
                     isActive
                       ? "border-landing-burgundy bg-landing-ink"
                       : "border-landing-ink bg-landing-ink/85"
@@ -168,18 +163,17 @@ export const FeaturesSection = () => {
 
                 {/* Baris Nomor & Ikon */}
                 <div className="mt-3.5 flex items-center justify-between">
-                  <span className="font-mono text-[10px] font-semibold tracking-[0.16em] text-landing-lamp-glow/85">
+                  <span className="font-mono text-[10px] font-medium tracking-[0.14em] text-landing-cream-muted">
                     {feature.number}
                   </span>
-                  <span
-                    className={`flex size-7 items-center justify-center rounded-lg border transition-colors ${
+                  <Icon
+                    aria-hidden
+                    className={`size-4 transition-colors ${
                       isActive
-                        ? "border-landing-burgundy bg-landing-burgundy text-landing-cream"
-                        : "border-landing-border bg-landing-bg text-landing-cream-muted"
+                        ? "text-landing-burgundy"
+                        : "text-landing-cream-muted"
                     }`}
-                  >
-                    <Icon aria-hidden className="size-3.5" />
-                  </span>
+                  />
                 </div>
 
                 {/* Judul & Deskripsi Kartu */}

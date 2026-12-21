@@ -31,21 +31,16 @@ export const FinanceSection = () => {
       <div className="relative z-10 mx-auto grid w-full max-w-5xl items-center gap-8 px-4 lg:grid-cols-[0.88fr_1.12fr] lg:gap-12">
         {/* Kolom Kiri: Copy Transparansi & CTA Google Sheets */}
         <div>
-          <span className="inline-flex items-center gap-2 rounded-full border border-landing-border bg-landing-surface/70 px-3 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-landing-cream-muted">
-            <span
-              aria-hidden="true"
-              className="size-1.5 rounded-full bg-landing-lamp-glow"
-            />
+          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-landing-cream-muted">
             Transparansi
-          </span>
+          </p>
 
           <h2
             id="finance-heading"
-            className="mt-4 text-balance font-display text-3xl font-normal leading-[1.06] tracking-[-0.025em] text-landing-fg sm:text-4xl lg:text-[2.65rem]"
+            className="mt-3 text-balance font-display text-3xl font-normal leading-[1.06] tracking-[-0.025em] text-landing-fg sm:text-4xl lg:text-[2.65rem]"
             style={{ fontVariationSettings: '"opsz" 144, "SOFT" 50' }}
           >
-            Keuangan organisasi, selalu{" "}
-            <em className="italic text-landing-lamp-glow">terbuka</em>.
+            Keuangan organisasi, selalu terbuka.
           </h2>
 
           <p className="mt-4 max-w-md text-pretty text-sm leading-relaxed text-landing-cream-muted sm:text-[15px]">
@@ -54,15 +49,16 @@ export const FinanceSection = () => {
             pengurus.
           </p>
 
-          <ul className="mt-6 space-y-3 border-t border-landing-border pt-5">
+          <ul className="mt-6 space-y-2.5 border-t border-landing-border pt-5">
             {points.map((point) => (
               <li
                 key={point}
                 className="flex items-start gap-2.5 text-xs leading-relaxed text-landing-fg sm:text-[13.5px]"
               >
-                <span className="mt-0.5 inline-flex size-4.5 shrink-0 items-center justify-center rounded-full border border-landing-leaf/50 bg-landing-leaf/15 text-landing-leaf-light">
-                  <IconCheck aria-hidden className="size-3 stroke-[2.6]" />
-                </span>
+                <IconCheck
+                  aria-hidden
+                  className="mt-0.5 size-4 shrink-0 text-landing-leaf-light"
+                />
                 <span>{point}</span>
               </li>
             ))}

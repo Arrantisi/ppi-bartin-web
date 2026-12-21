@@ -5,7 +5,6 @@ import Link from "next/link";
 import { IconArrowLeft, IconBrandInstagram, IconCheck } from "@tabler/icons-react";
 import { motion, useReducedMotion } from "motion/react";
 import { GoogleProvider } from "@/components/buttons";
-import { DecorIcon } from "@/components/efferd/decor-icon";
 import { LoginPortalVector } from "@/features/account/auth/login-portal-vector";
 
 const portalHighlights = [
@@ -39,22 +38,16 @@ const LoginPage = () => {
           animate={reduced ? undefined : { opacity: 1, y: 0 }}
           transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
         >
-          <span className="inline-flex items-center gap-2 rounded-full border border-landing-border bg-landing-surface/75 px-3 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-landing-cream-muted">
-            <span
-              aria-hidden="true"
-              className="size-1.5 rounded-full bg-landing-lamp-glow"
-            />
+          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-landing-cream-muted">
             Portal Anggota · PPI Bartın
-          </span>
+          </p>
 
           <h1
             id="login-heading"
-            className="mt-4 text-balance font-display text-3xl font-normal leading-[1.06] tracking-[-0.025em] text-landing-fg sm:text-4xl lg:text-[2.75rem]"
+            className="mt-3 text-balance font-display text-3xl font-normal leading-[1.06] tracking-[-0.025em] text-landing-fg sm:text-4xl lg:text-[2.75rem]"
             style={{ fontVariationSettings: '"opsz" 144, "SOFT" 50' }}
           >
-            Satu pintu untuk seluruh{" "}
-            <em className="italic text-landing-lamp-glow">aktivitas</em> di
-            Bartın.
+            Satu pintu untuk seluruh aktivitas di Bartın.
           </h1>
 
           <p className="mt-3.5 max-w-md text-pretty text-sm leading-relaxed text-landing-cream-muted sm:text-[15px]">
@@ -62,12 +55,12 @@ const LoginPage = () => {
             kegiatan komunitas, dan menerima kabar resmi langsung di portal.
           </p>
 
-          <div className="mt-6">
+          <div className="mt-6 hidden lg:block">
             <LoginPortalVector reduced={reduced} />
           </div>
         </motion.div>
 
-        {/* Kolom Kanan: Panel Autentikasi Berbingkai DecorIcon */}
+        {/* Kolom Kanan: Panel Autentikasi */}
         <motion.div
           initial={reduced ? false : { opacity: 0, y: 20 }}
           animate={reduced ? undefined : { opacity: 1, y: 0 }}
@@ -76,24 +69,8 @@ const LoginPage = () => {
             delay: 0.08,
             ease: [0.22, 1, 0.36, 1],
           }}
-          className="relative border-2 border-landing-border bg-landing-surface/85 p-6 sm:p-8"
+          className="relative rounded-2xl border border-landing-border bg-landing-surface/85 p-6 sm:p-8"
         >
-          <DecorIcon
-            className="size-3.5 stroke-landing-lamp-glow"
-            position="top-left"
-          />
-          <DecorIcon
-            className="size-3.5 stroke-landing-lamp-glow"
-            position="top-right"
-          />
-          <DecorIcon
-            className="size-3.5 stroke-landing-lamp-glow"
-            position="bottom-left"
-          />
-          <DecorIcon
-            className="size-3.5 stroke-landing-lamp-glow"
-            position="bottom-right"
-          />
 
           {/* Emblem resmi + identitas */}
           <div className="flex items-center gap-3">
@@ -127,15 +104,16 @@ const LoginPage = () => {
           </div>
 
           {/* Ringkasan akses setelah masuk */}
-          <ul className="mt-6 space-y-2.5 border-t border-landing-border pt-5">
+          <ul className="mt-6 space-y-2 border-t border-landing-border pt-5">
             {portalHighlights.map((item) => (
               <li
                 key={item}
                 className="flex items-start gap-2.5 text-xs leading-relaxed text-landing-fg-soft"
               >
-                <span className="mt-0.5 inline-flex size-4 shrink-0 items-center justify-center rounded-full border border-landing-leaf/50 bg-landing-leaf/15 text-landing-leaf-light">
-                  <IconCheck aria-hidden className="size-2.5 stroke-[2.8]" />
-                </span>
+                <IconCheck
+                  aria-hidden
+                  className="mt-0.5 size-3.5 shrink-0 text-landing-leaf-light"
+                />
                 <span>{item}</span>
               </li>
             ))}

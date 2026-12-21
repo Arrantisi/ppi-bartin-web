@@ -96,21 +96,16 @@ export const FaqSection = () => {
           viewport={{ once: true, amount: 0.3 }}
           transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
         >
-          <span className="inline-flex items-center gap-2 rounded-full border border-landing-border bg-landing-surface/70 px-3 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-landing-cream-muted">
-            <span
-              aria-hidden="true"
-              className="size-1.5 rounded-full bg-landing-lamp-glow"
-            />
+          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-landing-cream-muted">
             Tanya Jawab
-          </span>
+          </p>
 
           <h2
             id="faq-heading"
-            className="mt-4 text-balance font-display text-3xl font-normal leading-[1.06] tracking-[-0.025em] text-landing-fg sm:text-4xl lg:text-[2.65rem]"
+            className="mt-3 text-balance font-display text-3xl font-normal leading-[1.06] tracking-[-0.025em] text-landing-fg sm:text-4xl lg:text-[2.65rem]"
             style={{ fontVariationSettings: '"opsz" 144, "SOFT" 50' }}
           >
-            Pertanyaan yang <em className="italic text-landing-lamp-glow">sering</em>{" "}
-            diajukan.
+            Pertanyaan yang sering diajukan.
           </h2>
 
           <p className="mt-4 max-w-md text-pretty text-sm leading-relaxed text-landing-cream-muted sm:text-[15px]">
@@ -118,7 +113,7 @@ export const FaqSection = () => {
             menggunakannya.
           </p>
 
-          <div className="mt-6 max-w-90 lg:mt-7">
+          <div className="mt-7 hidden max-w-90 lg:block">
             <FaqGuideVector />
           </div>
         </motion.div>
@@ -133,7 +128,7 @@ export const FaqSection = () => {
             delay: 0.12,
             ease: [0.22, 1, 0.36, 1],
           }}
-          className="rounded-2xl border-2 border-landing-border bg-landing-surface/65 p-2 sm:p-3"
+          className="rounded-2xl border border-landing-border bg-landing-surface/65 p-2 sm:p-3"
         >
           <Accordion className="w-full">
             {faqs.map((item, idx) => (

@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { IconArrowRight } from "@tabler/icons-react";
 import { motion, useReducedMotion } from "motion/react";
-import { DecorIcon } from "@/components/efferd/decor-icon";
 import { CtaPortalVector } from "@/components/sections/cta-illustration/cta-portal-vector";
 import { Button } from "@/components/ui/button";
 
@@ -21,7 +20,7 @@ export const CtaSection = () => {
         className="pointer-events-none absolute inset-0 -z-10"
         style={{
           background:
-            "radial-gradient(ellipse 58% 62% at 50% 42%, color-mix(in srgb, var(--landing-burgundy-deep) 30%, transparent) 0%, transparent 74%), radial-gradient(ellipse 40% 40% at 82% 82%, color-mix(in srgb, var(--landing-lamp-glow) 6%, transparent) 0%, transparent 70%)",
+            "radial-gradient(ellipse 58% 62% at 50% 42%, color-mix(in srgb, var(--landing-burgundy-deep) 24%, transparent) 0%, transparent 74%)",
         }}
       />
 
@@ -31,45 +30,19 @@ export const CtaSection = () => {
           whileInView={reduced ? undefined : { opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.3 }}
           transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-          className="relative border-2 border-landing-border bg-landing-surface/55 px-6 py-12 text-center sm:px-10 sm:py-14"
+          className="relative rounded-3xl border border-landing-border bg-landing-surface/55 px-6 py-12 text-center sm:px-10 sm:py-14"
         >
-          <DecorIcon
-            className="size-3.5 stroke-landing-lamp-glow"
-            position="top-left"
-          />
-          <DecorIcon
-            className="size-3.5 stroke-landing-lamp-glow"
-            position="top-right"
-          />
-          <DecorIcon
-            className="size-3.5 stroke-landing-lamp-glow"
-            position="bottom-left"
-          />
-          <DecorIcon
-            className="size-3.5 stroke-landing-lamp-glow"
-            position="bottom-right"
-          />
-
           <CtaPortalVector />
-
-          <p className="mt-4 inline-flex items-center gap-2 rounded-full border border-landing-border bg-landing-bg/60 px-3 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-landing-cream-muted">
-            <span
-              aria-hidden="true"
-              className="size-1.5 rounded-full bg-landing-lamp-glow"
-            />
-            Portal anggota
-          </p>
 
           <h2
             id="cta-heading"
-            className="mx-auto mt-4 max-w-lg text-balance font-display text-3xl font-normal leading-[1.06] tracking-[-0.025em] text-landing-fg sm:text-4xl lg:text-[2.65rem]"
+            className="mx-auto mt-5 max-w-lg text-balance font-display text-3xl font-normal leading-[1.06] tracking-[-0.025em] text-landing-fg sm:text-4xl lg:text-[2.65rem]"
             style={{ fontVariationSettings: '"opsz" 144, "SOFT" 50' }}
           >
-            Sudah jadi <em className="italic text-landing-lamp-glow">bagian</em>{" "}
-            dari PPI Bartın?
+            Sudah jadi bagian dari PPI Bartın?
           </h2>
 
-          <p className="mx-auto mt-4 max-w-md text-balance text-sm leading-relaxed text-landing-cream-muted sm:text-[15px]">
+          <p className="mx-auto mt-3.5 max-w-md text-balance text-sm leading-relaxed text-landing-cream-muted sm:text-[15px]">
             Masuk dengan akun Google kamu untuk melengkapi profil, mendaftar
             kegiatan, dan dapat notifikasi setiap ada yang baru.
           </p>
@@ -98,10 +71,6 @@ export const CtaSection = () => {
               Lihat Berita
             </Button>
           </div>
-
-          <p className="mt-5 font-mono text-[10px] uppercase tracking-[0.12em] text-landing-cream-muted">
-            Masuk untuk seluruh anggota PPI Bartın
-          </p>
         </motion.div>
       </div>
     </section>
