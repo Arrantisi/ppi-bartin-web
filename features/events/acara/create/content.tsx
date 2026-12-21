@@ -10,6 +10,7 @@ export const CreateEventContent = ({
   return (
     <HomeLayoutComponent>
       <ContentFormShell
+        appearance="landing"
         eyebrow="Manajemen acara"
         title="Buat acara"
         description="Susun informasi kegiatan agar peserta mudah mengikuti."

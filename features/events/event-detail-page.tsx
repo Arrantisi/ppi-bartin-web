@@ -4,7 +4,7 @@ import { HomeLayoutComponent } from "@/components/layout/home-layout";
 const EventDetailPage = async ({ eventSlug }: { eventSlug: string }) => {
   return (
     <HomeLayoutComponent>
-      <EventDetail slug={eventSlug} />
+      <EventDetail slug={eventSlug} embedded />
     </HomeLayoutComponent>
   );
 };

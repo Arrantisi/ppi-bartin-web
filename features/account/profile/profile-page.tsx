@@ -9,20 +9,21 @@ import { Skeleton } from "@/components/ui/skeleton";
 const ProfilePageSkeleton = () => (
   <HomeLayoutComponent>
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col md:flex-row md:items-center gap-4 md:gap-6 pb-6 border-b border-border">
-        <Skeleton className="size-20 rounded-full shrink-0" />
-        <div className="flex flex-col items-center md:items-start gap-2 flex-1">
-          <Skeleton className="h-6 w-48" />
-          <Skeleton className="h-4 w-36" />
+      <div className="flex flex-col gap-4 border-b border-landing-border pb-6 md:flex-row md:items-center md:gap-6">
+        <Skeleton className="mx-auto size-20 shrink-0 rounded-full bg-landing-fg/10 md:mx-0" />
+        <div className="flex flex-1 flex-col items-center gap-2.5 md:items-start">
+          <Skeleton className="h-5 w-36 rounded-full bg-landing-fg/10" />
+          <Skeleton className="h-8 w-52 rounded-xl bg-landing-fg/10" />
+          <Skeleton className="h-4 w-40 bg-landing-fg/10" />
           <div className="flex gap-2">
-            <Skeleton className="h-6 w-32 rounded-full" />
-            <Skeleton className="h-6 w-24 rounded-full" />
+            <Skeleton className="h-6 w-32 rounded-full bg-landing-fg/10" />
+            <Skeleton className="h-6 w-24 rounded-full bg-landing-fg/10" />
           </div>
         </div>
       </div>
-      <div className="flex gap-1 border-b border-border">
+      <div className="flex gap-6 border-b border-landing-border pb-3">
         {[1, 2, 3].map((i) => (
-          <Skeleton key={i} className="h-9 flex-1 max-w-28 rounded-none" />
+          <Skeleton key={i} className="h-5 w-20 rounded-md bg-landing-fg/10" />
         ))}
       </div>
     </div>

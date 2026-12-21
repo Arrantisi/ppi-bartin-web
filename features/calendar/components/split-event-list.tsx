@@ -26,16 +26,16 @@ function ParticipantEventRow({ event }: { event: CalendarEvent }) {
   return (
     <Link
       href={`/home/acara/${event.slug}`}
-      className="flex w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-surface-hover active:bg-surface-active min-h-11 opacity-70"
+      className="group flex min-h-11 w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-landing-bg/55 active:bg-landing-bg"
     >
-      <span className="flex items-center gap-3 mt-0.5">
+      <span className="mt-0.5 flex items-center gap-3">
         <CategoryDot category={event.category} />
-        <span className="shrink-0 font-mono text-xs leading-[1.4] text-text-secondary w-10 tabular-nums">
+        <span className="w-10 shrink-0 font-mono text-xs leading-[1.4] tabular-nums text-landing-cream-muted">
           {time}
         </span>
       </span>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-semibold text-text-primary">
+        <p className="truncate text-sm font-medium text-landing-fg transition-colors group-hover:text-landing-lamp-glow">
           {event.title}
         </p>
       </div>
@@ -50,16 +50,16 @@ function ParticipantDaily({
 }) {
   if (events.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-8 px-4 text-center">
-        <p className="text-sm text-text-secondary">
-          Belum terdaftar di event
+      <div className="flex flex-col items-center justify-center px-4 py-10 text-center">
+        <p className="text-sm text-landing-cream-muted">
+          Belum terdaftar di event pada tanggal ini
         </p>
       </div>
     );
   }
 
   return (
-    <div className="divide-y divide-border">
+    <div className="divide-y divide-landing-border">
       {events.map((event) => (
         <ParticipantEventRow key={event.id} event={event} />
       ))}
@@ -74,8 +74,8 @@ function ParticipantAgenda({
 }) {
   if (events.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-8 px-4 text-center">
-        <p className="text-sm text-text-secondary">
+      <div className="flex flex-col items-center justify-center px-4 py-10 text-center">
+        <p className="text-sm text-landing-cream-muted">
           Belum terdaftar di event
         </p>
       </div>
@@ -91,14 +91,14 @@ function ParticipantAgenda({
     <div>
       {sorted.map(([dateKey, dateEvents]) => (
         <div key={dateKey}>
-          <div className="px-4 py-2 border-b border-border">
-            <p className="font-mono text-xs text-text-disabled">
+          <div className="border-b border-landing-border bg-landing-bg/45 px-4 py-2">
+            <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-landing-cream-muted">
               {format(new Date(dateKey + "T00:00:00"), "d MMMM yyyy", {
                 locale: id,
               })}
             </p>
           </div>
-          <div className="divide-y divide-border">
+          <div className="divide-y divide-landing-border">
             {sortEventsByDate(dateEvents).map((event) => (
               <ParticipantEventRow key={event.id} event={event} />
             ))}
@@ -122,19 +122,19 @@ export const SplitEventList = ({
 
   return (
     <div className={cn("flex flex-col", className)}>
-      <div className="flex items-center justify-between px-4 py-3 border-b border-border">
-        <p className="font-mono text-xs leading-[1.4] text-text-secondary tracking-normal">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-landing-border bg-landing-bg/45 px-4 py-3">
+        <p className="font-mono text-xs leading-[1.4] tracking-normal text-landing-cream-muted">
           {formatDateHeader(selectedDate)}
         </p>
-        <div className="flex rounded-lg bg-surface-hover p-0.5">
+        <div className="flex rounded-xl border border-landing-border bg-landing-surface/80 p-0.5">
           <button
             type="button"
             onClick={() => onViewChange("daily")}
             className={cn(
-              "rounded-md px-3 py-1 text-xs font-semibold transition-colors",
+              "rounded-lg px-3 py-1 text-xs font-medium transition-colors",
               view === "daily"
-                ? "bg-surface text-text-primary shadow-sm"
-                : "text-text-disabled hover:text-text-secondary",
+                ? "bg-landing-burgundy text-landing-cream"
+                : "text-landing-cream-muted hover:text-landing-fg",
             )}
           >
             Harian
@@ -143,10 +143,10 @@ export const SplitEventList = ({
             type="button"
             onClick={() => onViewChange("agenda")}
             className={cn(
-              "rounded-md px-3 py-1 text-xs font-semibold transition-colors",
+              "rounded-lg px-3 py-1 text-xs font-medium transition-colors",
               view === "agenda"
-                ? "bg-surface text-text-primary shadow-sm"
-                : "text-text-disabled hover:text-text-secondary",
+                ? "bg-landing-burgundy text-landing-cream"
+                : "text-landing-cream-muted hover:text-landing-fg",
             )}
           >
             Agenda
@@ -155,7 +155,7 @@ export const SplitEventList = ({
       </div>
 
       <div className="px-4 pt-4 pb-2">
-        <h4 className="text-sm font-semibold text-text-primary">
+        <h4 className="font-display text-base font-medium text-landing-fg">
           Event Terdaftar
         </h4>
       </div>

@@ -23,7 +23,7 @@ export function AdminTablePagination({
   return (
     <nav
       aria-label="Navigasi halaman tabel"
-      className="flex flex-wrap items-center justify-end gap-1.5"
+      className="flex flex-wrap items-center justify-center gap-1.5 sm:justify-end"
     >
       <Button
         variant="outline"
@@ -31,6 +31,7 @@ export function AdminTablePagination({
         disabled={page <= 1}
         onClick={() => onNavigate(page - 1)}
         aria-label="Halaman sebelumnya"
+        className="min-h-9 min-w-9 sm:min-h-8 sm:min-w-8"
       >
         <IconChevronLeft aria-hidden />
         <span className="hidden sm:inline">Sebelumnya</span>
@@ -53,7 +54,10 @@ export function AdminTablePagination({
             aria-label={`Halaman ${item}`}
             aria-current={item === page ? "page" : undefined}
             onClick={() => onNavigate(item)}
-            className={cn("min-w-8 px-2 font-mono", item === page && "font-semibold")}
+            className={cn(
+              "min-h-9 min-w-9 px-2 font-mono tabular-nums sm:min-h-8 sm:min-w-8",
+              item === page && "font-semibold",
+            )}
           >
             {item}
           </Button>
@@ -66,6 +70,7 @@ export function AdminTablePagination({
         disabled={page >= totalPages}
         onClick={() => onNavigate(page + 1)}
         aria-label="Halaman berikutnya"
+        className="min-h-9 min-w-9 sm:min-h-8 sm:min-w-8"
       >
         <span className="hidden sm:inline">Berikutnya</span>
         <IconChevronRight aria-hidden />

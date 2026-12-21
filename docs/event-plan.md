@@ -6,6 +6,15 @@ status: done
 
 ## Changelog
 
+### 2026-12-20 — Redesign halaman publik `/acara` dan detail acara bergaya landing
+
+- `app/(public)/acara/page.tsx`: full-bleed palet landing (`--landing-*`) + `.landing-grain`, header Fraunces, badge jumlah acara, aksen vektor kalender beranimasi, dan pemetaan data kartu publik minimal (tanpa data user peserta lengkap).
+- `components/sections/public-events-illustration/`: komponen publik baru `public-events-editorial.tsx` (hero acara, sidebar agenda lain, grid kartu landing), `events-calendar-vector.tsx`, dan `events-empty-vector.tsx` (empty state + CTA `/login`).
+- `features/events/acara/event-detail/index.tsx` + `related-events.tsx`: detail acara (dipakai bersama `/acara/[eventSlug]` & `/home/acara/[eventSlug]`) memakai palet landing, skeleton gelap, state kosong berilustrasi vektor 2D, prose bertoken landing, CTA pendaftaran/login bergaya landing, serta kartu acara terkait + entrance Motion.
+- `components/sections/event-detail-illustration/event-missing-vector.tsx`: ilustrasi vektor 2D beranimasi kalender kosong.
+- `features/events/acara/action-button-event.tsx`, `components/buttons.tsx`, `features/events/acara/avatars/avatar-participant.tsx`: prop opsional gaya landing tanpa mengubah tampilan kartu acara protected.
+- Detail: `docs/public-acara-redesign-plan.md`, `docs/event-detail-redesign-plan.md`.
+
 ### 2026-11-29 — Link share selalu memakai URL publik
 
 - `utils/copy-link.ts`: `toPublicContentPath()` menormalkan `/home/berita` → `/berita` dan `/home/acara` → `/acara`; `handleShare()` / `handleCopyLink()` menerima path opsional dan membangun URL absolut dari `window.location.origin`. Path `create`/`update` tidak dinormalisasi.

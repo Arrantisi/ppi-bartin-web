@@ -88,3 +88,7 @@ Tidak ada server action baru. Link Keuangan/Panel Admin memakai route yang sudah
 - [ ] `/berita` dan `/acara` publik saat login mendapat topbar desktop yang sama
 - [ ] Rute /dashboard tetap menolak non-admin walaupun link disembunyikan
 - [ ] `pnpm lint` dan `pnpm build` lolos
+
+## Update: Redesign Navigasi Portal (`--landing-*` & Fraunces)
+
+`NavMainEvent` (`HomeTopbar` & `BottomNav`) kini memakai token adaptif `--landing-*`, wordmark Fraunces, pill aktif `--landing-burgundy`, dan `ThemeToggle` di topbar desktop tanpa mengubah daftar 5 menu utama maupun aturan penyembunyian Panel Admin. Lihat [`docs/home-redesign-plan.md`](./home-redesign-plan.md).

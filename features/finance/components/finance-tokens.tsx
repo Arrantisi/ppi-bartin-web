@@ -13,6 +13,7 @@ import {
 } from "@tabler/icons-react";
 
 import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 import type { TArusKas, TMataUang } from "@/types/finance";
 
 const REKENING_PRESETS = [
@@ -47,42 +48,105 @@ function getRekeningPresentation(value: string) {
   };
 }
 
-export function FinanceArusBadge({ arusKas }: { arusKas: TArusKas }) {
+export function FinanceArusBadge({
+  arusKas,
+  appearance = "default",
+}: {
+  arusKas: TArusKas;
+  appearance?: "default" | "landing";
+}) {
+  const isLanding = appearance === "landing";
   return (
-    <Badge variant="outline" className="gap-1">
+    <Badge
+      variant="outline"
+      className={cn(
+        "gap-1",
+        isLanding && "border-landing-border bg-landing-bg/65",
+      )}
+    >
       {arusKas === "Debit" ? (
         <IconArrowDownLeft aria-hidden className="text-success" />
       ) : (
         <IconArrowUpRight aria-hidden className="text-danger" />
       )}
-      <span className="text-text-primary">{arusKas}</span>
+      <span className={isLanding ? "text-landing-fg" : "text-text-primary"}>
+        {arusKas}
+      </span>
     </Badge>
   );
 }
 
-export function FinanceMataUangBadge({ mataUang }: { mataUang: TMataUang }) {
+export function FinanceMataUangBadge({
+  mataUang,
+  appearance = "default",
+}: {
+  mataUang: TMataUang;
+  appearance?: "default" | "landing";
+}) {
+  const isLanding = appearance === "landing";
   return (
-    <Badge variant="outline" className="text-text-primary">
+    <Badge
+      variant="outline"
+      className={cn(
+        isLanding
+          ? "border-landing-border bg-landing-bg/65 font-mono text-landing-fg"
+          : "text-text-primary",
+      )}
+    >
       {mataUang}
     </Badge>
   );
 }
 
-export function FinanceRekeningToken({ value }: { value: string }) {
+export function FinanceRekeningToken({
+  value,
+  appearance = "default",
+}: {
+  value: string;
+  appearance?: "default" | "landing";
+}) {
   const { code, label, Icon } = getRekeningPresentation(value);
+  const isLanding = appearance === "landing";
   return (
     <div
       className="flex min-w-0 items-center gap-2"
       title={value || undefined}
     >
-      <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-border bg-surface-hover">
-        <Icon aria-hidden className="size-4 text-text-secondary" />
+      <span
+        className={cn(
+          "flex size-8 shrink-0 items-center justify-center rounded-lg border",
+          isLanding
+            ? "border-landing-border bg-landing-bg/75"
+            : "border-border bg-surface-hover",
+        )}
+      >
+        <Icon
+          aria-hidden
+          className={cn(
+            "size-4",
+            isLanding ? "text-landing-lamp-glow" : "text-text-secondary",
+          )}
+        />
       </span>
       <span className="flex min-w-0 flex-col">
-        <span className="font-mono text-[0.625rem] leading-tight text-text-disabled">
+        <span
+          className={cn(
+            "font-mono text-[0.625rem] leading-tight",
+            isLanding ? "text-landing-cream-muted" : "text-text-disabled",
+          )}
+        >
           {code}
         </span>
-        <span className="footnote truncate text-text-primary">{label}</span>
+        <span
+          className={cn(
+            "truncate",
+            isLanding
+              ? "text-xs font-medium text-landing-fg"
+              : "footnote text-text-primary",
+          )}
+        >
+          {label}
+        </span>
       </span>
     </div>
   );
@@ -91,15 +155,27 @@ export function FinanceRekeningToken({ value }: { value: string }) {
 type TFinanceDokumenBadgeProps = {
   url: string;
   transactionNo: number;
+  appearance?: "default" | "landing";
 };
 
 export function FinanceDokumenBadge({
   url,
   transactionNo,
+  appearance = "default",
 }: TFinanceDokumenBadgeProps) {
+  const isLanding = appearance === "landing";
+
   if (!url) {
     return (
-      <Badge variant="outline" className="gap-1 text-text-disabled">
+      <Badge
+        variant="outline"
+        className={cn(
+          "gap-1",
+          isLanding
+            ? "border-landing-border bg-landing-bg/45 text-landing-cream-muted"
+            : "text-text-disabled",
+        )}
+      >
         <IconFileOff aria-hidden />
         <span>Tanpa nota</span>
       </Badge>
@@ -117,9 +193,19 @@ export function FinanceDokumenBadge({
     >
       <Badge
         variant="outline"
-        className="gap-1 text-text-primary hover:bg-surface-hover"
+        className={cn(
+          "gap-1",
+          isLanding
+            ? "border-landing-border bg-landing-bg/70 text-landing-fg hover:border-landing-fg/30 hover:bg-landing-surface"
+            : "text-text-primary hover:bg-surface-hover",
+        )}
       >
-        <IconFileInvoice aria-hidden className="text-text-secondary" />
+        <IconFileInvoice
+          aria-hidden
+          className={
+            isLanding ? "text-landing-lamp-glow" : "text-text-secondary"
+          }
+        />
         <span>Ada nota</span>
         <IconExternalLink aria-hidden />
       </Badge>

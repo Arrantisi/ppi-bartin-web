@@ -43,18 +43,24 @@ const columns: ColumnDef<TparticipantRow>[] = [
     },
     cell: ({ row }) => {
       const { image, name, username } = row.original.user;
+      const initials = (name || username || "?")
+        .trim()
+        .slice(0, 2)
+        .toUpperCase();
 
       return (
-        <div className="flex justify-center items-center gap-3">
-          <Avatar>
+        <div className="flex min-w-0 items-center gap-3">
+          <Avatar className="shrink-0">
             <AvatarImage src={image || ""} alt="" />
-            <AvatarFallback>BA</AvatarFallback>
+            <AvatarFallback>{initials}</AvatarFallback>
           </Avatar>
-          <div className="flex flex-col items-start space-y-0.5">
-            <h1 className="body text-text-primary font-semibold">
-              {username}
-            </h1>
-            <p className="footnote">{name}</p>
+          <div className="min-w-0 flex-1 space-y-0.5">
+            <p className="body truncate font-semibold text-text-primary">
+              {username || name || "Peserta"}
+            </p>
+            {name && username ? (
+              <p className="footnote truncate text-text-secondary">{name}</p>
+            ) : null}
           </div>
         </div>
       );
@@ -101,9 +107,10 @@ export const DialogTableParticipant = ({
         <DialogTitle>{judul}</DialogTitle>
         <DialogDescription>List total {participants.length} orang yang telah mendaftar</DialogDescription>
       </DialogHeader>
-      <div className="flex justify-center items-center gap-2">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
         <Input
-          placeholder="filter Nama"
+          placeholder="Cari nama atau username..."
+          aria-label="Cari peserta"
           value={(table.getColumn("user")?.getFilterValue() as string) ?? ""}
           onChange={(e) =>
             table.getColumn("user")?.setFilterValue(e.target.value)
@@ -112,15 +119,19 @@ export const DialogTableParticipant = ({
         />
 
         {userCreatorId === userId && (
-          <Button variant={"outline"} onClick={handleDownload}>
+          <Button
+            variant="outline"
+            onClick={handleDownload}
+            className="w-full shrink-0 sm:w-auto"
+          >
             Export (.csv)
           </Button>
         )}
       </div>
 
-      <div className="max-h-52 overflow-auto">
-        <Table>
-          <TableBody className="flex flex-col justify-start">
+      <div className="max-h-64 overflow-y-auto rounded-xl border border-border">
+        <Table className="table-fixed">
+          <TableBody>
             {table.getRowModel().rows.length ? (
               table.getRowModel().rows.map((row) => (
                 <TableRow
@@ -128,7 +139,10 @@ export const DialogTableParticipant = ({
                   data-state={row.getIsSelected() && "selected"}
                 >
                   {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id}>
+                    <TableCell
+                      key={cell.id}
+                      className="min-w-0 whitespace-normal px-3 py-2.5"
+                    >
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </TableCell>
                   ))}
@@ -138,9 +152,9 @@ export const DialogTableParticipant = ({
               <TableRow>
                 <TableCell
                   colSpan={columns.length}
-                  className="h-24 text-center"
+                  className="h-24 text-center text-text-disabled"
                 >
-                  No data Result
+                  Tidak ada peserta yang cocok.
                 </TableCell>
               </TableRow>
             )}

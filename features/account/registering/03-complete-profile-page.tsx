@@ -7,9 +7,10 @@ const CompleteProfileOnboardingPage = async (): Promise<React.JSX.Element> => {
 
   return (
     <OnboardingShell
-      title="Lengkapi Profil Kamu"
-      description="Isi semua data profil untuk menyelesaikan registrasi dan mengakses platform."
-      formClassName="flex w-full flex-col items-stretch gap-6 md:max-w-2xl max-w-md"
+      step={3}
+      layout="wide"
+      title="Lengkapi profil akademik kamu."
+      description="Isi data studi dan profil dasar untuk menyelesaikan registrasi dan mulai mengakses Portal PPI Bartın."
     >
       <CompleteProfileField {...user} />
     </OnboardingShell>

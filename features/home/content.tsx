@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-
 import { FinanceHomeSkeleton } from "@/components/skeletons/finance-home-skeleton";
 import AcaraMendatang from "./events/acara-mendatang";
 import { FinanceShortcut } from "./finance-shortcut";
@@ -7,7 +6,7 @@ import BeritaTerbaru from "./news/berita-terbaru";
 
 export const HomeContent = () => {
   return (
-    <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-12">
+    <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-12">
       <div className="lg:col-span-12">
         <Suspense fallback={<FinanceHomeSkeleton />}>
           <FinanceShortcut />

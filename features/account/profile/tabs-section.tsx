@@ -10,29 +10,23 @@ type Props = {
   user: NonNullable<TgetProfileUser>;
 };
 
+const profileTabTriggerClass =
+  "flex-none rounded-none border-0 bg-transparent px-1 pt-1.5 pb-3 text-sm font-medium text-landing-cream-muted transition-colors hover:text-landing-fg data-active:bg-transparent data-active:font-semibold data-active:text-landing-fg after:inset-x-0 after:bottom-0! after:h-0.5 after:rounded-full after:bg-landing-burgundy dark:data-active:bg-transparent";
+
 export const TabsSection = ({ user }: Props) => {
   return (
-    <Tabs defaultValue="kegiatan" className="w-full mt-6 overflow-hidden">
+    <Tabs defaultValue="kegiatan" className="mt-6 w-full overflow-hidden">
       <TabsList
         variant="line"
-        className="w-full border-b border-border gap-0"
+        className="flex h-auto w-full flex-nowrap justify-start gap-6 overflow-x-auto rounded-none border-b border-landing-border bg-transparent p-0 scrollbar-none"
       >
-        <TabsTrigger
-          value="profil"
-          className="flex-1 max-w-32 rounded-none data-[variant=line]:data-active:after:opacity-100 after:bg-text-primary"
-        >
+        <TabsTrigger value="profil" className={profileTabTriggerClass}>
           Profil
         </TabsTrigger>
-        <TabsTrigger
-          value="kegiatan"
-          className="flex-1 max-w-32 rounded-none data-[variant=line]:data-active:after:opacity-100 after:bg-text-primary"
-        >
+        <TabsTrigger value="kegiatan" className={profileTabTriggerClass}>
           Kegiatan
         </TabsTrigger>
-        <TabsTrigger
-          value="pengaturan"
-          className="flex-1 max-w-32 rounded-none data-[variant=line]:data-active:after:opacity-100 after:bg-text-primary"
-        >
+        <TabsTrigger value="pengaturan" className={profileTabTriggerClass}>
           Pengaturan
         </TabsTrigger>
       </TabsList>

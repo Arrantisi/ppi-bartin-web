@@ -3,6 +3,7 @@
 import { IconPencil, IconTrash } from "@tabler/icons-react";
 
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import type { TFinanceTransaction } from "@/types/finance";
 import {
   formatDateForSheet,
@@ -19,6 +20,7 @@ import {
 type TFinanceTransactionCardProps = {
   transaction: TFinanceTransaction;
   canWrite: boolean;
+  appearance?: "default" | "landing";
   onEdit: (transaction: TFinanceTransaction) => void;
   onDelete: (transaction: TFinanceTransaction) => void;
 };
@@ -27,9 +29,11 @@ type TFinanceTransactionCardProps = {
 export function FinanceTransactionCard({
   transaction,
   canWrite,
+  appearance = "default",
   onEdit,
   onDelete,
 }: TFinanceTransactionCardProps) {
+  const isLanding = appearance === "landing";
   const amount = formatFinanceAmount(
     transaction.mataUang === "TRY"
       ? transaction.nominalTry
@@ -43,50 +47,137 @@ export function FinanceTransactionCard({
       : "";
 
   return (
-    <article className="rounded-2xl border border-border bg-surface p-4 transition-colors hover:bg-surface-hover">
+    <article
+      className={cn(
+        "rounded-2xl p-4 transition-colors",
+        isLanding
+          ? "border-2 border-landing-border bg-landing-bg/70"
+          : "border border-border bg-surface hover:bg-surface-hover",
+      )}
+    >
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-center gap-2">
-          <span className="font-mono text-[0.6875rem] text-text-disabled">
+          <span
+            className={cn(
+              "font-mono text-[0.6875rem]",
+              isLanding ? "text-landing-lamp-glow" : "text-text-disabled",
+            )}
+          >
             #{transaction.no}
           </span>
           <time
             dateTime={transaction.tanggal}
-            className="footnote font-mono text-text-secondary"
+            className={cn(
+              "font-mono",
+              isLanding
+                ? "text-xs text-landing-cream-muted"
+                : "footnote text-text-secondary",
+            )}
           >
             {formatDateForSheet(transaction.tanggal)}
           </time>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <FinanceArusBadge arusKas={transaction.arusKas} />
-          <FinanceMataUangBadge mataUang={transaction.mataUang} />
+          <FinanceArusBadge
+            arusKas={transaction.arusKas}
+            appearance={appearance}
+          />
+          <FinanceMataUangBadge
+            mataUang={transaction.mataUang}
+            appearance={appearance}
+          />
         </div>
       </header>
 
-      <h3 className="subheadline mt-3 text-text-primary">
+      <h3
+        className={cn(
+          "mt-3",
+          isLanding
+            ? "font-display text-lg font-medium leading-snug text-landing-fg"
+            : "subheadline text-text-primary",
+        )}
+      >
         {transaction.keterangan}
       </h3>
-      <p className="footnote text-text-secondary">
+      <p
+        className={cn(
+          isLanding
+            ? "mt-1 text-xs text-landing-cream-muted"
+            : "footnote text-text-secondary",
+        )}
+      >
         {transaction.bulanPelaporan} · {transaction.kategori}
       </p>
-      <p className="footnote text-text-secondary">
+      <p
+        className={cn(
+          isLanding
+            ? "text-xs text-landing-cream-muted"
+            : "footnote text-text-secondary",
+        )}
+      >
         {transaction.metodeTransaksi} · {transaction.penanggungJawab}
       </p>
       {counterparty ? (
-        <p className="footnote truncate text-text-disabled">{counterparty}</p>
+        <p
+          className={cn(
+            "truncate",
+            isLanding
+              ? "mt-0.5 text-xs text-landing-cream-muted"
+              : "footnote text-text-disabled",
+          )}
+        >
+          {counterparty}
+        </p>
       ) : null}
 
-      <p className="mt-3 font-mono text-text-primary">{amount}</p>
+      <p
+        className={cn(
+          "mt-3 font-mono",
+          isLanding
+            ? "text-lg font-semibold text-landing-fg"
+            : "text-text-primary",
+        )}
+      >
+        {amount}
+      </p>
 
-      <div className="mt-4 grid gap-3 border-t border-border pt-4 sm:grid-cols-2">
+      <div
+        className={cn(
+          "mt-4 grid gap-3 border-t pt-4 sm:grid-cols-2",
+          isLanding ? "border-landing-border" : "border-border",
+        )}
+      >
         <div className="min-w-0">
-          <p className="footnote mb-1 text-text-disabled">Rekening</p>
-          <FinanceRekeningToken value={transaction.rekeningPenampung} />
+          <p
+            className={cn(
+              "mb-1",
+              isLanding
+                ? "font-mono text-[10px] uppercase tracking-[0.12em] text-landing-cream-muted"
+                : "footnote text-text-disabled",
+            )}
+          >
+            Rekening
+          </p>
+          <FinanceRekeningToken
+            value={transaction.rekeningPenampung}
+            appearance={appearance}
+          />
         </div>
         <div className="min-w-0">
-          <p className="footnote mb-1 text-text-disabled">Dokumen</p>
+          <p
+            className={cn(
+              "mb-1",
+              isLanding
+                ? "font-mono text-[10px] uppercase tracking-[0.12em] text-landing-cream-muted"
+                : "footnote text-text-disabled",
+            )}
+          >
+            Dokumen
+          </p>
           <FinanceDokumenBadge
             url={transaction.tautanDokumen}
             transactionNo={transaction.no}
+            appearance={appearance}
           />
         </div>
       </div>
@@ -97,6 +188,10 @@ export function FinanceTransactionCard({
             variant="outline"
             size="sm"
             onClick={() => onEdit(transaction)}
+            className={cn(
+              isLanding &&
+                "rounded-full border-landing-border bg-landing-surface text-landing-fg hover:border-landing-fg/25",
+            )}
           >
             <IconPencil aria-hidden />
             Edit
@@ -105,6 +200,7 @@ export function FinanceTransactionCard({
             variant="destructive-outline"
             size="sm"
             onClick={() => onDelete(transaction)}
+            className={cn(isLanding && "rounded-full")}
           >
             <IconTrash aria-hidden />
             Hapus

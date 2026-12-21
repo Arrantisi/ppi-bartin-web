@@ -4,6 +4,13 @@ import { IconDownload, IconSearch } from "@tabler/icons-react";
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 
+import {
+  MobileTableAmount,
+  MobileTableCard,
+  MobileTableEmpty,
+  MobileTableList,
+  MobileTableMetaItem,
+} from "@/components/shared/responsive-table-card";
 import { AdminColumnToggle } from "@/features/dashboard/components/admin-column-toggle";
 import {
   AdminDetailDialog,
@@ -180,17 +187,31 @@ export function AdminEventsTable({
               ))}
             </SelectContent>
           </Select>
-          <Button type="submit" variant="outline" size="sm">
-            Terapkan
-          </Button>
-          <Button type="button" variant="ghost" size="sm" onClick={resetFilters}>
-            Reset
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              type="submit"
+              variant="outline"
+              size="sm"
+              className="flex-1 sm:flex-initial"
+            >
+              Terapkan
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="flex-1 sm:flex-initial"
+              onClick={resetFilters}
+            >
+              Reset
+            </Button>
+          </div>
         </form>
         <AdminColumnToggle
           columns={COLUMNS}
           visible={visibleColumns}
           onChange={setVisibleColumns}
+          className="hidden lg:inline-flex"
         />
       </div>
 
@@ -203,7 +224,118 @@ export function AdminEventsTable({
         </p>
       </div>
 
-      <div className="min-w-0 w-full rounded-[10px] border border-border bg-card">
+      {/* Mobile (< lg): 2-line structured event cards */}
+      <div className="lg:hidden">
+        {page.rows.length === 0 ? (
+          <MobileTableEmpty
+            message="Tidak ada event cocok."
+            action={
+              <Button variant="ghost" size="sm" onClick={resetFilters}>
+                Reset filter
+              </Button>
+            }
+          />
+        ) : (
+          <MobileTableList>
+            {page.rows.map((event) => (
+              <MobileTableCard key={event.id}>
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0 flex-1 space-y-0.5">
+                    <button
+                      type="button"
+                      className="line-clamp-2 break-words text-left text-sm font-medium text-text-primary hover:underline"
+                      onClick={() => setSelectedEvent(event)}
+                      title={event.title}
+                    >
+                      {event.title}
+                    </button>
+                    <p
+                      className="footnote truncate"
+                      title={event.creatorName ?? undefined}
+                    >
+                      {event.creatorName ?? "Pembuat tidak diketahui"}
+                    </p>
+                  </div>
+
+                  <div className="flex shrink-0 items-start gap-1">
+                    <MobileTableAmount
+                      value={`${event.joined}/${event.capacity}`}
+                      sublabel={
+                        <span>
+                          Peserta · {toPercent(event.joined, event.capacity)}%
+                        </span>
+                      }
+                    />
+                    <AdminRowActions
+                      label={`Aksi ${event.title}`}
+                      onDetail={() => setSelectedEvent(event)}
+                      deleteTitle="Hapus event ini?"
+                      deleteDescription="Pendaftar, log pembatalan, dan file gambar ikut terhapus. Tindakan ini tidak dapat dibatalkan."
+                      onDelete={() => handleDelete(event.id)}
+                      deleteDisabled={removeEvent.isPending}
+                    >
+                      <DropdownMenuItem asChild>
+                        <a
+                          href={`/api/export/participants?eventId=${event.id}`}
+                          download
+                        >
+                          <IconDownload aria-hidden />
+                          Export peserta
+                        </a>
+                      </DropdownMenuItem>
+                    </AdminRowActions>
+                  </div>
+                </div>
+
+                <div className="mt-2.5 grid grid-cols-1 items-end gap-2.5 border-t border-border pt-2.5 min-[380px]:grid-cols-2">
+                  <MobileTableMetaItem
+                    label="Tanggal Acara"
+                    value={
+                      <div className="space-y-0.5">
+                        <p className="font-mono text-xs tabular-nums text-text-primary">
+                          {formatDateShort(event.date)}
+                        </p>
+                        <p className="footnote">
+                          Daftar s/d {formatDateShort(event.batasDaftar)}
+                        </p>
+                      </div>
+                    }
+                  />
+                  <MobileTableMetaItem
+                    label="Environment"
+                    value={
+                      <Select
+                        value={event.environment}
+                        onValueChange={(value) =>
+                          handleEnvironmentChange(event.id, value)
+                        }
+                        disabled={setEnvironment.isPending}
+                      >
+                        <SelectTrigger
+                          className="mt-0.5 h-8 w-full"
+                          aria-label={`Environment ${event.title}`}
+                        >
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {ENVIRONMENTS.map((option) => (
+                            <SelectItem key={option} value={option}>
+                              {option}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    }
+                  />
+                </div>
+              </MobileTableCard>
+            ))}
+          </MobileTableList>
+        )}
+      </div>
+
+      {/* Desktop (lg+): original full table */}
+      <div className="hidden min-w-0 w-full rounded-[10px] border border-border bg-card lg:block">
         <Table className="table-fixed">
           <TableHeader>
             <TableRow>

@@ -10,7 +10,7 @@ const CustomerServiceDetailPage = () => {
 
   return (
     <HomeLayoutComponent>
-      <div className="max-w-3xl">
+      <div className="mx-auto w-full max-w-3xl">
         <AdminTicketDetail ticketId={ticketId} />
       </div>
     </HomeLayoutComponent>

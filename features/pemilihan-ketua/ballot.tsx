@@ -177,19 +177,19 @@ export function Ballot({
   return (
     <div>
       {canVote && requireQrScan && !scannedQrToken && (
-        <div className="mb-5 flex flex-col gap-3 rounded-2xl border border-info/40 bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mb-5 flex flex-col gap-3 rounded-2xl border-2 border-landing-border bg-landing-surface/75 p-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0 space-y-1">
-            <p className="flex items-center gap-2 text-sm font-semibold text-text-primary">
-              <IconQrcode className="size-4 shrink-0 text-info" aria-hidden />
+            <p className="flex items-center gap-2 text-sm font-semibold text-landing-fg">
+              <IconQrcode className="size-4 shrink-0 text-landing-lamp-glow" aria-hidden />
               Scan QR di panggung untuk mulai memilih
             </p>
-            <p className="text-xs text-text-secondary">
+            <p className="text-xs text-landing-cream-muted">
               Hak pilih kamu sudah terverifikasi. Saat giliranmu di panggung,
               scan QR dinamis di layar KPU untuk membuka pilihan calon.
             </p>
           </div>
           <Button
-            className="min-h-11 shrink-0 px-4"
+            className="min-h-11 shrink-0 rounded-full border-landing-burgundy bg-landing-burgundy px-5 text-landing-cream hover:bg-landing-burgundy-hover"
             onClick={() => setScannerOpen(true)}
           >
             <IconQrcode className="size-4" aria-hidden />
@@ -199,8 +199,8 @@ export function Ballot({
       )}
 
       {canVote && requireQrScan && scannedQrToken && (
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-success/40 bg-surface px-4 py-3">
-          <p className="flex items-center gap-2 text-sm font-medium text-text-primary">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-success/40 bg-landing-surface/75 px-4 py-3">
+          <p className="flex items-center gap-2 text-sm font-medium text-landing-fg">
             <IconCircleCheck
               className="size-4 shrink-0 text-success"
               aria-hidden
@@ -211,6 +211,7 @@ export function Ballot({
             size="sm"
             variant="outline"
             onClick={() => setScannerOpen(true)}
+            className="rounded-full border-landing-border bg-landing-bg/70 text-landing-fg hover:border-landing-fg/25"
           >
             <IconQrcode className="size-4" aria-hidden />
             Scan ulang
@@ -218,10 +219,10 @@ export function Ballot({
         </div>
       )}
 
-      <h2 className="text-lg leading-snug font-semibold text-text-primary">
+      <h2 className="font-display text-xl font-medium leading-snug tracking-[-0.015em] text-landing-fg">
         {votingUnlocked ? "Pilih satu calon" : "Calon ketua"}
       </h2>
-      <p className="mt-1 text-[0.9375rem] leading-normal text-text-secondary">
+      <p className="mt-1 text-sm leading-normal text-landing-cream-muted">
         {votingUnlocked
           ? "Ketuk kartu untuk memilih dan membaca programnya. Ketuk lagi untuk batal."
           : "Ketuk kartu untuk membaca programnya."}
@@ -241,19 +242,19 @@ export function Ballot({
           ref={panel}
           className={cn(
             CLEAR_NAV,
-            "mt-3 flex min-h-17 flex-wrap items-center justify-end gap-2 rounded-2xl border border-border py-3 pr-3 pl-4",
+            "mt-3 flex min-h-17 flex-wrap items-center justify-end gap-2 rounded-2xl border-2 border-landing-border bg-landing-surface/80 py-3 pr-3 pl-4",
           )}
         >
           <div className="min-w-28 flex-1">
-            <p className="text-[0.8125rem] text-text-secondary">
+            <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-landing-cream-muted">
               {picked ? "Belum terkirim" : "Pilihanmu"}
             </p>
             <p
               className={cn(
-                "text-[0.9375rem] leading-snug",
+                "text-sm leading-snug sm:text-[0.9375rem]",
                 picked
-                  ? "font-semibold text-text-primary"
-                  : "text-text-secondary",
+                  ? "font-semibold text-landing-fg"
+                  : "text-landing-cream-muted",
               )}
             >
               {picked ? `${picked.number}. ${picked.name}` : "Belum ada"}
@@ -262,7 +263,7 @@ export function Ballot({
           {picked && (
             <Button
               variant="ghost"
-              className="h-11 px-3 sm:h-11"
+              className="h-11 rounded-full px-4 text-landing-cream-muted hover:text-landing-fg sm:h-11"
               disabled={castVote.isPending}
               onClick={() => {
                 document
@@ -282,8 +283,9 @@ export function Ballot({
             triggerLabel="Kirim suara"
             triggerSize="default"
             triggerClassName={cn(
-              "h-11 px-4 sm:h-11",
-              picked && "border-info text-info hover:bg-info/10",
+              "h-11 rounded-full px-5 sm:h-11",
+              picked &&
+                "border-landing-burgundy bg-landing-burgundy text-landing-cream hover:bg-landing-burgundy-hover",
             )}
             confirmLabel="Ya, kirim suara"
             cancelLabel="Belum"
@@ -340,23 +342,23 @@ function BallotRow({
       <span
         aria-hidden
         className={cn(
-          "w-8 shrink-0 text-[2.25rem] leading-none font-bold tracking-tight tabular-nums transition-colors duration-150",
-          open && canVote ? "text-info" : "text-text-primary",
+          "w-8 shrink-0 font-display text-[2.25rem] leading-none font-normal tracking-tight tabular-nums transition-colors duration-150",
+          open && canVote ? "text-landing-burgundy" : "text-landing-fg",
         )}
       >
         {c.number}
       </span>
       <span className="min-w-0 flex-1">
         <span className="sr-only">Nomor {c.number}, </span>
-        <span className="block text-lg leading-snug font-semibold text-text-primary">
+        <span className="block font-display text-lg font-medium leading-snug text-landing-fg">
           {c.name}
         </span>
         {c.wakilName && (
-          <span className="block text-sm text-text-secondary">
+          <span className="block text-xs text-landing-cream-muted sm:text-sm">
             bersama {c.wakilName}
           </span>
         )}
-        <span className="mt-1 block text-[0.9375rem] leading-normal whitespace-pre-wrap text-text-primary/80">
+        <span className="mt-1 block text-sm leading-relaxed whitespace-pre-wrap text-landing-fg-soft">
           {c.vision || "Belum mengisi visi."}
         </span>
       </span>
@@ -366,7 +368,7 @@ function BallotRow({
           alt=""
           width={56}
           height={56}
-          className="size-14 shrink-0 rounded-xl object-cover"
+          className="size-14 shrink-0 rounded-xl border border-landing-border object-cover"
         />
       )}
       {canVote ? (
@@ -374,7 +376,9 @@ function BallotRow({
           aria-hidden
           className={cn(
             "flex size-7 shrink-0 items-center justify-center rounded-full border-2 transition-colors duration-150",
-            open ? "border-info bg-info text-bg" : "border-text-secondary",
+            open
+              ? "border-landing-burgundy bg-landing-burgundy text-landing-cream"
+              : "border-landing-border bg-landing-bg/60",
           )}
         >
           {open && <IconCheck className="size-4" stroke={3} />}
@@ -383,7 +387,7 @@ function BallotRow({
         <IconChevronDown
           aria-hidden
           className={cn(
-            "size-5 shrink-0 text-text-secondary transition-transform duration-200",
+            "size-5 shrink-0 text-landing-cream-muted transition-transform duration-200",
             open && "rotate-180",
           )}
         />
@@ -392,19 +396,19 @@ function BallotRow({
   );
 
   const rowClass =
-    "flex w-full cursor-pointer touch-manipulation items-start gap-3 rounded-2xl p-4 text-left select-none active:bg-surface-hover";
+    "flex w-full cursor-pointer touch-manipulation items-start gap-3 rounded-2xl p-4 text-left select-none active:bg-landing-bg/60";
 
   return (
     <div
       ref={ref}
       className={cn(
         CLEAR_NAV,
-        "scroll-mt-4 rounded-2xl border bg-surface transition-colors duration-150 md:scroll-mt-20",
+        "scroll-mt-4 rounded-2xl border-2 bg-landing-surface/75 transition-colors duration-150 md:scroll-mt-20",
         // Garis fokus mengelilingi seluruh kartu, bukan hanya kepalanya.
-        "outline-offset-2 has-[input:focus-visible,button:focus-visible]:outline-2 has-[input:focus-visible,button:focus-visible]:outline-info",
+        "outline-offset-2 has-[input:focus-visible,button:focus-visible]:outline-2 has-[input:focus-visible,button:focus-visible]:outline-landing-lamp-glow",
         open && canVote
-          ? "border-info ring-1 ring-info"
-          : "border-border hover:border-text-disabled",
+          ? "border-landing-burgundy ring-1 ring-landing-burgundy"
+          : "border-landing-border hover:border-landing-fg/30",
       )}
     >
       {canVote ? (
@@ -440,20 +444,20 @@ function BallotRow({
 
       <div id={panelId} inert={!open} className={slide(open)}>
         <div className="min-h-0 overflow-hidden">
-          <div className="mx-4 space-y-4 border-t border-border py-4">
+          <div className="mx-4 space-y-4 border-t border-landing-border py-4">
             {details.map((d) => (
               <div key={d.label}>
-                <h3 className="text-sm font-semibold text-text-primary">
+                <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.1em] text-landing-lamp-glow">
                   {d.label}
                 </h3>
                 <RichTextContent
                   html={toRichTextHtml(d.value)}
-                  className="mt-1 text-[0.9375rem] text-text-primary/80"
+                  className="mt-1 text-sm text-landing-fg-soft"
                 />
               </div>
             ))}
             {details.length === 0 && (
-              <p className="text-[0.9375rem] text-text-secondary">
+              <p className="text-sm text-landing-cream-muted">
                 Belum mengisi misi dan program kerja.
               </p>
             )}
@@ -463,7 +467,7 @@ function BallotRow({
                 target="_blank"
                 rel="noreferrer"
                 aria-label={`Buka proposal ${c.name} (PDF, tab baru)`}
-                className="inline-flex min-h-11 items-center gap-2 text-[0.9375rem] font-medium text-text-primary underline underline-offset-4"
+                className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-landing-lamp-glow underline underline-offset-4 hover:text-landing-fg"
               >
                 <IconDownload className="size-4" aria-hidden />
                 Proposal (PDF)

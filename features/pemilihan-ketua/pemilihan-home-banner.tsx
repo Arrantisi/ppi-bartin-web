@@ -4,11 +4,11 @@ import Link from "next/link";
 import { useMemo } from "react";
 import {
   IconAlertTriangle,
+  IconArrowRight,
   IconChartBar,
   IconTrophy,
 } from "@tabler/icons-react";
-
-import { buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import {
   useElectionResults,
   useElections,
@@ -46,9 +46,7 @@ export function PemilihanHomeBanner() {
     RESULT_STATUSES.has(lead.status) && lead.resultVisibility !== "ADMIN_ONLY";
 
   if (showResult) {
-    return (
-      <ElectionResultBanner election={lead} count={elections.length} />
-    );
+    return <ElectionResultBanner election={lead} count={elections.length} />;
   }
 
   return <ElectionInfoBanner election={lead} count={elections.length} />;
@@ -73,22 +71,34 @@ function ElectionInfoBanner({
   return (
     <section
       aria-label="Pemilihan ketua"
-      className="mt-6 rounded-xl border border-border bg-surface p-4 sm:p-5"
+      className="mt-5 rounded-2xl border-2 border-landing-border bg-landing-surface/85 p-4 sm:p-5"
     >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0 space-y-1">
-          <h2 className="subheadline text-text-primary">{title}</h2>
-          <p className="footnote text-text-secondary">{description}</p>
+          <p className="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-landing-lamp-glow">
+            Pemilihan Ketua · {status}
+          </p>
+          <h2 className="font-display text-lg font-medium tracking-[-0.015em] text-landing-fg">
+            {title}
+          </h2>
+          <p className="text-xs leading-relaxed text-landing-cream-muted">
+            {description}
+          </p>
         </div>
-        <Link
-          href="/home/pemilihan"
-          className={cn(
-            buttonVariants({ variant: "default", size: "sm" }),
-            "shrink-0 self-start sm:self-center",
-          )}
+
+        <Button
+          render={<Link href="/home/pemilihan" />}
+          size="sm"
+          className="group h-9 shrink-0 self-start rounded-full border-landing-burgundy bg-landing-burgundy pr-1.5 pl-4 text-xs font-medium text-landing-cream hover:bg-landing-burgundy-hover sm:self-center"
         >
           Lihat pemilihan
-        </Link>
+          <span className="ml-0.5 flex size-6 items-center justify-center rounded-full bg-landing-cream text-landing-burgundy">
+            <IconArrowRight
+              aria-hidden
+              className="size-3.5 transition-transform group-hover:translate-x-0.5"
+            />
+          </span>
+        </Button>
       </div>
     </section>
   );
@@ -138,23 +148,26 @@ function ElectionResultBanner({
     ? "border-success/40"
     : tie || unresolved
       ? "border-warning/40"
-      : "border-border";
+      : "border-landing-border";
   const iconTone = winner
-    ? "border-success/40 text-success"
+    ? "border-success/40 bg-landing-bg/75 text-success"
     : tie || unresolved
-      ? "border-warning/40 text-warning"
-      : "border-border text-text-secondary";
+      ? "border-warning/40 bg-landing-bg/75 text-warning"
+      : "border-landing-border bg-landing-bg/75 text-landing-cream-muted";
 
   return (
     <section
       aria-label="Hasil pemilihan"
-      className={cn("mt-6 rounded-xl border bg-surface p-4 sm:p-5", tone)}
+      className={cn(
+        "mt-5 rounded-2xl border-2 bg-landing-surface/85 p-4 sm:p-5",
+        tone,
+      )}
     >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-start gap-3">
           <span
             className={cn(
-              "flex size-10 shrink-0 items-center justify-center rounded-full border",
+              "flex size-10 shrink-0 items-center justify-center rounded-xl border",
               iconTone,
             )}
           >
@@ -168,30 +181,35 @@ function ElectionResultBanner({
           </span>
 
           <div className="min-w-0 space-y-1" aria-live="polite">
-            <p className="subheadline text-text-primary">
+            <p className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-landing-cream-muted">
               Hasil {election.title}
               {election.period ? ` · ${election.period}` : ""}
             </p>
-            <h2 className="text-base font-semibold leading-snug text-text-primary">
+            <h2 className="font-display text-lg font-medium leading-snug text-landing-fg">
               {headline}
             </h2>
-            <p className="footnote text-text-secondary">{description}</p>
+            <p className="text-xs leading-relaxed text-landing-cream-muted">
+              {description}
+            </p>
           </div>
         </div>
 
         <div className="flex shrink-0 flex-wrap items-center gap-2 self-start sm:self-center">
-          <Link
-            href={`/home/pemilihan/${election.slug}/hasil`}
-            className={buttonVariants({ variant: "default", size: "sm" })}
+          <Button
+            render={<Link href={`/home/pemilihan/${election.slug}/hasil`} />}
+            size="sm"
+            className="h-9 rounded-full border-landing-burgundy bg-landing-burgundy px-4 text-xs font-medium text-landing-cream hover:bg-landing-burgundy-hover"
           >
             Lihat hasil
-          </Link>
-          <Link
-            href="/home/pemilihan"
-            className={buttonVariants({ variant: "ghost", size: "sm" })}
+          </Button>
+          <Button
+            render={<Link href="/home/pemilihan" />}
+            size="sm"
+            variant="outline"
+            className="h-9 rounded-full border-landing-border bg-landing-bg/70 px-4 text-xs text-landing-fg hover:border-landing-fg/25 hover:bg-landing-bg"
           >
             Daftar pemilihan
-          </Link>
+          </Button>
         </div>
       </div>
     </section>
@@ -209,7 +227,6 @@ function statusPhrase(election: TElectionListItem): string {
 }
 
 function pickLeadElection(list: TElectionListItem[]): TElectionListItem {
-  // Prioritaskan yang sedang dibuka, lalu terjadwal.
   return (
     list.find((e) => e.status === "OPEN") ??
     list.find((e) => e.status === "SCHEDULED") ??

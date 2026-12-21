@@ -80,17 +80,19 @@ function StatCard({
   icon: React.ReactNode;
 }) {
   return (
-    <div className="rounded-xl border border-border bg-card p-4">
+    <div className="rounded-2xl border-2 border-landing-border bg-landing-surface/75 p-4">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-medium tracking-wide text-text-secondary uppercase">
+        <p className="font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-landing-cream-muted">
           {label}
         </p>
-        <span className="text-accent">{icon}</span>
+        <span className="flex size-8 items-center justify-center rounded-xl border border-landing-border bg-landing-bg/75 text-landing-lamp-glow">
+          {icon}
+        </span>
       </div>
-      <p className="mt-2 font-mono text-2xl font-semibold text-text-primary">
+      <p className="mt-2 font-mono text-2xl font-semibold text-landing-fg">
         {value}
       </p>
-      {hint && <p className="mt-1 text-xs text-text-secondary">{hint}</p>}
+      {hint && <p className="mt-1 text-xs text-landing-cream-muted">{hint}</p>}
     </div>
   );
 }
@@ -138,14 +140,17 @@ const AdminElectionList = () => {
     >
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-text-secondary">
+          <p className="font-mono text-xs text-landing-cream-muted">
             {isLoading
               ? "Memuat data pemilihan..."
               : `${stats.total} pemilihan · ${filtered.length} ditampilkan`}
           </p>
           <Link
             href={`${basePath}/create`}
-            className={cn(buttonVariants({ size: "sm" }))}
+            className={cn(
+              buttonVariants({ size: "sm" }),
+              "rounded-full border-landing-burgundy bg-landing-burgundy px-4 text-landing-cream hover:bg-landing-burgundy-hover",
+            )}
           >
             <IconPlus className="size-4" aria-hidden />
             Buat pemilihan
@@ -179,28 +184,28 @@ const AdminElectionList = () => {
           />
         </div>
 
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
           <div className="relative flex-1">
             <IconSearch
-              className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-text-disabled"
+              className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-landing-cream-muted"
               aria-hidden
             />
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Cari judul, masa jabatan, atau slug..."
-              className="pl-9"
+              className="h-10 rounded-xl border-2 border-landing-border bg-landing-surface/75 pl-10 text-landing-fg placeholder:text-landing-cream-muted focus-visible:border-landing-fg/30 focus-visible:ring-landing-lamp-glow"
               aria-label="Cari pemilihan"
             />
           </div>
           <Select value={statusFilter} onValueChange={setStatusFilter}>
             <SelectTrigger
-              className="w-full sm:w-52"
+              className="h-10 w-full rounded-xl border-2 border-landing-border bg-landing-surface/75 text-landing-fg sm:w-52"
               aria-label="Filter status"
             >
               <SelectValue />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent className="border-landing-border bg-landing-surface text-landing-fg">
               {STATUS_FILTERS.map((f) => (
                 <SelectItem key={f.value} value={f.value}>
                   {f.label}
@@ -213,18 +218,21 @@ const AdminElectionList = () => {
         {isLoading ? (
           <div className="space-y-3">
             {Array.from({ length: 3 }).map((_, i) => (
-              <Skeleton key={i} className="h-32 w-full" />
+              <Skeleton
+                key={i}
+                className="h-32 w-full rounded-2xl bg-landing-fg/10"
+              />
             ))}
           </div>
         ) : filtered.length === 0 ? (
-          <Card>
+          <Card className="rounded-2xl border-2 border-landing-border bg-landing-surface/65 shadow-none">
             <CardContent className="space-y-3 p-10 text-center">
-              <p className="text-sm font-medium text-text-secondary">
+              <p className="font-display text-lg font-medium text-landing-fg">
                 {elections.length === 0
                   ? "Belum ada pemilihan"
                   : "Tidak ada pemilihan yang cocok"}
               </p>
-              <p className="text-xs text-text-disabled">
+              <p className="text-xs text-landing-cream-muted">
                 {elections.length === 0
                   ? "Buat pemilihan pertama untuk mulai mengelola kandidat dan pemilih."
                   : "Coba ubah kata kunci atau filter status."}
@@ -232,7 +240,10 @@ const AdminElectionList = () => {
               {elections.length === 0 ? (
                 <Link
                   href={`${basePath}/create`}
-                  className={cn(buttonVariants({ size: "sm" }), "mt-1")}
+                  className={cn(
+                    buttonVariants({ size: "sm" }),
+                    "mt-1 rounded-full border-landing-burgundy bg-landing-burgundy px-4 text-landing-cream hover:bg-landing-burgundy-hover",
+                  )}
                 >
                   <IconPlus className="size-4" aria-hidden />
                   Buat pemilihan pertama
@@ -245,6 +256,7 @@ const AdminElectionList = () => {
                     setSearch("");
                     setStatusFilter("SEMUA");
                   }}
+                  className="rounded-full border-landing-border bg-landing-bg/70 text-landing-fg"
                 >
                   Reset filter
                 </Button>
@@ -258,12 +270,15 @@ const AdminElectionList = () => {
               const votes = e._count?.receipts ?? 0;
               const base = `${basePath}/${e.slug}`;
               return (
-                <Card key={e.id} className="overflow-hidden">
-                  <CardContent className="space-y-4 p-4">
+                <Card
+                  key={e.id}
+                  className="overflow-hidden rounded-2xl border-2 border-landing-border bg-landing-surface/75 shadow-none"
+                >
+                  <CardContent className="space-y-4 p-4 sm:p-5">
                     <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
-                      <div className="min-w-0 space-y-2">
+                      <div className="min-w-0 space-y-2.5">
                         <div className="flex flex-wrap items-center gap-2">
-                          <h3 className="text-base font-semibold text-text-primary">
+                          <h3 className="font-display text-lg font-medium text-landing-fg">
                             {e.title}
                           </h3>
                           <Badge
@@ -272,25 +287,43 @@ const AdminElectionList = () => {
                           >
                             {electionStatusLabel[e.status] ?? e.status}
                           </Badge>
-                          <Badge variant="secondary">
+                          <Badge
+                            variant="outline"
+                            className="border-landing-border bg-landing-bg/65 text-landing-fg-soft"
+                          >
                             {electionTypeLabel[e.type] ?? e.type}
                           </Badge>
                           {e.period && (
-                            <Badge variant="secondary">{e.period}</Badge>
+                            <Badge
+                              variant="outline"
+                              className="border-landing-border bg-landing-bg/65 font-mono text-landing-cream-muted"
+                            >
+                              {e.period}
+                            </Badge>
                           )}
                         </div>
 
-                        <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-text-secondary">
+                        <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-landing-cream-muted">
                           <span className="inline-flex items-center gap-1">
-                            <IconCalendar className="size-3.5" aria-hidden />
-                            {formatElectionDateTime(e.openAt)} → {formatElectionDateTime(e.closeAt)}
+                            <IconCalendar
+                              className="size-3.5 text-landing-lamp-glow"
+                              aria-hidden
+                            />
+                            {formatElectionDateTime(e.openAt)} →{" "}
+                            {formatElectionDateTime(e.closeAt)}
                           </span>
                           <span className="inline-flex items-center gap-1">
-                            <IconUsers className="size-3.5" aria-hidden />
+                            <IconUsers
+                              className="size-3.5 text-landing-lamp-glow"
+                              aria-hidden
+                            />
                             {voterScopeLabel[e.voterScope] ?? e.voterScope}
                           </span>
                           <span className="inline-flex items-center gap-1">
-                            <IconTrophy className="size-3.5" aria-hidden />
+                            <IconTrophy
+                              className="size-3.5 text-landing-lamp-glow"
+                              aria-hidden
+                            />
                             {winnerRuleShortLabel[e.winnerRule] ?? e.winnerRule}
                             {e.quorumPercent != null
                               ? ` · quorum ${e.quorumPercent}%`
@@ -299,31 +332,35 @@ const AdminElectionList = () => {
                         </div>
 
                         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                          <div className="rounded-lg border border-border bg-surface px-3 py-2">
-                            <p className="text-xs text-text-secondary">Calon</p>
-                            <p className="font-mono text-sm font-semibold text-text-primary">
+                          <div className="rounded-xl border border-landing-border bg-landing-bg/60 px-3 py-2">
+                            <p className="font-mono text-[10px] uppercase tracking-wider text-landing-cream-muted">
+                              Calon
+                            </p>
+                            <p className="font-mono text-sm font-semibold text-landing-fg">
                               {candidates}
                             </p>
                           </div>
-                          <div className="rounded-lg border border-border bg-surface px-3 py-2">
-                            <p className="text-xs text-text-secondary">Suara</p>
-                            <p className="font-mono text-sm font-semibold text-text-primary">
+                          <div className="rounded-xl border border-landing-border bg-landing-bg/60 px-3 py-2">
+                            <p className="font-mono text-[10px] uppercase tracking-wider text-landing-cream-muted">
+                              Suara
+                            </p>
+                            <p className="font-mono text-sm font-semibold text-landing-fg">
                               {votes}
                             </p>
                           </div>
-                          <div className="rounded-lg border border-border bg-surface px-3 py-2">
-                            <p className="text-xs text-text-secondary">
+                          <div className="rounded-xl border border-landing-border bg-landing-bg/60 px-3 py-2">
+                            <p className="font-mono text-[10px] uppercase tracking-wider text-landing-cream-muted">
                               Pemilih
                             </p>
-                            <p className="font-mono text-sm font-semibold text-text-primary">
+                            <p className="font-mono text-sm font-semibold text-landing-fg">
                               {e.eligibleCount ?? "-"}
                             </p>
                           </div>
-                          <div className="rounded-lg border border-border bg-surface px-3 py-2">
-                            <p className="text-xs text-text-secondary">
+                          <div className="rounded-xl border border-landing-border bg-landing-bg/60 px-3 py-2">
+                            <p className="font-mono text-[10px] uppercase tracking-wider text-landing-cream-muted">
                               Dibuat
                             </p>
-                            <p className="text-sm font-semibold text-text-primary">
+                            <p className="font-mono text-xs font-semibold text-landing-fg">
                               {formatElectionDate(e.createdAt)}
                             </p>
                           </div>
@@ -335,7 +372,7 @@ const AdminElectionList = () => {
                           href={base}
                           className={cn(
                             buttonVariants({ size: "sm", variant: "default" }),
-                            "w-full justify-center",
+                            "w-full justify-center rounded-full border-landing-burgundy bg-landing-burgundy text-landing-cream hover:bg-landing-burgundy-hover",
                           )}
                         >
                           <IconSettings className="size-4" aria-hidden />
@@ -345,7 +382,7 @@ const AdminElectionList = () => {
                           href={`${base}/pemilih`}
                           className={cn(
                             buttonVariants({ size: "sm", variant: "outline" }),
-                            "w-full justify-center",
+                            "w-full justify-center rounded-full border-landing-border bg-landing-bg/70 text-landing-fg hover:border-landing-fg/25",
                           )}
                         >
                           <IconUsers className="size-4" aria-hidden />
@@ -355,7 +392,7 @@ const AdminElectionList = () => {
                           href={`${base}/hasil`}
                           className={cn(
                             buttonVariants({ size: "sm", variant: "outline" }),
-                            "w-full justify-center",
+                            "w-full justify-center rounded-full border-landing-border bg-landing-bg/70 text-landing-fg hover:border-landing-fg/25",
                           )}
                         >
                           <IconEye className="size-4" aria-hidden />
@@ -368,7 +405,7 @@ const AdminElectionList = () => {
                       e.status === "SCHEDULED" ||
                       e.status === "OPEN" ||
                       e.status === "CLOSED") && (
-                      <div className="flex flex-wrap items-end justify-between gap-3 border-t border-border pt-3">
+                      <div className="flex flex-wrap items-end justify-between gap-3 border-t border-landing-border pt-3">
                         <ElectionStatusAction
                           electionId={e.id}
                           status={e.status}

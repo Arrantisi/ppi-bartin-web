@@ -36,7 +36,7 @@ const PANEL_TONE: Record<TPanelTone, { border: string; icon: string }> = {
   success: { border: "border-success/40", icon: "text-success" },
   warning: { border: "border-warning/40", icon: "text-warning" },
   info: { border: "border-info/40", icon: "text-info" },
-  neutral: { border: "border-border", icon: "text-text-secondary" },
+  neutral: { border: "border-landing-border", icon: "text-landing-lamp-glow" },
   danger: { border: "border-danger/40", icon: "text-danger" },
 };
 
@@ -56,14 +56,21 @@ function StatePanel({
   const styles = PANEL_TONE[tone];
 
   return (
-    <section className={cn("rounded-2xl border bg-surface p-4", styles.border)}>
+    <section
+      className={cn(
+        "rounded-2xl border-2 bg-landing-surface/75 p-4 sm:p-5",
+        styles.border,
+      )}
+    >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="min-w-0 flex-1">
-          <p className="title-tiga flex items-center gap-2">
+          <p className="flex items-center gap-2 font-display text-lg font-medium text-landing-fg">
             <span className={cn("shrink-0", styles.icon)}>{icon}</span>
             {title}
           </p>
-          <div className="body mt-1 max-w-2xl">{description}</div>
+          <div className="mt-1 max-w-2xl text-sm leading-relaxed text-landing-cream-muted">
+            {description}
+          </div>
         </div>
         {action && <div className="shrink-0">{action}</div>}
       </div>
@@ -97,11 +104,11 @@ const PemilihanDetailPage = () => {
   if (isLoading) {
     return (
       <HomeLayoutComponent>
-        <div className="space-y-4">
-          <Skeleton className="h-8 w-40" />
-          <Skeleton className="h-48 w-full" />
-          <Skeleton className="h-24 w-full" />
-          <Skeleton className="h-64 w-full" />
+        <div className="mx-auto w-full max-w-2xl space-y-4">
+          <Skeleton className="h-8 w-36 rounded-full bg-landing-fg/10" />
+          <Skeleton className="h-36 w-full rounded-2xl bg-landing-fg/10" />
+          <Skeleton className="h-24 w-full rounded-2xl bg-landing-fg/10" />
+          <Skeleton className="h-64 w-full rounded-2xl bg-landing-fg/10" />
         </div>
       </HomeLayoutComponent>
     );
@@ -323,7 +330,10 @@ const PemilihanDetailPage = () => {
           <BackLink />
 
           <header className="space-y-4">
-            <h1 className="text-2xl leading-tight font-bold tracking-tight text-balance text-text-primary">
+            <h1
+              className="text-balance font-display text-3xl font-normal leading-[1.08] tracking-[-0.025em] text-landing-fg sm:text-4xl"
+              style={{ fontVariationSettings: '"opsz" 144, "SOFT" 50' }}
+            >
               {election.title}
               {election.period &&
                 !election.title.includes(election.period) &&

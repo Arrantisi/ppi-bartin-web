@@ -25,8 +25,8 @@ export const TabKegiatan = ({ user }: Props) => {
   );
 
   return (
-    <div className="mt-4 flex flex-col md:flex-row md:gap-6">
-      <div className="md:basis-70 md:shrink-0 md:sticky md:top-4 md:self-start">
+    <div className="mt-5 flex flex-col md:flex-row md:gap-6">
+      <div className="md:sticky md:top-4 md:basis-72 md:shrink-0 md:self-start">
         <CalendarMini
           selectedDate={state.selectedDate}
           onSelect={selectDate}
@@ -34,13 +34,13 @@ export const TabKegiatan = ({ user }: Props) => {
         />
       </div>
 
-      <div className="flex-1 min-w-0 mt-4 md:mt-0">
+      <div className="mt-4 min-w-0 flex-1 md:mt-0">
         <SplitEventList
           selectedDate={state.selectedDate}
           view={state.view}
           onViewChange={setView}
           participantEvents={participantEvents}
-          className="border border-border rounded-lg bg-card"
+          className="overflow-hidden rounded-2xl border-2 border-landing-border bg-landing-surface/75"
         />
       </div>
     </div>

@@ -118,28 +118,34 @@ export function AdminActionQueue({ queue }: TAdminActionQueueProps) {
   return (
     <section aria-label="Perlu tindakan" className="space-y-4">
       <div className="space-y-1">
-        <h2 className="content-title">Perlu Tindakan</h2>
-        <p className="footnote">
+        <h2 className="font-display text-2xl font-normal tracking-[-0.02em] text-landing-fg">
+          Perlu Tindakan
+        </h2>
+        <p className="text-xs text-landing-cream-muted sm:text-sm">
           Antrean pekerjaan yang bisa ditindaklanjuti dari fitur terkait
         </p>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
         {sections.map((section) => (
-          <Card key={section.key} data-size="sm">
+          <Card
+            key={section.key}
+            data-size="sm"
+            className="rounded-2xl border-2 border-landing-border bg-landing-surface/75 shadow-none"
+          >
             <CardHeader className="pb-3">
               <div className="flex items-start justify-between gap-3">
                 <div className="space-y-1">
-                  <CardTitle className="text-sm font-medium text-text-primary">
+                  <CardTitle className="font-display text-base font-medium text-landing-fg">
                     {section.title}
                   </CardTitle>
-                  <CardDescription className="footnote">
+                  <CardDescription className="text-xs text-landing-cream-muted">
                     {section.description}
                   </CardDescription>
                 </div>
                 <span
                   className={cn(
-                    "shrink-0 rounded-full border px-2 py-0.5 font-mono text-xs",
+                    "shrink-0 rounded-full border bg-landing-bg/70 px-2.5 py-0.5 font-mono text-xs font-medium",
                     section.badgeClass,
                   )}
                 >
@@ -160,15 +166,17 @@ export function AdminActionQueue({ queue }: TAdminActionQueueProps) {
                     const content = (
                       <>
                         <span className="min-w-0 flex-1 space-y-0.5">
-                          <span className="block truncate text-sm text-text-primary">
+                          <span className="block truncate text-sm font-medium text-landing-fg">
                             {row.label}
                           </span>
-                          <span className="footnote block truncate">{row.meta}</span>
+                          <span className="block truncate font-mono text-[11px] text-landing-cream-muted">
+                            {row.meta}
+                          </span>
                         </span>
                         {row.href ? (
                           <IconArrowUpRight
                             aria-hidden
-                            className="size-4 shrink-0 text-text-disabled"
+                            className="size-4 shrink-0 text-landing-cream-muted"
                           />
                         ) : null}
                       </>
@@ -179,12 +187,12 @@ export function AdminActionQueue({ queue }: TAdminActionQueueProps) {
                         {row.href ? (
                           <Link
                             href={row.href}
-                            className="flex w-full items-center gap-2 rounded-xl border border-border px-3 py-2 text-left transition-colors hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                            className="flex w-full items-center gap-2 rounded-xl border border-landing-border bg-landing-bg/60 px-3 py-2 text-left transition-colors hover:border-landing-fg/25 hover:bg-landing-bg focus-visible:ring-2 focus-visible:ring-landing-lamp-glow focus-visible:outline-none"
                           >
                             {content}
                           </Link>
                         ) : (
-                          <div className="flex w-full items-center gap-2 rounded-xl border border-border px-3 py-2">
+                          <div className="flex w-full items-center gap-2 rounded-xl border border-landing-border bg-landing-bg/60 px-3 py-2">
                             {content}
                           </div>
                         )}

@@ -41,7 +41,13 @@ export function AdminRowActions({
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon-sm" aria-label={label} title={label}>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={label}
+            title={label}
+            className="size-9 sm:size-8"
+          >
             <IconDotsVertical aria-hidden />
           </Button>
         </DropdownMenuTrigger>

@@ -83,3 +83,7 @@ Tidak ada server action baru. Semua data masih berasal dari query yang sudah ada
 - [ ] User login di `/berita` & `/acara` publik mendapat topbar yang sama
 - [ ] Keyboard: link topbar bisa di-Tab, focus ring terlihat, `aria-current` benar
 - [ ] `pnpm lint` dan `pnpm build` lolos
+
+## Update: Redesign Palet Editorial Adaptif & Vektor 2D
+
+Shell `HomeLayoutComponent`, `NavMainEvent` (`HomeTopbar` + `BottomNav`), dan seluruh komponen beranda `/home` diselaraskan ke palet `--landing-*` (terang butter cream & gelap soft black), tipografi Fraunces, bingkai `DecorIcon`, serta ilustrasi vektor 2D beranimasi. Lihat detail lengkap di [`docs/home-redesign-plan.md`](./home-redesign-plan.md).

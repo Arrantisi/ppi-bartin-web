@@ -6,6 +6,7 @@ export function AdminFinancePage() {
     <FinanceDashboard
       sheetUrl={env.NEXT_PUBLIC_FINANCE_SHEET_URL}
       navigation="sections"
+      appearance="landing"
     />
   );
 }

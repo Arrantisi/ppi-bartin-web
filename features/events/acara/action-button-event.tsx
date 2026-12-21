@@ -11,12 +11,25 @@ import { isBefore } from "date-fns/isBefore";
 interface EventActionButtonProps {
   event: TgetAllEvent;
   sessionUserId?: string;
+  /** Gaya tombol untuk halaman detail berpalet landing. */
+  appearance?: "default" | "landing";
 }
+
+const landingJoinClass =
+  "h-10 w-fit rounded-full border-landing-burgundy bg-landing-burgundy px-4 py-0 text-xs font-medium text-landing-cream hover:bg-landing-burgundy-hover focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-landing-bg";
+
+const landingCancelClass =
+  "h-10 w-fit rounded-full border-landing-border bg-landing-surface/65 px-4 py-0 text-xs font-medium text-landing-fg hover:border-landing-fg/25 hover:bg-landing-surface hover:text-landing-fg focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-landing-bg";
+
+const landingStatusClass =
+  "border-landing-border bg-landing-surface/65 text-landing-cream-muted";
 
 export const EventActionButton = ({
   event,
   sessionUserId,
+  appearance = "default",
 }: EventActionButtonProps) => {
+  const isLanding = appearance === "landing";
   const myParticipation = event.participants.find(
     (p) => p.user.id === sessionUserId,
   );
@@ -27,7 +40,11 @@ export const EventActionButton = ({
   if (isJoined) {
     return (
       <div className="flex justify-end">
-        <HoldButtonCancel eventId={event.id} participantId={myParticipation.id} />
+        <HoldButtonCancel
+          eventId={event.id}
+          participantId={myParticipation.id}
+          className={isLanding ? landingCancelClass : undefined}
+        />
       </div>
     );
   }
@@ -35,8 +52,12 @@ export const EventActionButton = ({
   if (isExpired) {
     return (
       <div className="flex justify-end">
-        <StatusBadge className="text-info border-info gap-1.5">
-          <IconClockOff className="w-3.5 h-3.5" />
+        <StatusBadge
+          className={cn(
+            isLanding ? landingStatusClass : "text-info border-info gap-1.5",
+          )}
+        >
+          <IconClockOff className="h-3.5 w-3.5" />
           <span>Pendaftaran Berakhir</span>
         </StatusBadge>
       </div>
@@ -46,8 +67,12 @@ export const EventActionButton = ({
   if (capacityFull) {
     return (
       <div className="flex justify-end">
-        <StatusBadge className="text-warning border-warning gap-1.5">
-          <IconUserOff className="w-3.5 h-3.5" />
+        <StatusBadge
+          className={cn(
+            isLanding ? landingStatusClass : "text-warning border-warning gap-1.5",
+          )}
+        >
+          <IconUserOff className="h-3.5 w-3.5" />
           <span>Kapasitas Penuh</span>
         </StatusBadge>
       </div>
@@ -56,7 +81,12 @@ export const EventActionButton = ({
 
   return (
     <div className="flex justify-end">
-      <HoldButtonJoin eventId={event.id}>Tekan untuk mendaftar</HoldButtonJoin>
+      <HoldButtonJoin
+        eventId={event.id}
+        className={isLanding ? landingJoinClass : undefined}
+      >
+        Tekan untuk mendaftar
+      </HoldButtonJoin>
     </div>
   );
 };
