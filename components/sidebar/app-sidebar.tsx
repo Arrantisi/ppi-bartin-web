@@ -32,7 +32,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   return (
     <Sidebar
       collapsible="icon"
-      className="[&_[data-sidebar=sidebar]]:border-2 [&_[data-sidebar=sidebar]]:border-landing-border [&_[data-sidebar=sidebar]]:bg-landing-surface [&_[data-sidebar=sidebar]]:text-landing-fg [&_[data-sidebar=sidebar]]:shadow-none"
+      className="[&_[data-sidebar=sidebar]]:border [&_[data-sidebar=sidebar]]:border-landing-border [&_[data-sidebar=sidebar]]:bg-landing-surface [&_[data-sidebar=sidebar]]:text-landing-fg [&_[data-sidebar=sidebar]]:shadow-none"
       {...props}
     >
       <SidebarHeader className="border-b border-landing-border pb-3">

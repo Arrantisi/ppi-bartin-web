@@ -21,7 +21,7 @@ export function AdminTrendChart({ items }: TAdminTrendChartProps) {
   return (
     <Card
       data-size="sm"
-      className="rounded-2xl border-2 border-landing-border bg-landing-surface/75 shadow-none"
+      className="rounded-2xl border border-landing-border bg-landing-surface/70 shadow-none"
     >
       <CardHeader>
         <div className="space-y-1">

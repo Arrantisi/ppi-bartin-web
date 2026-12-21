@@ -131,12 +131,12 @@ export function AdminActionQueue({ queue }: TAdminActionQueueProps) {
           <Card
             key={section.key}
             data-size="sm"
-            className="rounded-2xl border-2 border-landing-border bg-landing-surface/75 shadow-none"
+            className="rounded-2xl border border-landing-border bg-landing-surface/70 shadow-none"
           >
             <CardHeader className="pb-3">
               <div className="flex items-start justify-between gap-3">
                 <div className="space-y-1">
-                  <CardTitle className="font-display text-base font-medium text-landing-fg">
+                  <CardTitle className="font-display text-base font-normal text-landing-fg">
                     {section.title}
                   </CardTitle>
                   <CardDescription className="text-xs text-landing-cream-muted">
@@ -161,7 +161,7 @@ export function AdminActionQueue({ queue }: TAdminActionQueueProps) {
                   cta={section.emptyCta}
                 />
               ) : (
-                <ul className="space-y-2">
+                <ul className="divide-y divide-landing-border">
                   {section.rows.map((row) => {
                     const content = (
                       <>
@@ -187,12 +187,12 @@ export function AdminActionQueue({ queue }: TAdminActionQueueProps) {
                         {row.href ? (
                           <Link
                             href={row.href}
-                            className="flex w-full items-center gap-2 rounded-xl border border-landing-border bg-landing-bg/60 px-3 py-2 text-left transition-colors hover:border-landing-fg/25 hover:bg-landing-bg focus-visible:ring-2 focus-visible:ring-landing-lamp-glow focus-visible:outline-none"
+                            className="flex w-full items-center gap-2 py-2.5 text-left transition-colors hover:text-landing-lamp-glow focus-visible:ring-2 focus-visible:ring-landing-lamp-glow focus-visible:outline-none"
                           >
                             {content}
                           </Link>
                         ) : (
-                          <div className="flex w-full items-center gap-2 rounded-xl border border-landing-border bg-landing-bg/60 px-3 py-2">
+                          <div className="flex w-full items-center gap-2 py-2.5">
                             {content}
                           </div>
                         )}

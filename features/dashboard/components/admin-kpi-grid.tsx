@@ -29,11 +29,11 @@ type TTone = "neutral" | "success" | "warning" | "danger" | "info";
 
 /** Chip ikon diberi tint tipis supaya kartu tidak monoton, tetap pakai token. */
 const chipStyles: Record<TTone, string> = {
-  neutral: "border-landing-border bg-landing-bg/75 text-landing-lamp-glow",
-  success: "border-success/25 bg-success/10 text-success",
-  warning: "border-warning/25 bg-warning/10 text-warning",
-  danger: "border-danger/25 bg-danger/10 text-danger",
-  info: "border-info/25 bg-info/10 text-info",
+  neutral: "text-landing-cream-muted",
+  success: "text-success",
+  warning: "text-warning",
+  danger: "text-danger",
+  info: "text-info",
 };
 
 type TKpi = {
@@ -145,9 +145,9 @@ export function AdminKpiGrid({ kpis }: TAdminKpiGridProps) {
         <Card
           key={kpi.label}
           data-size="sm"
-          className="rounded-2xl border-2 border-landing-border bg-landing-surface/75 shadow-none"
+          className="rounded-2xl border border-landing-border bg-landing-surface/70 shadow-none"
         >
-          <CardHeader className="flex flex-row items-start justify-between gap-3 pb-3">
+          <CardHeader className="flex flex-row items-start justify-between gap-3 pb-2.5">
             <div className="space-y-1">
               <CardTitle className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-landing-cream-muted">
                 {kpi.label}
@@ -156,12 +156,7 @@ export function AdminKpiGrid({ kpis }: TAdminKpiGridProps) {
                 {kpi.hint}
               </CardDescription>
             </div>
-            <span
-              className={cn(
-                "flex size-9 shrink-0 items-center justify-center rounded-xl border",
-                chipStyles[kpi.tone],
-              )}
-            >
+            <span className={cn("shrink-0 pt-0.5", chipStyles[kpi.tone])}>
               {kpi.icon}
             </span>
           </CardHeader>
@@ -205,20 +200,15 @@ export function AdminSystemStrip({ kpis }: TAdminSystemStripProps) {
   return (
     <section
       aria-label="Status sistem"
-      className="grid grid-cols-1 gap-3 sm:grid-cols-3"
+      className="grid grid-cols-1 divide-y divide-landing-border rounded-2xl border border-landing-border bg-landing-surface/70 sm:grid-cols-3 sm:divide-x sm:divide-y-0"
     >
       {items.map((item) => (
         <div
           key={item.label}
-          className="flex items-center justify-between gap-3 rounded-2xl border-2 border-landing-border bg-landing-surface/75 px-4 py-3"
+          className="flex items-center justify-between gap-3 px-4 py-3.5"
         >
-          <span className="flex items-center gap-2.5 text-sm text-landing-fg-soft">
-            <span
-              className={cn(
-                "flex size-8 items-center justify-center rounded-xl border",
-                chipStyles[item.tone],
-              )}
-            >
+          <span className="flex items-center gap-2 text-sm text-landing-fg-soft">
+            <span className={cn("shrink-0", chipStyles[item.tone])}>
               {item.icon}
             </span>
             {item.label}

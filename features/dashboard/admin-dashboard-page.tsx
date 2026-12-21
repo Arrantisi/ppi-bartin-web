@@ -27,34 +27,26 @@ export async function AdminDashboardPage() {
 
   return (
     <div className="flex flex-col space-y-6 pb-20">
-      <header className="flex flex-col gap-4 border-b border-landing-border pb-6 sm:flex-row sm:items-end sm:justify-between">
-        <div className="space-y-2">
-          <span className="inline-flex items-center gap-2 rounded-full border border-landing-border bg-landing-surface/75 px-3 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-landing-cream-muted">
-            <span
-              aria-hidden="true"
-              className="size-1.5 shrink-0 rounded-full bg-landing-lamp-glow"
-            />
+      <header className="flex flex-col gap-3 border-b border-landing-border pb-6 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1.5">
+          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-landing-cream-muted">
             Ringkasan · Admin
-          </span>
+          </p>
           <h1
             className="font-display text-3xl font-normal leading-[1.06] tracking-[-0.025em] text-landing-fg sm:text-4xl"
             style={{ fontVariationSettings: '"opsz" 144, "SOFT" 50' }}
           >
-            Dashboard <em className="italic text-landing-lamp-glow">Admin</em>
+            Dashboard Admin
           </h1>
           <p className="text-sm leading-relaxed text-landing-cream-muted">
             Pantau anggota, acara, berita, dan pesan masuk dari satu tempat.
           </p>
         </div>
-        <div className="w-fit space-y-1 rounded-2xl border-2 border-landing-border bg-landing-surface/75 px-4 py-2.5 text-left sm:text-right">
-          <p className="flex items-center gap-1.5 font-mono text-[11px] text-landing-fg sm:justify-end">
-            <span
-              aria-hidden
-              className="size-1.5 rounded-full bg-landing-lamp-glow"
-            />
+        <div className="space-y-0.5 text-left sm:text-right">
+          <p className="font-mono text-xs text-landing-fg-soft">
             Diperbarui {formatDateShort(snapshot.generatedAt)}
           </p>
-          <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-landing-cream-muted">
+          <p className="font-mono text-[11px] text-landing-cream-muted">
             {scopeLabels[snapshot.accessScope]}
           </p>
         </div>
