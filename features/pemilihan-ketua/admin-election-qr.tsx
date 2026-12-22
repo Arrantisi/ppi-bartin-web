@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import {
   IconAlertTriangle,
@@ -23,7 +23,6 @@ import { AdminManagementShell } from "@/features/dashboard/components/admin-mana
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { electionStatusClass, electionStatusLabel } from "@/utils/pemilihan-ketua";
 import { cn } from "@/lib/utils";
@@ -48,27 +47,7 @@ const AdminElectionQrPage = () => {
   const qrError =
     qrResponse && !qrResponse.success ? qrResponse.error : undefined;
 
-  const [nowMs, setNowMs] = useState(() => Date.now());
   const [stageMode, setStageMode] = useState(false);
-  const lastRefetchBucketRef = useRef<number | null>(null);
-
-  // Tick setiap 250ms untuk countdown dan progress bar yang halus.
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      setNowMs(Date.now());
-    }, 250);
-    return () => window.clearInterval(timer);
-  }, []);
-
-  // Auto-refresh tepat saat bucket QR habis masa rotasinya.
-  useEffect(() => {
-    if (!qrData) return;
-    const expiresMs = new Date(qrData.expiresAt).getTime();
-    if (nowMs >= expiresMs && lastRefetchBucketRef.current !== qrData.bucket) {
-      lastRefetchBucketRef.current = qrData.bucket;
-      void refetch();
-    }
-  }, [nowMs, qrData, refetch]);
 
   // Tekan Escape untuk keluar dari mode panggung.
   useEffect(() => {
@@ -79,16 +58,6 @@ const AdminElectionQrPage = () => {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [stageMode]);
-
-  const rotationSeconds = qrData?.rotationSeconds ?? 30;
-  const remainingMs = qrData
-    ? Math.max(0, new Date(qrData.expiresAt).getTime() - nowMs)
-    : 0;
-  const remainingSeconds = Math.ceil(remainingMs / 1000);
-  const progressPercent = Math.min(
-    100,
-    Math.max(0, (remainingMs / (rotationSeconds * 1000)) * 100),
-  );
 
   if (loadingElection) {
     return (
@@ -153,16 +122,16 @@ const AdminElectionQrPage = () => {
             <div className="flex items-center justify-between text-xs text-landing-cream-muted">
               <span className="inline-flex items-center gap-1.5">
                 <IconShieldCheck className="size-4 text-success" aria-hidden />
-                QR Dinamis Aktif
+                QR Pemilu Aktif
               </span>
               <span className="font-mono font-medium text-landing-fg">
-                {fetchingQr ? "Memperbarui..." : `${remainingSeconds} dtk`}
+                {fetchingQr ? "Memperbarui..." : "Refresh manual"}
               </span>
             </div>
-            <Progress value={progressPercent} />
             <p className="text-xs text-landing-cream-muted">
-              QR berganti otomatis setiap {rotationSeconds} detik. Setelah
-              dipindai, pemilih punya waktu 5 menit untuk menyelesaikan pilihan.
+              QR berlaku hingga 5 menit sejak dibuat. Klik{" "}
+              <strong className="text-landing-fg">Perbarui QR</strong> secara
+              manual bila perlu mengganti kode baru.
             </p>
           </div>
         </>
@@ -194,6 +163,19 @@ const AdminElectionQrPage = () => {
             >
               {electionStatusLabel[election.status] ?? election.status}
             </Badge>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => void refetch()}
+              disabled={fetchingQr}
+              className="rounded-full border-landing-border bg-landing-surface/75 text-landing-fg"
+            >
+              <IconRefresh
+                className={fetchingQr ? "size-4 animate-spin" : "size-4"}
+                aria-hidden
+              />
+              Perbarui QR
+            </Button>
             <Button
               variant="outline"
               size="sm"

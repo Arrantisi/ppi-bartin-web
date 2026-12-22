@@ -4,6 +4,11 @@ status: done
 
 ## Changelog
 
+### 2026-12-22 — Refresh manual untuk layar QR pemilu
+
+- `features/pemilihan-ketua/admin-election-qr.tsx`: auto-refresh 30 detik dan countdown progress bar dimatikan; pembaruan QR dilakukan manual lewat tombol **Perbarui QR** (tersedia di mode normal maupun layar penuh/panggung).
+- `hooks/use-pemilihan-ketua.ts`: `useElectionQrToken` diubah menjadi `refetchOnWindowFocus: false` agar QR tidak berubah tiba-tiba saat berpindah jendela. Masa berlaku validasi token di server tetap 5 menit sejak dibuat.
+
 ### 2026-12-19 — QR Dinamis Panggung + Sync Pemilih Google Sheet (4 Slice selesai)
 
 Alur pemilu on-site bersama KPU:

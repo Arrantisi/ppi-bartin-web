@@ -119,7 +119,7 @@ export const useElectionQrToken = (electionId: string, enabled = true) =>
     queryFn: () => getElectionQrToken(electionId),
     enabled: !!electionId && enabled,
     staleTime: 0,
-    refetchOnWindowFocus: true,
+    refetchOnWindowFocus: false,
   });
 
 function useAdminAction<TInput>(
