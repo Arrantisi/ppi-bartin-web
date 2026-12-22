@@ -4,6 +4,12 @@ status: done
 
 ## Changelog
 
+### 2026-12-22 — Simetri tombol status mobile + alur ruang pemilihan (1 vs >1)
+
+- `features/pemilihan-ketua/election-status-action.tsx` & `admin-election-list.tsx`: tombol transisi status (`Tutup voting`, `Buka voting`, dll.) kini full-width & teks hint terpusat di mobile agar simetris dengan tombol `Kelola`/`Pemilih`/`Hasil` di `/home/kelola-pemilihan` maupun `/home/kelola-pemilihan/[slug]`.
+- `features/pemilihan-ketua/pemilihan-home-banner.tsx`: saat hanya ada 1 pemilihan aktif, tombol di banner `/home` langsung mengarah ke `/home/pemilihan/[slug]`; saat ada >1 pemilihan aktif, tombol mengarah ke `/home/pemilihan`.
+- `features/pemilihan-ketua/pemilihan-page.tsx`: saat ada 1 pemilihan aktif tetap langsung menampilkan ruang pemilihan; saat ada >1 pemilihan aktif menampilkan daftar pilih ruang pemilihan (`ElectionRoomPicker`) menuju `/home/pemilihan/[slug]`.
+
 ### 2026-12-22 — Refresh manual untuk layar QR pemilu
 
 - `features/pemilihan-ketua/admin-election-qr.tsx`: auto-refresh 30 detik dan countdown progress bar dimatikan; pembaruan QR dilakukan manual lewat tombol **Perbarui QR** (tersedia di mode normal maupun layar penuh/panggung).

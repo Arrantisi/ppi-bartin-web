@@ -223,8 +223,13 @@ const PemilihanDetailPage = () => {
           }
           action={
             requireQrScan ? (
-              <Button size="sm" variant="outline" disabled>
-                <IconLock className="size-4" aria-hidden />
+              <Button
+                size="sm"
+                variant="outline"
+                disabled
+                className="h-9 rounded-full border-landing-border bg-landing-surface/65 px-4 text-landing-cream-muted sm:h-9"
+              >
+                <IconLock className="size-4 shrink-0" aria-hidden />
                 Scan QR terkunci
               </Button>
             ) : (

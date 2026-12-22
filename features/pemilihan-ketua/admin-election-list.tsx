@@ -403,7 +403,7 @@ const AdminElectionList = () => {
                       e.status === "SCHEDULED" ||
                       e.status === "OPEN" ||
                       e.status === "CLOSED") && (
-                      <div className="flex flex-wrap items-end justify-between gap-3 border-t border-landing-border pt-3">
+                      <div className="flex flex-col gap-3 border-t border-landing-border pt-3 sm:flex-row sm:items-end sm:justify-between">
                         <ElectionStatusAction
                           electionId={e.id}
                           status={e.status}
