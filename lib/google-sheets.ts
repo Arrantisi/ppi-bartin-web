@@ -1,3 +1,5 @@
+import "server-only";
+
 import { auth as googleAuth, sheets as googleSheets } from "@googleapis/sheets";
 
 import { env } from "@/lib/env";

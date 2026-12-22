@@ -1,25 +1,13 @@
 import { Skeleton } from "@/components/ui/skeleton";
 
-export function AdminDashboardSkeleton() {
+export function AdminDashboardBodySkeleton() {
   return (
     <div
       role="status"
-      aria-label="Memuat dashboard admin"
-      className="space-y-6 pb-16"
+      aria-label="Memuat ringkasan dashboard admin"
+      className="space-y-6"
     >
       <span className="sr-only">Memuat data dashboard admin…</span>
-
-      <div className="flex flex-col gap-3 border-b border-landing-border pb-5 sm:flex-row sm:items-end sm:justify-between">
-        <div className="space-y-2">
-          <Skeleton className="h-3 w-44 bg-landing-fg/10" />
-          <Skeleton className="h-9 w-64 bg-landing-fg/10" />
-          <Skeleton className="h-4 w-full max-w-md bg-landing-fg/10" />
-        </div>
-        <div className="flex gap-2">
-          <Skeleton className="h-9 w-28 rounded-full bg-landing-fg/10" />
-          <Skeleton className="h-9 w-28 rounded-full bg-landing-fg/10" />
-        </div>
-      </div>
 
       <section
         aria-label="Memuat pilar ringkasan"
@@ -55,6 +43,32 @@ export function AdminDashboardSkeleton() {
           ))}
         </div>
       </div>
+    </div>
+  );
+}
+
+export function AdminDashboardSkeleton() {
+  return (
+    <div
+      role="status"
+      aria-label="Memuat dashboard admin"
+      className="space-y-6 pb-16"
+    >
+      <span className="sr-only">Memuat data dashboard admin…</span>
+
+      <div className="flex flex-col gap-3 border-b border-landing-border pb-5 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-2">
+          <Skeleton className="h-3 w-44 bg-landing-fg/10" />
+          <Skeleton className="h-9 w-64 bg-landing-fg/10" />
+          <Skeleton className="h-4 w-full max-w-md bg-landing-fg/10" />
+        </div>
+        <div className="flex gap-2">
+          <Skeleton className="h-9 w-28 rounded-full bg-landing-fg/10" />
+          <Skeleton className="h-9 w-28 rounded-full bg-landing-fg/10" />
+        </div>
+      </div>
+
+      <AdminDashboardBodySkeleton />
     </div>
   );
 }

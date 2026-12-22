@@ -69,6 +69,7 @@
     "react-dropzone": "^15.0.0",
     "react-phone-number-input": "^3.4.16",
     "sanitize-html": "^2.19.0",
+    "server-only": "^0.0.1",
     "slugify": "^1.6.6",
     "sonner": "^2.0.7",
     "tailwind-merge": "^3.4.0",
