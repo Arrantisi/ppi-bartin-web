@@ -795,3 +795,109 @@ html.vaul-circular-indicator {
   background-repeat: repeat;
   background-size: 180px 180px;
 }
+
+/* Animasi Pure CSS (Zero-JS) untuk PpiBartinLoader agar langsung jalan saat first paint / PWA */
+@keyframes ppi-loader-spin-cw {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ppi-loader-spin-ccw {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+@keyframes ppi-loader-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.035);
+  }
+}
+
+@keyframes ppi-loader-twinkle {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+@keyframes ppi-loader-float {
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: translateY(0px);
+  }
+  50% {
+    opacity: 0.9;
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes ppi-loader-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(240%);
+  }
+}
+
+.ppi-loader-orbit-outer {
+  transform-origin: 120px 120px;
+  animation: ppi-loader-spin-cw 24s linear infinite;
+}
+
+.ppi-loader-arc {
+  transform-origin: 120px 120px;
+  animation: ppi-loader-spin-cw 4.8s linear infinite;
+}
+
+.ppi-loader-orbit-inner {
+  transform-origin: 120px 120px;
+  animation: ppi-loader-spin-ccw 14s linear infinite;
+}
+
+.ppi-loader-twinkle {
+  transform-origin: 196px 56px;
+  animation: ppi-loader-twinkle 2.8s ease-in-out infinite;
+}
+
+.ppi-loader-float {
+  animation: ppi-loader-float 3.4s ease-in-out infinite;
+}
+
+.ppi-loader-breathe {
+  animation: ppi-loader-breathe 3.2s ease-in-out infinite;
+}
+
+.ppi-loader-sweep {
+  animation: ppi-loader-sweep 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ppi-loader-orbit-outer,
+  .ppi-loader-arc,
+  .ppi-loader-orbit-inner,
+  .ppi-loader-twinkle,
+  .ppi-loader-float,
+  .ppi-loader-breathe,
+  .ppi-loader-sweep {
+    animation: none;
+  }
+}

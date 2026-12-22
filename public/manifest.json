@@ -4,8 +4,8 @@
   "description": "Portal resmi PPI Bartin untuk informasi kegiatan, berita, dan berbagai layanan anggota.",
   "start_url": "/home",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#2563eb",
+  "background_color": "#14100f",
+  "theme_color": "#14100f",
   "icons": [
     {
       "src": "/logo-ppi.png",

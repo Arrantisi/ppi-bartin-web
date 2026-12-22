@@ -82,6 +82,10 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f5edd8" },
+    { media: "(prefers-color-scheme: dark)", color: "#14100f" },
+  ],
 };
 
 export default function RootLayout({
@@ -96,7 +100,6 @@ export default function RootLayout({
       className={`${inter.variable} ${mono.variable} ${fraunces.variable}`}
       suppressHydrationWarning
     >
-      <meta name="theme-color" content="#f5edd8" />
       <body className="relative min-h-screen w-full overflow-x-clip antialiased">
         <main>
           <ThemeProvider
