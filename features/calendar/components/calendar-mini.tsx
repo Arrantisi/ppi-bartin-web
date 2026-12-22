@@ -3,6 +3,7 @@
 import { DayPicker, type DayButtonProps } from "react-day-picker";
 import { id } from "date-fns/locale/id";
 import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
+import { cn } from "@/lib/utils";
 import { hasEventOnDate } from "@/utils/calendar-utils";
 import type { CalendarEvent } from "@/types/calendar";
 
@@ -12,13 +13,32 @@ type Props = {
   events: CalendarEvent[];
 };
 
-function DotDayButton({ day, modifiers, ...buttonProps }: DayButtonProps) {
+function DotDayButton({
+  day,
+  modifiers,
+  className,
+  ...buttonProps
+}: DayButtonProps) {
   return (
-    <button {...buttonProps} type="button">
+    <button
+      {...buttonProps}
+      type="button"
+      data-selected={modifiers.selected ? "true" : undefined}
+      className={cn(
+        className,
+        modifiers.selected &&
+          "font-semibold text-landing-cream hover:bg-landing-burgundy-hover active:bg-landing-burgundy-hover",
+      )}
+    >
       <span className="relative inline-flex items-center justify-center">
         <span>{day.date.getDate()}</span>
         {modifiers.hasEvent && (
-          <span className="absolute top-full left-1/2 mb-1 block size-1.25 -translate-x-1/2 rounded-full bg-landing-lamp-glow" />
+          <span
+            className={cn(
+              "absolute top-full left-1/2 mb-1 block size-1.25 -translate-x-1/2 rounded-full",
+              modifiers.selected ? "bg-landing-cream" : "bg-landing-lamp-glow",
+            )}
+          />
         )}
       </span>
     </button>
