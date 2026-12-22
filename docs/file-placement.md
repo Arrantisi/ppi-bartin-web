@@ -17,7 +17,7 @@ lib/              # Konfigurasi dan helper (auth, prisma, env, supabase, uploadt
 server/           # Server-only logic (actions, data fetching, adapters)
 prisma/           # Skema database
 schemas/          # Zod validation schemas
-public/           # Aset statis (manifest, service worker, ikon, logo, fonts/)
+public/           # Aset statis (manifest, service worker, ikon, logo, fonts/, splash/)
 docs/             # Dokumentasi: README.md (indeks), file-placement.md, performance-plan.md, plans/ (aktif), archive/ (done)
 proxy.ts          # Next.js proxy: redirect guest dari /home/berita|acara ke route publik
 design-guideline.md  # Token warna, tipografi, spacing, aturan komponen UI

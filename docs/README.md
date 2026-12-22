@@ -107,5 +107,6 @@ docs/
 - [nextjs-best-practices-plan.md](./archive/ui-infra/nextjs-best-practices-plan.md) — Error boundaries, SEO metadata routes (`robots.ts`/`sitemap.ts`), env & security headers
 - [nextjs-server-only-suspense-plan.md](./archive/ui-infra/nextjs-server-only-suspense-plan.md) — Guard `server-only`, hardening auth `server/data/`, dan streaming `<Suspense>` `/dashboard`
 - [not-found-page-plan.md](./archive/ui-infra/not-found-page-plan.md) — Halaman 404 & tombol kembali
+- [pwa-ios-splash-screen-plan.md](./archive/ui-infra/pwa-ios-splash-screen-plan.md) — Splash screen iOS (`appleWebApp.startupImage`) & optimasi TTFB `ProtectedLayout`
 - [self-hosted-fonts-plan.md](./archive/ui-infra/self-hosted-fonts-plan.md) — Konfigurasi font self-hosted
 - [theme-mode-plan.md](./archive/ui-infra/theme-mode-plan.md) — Mode terang / gelap (dark/light mode)
