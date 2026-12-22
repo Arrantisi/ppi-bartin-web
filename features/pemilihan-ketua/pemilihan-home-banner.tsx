@@ -60,13 +60,15 @@ function ElectionInfoBanner({
   count: number;
 }) {
   const single = count === 1;
+  const href = single ? `/home/pemilihan/${election.slug}` : "/home/pemilihan";
+  const ctaLabel = single ? "Masuk pemilihan" : "Pilih pemilihan";
   const title = single
     ? `Pemilihan ketua: ${election.title}`
     : `Ada ${count} pemilihan ketua`;
   const status = statusPhrase(election);
   const description = single
-    ? `Status ${status}. Buka halaman pemilihan untuk melihat detail, jadwal, calon, dan hak pilih kamu.`
-    : `Ada pemilihan dengan status ${status}. Buka daftar pemilihan untuk melihat detail, jadwal, calon, dan hak pilih kamu.`;
+    ? `Status ${status}. Buka ruang pemilihan untuk melihat detail, jadwal, calon, dan hak pilih kamu.`
+    : `Ada ${count} pemilihan aktif (${status}). Pilih ruang pemilihan yang ingin kamu ikuti.`;
 
   return (
     <section
@@ -87,11 +89,11 @@ function ElectionInfoBanner({
         </div>
 
         <Button
-          render={<Link href="/home/pemilihan" />}
+          render={<Link href={href} />}
           size="sm"
-          className="group h-9 shrink-0 self-start rounded-full border-landing-burgundy bg-landing-burgundy pr-1.5 pl-4 text-xs font-medium text-landing-cream hover:bg-landing-burgundy-hover sm:self-center"
+          className="group h-9 shrink-0 self-start rounded-full border-landing-burgundy bg-landing-burgundy pr-1.5 pl-4 text-xs font-medium text-landing-cream hover:bg-landing-burgundy-hover sm:h-9 sm:self-center"
         >
-          Lihat pemilihan
+          {ctaLabel}
           <span className="ml-0.5 flex size-6 items-center justify-center rounded-full bg-landing-cream text-landing-burgundy">
             <IconArrowRight
               aria-hidden

@@ -72,7 +72,7 @@ export function HeroCopy() {
       >
         <Button
           render={<Link href="/home" />}
-          className="group h-10 rounded-full border-landing-burgundy bg-landing-burgundy pr-1.5 pl-5 text-sm text-landing-cream hover:bg-landing-burgundy-hover"
+          className="group h-10 rounded-full border-landing-burgundy bg-landing-burgundy pr-1.5 pl-5 text-sm text-landing-cream hover:bg-landing-burgundy-hover sm:h-10"
         >
           Masuk ke Portal
           <span className="ml-1 flex size-7 items-center justify-center rounded-full bg-landing-cream text-landing-burgundy">

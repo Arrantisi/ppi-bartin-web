@@ -245,7 +245,7 @@ export const DataKosong = ({
 
       <Button
         render={<Link href={href} />}
-        className="group mt-5 h-10 rounded-full border-landing-burgundy bg-landing-burgundy pr-1.5 pl-4 text-xs font-semibold text-landing-cream hover:bg-landing-burgundy-hover"
+        className="group mt-5 h-10 rounded-full border-landing-burgundy bg-landing-burgundy pr-1.5 pl-4 text-xs font-semibold text-landing-cream hover:bg-landing-burgundy-hover sm:h-10"
       >
         Buat {catagory} Pertama
         <span className="ml-0.5 flex size-7 items-center justify-center rounded-full bg-landing-cream text-landing-burgundy">

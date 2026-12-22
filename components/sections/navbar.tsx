@@ -109,7 +109,7 @@ export const Navbar = () => {
           <ThemeToggle className="size-8 rounded-full border-landing-border bg-landing-surface/65 text-landing-cream-muted hover:bg-landing-surface hover:text-landing-fg focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-landing-bg" />
 
           <Button
-            className="group hidden h-8.5 rounded-full border-landing-burgundy bg-landing-burgundy pr-1 pl-3.5 text-xs font-medium text-landing-cream hover:bg-landing-burgundy-hover focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-landing-bg sm:inline-flex"
+            className="group hidden h-8.5 rounded-full border-landing-burgundy bg-landing-burgundy pr-1 pl-3.5 text-xs font-medium text-landing-cream hover:bg-landing-burgundy-hover focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-landing-bg sm:inline-flex sm:h-8.5"
             size="sm"
             render={<Link href="/home" />}
           >

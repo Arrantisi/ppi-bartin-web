@@ -331,7 +331,7 @@ export function NewsEventsClient({
             <Button
               render={<Link href="/berita" />}
               size="sm"
-              className="group h-9 rounded-full border-landing-burgundy bg-landing-burgundy pr-1.5 pl-4 text-xs font-medium text-landing-cream hover:bg-landing-burgundy-hover"
+              className="group h-9 rounded-full border-landing-burgundy bg-landing-burgundy pr-1.5 pl-4 text-xs font-medium text-landing-cream hover:bg-landing-burgundy-hover sm:h-9"
             >
               Semua berita
               <span className="ml-0.5 flex size-6 items-center justify-center rounded-full bg-landing-cream text-landing-burgundy">

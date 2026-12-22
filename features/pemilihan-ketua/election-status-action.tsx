@@ -58,18 +58,26 @@ export function ElectionStatusAction({
   const isSecondary = copy.to === "ARCHIVED" || copy.to === "CLOSED";
 
   return (
-    <div className={cn("flex flex-col gap-1.5", fullWidth && "*:w-full", className)}>
+    <div
+      className={cn(
+        "flex flex-col gap-1.5",
+        fullWidth ? "w-full *:w-full" : "w-full sm:w-auto",
+        className,
+      )}
+    >
       <ConfirmStatusDialog
         title={copy.title}
         description={copy.description}
         triggerLabel={copy.triggerLabel}
         triggerIcon={TRIGGER_ICON[copy.to]}
         triggerVariant={isSecondary ? "outline" : "default"}
-        triggerClassName={
+        triggerClassName={cn(
+          "h-9 justify-center rounded-full sm:h-9",
+          fullWidth ? "w-full" : "w-full sm:w-auto",
           isSecondary
-            ? "rounded-full border-landing-border bg-landing-bg/70 text-landing-fg hover:border-landing-fg/25"
-            : "rounded-full border-landing-burgundy bg-landing-burgundy text-landing-cream hover:bg-landing-burgundy-hover"
-        }
+            ? "border-landing-border bg-landing-bg/70 text-landing-fg hover:border-landing-fg/25"
+            : "border-landing-burgundy bg-landing-burgundy text-landing-cream hover:bg-landing-burgundy-hover",
+        )}
         confirmLabel={copy.confirmLabel}
         isPending={isPending}
         onConfirm={() =>
@@ -79,7 +87,14 @@ export function ElectionStatusAction({
         }
       />
       {showHint && (
-        <p className="text-xs text-landing-cream-muted">{copy.hint}</p>
+        <p
+          className={cn(
+            "text-xs text-landing-cream-muted",
+            fullWidth ? "text-center" : "text-center sm:text-left",
+          )}
+        >
+          {copy.hint}
+        </p>
       )}
     </div>
   );

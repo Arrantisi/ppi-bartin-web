@@ -66,7 +66,7 @@ export function FinanceEmptyState({
           onClick={onAdd}
           className={cn(
             isLanding &&
-              "mt-1 h-10 rounded-full border-landing-burgundy bg-landing-burgundy px-5 text-xs font-medium text-landing-cream hover:bg-landing-burgundy-hover sm:text-sm",
+              "mt-1 h-10 rounded-full border-landing-burgundy bg-landing-burgundy px-5 text-xs font-medium text-landing-cream hover:bg-landing-burgundy-hover sm:h-10 sm:text-sm",
           )}
         >
           <IconPlus aria-hidden />
@@ -125,7 +125,7 @@ export function FinanceEmptyState({
           variant="outline"
           className={cn(
             isLanding &&
-              "mt-1 h-10 rounded-full border-landing-border bg-landing-bg/70 px-5 text-xs font-medium text-landing-fg hover:border-landing-fg/25 hover:bg-landing-surface sm:text-sm",
+              "mt-1 h-10 rounded-full border-landing-border bg-landing-bg/70 px-5 text-xs font-medium text-landing-fg hover:border-landing-fg/25 hover:bg-landing-surface sm:h-10 sm:text-sm",
           )}
         >
           Buka Google Sheets

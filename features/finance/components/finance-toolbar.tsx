@@ -162,7 +162,7 @@ export function FinanceToolbar({
               onClick={onRefresh}
               className={cn(
                 isLanding &&
-                  "size-10 rounded-full border border-landing-border bg-landing-surface/75 text-landing-fg hover:border-landing-fg/25 hover:bg-landing-surface",
+                  "size-10 rounded-full border border-landing-border bg-landing-surface/75 text-landing-fg hover:border-landing-fg/25 hover:bg-landing-surface sm:size-10",
               )}
             >
               <IconRefresh
@@ -176,7 +176,7 @@ export function FinanceToolbar({
               onClick={onAdd}
               className={cn(
                 isLanding &&
-                  "h-10 rounded-full border-landing-burgundy bg-landing-burgundy px-4 text-xs font-medium text-landing-cream hover:bg-landing-burgundy-hover sm:text-sm",
+                  "h-10 rounded-full border-landing-burgundy bg-landing-burgundy px-4 text-xs font-medium text-landing-cream hover:bg-landing-burgundy-hover sm:h-10 sm:text-sm",
               )}
             >
               <IconPlus aria-hidden />

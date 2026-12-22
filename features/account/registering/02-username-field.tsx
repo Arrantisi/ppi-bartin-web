@@ -109,7 +109,7 @@ const UsernameField = () => {
           <Button
             type="submit"
             disabled={loading}
-            className="group h-11 w-full justify-between rounded-full border-2 border-landing-burgundy bg-landing-burgundy pr-1.5 pl-5 text-sm font-semibold text-landing-cream hover:border-landing-burgundy-hover hover:bg-landing-burgundy-hover focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-landing-surface"
+            className="group h-11 w-full justify-between rounded-full border-2 border-landing-burgundy bg-landing-burgundy pr-1.5 pl-5 text-sm font-semibold text-landing-cream hover:border-landing-burgundy-hover hover:bg-landing-burgundy-hover focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-landing-surface sm:h-11"
           >
             <span>{loading ? "Menyimpan..." : "Simpan Username"}</span>
             <span className="flex size-7.5 items-center justify-center rounded-full bg-landing-cream text-landing-burgundy">

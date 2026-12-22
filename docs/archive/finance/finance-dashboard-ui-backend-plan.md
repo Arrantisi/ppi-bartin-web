@@ -211,8 +211,10 @@ Tombol: `Batal` (outline) dan `Hapus nilai` (destructive).
 
 ### Polling & performa
 
-- `useQuery` dengan `refetchInterval: 5000`, `refetchIntervalInBackground: false`.
-- `staleTime: 30_000`; `placeholderData: keepPreviousData` saat filter berubah.
+- `server/data/finance.ts` memakai shared server cache (`unstable_cache` dengan TTL **5 menit** dan tag `"finance-snapshot"`) agar lonjakan 100+ user bersamaan di `/home` atau `/home/finance` hanya memanggil Google Sheets maksimal 1 kali per 5 menit (jauh di bawah limit 60 read/menit). `studentAccount()` tetap dijalankan di luar `unstable_cache`.
+- Mutasi di `server/actions/finance.ts` membaca snapshot segar lewat `getFreshFinanceSnapshot()` sebelum menulis dan langsung memanggil `updateTag("finance-snapshot")` setelah sukses agar cache langsung ter-invalidate.
+- `useQuery` memakai refresh manual (`refetchInterval: false`) dengan `useRefreshFinance()` yang memanggil `GET /api/finance?refresh=1`. Server hanya memanggil `revalidateTag("finance-snapshot", { expire: 0 })` jika role adalah `BENDAHARA`/`ADMIN`, sehingga anggota biasa tidak bisa mem-bypass shared cache jika mengklik bersamaan.
+- `staleTime: 30_000`; `placeholderData: keepPreviousData` saat filter berubah. Mutasi tetap langsung meng-invalidate query `["finance"]`.
 - Date picker dan form dialog di-`next/dynamic` agar tidak masuk initial bundle.
 - Filter/pagination memakai `useMemo`; kolom memakai `useCallback`.
 - Tidak ada `generateStaticParams` di route yang membaca session.

@@ -53,31 +53,42 @@ export function NotificationAlert() {
       if (result.success) {
         toast.success("Notifikasi telah aktif");
         setIsOpen(false);
+      } else {
+        toast.error("Gagal mengaktifkan notifikasi");
       }
     } catch (error) {
       console.error("Gagal:", error);
-      alert("Terjadi kesalahan, cek console.");
+      toast.error("Gagal mengaktifkan notifikasi. Silakan coba lagi.");
     }
   };
 
   return (
     <AlertDialog open={isOpen} onOpenChange={setIsOpen}>
-      <AlertDialogPopup>
-        <AlertDialogHeader className="flex flex-col items-center text-center">
-          <div className="bg-info-subtle p-3 rounded-full mb-2">
-            <IconBellRinging className="h-6 w-6 text-info" />
+      <AlertDialogPopup className="sm:max-w-sm">
+        <AlertDialogHeader className="flex flex-col items-center gap-3 text-center sm:text-center">
+          <div className="flex size-14 items-center justify-center rounded-2xl border border-landing-border bg-landing-bg/75 text-landing-lamp-glow">
+            <IconBellRinging className="size-7" aria-hidden />
           </div>
+          <span className="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-landing-cream-muted">
+            Notifikasi Portal
+          </span>
           <AlertDialogTitle>Aktifkan Notifikasi?</AlertDialogTitle>
           <AlertDialogDescription>
-            Jangan ketinggalan info kegiatan, berita penting, dan layanan
-            terbaru dari PPI Bartin langsung di HP kamu.
+            Jangan ketinggalan info kegiatan, berita penting, dan jadwal
+            pemilihan PPI Bartın langsung di perangkatmu.
           </AlertDialogDescription>
         </AlertDialogHeader>
-        <AlertDialogFooter className="sm:justify-center">
-          <AlertDialogCancel onClick={() => setIsOpen(false)}>
+        <AlertDialogFooter className="flex-row gap-2.5 pt-1 sm:justify-center">
+          <AlertDialogCancel
+            onClick={() => setIsOpen(false)}
+            className="h-10 flex-1 sm:h-10"
+          >
             Nanti Saja
           </AlertDialogCancel>
-          <AlertDialogAction onClick={handleAllow}>
+          <AlertDialogAction
+            onClick={handleAllow}
+            className="h-10 flex-1 sm:h-10"
+          >
             Ya, Aktifkan
           </AlertDialogAction>
         </AlertDialogFooter>

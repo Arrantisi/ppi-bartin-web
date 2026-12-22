@@ -29,6 +29,16 @@ import {
 } from "@/hooks/use-pemilihan-ketua";
 import { AdminManagementShell } from "@/features/dashboard/components/admin-management-shell";
 import { AdminSheetSyncCard } from "@/features/pemilihan-ketua/admin-sheet-sync-card";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -156,6 +166,14 @@ const AdminElectionVoters = () => {
   const [searchList, setSearchList] = useState("");
   const [searchAdd, setSearchAdd] = useState("");
   const [tab, setTab] = useState("daftar");
+  const [removeTarget, setRemoveTarget] = useState<{
+    id: string;
+    label: string;
+  } | null>(null);
+  const [resetTarget, setResetTarget] = useState<{
+    id: string;
+    label: string;
+  } | null>(null);
 
   const scope = election?.voterScope ?? "MEMBERS";
   const isCustom = scope === "CUSTOM";
@@ -429,18 +447,12 @@ const AdminElectionVoters = () => {
                             disabled={
                               removeVoter.isPending || !canEditScope
                             }
-                            onClick={() => {
-                              if (
-                                confirm(
-                                  `Hapus ${u.name ?? u.email} dari daftar pemilih?`,
-                                )
-                              ) {
-                                removeVoter.mutate({
-                                  electionId,
-                                  voterId: u.id,
-                                });
-                              }
-                            }}
+                            onClick={() =>
+                              setRemoveTarget({
+                                id: u.id,
+                                label: u.name ?? u.email ?? "pemilih ini",
+                              })
+                            }
                           >
                             <IconUserMinus className="size-4 text-destructive" />
                           </Button>
@@ -617,14 +629,12 @@ const AdminElectionVoters = () => {
                         size="sm"
                         variant="outline"
                         disabled={resetVote.isPending}
-                        onClick={() => {
-                          if (confirm("Reset hak pilih pemilih ini?")) {
-                            resetVote.mutate({
-                              electionId,
-                              voterId: u.id,
-                            });
-                          }
-                        }}
+                        onClick={() =>
+                          setResetTarget({
+                            id: u.id,
+                            label: u.name ?? u.email ?? "pemilih ini",
+                          })
+                        }
                       >
                         Reset
                       </Button>
@@ -640,6 +650,81 @@ const AdminElectionVoters = () => {
           </TabsContent>
         </Tabs>
       </div>
+
+      <AlertDialog
+        open={removeTarget !== null}
+        onOpenChange={(open) => {
+          if (!open) setRemoveTarget(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Hapus dari pemilih terpilih?</AlertDialogTitle>
+            <AlertDialogDescription>
+              <strong className="text-landing-fg">{removeTarget?.label}</strong>{" "}
+              akan dihapus dari daftar pemilih terpilih pada pemilihan ini dan
+              tidak dapat memilih kecuali ditambahkan kembali.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={removeVoter.isPending}>
+              Batal
+            </AlertDialogCancel>
+            <AlertDialogAction
+              variant="destructive"
+              disabled={removeVoter.isPending}
+              onClick={() => {
+                if (!removeTarget) return;
+                removeVoter.mutate(
+                  { electionId, voterId: removeTarget.id },
+                  { onSettled: () => setRemoveTarget(null) },
+                );
+              }}
+              className="border-danger bg-danger text-white hover:bg-danger/90"
+            >
+              {removeVoter.isPending ? "Menghapus..." : "Hapus pemilih"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog
+        open={resetTarget !== null}
+        onOpenChange={(open) => {
+          if (!open) setResetTarget(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Reset hak pilih pemilih?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Hak pilih{" "}
+              <strong className="text-landing-fg">{resetTarget?.label}</strong>{" "}
+              akan dibuka kembali agar dapat memilih ulang. Suara anonim yang
+              sudah masuk sebelumnya tidak dapat dihapus per pemilih.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={resetVote.isPending}>
+              Batal
+            </AlertDialogCancel>
+            <AlertDialogAction
+              variant="destructive"
+              disabled={resetVote.isPending}
+              onClick={() => {
+                if (!resetTarget) return;
+                resetVote.mutate(
+                  { electionId, voterId: resetTarget.id },
+                  { onSettled: () => setResetTarget(null) },
+                );
+              }}
+              className="border-danger bg-danger text-white hover:bg-danger/90"
+            >
+              {resetVote.isPending ? "Mereset..." : "Ya, reset hak pilih"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </AdminManagementShell>
   );
 };

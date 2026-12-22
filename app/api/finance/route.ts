@@ -1,11 +1,21 @@
+import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 
-import { getFinanceSnapshot } from "@/server/data/finance";
+import { getCurrentUserRole } from "@/server/actions/account";
+import { FINANCE_CACHE_TAG, getFinanceSnapshot } from "@/server/data/finance";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
+    const { searchParams } = new URL(request.url);
+    if (searchParams.get("refresh") === "1") {
+      const role = await getCurrentUserRole();
+      if (role === "BENDAHARA" || role === "ADMIN") {
+        revalidateTag(FINANCE_CACHE_TAG, { expire: 0 });
+      }
+    }
+
     const snapshot = await getFinanceSnapshot();
 
     return NextResponse.json(snapshot, {
