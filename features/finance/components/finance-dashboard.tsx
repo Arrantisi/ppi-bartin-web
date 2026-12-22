@@ -18,6 +18,7 @@ import {
   useCreateFinanceTransaction,
   useDeleteFinanceTransaction,
   useFinance,
+  useRefreshFinance,
   useUpdateFinanceTransaction,
 } from "@/hooks/use-finance";
 import { cn } from "@/lib/utils";
@@ -91,10 +92,12 @@ export function FinanceDashboard({
 }) {
   const isLanding = appearance === "landing";
   const financeQuery = useFinance();
+  const refreshMutation = useRefreshFinance();
   const roleQuery = useCurrentUserRole();
   const createMutation = useCreateFinanceTransaction();
   const updateMutation = useUpdateFinanceTransaction();
   const deleteMutation = useDeleteFinanceTransaction();
+  const isRefreshing = financeQuery.isFetching || refreshMutation.isPending;
 
   const [filters, setFilters] = useState<TFinanceFilters>(EMPTY_FILTERS);
   const [action, setAction] = useState<TActionState>(CLOSED_ACTION);
@@ -215,6 +218,14 @@ export function FinanceDashboard({
     [action.mode, action.transaction, createMutation, updateMutation],
   );
 
+  const handleRefresh = useCallback(() => {
+    refreshMutation.mutate(undefined, {
+      onError: () => {
+        toast.error("Gagal memuat ulang data keuangan");
+      },
+    });
+  }, [refreshMutation]);
+
   const handleDeleteConfirm = useCallback(async () => {
     if (!deleteTarget) return;
 
@@ -303,9 +314,9 @@ export function FinanceDashboard({
             categories={suggestions.categories}
             canWrite={canWrite}
             canRefresh={!isDemo}
-            isFetching={financeQuery.isFetching}
+            isFetching={isRefreshing}
             appearance={appearance}
-            onRefresh={() => void financeQuery.refetch()}
+            onRefresh={handleRefresh}
             onAdd={handleAdd}
           />
 
@@ -367,7 +378,7 @@ export function FinanceDashboard({
                 <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-landing-cream-muted">
                   Keuangan · PPI Bartın
                 </p>
-                {!isDemo && financeQuery.isFetching && !isInitialLoading && (
+                {!isDemo && isRefreshing && !isInitialLoading && (
                   <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-landing-lamp-glow">
                     · Memperbarui…
                   </span>
@@ -407,12 +418,29 @@ export function FinanceDashboard({
                         timeStyle: "short",
                       })}`
                     : ""}
-                  {!isDemo ? " · sinkron otomatis" : ""}
                 </p>
               </div>
 
-              <div className="pt-1.5">
+              <div className="flex flex-wrap items-center gap-2 pt-1.5">
                 <FinanceSheetLink href={sheetUrl} appearance="landing" />
+                {!isDemo && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={isRefreshing}
+                    onClick={handleRefresh}
+                    className="h-9 rounded-full border-landing-border bg-landing-surface/75 px-3.5 text-landing-fg hover:border-landing-fg/25 hover:bg-landing-surface"
+                  >
+                    <IconRefresh
+                      aria-hidden
+                      className={cn(
+                        "size-4",
+                        isRefreshing && "animate-spin",
+                      )}
+                    />
+                    Muat ulang
+                  </Button>
+                )}
               </div>
             </div>
 
@@ -450,7 +478,7 @@ export function FinanceDashboard({
           </div>
           <div className="flex flex-col items-end gap-4">
             <div className="flex flex-wrap items-center gap-2">
-              {!isDemo && financeQuery.isFetching && !isInitialLoading && (
+              {!isDemo && isRefreshing && !isInitialLoading && (
                 <span className="footnote text-text-secondary">
                   Memperbarui…
                 </span>
@@ -460,17 +488,32 @@ export function FinanceDashboard({
                   Data contoh
                 </Badge>
               ) : (
-                <>
-                  <Badge variant="outline" className="text-text-secondary">
-                    KPI dari buku besar
-                  </Badge>
-                  <Badge variant="outline" className="text-text-secondary">
-                    Sinkron 5 detik
-                  </Badge>
-                </>
+                <Badge variant="outline" className="text-text-secondary">
+                  KPI dari buku besar
+                </Badge>
               )}
             </div>
-            <FinanceSheetLink href={sheetUrl} className="h-9 shrink-0 px-4" />
+            <div className="flex flex-wrap items-center gap-2">
+              {!isDemo && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={isRefreshing}
+                  onClick={handleRefresh}
+                  className="h-9 shrink-0"
+                >
+                  <IconRefresh
+                    aria-hidden
+                    className={cn(
+                      "size-4",
+                      isRefreshing && "animate-spin",
+                    )}
+                  />
+                  Muat ulang
+                </Button>
+              )}
+              <FinanceSheetLink href={sheetUrl} className="h-9 shrink-0 px-4" />
+            </div>
           </div>
         </header>
       )}

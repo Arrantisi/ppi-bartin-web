@@ -1,5 +1,7 @@
 "use server";
 
+import { updateTag } from "next/cache";
+
 import {
   createFinanceTransactionSchema,
   deleteFinanceTransactionSchema,
@@ -15,7 +17,10 @@ import {
   updateFinanceRow,
 } from "@/lib/google-sheets";
 import { getCurrentUserRole } from "@/server/actions/account";
-import { getFinanceSnapshot } from "@/server/data/finance";
+import {
+  FINANCE_CACHE_TAG,
+  getFreshFinanceSnapshot,
+} from "@/server/data/finance";
 import type { TFinanceTransaction } from "@/types/finance";
 import type { TServerPrompt } from "@/types/index";
 import {
@@ -86,12 +91,13 @@ export async function createFinanceTransaction(
       };
     }
 
-    const snapshot = await getFinanceSnapshot();
+    const snapshot = await getFreshFinanceSnapshot();
     const no =
       Math.max(0, ...snapshot.transactions.map((transaction) => transaction.no)) +
       1;
     const transaction = toTransaction(parsed.data, no, 0);
     const rowNumber = await appendFinanceRow(buildFinanceSheetRow(transaction));
+    updateTag(FINANCE_CACHE_TAG);
 
     return {
       success: true,
@@ -123,7 +129,7 @@ export async function updateFinanceTransaction(
       };
     }
 
-    const snapshot = await getFinanceSnapshot();
+    const snapshot = await getFreshFinanceSnapshot();
     const current = snapshot.transactions.find(
       (transaction) => transaction.rowNumber === parsed.data.rowNumber,
     );
@@ -141,6 +147,7 @@ export async function updateFinanceTransaction(
       current.rowNumber,
       buildFinanceSheetRow(transaction),
     );
+    updateTag(FINANCE_CACHE_TAG);
 
     return {
       success: true,
@@ -172,7 +179,7 @@ export async function deleteFinanceTransaction(
       };
     }
 
-    const snapshot = await getFinanceSnapshot();
+    const snapshot = await getFreshFinanceSnapshot();
     const exists = snapshot.transactions.some(
       (transaction) => transaction.rowNumber === parsed.data.rowNumber,
     );
@@ -181,6 +188,7 @@ export async function deleteFinanceTransaction(
     }
 
     await clearFinanceRow(parsed.data.rowNumber);
+    updateTag(FINANCE_CACHE_TAG);
 
     return { success: true, data: undefined, message: "Nilai transaksi dikosongkan" };
   } catch {
