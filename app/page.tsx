@@ -5,6 +5,7 @@ import { FeaturesSection } from "@/components/sections/features-section";
 import { FinanceSection } from "@/components/sections/finance-section";
 import { Footer } from "@/components/sections/footer";
 import { Hero } from "@/components/sections/hero";
+import { KabinetSection } from "@/components/sections/kabinet-section";
 import { Navbar } from "@/components/sections/navbar";
 import { NewsEventsSection } from "@/components/sections/news-events-section";
 import { StorySection } from "@/components/sections/story-section";
@@ -20,6 +21,7 @@ export default function PublicHomePage() {
       <FeaturesSection />
       <NewsEventsSection />
       <FinanceSection />
+      <KabinetSection />
       <FaqSection />
       <ContactSection />
       <CtaSection />

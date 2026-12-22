@@ -139,6 +139,8 @@ Landing page disusun dari section terpisah full-bleed di
 | `sections/news-events-illustration/` | Papan berita & agenda berpalet `--landing-*` dengan tile tanggal vektor 2D & ilustrasi empty state beranimasi (`news-events-client.tsx`) |
 | `sections/finance-section.tsx` | Section transparansi keuangan satu layar penuh (`/#finance`) berpalet `--landing-*` + tautan Google Sheets |
 | `sections/finance-illustration/` | Diorama vektor 2D beranimasi buku besar ke spreadsheet terbuka (`finance-ledger-vector.tsx`) |
+| `sections/kabinet-section.tsx` | Section kabinet satu layar penuh (`/#kabinet`, sebelum `FaqSection`) berpalet `--landing-*` + CTA `/kabinet` |
+| `sections/kabinet-illustration/` | Pohon vektor 2D beranimasi 7 departemen terhubung ke pusat PPI Bartın (`kabinet-tree-vector.tsx`, `kabinet-section-client.tsx`) |
 | `sections/faq-section.tsx` | FAQ full-bleed (`/#faq`) berpalet `--landing-*` + `.landing-grain`, judul Fraunces, dan accordion Base UI bergaya landing |
 | `sections/faq-illustration/` | Ilustrasi vektor 2D beranimasi kartu panduan & tanda tanya (`faq-guide-vector.tsx`) |
 | `sections/contact-section.tsx` | Kontak full-bleed (`/#contact`) berpalet `--landing-*` + `.landing-grain`, judul Fraunces, 3 kanal nyata (Instagram, Bantuan Portal, Ikut Kegiatan) |

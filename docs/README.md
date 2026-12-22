@@ -41,6 +41,7 @@ docs/
 | --- | --- | --- |
 | [email-password-plan.md](./plans/email-password-plan.md) | `planned` | Autentikasi email & password selain Google OAuth |
 | [gantt-plan.md](./plans/gantt-plan.md) | `draft` | Timeline kegiatan organisasi (Gantt chart) |
+| [kabinet-plan.md](./plans/kabinet-plan.md) | `planned` | Section tree kabinet di landing, daftar `/kabinet`, portofolio anggota & unduh PDF |
 | [link-profil-plan.md](./plans/link-profil-plan.md) | `planned` | Halaman link profil publik anggota |
 | [maintenance-plan.md](./plans/maintenance-plan.md) | `ongoing` (`p0-done`) | Audit kesehatan & maintenance berkala proyek |
 
