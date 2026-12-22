@@ -426,10 +426,9 @@ export function FinanceDashboard({
                 {!isDemo && (
                   <Button
                     variant="outline"
-                    size="sm"
                     disabled={isRefreshing}
                     onClick={handleRefresh}
-                    className="h-9 rounded-full border-landing-border bg-landing-surface/75 px-3.5 text-landing-fg hover:border-landing-fg/25 hover:bg-landing-surface"
+                    className="h-10 rounded-full border-landing-border bg-landing-surface/75 px-4 text-xs font-medium text-landing-fg hover:border-landing-fg/25 hover:bg-landing-surface sm:h-10 sm:text-sm"
                   >
                     <IconRefresh
                       aria-hidden

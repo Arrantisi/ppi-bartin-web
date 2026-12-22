@@ -9,7 +9,7 @@ const defaultClassName = "mt-8 h-12 rounded-xl px-6 font-semibold";
 
 export function FinanceSheetLink({
   href,
-  className = defaultClassName,
+  className,
   appearance = "default",
 }: {
   href?: string;
@@ -17,14 +17,16 @@ export function FinanceSheetLink({
   appearance?: "default" | "landing";
 }) {
   const isLanding = appearance === "landing";
+  const resolvedDefaultClass = className ?? defaultClassName;
 
   if (!href) {
     return (
       <Button
         className={cn(
           isLanding
-            ? "h-10 rounded-full border-landing-border bg-landing-surface/75 px-4 text-xs font-medium text-landing-cream-muted"
-            : className,
+            ? "h-10 rounded-full border-landing-border bg-landing-surface/75 px-4 text-xs font-medium text-landing-cream-muted sm:h-10"
+            : resolvedDefaultClass,
+          isLanding && className,
         )}
         disabled
       >
@@ -70,7 +72,7 @@ export function FinanceSheetLink({
           aria-label="Lihat Laporan Keuangan (buka di tab baru)"
         />
       }
-      className={className}
+      className={resolvedDefaultClass}
     >
       Lihat Laporan Keuangan
       <IconExternalLink aria-hidden />

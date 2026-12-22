@@ -65,7 +65,7 @@ const ProfileHome = () => {
             <Button
               render={<Link href="/home/acara" />}
               size="sm"
-              className="group h-9.5 rounded-full border-landing-burgundy bg-landing-burgundy pr-1.5 pl-4 text-xs font-medium text-landing-cream hover:bg-landing-burgundy-hover focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-landing-bg"
+              className="group h-9.5 rounded-full border-landing-burgundy bg-landing-burgundy pr-1.5 pl-4 text-xs font-medium text-landing-cream hover:bg-landing-burgundy-hover focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-landing-bg sm:h-9.5"
             >
               Jelajahi Kegiatan
               <span className="ml-1 flex size-6 items-center justify-center rounded-full bg-landing-cream text-landing-burgundy">

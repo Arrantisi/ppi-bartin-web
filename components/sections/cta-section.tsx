@@ -51,7 +51,7 @@ export const CtaSection = () => {
             <Button
               render={<Link href="/home" />}
               size="lg"
-              className="group h-11 rounded-full border-landing-burgundy bg-landing-burgundy pr-1.5 pl-6 text-sm font-medium text-landing-cream hover:bg-landing-burgundy-hover focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-landing-bg"
+              className="group h-11 rounded-full border-landing-burgundy bg-landing-burgundy pr-1.5 pl-6 text-sm font-medium text-landing-cream hover:bg-landing-burgundy-hover focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-landing-bg sm:h-11"
             >
               Masuk ke Portal
               <span className="ml-1.5 flex size-8 items-center justify-center rounded-full bg-landing-cream text-landing-burgundy">
@@ -66,7 +66,7 @@ export const CtaSection = () => {
               render={<Link href="/berita" />}
               size="lg"
               variant="outline"
-              className="h-11 rounded-full border-landing-border bg-landing-bg/50 px-6 text-sm text-landing-fg hover:border-landing-fg/30 hover:bg-landing-surface hover:text-landing-fg focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-landing-bg"
+              className="h-11 rounded-full border-landing-border bg-landing-bg/50 px-6 text-sm text-landing-fg hover:border-landing-fg/30 hover:bg-landing-surface hover:text-landing-fg focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-landing-bg sm:h-11"
             >
               Lihat Berita
             </Button>

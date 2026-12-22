@@ -205,7 +205,7 @@ export const NewsDetailComponent = ({
 
           <Button
             render={<Link href={hrefBase} />}
-            className="group mt-6 h-10 rounded-full border-landing-burgundy bg-landing-burgundy pr-5 pl-1.5 text-sm font-medium text-landing-cream hover:bg-landing-burgundy-hover focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-landing-bg"
+            className="group mt-6 h-10 rounded-full border-landing-burgundy bg-landing-burgundy pr-5 pl-1.5 text-sm font-medium text-landing-cream hover:bg-landing-burgundy-hover focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-landing-bg sm:h-10"
           >
             <span className="mr-0.5 flex size-7 items-center justify-center rounded-full bg-landing-cream text-landing-burgundy">
               <IconArrowLeft
