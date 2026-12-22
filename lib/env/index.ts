@@ -19,6 +19,7 @@ export const env = createEnv({
 		FINANCE_USE_DUMMY_DATA: z.enum(["true", "false"]).optional(),
 	},
 	client: {
+		NEXT_PUBLIC_SITE_URL: z.url().optional(),
 		NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(1),
 		NEXT_PUBLIC_SUPABASE_URL: z.url(),
 		// Phase 1 finale: opsional agar build tetap lolos sebelum link dari bendahara tersedia.
@@ -33,6 +34,7 @@ export const env = createEnv({
 		BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET,
 		GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID,
 		GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET,
+		NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
 		NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
 		NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
 		NEXT_PUBLIC_FINANCE_SHEET_URL:

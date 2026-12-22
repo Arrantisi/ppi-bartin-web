@@ -104,6 +104,7 @@ docs/
 - [button-destructive-variant-plan.md](./archive/ui-infra/button-destructive-variant-plan.md) — Variant tombol destructive
 - [loading-vector-plan.md](./archive/ui-infra/loading-vector-plan.md) — Vektor animasi loading PPI Bartin
 - [mobile-table-ux-plan.md](./archive/ui-infra/mobile-table-ux-plan.md) — UX tabel responsif mobile
+- [nextjs-best-practices-plan.md](./archive/ui-infra/nextjs-best-practices-plan.md) — Error boundaries, SEO metadata routes (`robots.ts`/`sitemap.ts`), env & security headers
 - [not-found-page-plan.md](./archive/ui-infra/not-found-page-plan.md) — Halaman 404 & tombol kembali
 - [self-hosted-fonts-plan.md](./archive/ui-infra/self-hosted-fonts-plan.md) — Konfigurasi font self-hosted
 - [theme-mode-plan.md](./archive/ui-infra/theme-mode-plan.md) — Mode terang / gelap (dark/light mode)

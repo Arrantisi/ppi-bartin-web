@@ -43,6 +43,10 @@ app/
 │   ├── login/
 │   └── not-found.tsx          # 404 konten-saja di dalam layout publik
 ├── not-found.tsx              # 404 global: navbar + footer + konten
+├── error.tsx                  # Error boundary route (memakai ErrorContent)
+├── global-error.tsx           # Root error boundary mandiri (<html> + <body>)
+├── robots.ts                  # Metadata route /robots.txt
+├── sitemap.ts                 # Metadata route /sitemap.xml (ISR 3600s, safeDb)
 ├── (protected)/
 │   ├── dashboard/               # Panel ADMIN (role gate di layout)
 │   │   ├── layout.tsx
@@ -100,7 +104,7 @@ Hanya komponen yang bisa dipakai ulang lintas fitur. Jangan taruh komponen spesi
 components/
 ├── ui/               # Atomic: button, input, dialog, alert-dialog, select, card, badge, table, sidebar, collapsible, dll.
 ├── layout/           # Layout wrappers: home-layout, responsive-page-container, content-form-shell (shell form 2 kolom, appearance="default" | "landing")
-├── shared/           # Cross-cutting: share-popover, delete-dialog, nav-main-event, finance-sheet-link, responsive-table-card (primitif mobile card list untuk tabel responsif default & landing), content-search (+ empty vektor 2D), content-pagination, content-page-header (header editorial + slot ilustrasi vektor 2D), news-editorial (hero + sidebar + grid daftar berita bertoken --landing-*), not-found-content (panel 404 reusable)
+├── shared/           # Cross-cutting: share-popover, delete-dialog, nav-main-event, finance-sheet-link, responsive-table-card (primitif mobile card list untuk tabel responsif default & landing), content-search (+ empty vektor 2D), content-pagination, content-page-header (header editorial + slot ilustrasi vektor 2D), news-editorial (hero + sidebar + grid daftar berita bertoken --landing-*), not-found-content (panel 404 reusable), error-content (panel error boundary reusable)
 ├── cards/            # Reusable cards: card-event (tile tanggal vektor 2D + EventActionButton), card-news (bertoken --landing-*)
 ├── field/            # Form fields: event-form, calendar-event-form, news-form, create-bantuan (Bantuan/CS form sederhana tanpa upload)
 ├── providers/        # React context: realtime, tanstack-query, theme

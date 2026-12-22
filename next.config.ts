@@ -17,13 +17,34 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  poweredByHeader: false,
   reactCompiler: true,
-  allowedDevOrigins: ["b959-85-109-93-100.ngrok-free.app"],
   // Font sudah pindah ke `next/font/local` (bukan `next/font/google`), sehingga
   // `optimizePackageImports` aman diaktifkan kembali untuk memangkas beban
   // barrel import ribuan icon/utilitas saat dev & build.
   experimental: {
     optimizePackageImports: ["@tabler/icons-react", "date-fns", "motion"],
+  },
+  async headers() {
+    return [
+      {
+        source: "/(.*)",
+        headers: [
+          {
+            key: "X-Content-Type-Options",
+            value: "nosniff",
+          },
+          {
+            key: "Referrer-Policy",
+            value: "strict-origin-when-cross-origin",
+          },
+          {
+            key: "X-Frame-Options",
+            value: "SAMEORIGIN",
+          },
+        ],
+      },
+    ];
   },
 };
 
