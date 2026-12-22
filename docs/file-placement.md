@@ -18,7 +18,7 @@ server/           # Server-only logic (actions, data fetching, adapters)
 prisma/           # Skema database
 schemas/          # Zod validation schemas
 public/           # Aset statis (manifest, service worker, ikon, logo, fonts/)
-docs/             # Dokumentasi fitur dan panduan
+docs/             # Dokumentasi: README.md (indeks), file-placement.md, performance-plan.md, plans/ (aktif), archive/ (done)
 proxy.ts          # Next.js proxy: redirect guest dari /home/berita|acara ke route publik
 design-guideline.md  # Token warna, tipografi, spacing, aturan komponen UI
 __tests__/        # Unit test Vitest (finance-parser.ts, finance-dummy.ts)
@@ -485,7 +485,9 @@ schemas/
 | Unit test | `__tests__/` | `__tests__/finance-parser.test.ts` |
 | Config/client | `lib/` | `lib/db/index.ts` |
 | Resilient DB helper | `lib/db/` | `lib/db/safe.ts` |
-| Docs | `docs/` | `docs/file-placement.md` |
+| Docs (referensi) | `docs/` | `docs/README.md`, `docs/file-placement.md` |
+| Docs (plan aktif) | `docs/plans/` | `docs/plans/gantt-plan.md` |
+| Docs (arsip done) | `docs/archive/<kategori>/` | `docs/archive/features/pemilihan-ketua-plan.md` |
 
 **Golden rule:** hooks, types, dan utils milik sebuah feature tidak boleh disembunyikan di dalam `features/<name>/`. Taruh di root `hooks/`, `types/`, `utils/` agar mudah ditemukan dan dipakai lintas fitur.
 
@@ -571,4 +573,4 @@ curl -s -o /dev/null -w '%{http_code}\n' http://localhost:3111/acara/<slug-asli>
 - Routes: `app/(protected)/home/pemilihan/...`, `app/(protected)/home/kelola-pemilihan/...` (ADMIN/KPU; `[slug]`, `[slug]/edit`, `[slug]/pemilih`, `[slug]/hasil`, `[slug]/qr`, `create`), `app/(protected)/dashboard/pemilihan/...` (ADMIN)
 - UploadThing: `app/api/uploadthing/core.ts` (route `onOploadCandidate`, `onOploadCandidatePdf`)
 - Prisma: model `Election`, `Candidate`, `Vote`, `VoteReceipt`, `ElectionVoter`, `ElectionAuditLog`
-- Docs: `docs/pemilihan-ketua-plan.md`
+- Docs: `docs/archive/features/pemilihan-ketua-plan.md`

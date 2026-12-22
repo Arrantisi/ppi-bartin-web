@@ -1,12 +1,12 @@
 # Financial Dashboard — Plan
 
-> status: done untuk implementasi; sejak 24 Nov 2026 `GOOGLE_SHEET_ID` dan `NEXT_PUBLIC_FINANCE_SHEET_URL` sudah mengarah ke spreadsheet DKE asli. Layout sheet dipelajari ulang dan service account terverifikasi sebagai **Editor** (probe `values.clear` pada sel kosong berhasil). UI sekarang mengikuti sheet asli penuh: blok A saldo dana + arus kas, B penyerapan anggaran, C buku besar, dan D wajib kas. Collapse ada di sidebar dashboard (submenu "Keuangan"); di `/home/finance` keempat blok disajikan sebagai 4 tab agar tidak numpuk, sedangkan di `/dashboard/finance` tetap bertumpuk agar submenu collapse menjadi navigasi — lihat `docs/finance-tabs-plan.md`. Anchor tiap blok membuka tab di home dan menggulir ke section di dashboard. Parser `DASHBOARD` dan `WAJIB KAS` sudah diverifikasi langsung terhadap data asli. Sisa checklist verifikasi CRUD produksi masih berjalan.
+> status: done untuk implementasi; sejak 24 Nov 2026 `GOOGLE_SHEET_ID` dan `NEXT_PUBLIC_FINANCE_SHEET_URL` sudah mengarah ke spreadsheet DKE asli. Layout sheet dipelajari ulang dan service account terverifikasi sebagai **Editor** (probe `values.clear` pada sel kosong berhasil). UI sekarang mengikuti sheet asli penuh: blok A saldo dana + arus kas, B penyerapan anggaran, C buku besar, dan D wajib kas. Collapse ada di sidebar dashboard (submenu "Keuangan"); di `/home/finance` keempat blok disajikan sebagai 4 tab agar tidak numpuk, sedangkan di `/dashboard/finance` tetap bertumpuk agar submenu collapse menjadi navigasi — lihat `docs/archive/finance/finance-tabs-plan.md`. Anchor tiap blok membuka tab di home dan menggulir ke section di dashboard. Parser `DASHBOARD` dan `WAJIB KAS` sudah diverifikasi langsung terhadap data asli. Sisa checklist verifikasi CRUD produksi masih berjalan.
 
 ## Overview
 
 Menampilkan laporan keuangan PPI Bartın secara transparan dengan sinkronisasi dua arah antara dashboard web dan Google Sheets. Google Sheets tetap menjadi *single source of truth* agar bendahara bisa terus bekerja di spreadsheet, sementara anggota melihat ringkasan pemasukan, pengeluaran, dan saldo tanpa membuka Sheets. Sebelumnya `components/sections/finance-section.tsx` hanya berisi placeholder "Upcoming" / "Menunggu Peluncuran", jadi tidak ada akses laporan yang terstruktur.
 
-Stack: Next.js App Router, TypeScript, `googleapis`, TanStack Query, Shadcn UI, Tailwind CSS, Vercel, Better Auth. Detail UI/UX dan alur backend tersedia di `docs/finance-dashboard-ui-backend-plan.md`.
+Stack: Next.js App Router, TypeScript, `googleapis`, TanStack Query, Shadcn UI, Tailwind CSS, Vercel, Better Auth. Detail UI/UX dan alur backend tersedia di `docs/archive/finance/finance-dashboard-ui-backend-plan.md`.
 
 **Keputusan sudah dikonfirmasi:**
 

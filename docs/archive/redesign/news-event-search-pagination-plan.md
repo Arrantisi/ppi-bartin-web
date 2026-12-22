@@ -78,4 +78,4 @@ Tidak ada server action baru. Pencarian hanya membaca data yang sudah ada di cac
 
 ## Update: Redesign Search, Pagination & Empty State (`--landing-*` & Vektor 2D)
 
-`ContentSearch`, `ContentSearchEmpty`, dan `ContentPagination` diselaraskan ke palet `--landing-*` dengan ilustrasi vektor 2D kaca pembesar beranimasi pada `ContentSearchEmpty`. Lihat [`docs/home-acara-berita-redesign-plan.md`](./home-acara-berita-redesign-plan.md).
+`ContentSearch`, `ContentSearchEmpty`, dan `ContentPagination` diselaraskan ke palet `--landing-*` dengan ilustrasi vektor 2D kaca pembesar beranimasi pada `ContentSearchEmpty`. Lihat [`docs/archive/redesign/home-acara-berita-redesign-plan.md`](./home-acara-berita-redesign-plan.md).

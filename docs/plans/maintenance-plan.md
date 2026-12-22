@@ -408,7 +408,7 @@ $ grep -rl "lucide-react" app components features | wc -l
 
 ---
 
-### 2.2 `docs/email-password-plan.md` — fitur diklaim selesai, tapi TIDAK ADA di kode
+### 2.2 `docs/plans/email-password-plan.md` — fitur diklaim selesai, tapi TIDAK ADA di kode
 
 **Bukti:**
 ```bash
@@ -658,7 +658,7 @@ $ find app -name "page.tsx" | wc -l
 >
 > Tidak ada stash, tidak ada branch lain, tidak ada worktree — `git log` hanya sampai `1e8e3c4`.
 > Hanya `mtime` (28 Sep 09:39) yang membuktikan file-file itu pernah ditulis lalu dikembalikan.
-> `docs/maintenance-plan.md` selamat karena untracked, dan karena itu dokumen ini sempat
+> `docs/plans/maintenance-plan.md` selamat karena untracked, dan karena itu dokumen ini sempat
 > **berbohong** soal status P0.
 >
 > ### Dampak: kebocoran PII production AKTIF kembali, dan terverifikasi nyata

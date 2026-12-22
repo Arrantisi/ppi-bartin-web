@@ -6,11 +6,17 @@ Dokumen ini berisi aturan untuk AI agent yang bekerja pada project ini. Setiap p
 
 ## 1. Setiap Fitur Baru Wajib Ada Plan File
 
-**Aturan:** Saat membuat fitur baru, **wajib** buat file `.md` di `docs/` **SEBELUM** menulis kode.
+**Aturan:** Saat membuat fitur baru, **wajib** buat file `.md` di `docs/plans/` **SEBELUM** menulis kode (gunakan `kebab-case`).
 
 ```
 docs/
-├── <nama-fitur>-plan.md    # ← wajib ada sebelum kode ditulis
+├── README.md                           # indeks dokumentasi
+├── file-placement.md                   # panduan penempatan file
+├── performance-plan.md                 # referensi performa
+├── plans/
+│   └── <nama-fitur>-plan.md            # ← wajib ada sebelum kode ditulis
+└── archive/
+    └── <kategori>/<nama-fitur>-plan.md # ← pindahkan ke sini setelah status: done
 ```
 
 **Template wajib plan file** (salin persis, isi semua section):
@@ -60,16 +66,16 @@ CSS variables yang dipakai (contoh: `--primary`, `--muted`, dll).
 - [ ] Empty state → tampil dengan benar
 ```
 
-**Setelah fitur selesai:** Tandai plan file dengan `status: done` di bagian atas. Jangan hapus.
+**Setelah fitur selesai:** Tandai plan file dengan `status: done` di bagian atas, pindahkan dari `docs/plans/` ke subfolder yang sesuai di `docs/archive/<kategori>/`, lalu perbarui indeks di `docs/README.md`. Jangan hapus.
 
 ---
 
 ## 2. Modifikasi Fitur yang Sudah Ada
 
-**Aturan:** Saat mengedit fitur existing, cek dulu apakah ada `docs/<fitur>-plan.md`.
+**Aturan:** Saat mengedit fitur existing, cek dulu apakah ada plan file di `docs/plans/<fitur>-plan.md` atau `docs/archive/**/<fitur>-plan.md` (lihat `docs/README.md`).
 
 - Jika **ada** → update section yang berubah di plan file tersebut
-- Jika **tidak ada** → buat plan file baru terlebih dahulu, dokumentasikan kondisi saat ini, lalu catat perubahan yang dilakukan
+- Jika **tidak ada** → buat plan file baru terlebih dahulu di `docs/plans/`, dokumentasikan kondisi saat ini, lalu catat perubahan yang dilakukan
 
 **Jangan langsung edit kode** tanpa tahu konteks fitur yang disentuh. Baca plan file-nya dulu.
 
@@ -83,7 +89,7 @@ Setiap kali melakukan perubahan yang menyentuh area berikut, **wajib update** fi
 | ---------------------------------------------- | -------------------------------------------- |
 | File structure / directory baru                | `docs/file-placement.md`                     |
 | Komponen baru di `components/ui/`              | `docs/file-placement.md`                     |
-| Feature baru di `features/`                    | `docs/file-placement.md` + `<fitur>-plan.md` |
+| Feature baru di `features/`                    | `docs/file-placement.md` + `docs/plans/<fitur>-plan.md` + `docs/README.md` |
 | Server actions baru                            | `docs/file-placement.md`                     |
 | Hooks baru                                     | `docs/file-placement.md`                     |
 | Design system (warna, font, spacing, komponen) | `design-guideline.md`                        |

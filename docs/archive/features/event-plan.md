@@ -13,7 +13,7 @@ status: done
 - `features/events/acara/event-detail/index.tsx` + `related-events.tsx`: detail acara (dipakai bersama `/acara/[eventSlug]` & `/home/acara/[eventSlug]`) memakai palet landing, skeleton gelap, state kosong berilustrasi vektor 2D, prose bertoken landing, CTA pendaftaran/login bergaya landing, serta kartu acara terkait + entrance Motion.
 - `components/sections/event-detail-illustration/event-missing-vector.tsx`: ilustrasi vektor 2D beranimasi kalender kosong.
 - `features/events/acara/action-button-event.tsx`, `components/buttons.tsx`, `features/events/acara/avatars/avatar-participant.tsx`: prop opsional gaya landing tanpa mengubah tampilan kartu acara protected.
-- Detail: `docs/public-acara-redesign-plan.md`, `docs/event-detail-redesign-plan.md`.
+- Detail: `docs/archive/redesign/public-acara-redesign-plan.md`, `docs/archive/redesign/event-detail-redesign-plan.md`.
 
 ### 2026-11-29 — Link share selalu memakai URL publik
 
@@ -31,14 +31,14 @@ status: done
 - Perbaikan gating: peserta terdaftar kini melihat link lokasi + artikel penuh; user login belum daftar melihat link disensor + overlay CTA; publik tetap lihat pesan masuk + CTA login. Sebelumnya logikanya terbalik.
 - Redirect setelah hapus acara mengarah ke `/home/acara` untuk user login (sebelumnya `/acara`).
 - Berlaku juga untuk `/home/acara/[eventSlug]` karena komponen detailnya dipakai bersama.
-- Detail: `docs/event-detail-redesign-plan.md`.
+- Detail: `docs/archive/redesign/event-detail-redesign-plan.md`.
 
 ### 2026-11-22 — Pencarian & pagination daftar acara
 
 - `features/events/acara/content.tsx`: placeholder pill di samping `ButtonCreate` diganti `ContentSearch` (kode `InputGroup` yang sebelumnya dikomentari kini aktif lewat komponen bersama).
 - `components/shared/content-search.tsx`, `components/shared/content-pagination.tsx`, `hooks/use-client-list.ts`: komponen & hook baru untuk pencarian, empty state hasil cari, dan navigasi halaman client-side.
 - Daftar tidak lagi dibatasi 10 acara total — 10 per halaman, semua bisa diakses lewat pagination.
-- Detail: `docs/news-event-search-pagination-plan.md`.
+- Detail: `docs/archive/redesign/news-event-search-pagination-plan.md`.
 
 ### 2026-11-21 — Batas 10 acara per tampilan
 

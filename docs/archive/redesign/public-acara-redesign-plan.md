@@ -28,7 +28,7 @@ aksen **ilustrasi vektor 2D flat beranimasi** (Motion `motion/react`, menghormat
 - `components/cards/card-event.tsx` dan `DataKosong` tidak diubah agar halaman
   protected `/home/acara`, dashboard, dan beranda tetap memakai tampilannya.
 
-> Update 2026-12-20 — Mode terang/gelap: seluruh token landing kini adaptif terhadap tema aktif (lihat `docs/theme-mode-plan.md` dan `design-guideline.md`). Permukaan, border, teks, serta ilustrasi memakai token adaptif; kanvas ilustrasi gelap tetap memakai token stage/bright agar kontras terjaga di kedua tema.
+> Update 2026-12-20 — Mode terang/gelap: seluruh token landing kini adaptif terhadap tema aktif (lihat `docs/archive/ui-infra/theme-mode-plan.md` dan `design-guideline.md`). Permukaan, border, teks, serta ilustrasi memakai token adaptif; kanvas ilustrasi gelap tetap memakai token stage/bright agar kontras terjaga di kedua tema.
 
 ## Database Model (Prisma)
 

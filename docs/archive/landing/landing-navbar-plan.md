@@ -13,7 +13,7 @@ Menyelaraskan `Navbar` publik (`components/sections/navbar.tsx`) dengan identita
   3. **Kanan (Aksi):** `ThemeToggle` bertema gelap landing, tombol pill burgundy **"Masuk ke Portal"** dengan lingkaran panah butter cream, serta tombol menu mobile aksesibel.
 - **Menu Mobile Beranimasi:** Panel dropdown mobile dengan animasi halus `AnimatePresence` (menghormati `prefers-reduced-motion`), penomoran indeks mono `01–05`, dukungan tombol `Escape`, dan CTA penuh.
 
-> Update 2026-12-20 — Mode terang/gelap: seluruh token landing kini adaptif terhadap tema aktif (lihat `docs/theme-mode-plan.md` dan `design-guideline.md`). Permukaan, border, teks, serta ilustrasi memakai token adaptif; kanvas ilustrasi gelap tetap memakai token stage/bright agar kontras terjaga di kedua tema.
+> Update 2026-12-20 — Mode terang/gelap: seluruh token landing kini adaptif terhadap tema aktif (lihat `docs/archive/ui-infra/theme-mode-plan.md` dan `design-guideline.md`). Permukaan, border, teks, serta ilustrasi memakai token adaptif; kanvas ilustrasi gelap tetap memakai token stage/bright agar kontras terjaga di kedua tema.
 
 ## Database Model (Prisma)
 

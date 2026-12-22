@@ -26,7 +26,7 @@ Block yang dipakai sebagai referensi (free, style `base-luma`, ikon Tabler). Kod
 | CTA | `cta-3` |
 | Footer | `footer-2` |
 
-> Update 2026-12-20 — Mode terang/gelap: seluruh token landing kini adaptif terhadap tema aktif (lihat `docs/theme-mode-plan.md` dan `design-guideline.md`). Permukaan, border, teks, serta ilustrasi memakai token adaptif; kanvas ilustrasi gelap tetap memakai token stage/bright agar kontras terjaga di kedua tema.
+> Update 2026-12-20 — Mode terang/gelap: seluruh token landing kini adaptif terhadap tema aktif (lihat `docs/archive/ui-infra/theme-mode-plan.md` dan `design-guideline.md`). Permukaan, border, teks, serta ilustrasi memakai token adaptif; kanvas ilustrasi gelap tetap memakai token stage/bright agar kontras terjaga di kedua tema.
 
 ## Database Model (Prisma)
 
@@ -98,27 +98,27 @@ Tidak ada server action baru.
 
 ## Update: Hero Ilustrasi Vektor 2D Beranimasi
 
-Hero section pada `/` dirancang ulang dengan lampu gantung vektor 2D di atas judul Fraunces di tengah dan ilustrasi vektor 2D flat beranimasi di bawahnya (alur info grup chat tercecer → garis putus-putus beranimasi → mockup HP Portal PPI Bartın) dalam palet soft black, butter cream, dan burgundy disertai tekstur grain dan partikel. Lihat detail lengkap di [`docs/landing-hero-illustration-plan.md`](./landing-hero-illustration-plan.md).
+Hero section pada `/` dirancang ulang dengan lampu gantung vektor 2D di atas judul Fraunces di tengah dan ilustrasi vektor 2D flat beranimasi di bawahnya (alur info grup chat tercecer → garis putus-putus beranimasi → mockup HP Portal PPI Bartın) dalam palet soft black, butter cream, dan burgundy disertai tekstur grain dan partikel. Lihat detail lengkap di [`docs/archive/landing/landing-hero-illustration-plan.md`](./landing-hero-illustration-plan.md).
 
 ## Update: Navbar Palet Landing (Soft Black, Butter Cream, Burgundy)
 
-`components/sections/navbar.tsx` diselaraskan dengan palet hero (`--landing-*`) dan wordmark Fraunces, kapsul navigasi tengah, tombol pill burgundy, serta menu mobile beranimasi. Lihat detail lengkap di [`docs/landing-navbar-plan.md`](./landing-navbar-plan.md).
+`components/sections/navbar.tsx` diselaraskan dengan palet hero (`--landing-*`) dan wordmark Fraunces, kapsul navigasi tengah, tombol pill burgundy, serta menu mobile beranimasi. Lihat detail lengkap di [`docs/archive/landing/landing-navbar-plan.md`](./landing-navbar-plan.md).
 
 ## Update: Story Section Satu Layar + Vektor 2D Perjalanan Bartın
 
-`components/sections/story-section.tsx` dirancang ulang menjadi satu layar utuh (`min-h-[calc(100svh-3.5rem)]`, full-bleed `--landing-bg` + `.landing-grain`) dengan tipografi Fraunces dan ilustrasi vektor 2D beranimasi peta perjalanan mahasiswa di Bartın. Lihat detail lengkap di [`docs/landing-story-plan.md`](./landing-story-plan.md).
+`components/sections/story-section.tsx` dirancang ulang menjadi satu layar utuh (`min-h-[calc(100svh-3.5rem)]`, full-bleed `--landing-bg` + `.landing-grain`) dengan tipografi Fraunces dan ilustrasi vektor 2D beranimasi peta perjalanan mahasiswa di Bartın. Lihat detail lengkap di [`docs/archive/landing/landing-story-plan.md`](./landing-story-plan.md).
 
 ## Update: Smooth Scroll & Features Section Vektor 2D Beranimasi
 
-Menambahkan smooth scroll berbasis CSS yang menghormati `prefers-reduced-motion` serta merombak `components/sections/features-section.tsx` menjadi full-bleed satu layar dengan 4 ilustrasi vektor 2D beranimasi per fitur. Lihat detail lengkap di [`docs/landing-features-plan.md`](./landing-features-plan.md).
+Menambahkan smooth scroll berbasis CSS yang menghormati `prefers-reduced-motion` serta merombak `components/sections/features-section.tsx` menjadi full-bleed satu layar dengan 4 ilustrasi vektor 2D beranimasi per fitur. Lihat detail lengkap di [`docs/archive/landing/landing-features-plan.md`](./landing-features-plan.md).
 
 ## Update: NewsEventsSection & FinanceSection Vektor 2D Beranimasi
 
-Merombak `components/sections/news-events-section.tsx` dan `components/sections/finance-section.tsx` ke palet landing full-bleed satu layar dengan tile kalender vektor 2D, ilustrasi empty-state vektor beranimasi, serta diorama vektor 2D buku besar & spreadsheet terbuka. Lihat detail lengkap di [`docs/landing-news-finance-plan.md`](./landing-news-finance-plan.md).
+Merombak `components/sections/news-events-section.tsx` dan `components/sections/finance-section.tsx` ke palet landing full-bleed satu layar dengan tile kalender vektor 2D, ilustrasi empty-state vektor beranimasi, serta diorama vektor 2D buku besar & spreadsheet terbuka. Lihat detail lengkap di [`docs/archive/landing/landing-news-finance-plan.md`](./landing-news-finance-plan.md).
 
 ## Update: Closing Sections (FAQ, Contact, CTA, Footer)
 
-Merombak section penutup (`faq-section`, `contact-section`, `cta-section`, `footer`) ke palet landing adaptif. Lihat [`docs/landing-closing-sections-plan.md`](./landing-closing-sections-plan.md).
+Merombak section penutup (`faq-section`, `contact-section`, `cta-section`, `footer`) ke palet landing adaptif. Lihat [`docs/archive/landing/landing-closing-sections-plan.md`](./landing-closing-sections-plan.md).
 
 ## Update: Audit No-Slop & Declutter Halaman `(public)` (2026-12-21)
 
@@ -130,4 +130,4 @@ Audit menyeluruh pada seluruh section landing (`story`, `features`, `news-events
 - **Mobile Hierarchy:** Menyembunyikan ilustrasi vektor dekoratif header/sidebar pada viewport kecil (`hidden sm:block` / `hidden lg:block`) di `/acara`, `/berita`, `faq-section`, `contact-section`, dan `/login` agar konten utama dan CTA langsung terlihat tanpa tertumpuk ilustrasi.
 
 
-Menyelaraskan 4 bagian penutup landing (`FaqSection`, `ContactSection`, `CtaSection`, `Footer`) ke palet `--landing-*`, tipografi Fraunces, tekstur `.landing-grain`, dan ilustrasi vektor 2D beranimasi. Seluruh bagian penutup selesai: `FaqSection` (`/#faq`) dengan ilustrasi kartu panduan vektor 2D, `ContactSection` (`/#contact`) dengan aksen amplop & pesawat kertas vektor 2D, `CtaSection` dengan bingkai `DecorIcon`, tombol pill burgundy, dan aksen gerbang portal vektor 2D, `Footer` full-bleed berpalet landing dengan wordmark Fraunces, serta pembungkus `max-w-5xl border-x` di `app/page.tsx` dihapus agar seluruh section full-bleed. Lihat detail lengkap di [`docs/landing-closing-sections-plan.md`](./landing-closing-sections-plan.md).
+Menyelaraskan 4 bagian penutup landing (`FaqSection`, `ContactSection`, `CtaSection`, `Footer`) ke palet `--landing-*`, tipografi Fraunces, tekstur `.landing-grain`, dan ilustrasi vektor 2D beranimasi. Seluruh bagian penutup selesai: `FaqSection` (`/#faq`) dengan ilustrasi kartu panduan vektor 2D, `ContactSection` (`/#contact`) dengan aksen amplop & pesawat kertas vektor 2D, `CtaSection` dengan bingkai `DecorIcon`, tombol pill burgundy, dan aksen gerbang portal vektor 2D, `Footer` full-bleed berpalet landing dengan wordmark Fraunces, serta pembungkus `max-w-5xl border-x` di `app/page.tsx` dihapus agar seluruh section full-bleed. Lihat detail lengkap di [`docs/archive/landing/landing-closing-sections-plan.md`](./landing-closing-sections-plan.md).

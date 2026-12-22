@@ -135,7 +135,7 @@ Pakai `ClickRow` yang sudah ada di `features/account/profile/tab-pengaturan.tsx:
 | `/link` | redirect ke `/link/[slug]` sendiri kalau login; kalau tidak, halaman info singkat | root layout |
 | `/home/profile/link` | owner (login) | `HomeLayoutComponent` |
 
-Halaman publik tidak boleh memanggil `headers()`/`auth()` — itu akan memaksa dynamic rendering. Gunakan `safeDb` untuk query publik sesuai aturan `docs/file-placement.md`. Jangan tambahkan `generateStaticParams`/`revalidate` di route ini tanpa menyesuaikan (pelajaran dari insiden P0.4 di `docs/maintenance-plan.md`).
+Halaman publik tidak boleh memanggil `headers()`/`auth()` — itu akan memaksa dynamic rendering. Gunakan `safeDb` untuk query publik sesuai aturan `docs/file-placement.md`. Jangan tambahkan `generateStaticParams`/`revalidate` di route ini tanpa menyesuaikan (pelajaran dari insiden P0.4 di `docs/plans/maintenance-plan.md`).
 
 ---
 

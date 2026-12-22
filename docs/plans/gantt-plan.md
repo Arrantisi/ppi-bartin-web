@@ -203,7 +203,7 @@ Perubahan pendukung:
 
 - `app/(protected)/home/gantt/page.tsx` — server component: `studentAccount()` (throw → redirect oleh `(protected)/layout.tsx`), `getCurrentUserRole()` → `canEdit`, `safeDb(() => getGanttTasks(defaultRange), [], "gantt list")` untuk ketahanan build, lalu render `<GanttPage initialTasks=... canEdit=... />`. **Tidak pakai** `generateStaticParams` / `revalidate` karena halaman membaca session.
 - Menu navigasi: tambah item "Gantt" dengan ikon `ChartGantt` di komponen nav home yang relevan (`components/shared/navigation/nav-main-event.tsx` / sidebar) — visible untuk semua role login.
-- Dokumentasi saat implementasi: `docs/gantt-plan.md` (isi plan ini + status), `docs/file-placement.md` (feature, hooks, types, utils, server actions, schema, komponen field baru). `design-guideline.md` hanya diubah kalau ada token/component rule baru — targetnya **tidak ada perubahan** token.
+- Dokumentasi saat implementasi: `docs/plans/gantt-plan.md` (isi plan ini + status), `docs/file-placement.md` (feature, hooks, types, utils, server actions, schema, komponen field baru). `design-guideline.md` hanya diubah kalau ada token/component rule baru — targetnya **tidak ada perubahan** token.
 
 ---
 
@@ -260,11 +260,11 @@ Aturan visual: bar memakai latar `--surface-hover` dengan border `--border`; kat
 
 ## Urutan Implementasi
 
-1. `docs/gantt-plan.md` + update `docs/file-placement.md` **sebelum** menulis kode (AGENTS.md §1 & §3).
+1. `docs/plans/gantt-plan.md` + update `docs/file-placement.md` **sebelum** menulis kode (AGENTS.md §1 & §3).
 2. Prisma model + migration + generate.
 3. `schemas/gantt.ts`, `types/gantt.ts`, `utils/gantt.ts` + `__tests__/gantt.test.ts`.
 4. `server/data/gantt.ts`, `server/actions/gantt.ts`.
 5. `hooks/use-gantt.ts`, `hooks/use-gantt-mutation.ts`, `hooks/use-gantt-drag.ts`.
 6. `components/field/gantt-task-form.tsx` + komponen `features/gantt/components/*`.
 7. Route `/home/gantt` + entri navigasi.
-8. Lint → build → verifikasi `next start`, lalu tandai `status: done` di `docs/gantt-plan.md`.
+8. Lint → build → verifikasi `next start`, lalu tandai `status: done` di `docs/plans/gantt-plan.md`.

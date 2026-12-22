@@ -86,4 +86,4 @@ Tidak ada server action baru. Semua data masih berasal dari query yang sudah ada
 
 ## Update: Redesign Palet Editorial Adaptif & Vektor 2D
 
-Shell `HomeLayoutComponent`, `NavMainEvent` (`HomeTopbar` + `BottomNav`), dan seluruh komponen beranda `/home` diselaraskan ke palet `--landing-*` (terang butter cream & gelap soft black), tipografi Fraunces, bingkai `DecorIcon`, serta ilustrasi vektor 2D beranimasi. Lihat detail lengkap di [`docs/home-redesign-plan.md`](./home-redesign-plan.md).
+Shell `HomeLayoutComponent`, `NavMainEvent` (`HomeTopbar` + `BottomNav`), dan seluruh komponen beranda `/home` diselaraskan ke palet `--landing-*` (terang butter cream & gelap soft black), tipografi Fraunces, bingkai `DecorIcon`, serta ilustrasi vektor 2D beranimasi. Lihat detail lengkap di [`docs/archive/redesign/home-redesign-plan.md`](./home-redesign-plan.md).

@@ -82,4 +82,4 @@ Tidak ada server action baru. `createNews`/`updateNews`/`createAcara`/`updateAca
 
 ## Update: Redesign Palet Editorial Adaptif & Vektor 2D (`/home/acara` & `/home/berita`)
 
-Halaman `/home/acara` dan `/home/berita` beserta header, kartu, tab kategori, empty state, dan `ContentFormShell` diselaraskan ke palet adaptif `--landing-*`, tipografi Fraunces, serta ilustrasi vektor 2D beranimasi. Lihat detail lengkap di [`docs/home-acara-berita-redesign-plan.md`](./home-acara-berita-redesign-plan.md).
+Halaman `/home/acara` dan `/home/berita` beserta header, kartu, tab kategori, empty state, dan `ContentFormShell` diselaraskan ke palet adaptif `--landing-*`, tipografi Fraunces, serta ilustrasi vektor 2D beranimasi. Lihat detail lengkap di [`docs/archive/redesign/home-acara-berita-redesign-plan.md`](./home-acara-berita-redesign-plan.md).

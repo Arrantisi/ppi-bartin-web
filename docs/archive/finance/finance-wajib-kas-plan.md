@@ -1,4 +1,4 @@
-> status: done — diimplementasikan 24 Nov 2026. Parser `WAJIB KAS` terverifikasi langsung pada sheet asli: 6 blok, 203 anggota angkatan 2020–2025, 75 lunas, 128 tunggakan. Collapse berada di sidebar dashboard; halaman finance memakai 4 tab agar data tidak numpuk (`docs/finance-tabs-plan.md`). `pnpm exec vitest run` (36 test), `pnpm lint`, dan `pnpm build` lolos.
+> status: done — diimplementasikan 24 Nov 2026. Parser `WAJIB KAS` terverifikasi langsung pada sheet asli: 6 blok, 203 anggota angkatan 2020–2025, 75 lunas, 128 tunggakan. Collapse berada di sidebar dashboard; halaman finance memakai 4 tab agar data tidak numpuk (`docs/archive/finance/finance-tabs-plan.md`). `pnpm exec vitest run` (36 test), `pnpm lint`, dan `pnpm build` lolos.
 
 # Data Wajib Kas & Sidebar Collapsible — Plan
 
@@ -6,7 +6,7 @@
 
 Menampilkan tab `WAJIB KAS` dari spreadsheet DKE asli ke halaman `/home/finance`, sehingga seluruh anggota PPI Bartın bisa melihat siapa yang sudah dan belum membayar kas per bulan. Google Sheets tetap menjadi source of truth; tidak ada tabel Prisma baru.
 
-Bersamaan dengan itu, halaman keuangan menampung 4 blok (A saldo dana & arus kas, B penyerapan anggaran, C buku besar, D wajib kas). Sesuai koreksi 24 Nov 2026, collapse dipindah ke **sidebar dashboard** (`NavMain` → submenu "Keuangan"), bukan ke blok halaman. Koreksi lanjutan: `/home/finance` memakai **4 tab** (`Ringkasan`, `Anggaran`, `Buku Besar`, `Wajib Kas`) agar tidak numpuk, sedangkan `/dashboard/finance` kembali ke section bertumpuk supaya submenu collapse sidebar benar-benar dipakai — lihat `docs/finance-tabs-plan.md`. Anchor (`#laporan-dasar`, `#penyerapan-anggaran`, `#buku-besar`, `#wajib-kas`) membuka tab di home dan menggulir ke blok di dashboard sekaligus menandai submenu aktif.
+Bersamaan dengan itu, halaman keuangan menampung 4 blok (A saldo dana & arus kas, B penyerapan anggaran, C buku besar, D wajib kas). Sesuai koreksi 24 Nov 2026, collapse dipindah ke **sidebar dashboard** (`NavMain` → submenu "Keuangan"), bukan ke blok halaman. Koreksi lanjutan: `/home/finance` memakai **4 tab** (`Ringkasan`, `Anggaran`, `Buku Besar`, `Wajib Kas`) agar tidak numpuk, sedangkan `/dashboard/finance` kembali ke section bertumpuk supaya submenu collapse sidebar benar-benar dipakai — lihat `docs/archive/finance/finance-tabs-plan.md`. Anchor (`#laporan-dasar`, `#penyerapan-anggaran`, `#buku-besar`, `#wajib-kas`) membuka tab di home dan menggulir ke blok di dashboard sekaligus menandai submenu aktif.
 
 Keputusan produk 24 Nov 2026:
 - Bendahara **cukup memakai `/home/finance`** yang sudah memberi izin tulis. Layout `/dashboard` tidak dilonggarkan; halaman admin lain tetap `ADMIN`-only.

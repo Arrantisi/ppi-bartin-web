@@ -748,7 +748,7 @@ migration `prisma/migrations/20261207000000_add_kpu_role/`.
 `app/(protected)/dashboard/layout.tsx` (nav), `components/sidebar/app-sidebar.tsx`,
 `features/account/profile/tab-pengaturan.tsx` (entry Kelola Pemilihan),
 `components/shared/navigation/nav-main-event.tsx`, `docs/file-placement.md`,
-`docs/pemilihan-ketua-plan.md`, `design-guideline.md` (buat jika belum),
+`docs/archive/features/pemilihan-ketua-plan.md`, `design-guideline.md` (buat jika belum),
 `.env.example`+`lib/env/index.ts` (kalau env baru).
 
 ---

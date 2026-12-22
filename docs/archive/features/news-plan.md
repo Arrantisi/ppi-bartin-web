@@ -11,14 +11,14 @@ News/Berita feature untuk PPI Bartin web. Users bisa membuat, melihat, memperbar
 - `features/news/news-detail/index.tsx` dan `related-news.tsx`: seluruh halaman detail (dipakai bersama `/berita/[slug]` & `/home/berita/[slug]`) memakai palet `--landing-*` + `.landing-grain`, judul Fraunces, skeleton loading gelap, state kosong berilustrasi vektor 2D, CTA publik & kartu berita terkait bergaya landing, serta entrance Motion yang menghormati `useReducedMotion()`.
 - `components/sections/news-detail-illustration/news-missing-vector.tsx`: ilustrasi vektor 2D beranimasi untuk state berita tidak ditemukan.
 - `components/shared/share-popover.tsx`: prop styling opsional (`triggerClassName`, `contentClassName`, `itemClassName`) agar popover bisa berpalet landing tanpa mengubah halaman acara.
-- Detail: `docs/news-detail-redesign-plan.md`.
+- Detail: `docs/archive/redesign/news-detail-redesign-plan.md`.
 
 ### 2026-12-20 — Redesign halaman publik `/berita`
 
 - `app/(public)/berita/page.tsx`: full-bleed palet landing (`--landing-*`) + `.landing-grain`, judul Fraunces, badge jumlah artikel, dan aksen vektor 2D buletin beranimasi.
 - `components/sections/public-news-illustration/`: komponen publik baru `public-news-editorial.tsx` (hero, sidebar terbaru, grid kartu bergaya landing), `news-bulletin-vector.tsx`, dan `news-empty-vector.tsx` (empty state + CTA `/acara`).
 - `components/shared/news-editorial.tsx`, `ContentPageHeader`, `DataKosong`, dan `FrameNews` tidak diubah — `/home/berita` dan `/acara` tetap memakai tampilan lama.
-- Detail: `docs/public-berita-redesign-plan.md`.
+- Detail: `docs/archive/redesign/public-berita-redesign-plan.md`.
 
 ### 2026-11-29 — Link share selalu memakai URL publik
 
@@ -36,7 +36,7 @@ News/Berita feature untuk PPI Bartin web. Users bisa membuat, melihat, memperbar
 - `features/news/news-detail/related-news.tsx`: komponen baru, 3 kartu berita terkait dari `useNews()` (kategori sama, fallback berita lain).
 - `components/shared/navigation/nav-main-event.tsx`: header topbar jadi transparan tanpa blur; blur tetap di kapsul menu utama.
 - Berlaku juga untuk `/home/berita/[slug]` karena komponen detailnya dipakai bersama.
-- Detail: `docs/news-detail-redesign-plan.md`.
+- Detail: `docs/archive/redesign/news-detail-redesign-plan.md`.
 
 ### 2026-11-22 — Pencarian & pagination daftar berita
 
@@ -44,7 +44,7 @@ News/Berita feature untuk PPI Bartin web. Users bisa membuat, melihat, memperbar
 - `components/shared/content-search.tsx`, `components/shared/content-pagination.tsx`, `hooks/use-client-list.ts`: komponen & hook baru untuk pencarian, empty state hasil cari, dan navigasi halaman client-side.
 - Daftar tidak lagi dibatasi 10 berita total — 10 per halaman, semua bisa diakses lewat pagination.
 - CTA empty state diperbaiki ke `/home/berita/create` (sebelumnya `/home/news/create`).
-- Detail: `docs/news-event-search-pagination-plan.md`.
+- Detail: `docs/archive/redesign/news-event-search-pagination-plan.md`.
 
 ### 2026-11-21 — Batas 10 berita per tampilan
 

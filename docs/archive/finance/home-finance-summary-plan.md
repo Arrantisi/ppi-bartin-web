@@ -8,7 +8,7 @@ Kartu **Transparansi Keuangan** di `/home` saat ini hanya berisi judul, satu kal
 
 Data diambil sekali di server dengan `getFinanceSnapshot()` (sudah `React.cache()` dan auth) lalu diteruskan ke komponen presentasional server-only. Tidak ada polling di `/home`; polling 5 detik tetap hanya di `/home/finance`.
 
-CTA kartu di `/home` sengaja diarahkan ke dashboard internal `/home/finance` agar pengguna masuk ke tampilan empat tab. Tombol yang membuka spreadsheet Google Sheets asli tetap tersedia, tetapi ditempatkan di header `/home/finance` (detail: `docs/finance-dashboard-ui-backend-plan.md`).
+CTA kartu di `/home` sengaja diarahkan ke dashboard internal `/home/finance` agar pengguna masuk ke tampilan empat tab. Tombol yang membuka spreadsheet Google Sheets asli tetap tersedia, tetapi ditempatkan di header `/home/finance` (detail: `docs/archive/finance/finance-dashboard-ui-backend-plan.md`).
 
 Koreksi runtime: beberapa baris buku besar memiliki nilai `tanggal` yang tidak bisa dikonversi ke `Date` valid, sehingga `date-fns/format` melempar `RangeError: Invalid time value` di `TransactionRow`. Karena blok transaksi memang tidak diperlukan di beranda, komponen dan sorting-nya dihapus total. Format tanggal di footer juga dijaga agar tidak pernah menerima `Invalid Date`.
 

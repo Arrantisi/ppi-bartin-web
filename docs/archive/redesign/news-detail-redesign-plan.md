@@ -10,7 +10,7 @@ Perubahan topbar: header tidak memakai `backdrop-blur` lagi (`bg-transparent`); 
 
 **Update 2026-12-20 — Redesign palet landing (berlaku untuk `/berita/[slug]` & `/home/berita/[slug]`):** Halaman detail berita diselaraskan dengan bahasa visual landing page: full-bleed `--landing-bg` + `.landing-grain` dengan cahaya ambient hangat, judul Fraunces, breadcrumb/eyebrow/byline bergaya landing, tombol pill burgundy dengan lingkaran panah butter cream, CTA publik dan 3 kartu berita terkait bergaya kartu landing, skeleton loading gelap, serta ilustrasi vektor 2D beranimasi pada state berita tidak ditemukan. Seluruh fungsi lama (share/salin link, aksi Opsi untuk pemilik, hapus, CTA login publik, sanitasi HTML, berita terkait) dipertahankan.
 
-> Update 2026-12-20 — Mode terang/gelap: seluruh token landing kini adaptif terhadap tema aktif (lihat `docs/theme-mode-plan.md` dan `design-guideline.md`). Permukaan, border, teks, serta ilustrasi memakai token adaptif; kanvas ilustrasi gelap tetap memakai token stage/bright agar kontras terjaga di kedua tema.
+> Update 2026-12-20 — Mode terang/gelap: seluruh token landing kini adaptif terhadap tema aktif (lihat `docs/archive/ui-infra/theme-mode-plan.md` dan `design-guideline.md`). Permukaan, border, teks, serta ilustrasi memakai token adaptif; kanvas ilustrasi gelap tetap memakai token stage/bright agar kontras terjaga di kedua tema.
 
 **Update 2026-12-20 (Audit nesting `/home/berita/[slug]`, kontras Light Mode, & redirect hapus):** Menambahkan prop `embedded?: boolean` pada `NewsDetailComponent` (diaktifkan di `features/news/news-detail-page.tsx`) agar saat dirender di dalam `HomeLayoutComponent` tidak terjadi duplikasi `bg-landing-bg`, `.landing-grain`, ambient radial, `border-b`, maupun padding horizontal ganda. Memperbaiki token `landingProseStyle` (`--tw-prose-headings`, `--tw-prose-bold`, `--tw-prose-pre-code` memakai `--landing-fg`, `--tw-prose-quotes` memakai `--landing-fg-soft`) agar kontras terbaca jelas di Light Mode maupun Dark Mode. Memperbaiki redirect `AlertDEelete` dari `href="/berita"` menjadi `href={hrefBase}` agar user login kembali ke `/home/berita` setelah menghapus berita.
 
@@ -36,7 +36,7 @@ Tidak ada server action baru. `getNewsBySlug()` dan `getNews()` sudah tersedia.
 | `components/shared/share-popover.tsx` | Update 2026-12-20: menerima `triggerClassName`, `contentClassName`, `itemClassName` opsional agar bisa bergaya landing tanpa mengubah tampilan default di halaman acara. |
 | `components/shared/navigation/nav-main-event.tsx` | Header topbar jadi `bg-transparent` tanpa blur; kapsul menu tetap `bg-surface/90 backdrop-blur-lg`. |
 
-**Update 2026-11-29:** `SharePopover` menerima `sharePath={`/berita/${slug}`}` agar tombol Bagikan/Salin Link selalu menghasilkan URL publik meski dibuka dari `/home/berita/[slug]` (`utils/copy-link.ts`). Lihat juga `docs/news-plan.md`.
+**Update 2026-11-29:** `SharePopover` menerima `sharePath={`/berita/${slug}`}` agar tombol Bagikan/Salin Link selalu menghasilkan URL publik meski dibuka dari `/home/berita/[slug]` (`utils/copy-link.ts`). Lihat juga `docs/archive/features/news-plan.md`.
 
 ## Routes
 

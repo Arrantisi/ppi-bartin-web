@@ -22,7 +22,7 @@ Perubahan kedua: daftar Berita dan Acara dibatasi maksimal **10 item per tampila
 - `features/home/header.tsx`: jadi hero greeting + akses cepat; avatar/notifikasi pindah ke topbar.
 - `features/home/content.tsx` + section acara/berita: susunan bento grid 12 kolom, carousel pakai dots, daftar berita 1 kolom di kolom sempit.
 - Karena `HomeLayoutComponent` dipakai juga oleh `(public)/layout.tsx`, topbar desktop ikut muncul di `/berita` dan `/acara` saat user login (disepakati untuk konsistensi).
-- Detail: `docs/home-desktop-layout-plan.md`.
+- Detail: `docs/archive/redesign/home-desktop-layout-plan.md`.
 
 ## Database Model (Prisma)
 
@@ -91,4 +91,4 @@ Tidak ada server action baru. Link Keuangan/Panel Admin memakai route yang sudah
 
 ## Update: Redesign Navigasi Portal (`--landing-*` & Fraunces)
 
-`NavMainEvent` (`HomeTopbar` & `BottomNav`) kini memakai token adaptif `--landing-*`, wordmark Fraunces, pill aktif `--landing-burgundy`, dan `ThemeToggle` di topbar desktop tanpa mengubah daftar 5 menu utama maupun aturan penyembunyian Panel Admin. Lihat [`docs/home-redesign-plan.md`](./home-redesign-plan.md).
+`NavMainEvent` (`HomeTopbar` & `BottomNav`) kini memakai token adaptif `--landing-*`, wordmark Fraunces, pill aktif `--landing-burgundy`, dan `ThemeToggle` di topbar desktop tanpa mengubah daftar 5 menu utama maupun aturan penyembunyian Panel Admin. Lihat [`docs/archive/redesign/home-redesign-plan.md`](./home-redesign-plan.md).
