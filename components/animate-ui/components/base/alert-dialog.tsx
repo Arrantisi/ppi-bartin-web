@@ -45,7 +45,7 @@ function AlertDialogBackdrop({
 }: AlertDialogBackdropProps) {
   return (
     <AlertDialogBackdropPrimitive
-      className={cn("fixed inset-0 z-50 bg-black/50", className)}
+      className={cn("fixed inset-0 z-50 bg-black/55 backdrop-blur-sm", className)}
       {...props}
     />
   );
@@ -59,7 +59,7 @@ function AlertDialogPopup({ className, ...props }: AlertDialogPopupProps) {
       <AlertDialogBackdrop />
       <AlertDialogPopupPrimitive
         className={cn(
-          "bg-background fixed top-[50%] left-[50%] z-50 grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-2xl border p-6 shadow-lg sm:max-w-lg",
+          "fixed top-[50%] left-[50%] z-50 grid max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-5 overflow-y-auto overscroll-contain rounded-3xl border border-landing-border bg-landing-surface p-6 text-sm text-landing-fg sm:max-w-md",
           className,
         )}
         {...props}
@@ -98,7 +98,10 @@ type AlertDialogTitleProps = AlertDialogTitlePrimitiveProps;
 function AlertDialogTitle({ className, ...props }: AlertDialogTitleProps) {
   return (
     <AlertDialogTitlePrimitive
-      className={cn("text-lg font-semibold", className)}
+      className={cn(
+        "font-display text-xl leading-tight font-medium tracking-[-0.02em] text-landing-fg",
+        className,
+      )}
       {...props}
     />
   );
@@ -112,7 +115,7 @@ function AlertDialogDescription({
 }: AlertDialogDescriptionProps) {
   return (
     <AlertDialogDescriptionPrimitive
-      className={cn("text-muted-foreground text-sm", className)}
+      className={cn("text-sm leading-relaxed text-landing-cream-muted", className)}
       {...props}
     />
   );
@@ -123,7 +126,11 @@ type AlertDialogActionProps = AlertDialogClosePrimitiveProps;
 function AlertDialogAction({ className, ...props }: AlertDialogActionProps) {
   return (
     <AlertDialogClosePrimitive
-      className={cn(buttonVariants(), className)}
+      className={cn(
+        buttonVariants(),
+        "h-9 rounded-full border-landing-burgundy bg-landing-burgundy px-4 text-landing-cream hover:bg-landing-burgundy-hover sm:h-9",
+        className,
+      )}
       {...props}
     />
   );
@@ -134,7 +141,11 @@ type AlertDialogCancelProps = AlertDialogClosePrimitiveProps;
 function AlertDialogCancel({ className, ...props }: AlertDialogCancelProps) {
   return (
     <AlertDialogClosePrimitive
-      className={cn(buttonVariants({ variant: "outline" }), className)}
+      className={cn(
+        buttonVariants({ variant: "outline" }),
+        "h-9 rounded-full border-landing-border bg-landing-bg/70 px-4 text-landing-fg hover:border-landing-fg/25 hover:bg-landing-bg sm:h-9",
+        className,
+      )}
       {...props}
     />
   );

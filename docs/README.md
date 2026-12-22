@@ -102,6 +102,7 @@ docs/
 ### UI & Infrastruktur (`archive/ui-infra/`)
 
 - [button-destructive-variant-plan.md](./archive/ui-infra/button-destructive-variant-plan.md) — Variant tombol destructive
+- [dialog-redesign-plan.md](./archive/ui-infra/dialog-redesign-plan.md) — Redesign Dialog/AlertDialog editorial & penggantian seluruh dialog sistem browser
 - [loading-vector-plan.md](./archive/ui-infra/loading-vector-plan.md) — Vektor animasi loading PPI Bartin
 - [mobile-table-ux-plan.md](./archive/ui-infra/mobile-table-ux-plan.md) — UX tabel responsif mobile
 - [nextjs-best-practices-plan.md](./archive/ui-infra/nextjs-best-practices-plan.md) — Error boundaries, SEO metadata routes (`robots.ts`/`sitemap.ts`), env & security headers
