@@ -18,6 +18,8 @@ Menambahkan dua peningkatan pengalaman pada landing page `/`:
    - Kartu memiliki efek sorotan interaktif (bergilir otomatis secara tenang dan langsung menyorot kartu yang di-hover atau difokuskan).
 
 > Update 2026-12-20 — Mode terang/gelap: seluruh token landing kini adaptif terhadap tema aktif (lihat `docs/archive/ui-infra/theme-mode-plan.md` dan `design-guideline.md`). Permukaan, border, teks, serta ilustrasi memakai token adaptif; kanvas ilustrasi gelap tetap memakai token stage/bright agar kontras terjaga di kedua tema.
+>
+> Update 2026-12-23 — Redesign terbuka tanpa border kotak (selaras `KabinetSection`): header fitur dipusatkan, 4 kartu fitur berborder dan jendela gelap `bg-landing-ink` dilepas sehingga keempat ilustrasi vektor 2D mengambang langsung di kanvas adaptif `--landing-bg` dengan garis penghubung putus-putus dan indikator aktif minimalis.
 
 ## Database Model (Prisma)
 

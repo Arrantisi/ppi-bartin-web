@@ -51,138 +51,148 @@ export function BartinJourneyVector({
   const current = JOURNEY_STEPS[activeStep];
 
   return (
-    <div className="rounded-2xl border-[2.5px] border-landing-fg/22 bg-landing-surface/85 p-2.5 sm:p-3">
-      {/* Kanvas Peta Vektor 2D Perjalanan Bartın */}
-      <div className="overflow-hidden rounded-xl border-2 border-landing-ink bg-landing-ink">
-        <svg
-          viewBox="0 0 480 316"
-          fill="none"
-          role="img"
-          aria-label="Ilustrasi vektor perjalanan mahasiswa baru di Bartın menuju komunitas PPI"
-          className="block h-auto w-full select-none"
-        >
-          {/* Halo cahaya hangat di belakang Rumah PPI kanan atas */}
-          <motion.circle
-            cx="388"
-            cy="92"
-            r="64"
-            fill="var(--landing-lamp-bright)"
-            fillOpacity={activeStep === 2 ? 0.17 : 0.09}
-            animate={
-              reduced
-                ? undefined
-                : {
-                    scale: activeStep === 2 ? [0.96, 1.07, 0.96] : 1,
-                  }
-            }
-            transition={
-              reduced
-                ? undefined
-                : { duration: 3.4, repeat: Infinity, ease: "easeInOut" }
-            }
-            style={{ transformOrigin: "388px 92px" }}
-          />
+    <div className="w-full">
+      {/* Kanvas Peta Vektor 2D Perjalanan Bartın Terbuka Tanpa Border */}
+      <svg
+        viewBox="0 0 480 304"
+        fill="none"
+        role="img"
+        aria-label="Ilustrasi vektor perjalanan mahasiswa baru di Bartın menuju komunitas PPI"
+        className="block h-auto w-full select-none"
+      >
+        {/* Halo cahaya hangat di belakang Rumah PPI kanan atas */}
+        <motion.circle
+          cx="388"
+          cy="92"
+          r="72"
+          fill="var(--landing-lamp-glow)"
+          fillOpacity={activeStep === 2 ? 0.16 : 0.08}
+          animate={
+            reduced
+              ? undefined
+              : {
+                  scale: activeStep === 2 ? [0.96, 1.07, 0.96] : 1,
+                }
+          }
+          transition={
+            reduced
+              ? undefined
+              : { duration: 3.4, repeat: Infinity, ease: "easeInOut" }
+          }
+          style={{ transformOrigin: "388px 92px" }}
+        />
 
-          {/* Bulan sabit vektor 2D di langit kiri atas */}
-          <path
-            d="M84 40C74.5 42.2 68.5 51.6 70.8 61.2C73 70.8 82.5 76.7 92 74.5C83.5 79.4 72.5 76.8 67.3 68.2C62 59.6 64.7 48.4 73.3 43.2C76.6 41.2 80.3 40.2 84 40Z"
-            fill="var(--landing-cream)"
-            fillOpacity="0.85"
-          />
+        {/* Bulan sabit vektor 2D di langit kiri atas */}
+        <path
+          d="M84 40C74.5 42.2 68.5 51.6 70.8 61.2C73 70.8 82.5 76.7 92 74.5C83.5 79.4 72.5 76.8 67.3 68.2C62 59.6 64.7 48.4 73.3 43.2C76.6 41.2 80.3 40.2 84 40Z"
+          fill="var(--landing-lamp-glow)"
+          fillOpacity="0.82"
+        />
 
-          {/* Bintang 4-sudut berkelip di langit Bartın */}
-          <motion.path
-            d="M148 36L150.2 41.8L156 44L150.2 46.2L148 52L145.8 46.2L140 44L145.8 41.8L148 36Z"
-            fill="var(--landing-lamp-bright)"
-            style={{ transformOrigin: "148px 44px" }}
-            animate={
-              reduced
-                ? undefined
-                : { scale: [0.85, 1.18, 0.85], opacity: [0.55, 1, 0.55] }
-            }
-            transition={
-              reduced
-                ? undefined
-                : { duration: 2.8, repeat: Infinity, ease: "easeInOut" }
-            }
-          />
-          <motion.path
-            d="M276 30L277.8 34.5L282.5 36.2L277.8 38L276 42.5L274.2 38L269.5 36.2L274.2 34.5L276 30Z"
-            fill="var(--landing-cream)"
-            style={{ transformOrigin: "276px 36px" }}
-            animate={
-              reduced
-                ? undefined
-                : { scale: [1.1, 0.8, 1.1], opacity: [0.9, 0.45, 0.9] }
-            }
-            transition={
-              reduced
-                ? undefined
-                : { duration: 3.5, repeat: Infinity, ease: "easeInOut" }
-            }
-          />
-          <motion.path
-            d="M214 68L215.5 71.8L219.2 73.2L215.5 74.8L214 78.5L212.5 74.8L208.8 73.2L212.5 71.8L214 68Z"
-            fill="var(--landing-lamp-bright)"
-            style={{ transformOrigin: "214px 73px" }}
-            animate={
-              reduced
-                ? undefined
-                : { opacity: [0.4, 0.95, 0.4] }
-            }
-            transition={
-              reduced
-                ? undefined
-                : { duration: 2.4, repeat: Infinity, ease: "easeInOut" }
-            }
-          />
+        {/* Bintang 4-sudut berkelip di langit Bartın */}
+        <motion.path
+          d="M148 36L150.2 41.8L156 44L150.2 46.2L148 52L145.8 46.2L140 44L145.8 41.8L148 36Z"
+          fill="var(--landing-lamp-glow)"
+          style={{ transformOrigin: "148px 44px" }}
+          animate={
+            reduced
+              ? undefined
+              : { scale: [0.85, 1.18, 0.85], opacity: [0.55, 1, 0.55] }
+          }
+          transition={
+            reduced
+              ? undefined
+              : { duration: 2.8, repeat: Infinity, ease: "easeInOut" }
+          }
+        />
+        <motion.path
+          d="M276 30L277.8 34.5L282.5 36.2L277.8 38L276 42.5L274.2 38L269.5 36.2L274.2 34.5L276 30Z"
+          fill="var(--landing-fg)"
+          fillOpacity="0.7"
+          style={{ transformOrigin: "276px 36px" }}
+          animate={
+            reduced
+              ? undefined
+              : { scale: [1.1, 0.8, 1.1], opacity: [0.8, 0.35, 0.8] }
+          }
+          transition={
+            reduced
+              ? undefined
+              : { duration: 3.5, repeat: Infinity, ease: "easeInOut" }
+          }
+        />
+        <motion.path
+          d="M214 68L215.5 71.8L219.2 73.2L215.5 74.8L214 78.5L212.5 74.8L208.8 73.2L212.5 71.8L214 68Z"
+          fill="var(--landing-lamp-glow)"
+          style={{ transformOrigin: "214px 73px" }}
+          animate={
+            reduced
+              ? undefined
+              : { opacity: [0.4, 0.95, 0.4] }
+          }
+          transition={
+            reduced
+              ? undefined
+              : { duration: 2.4, repeat: Infinity, ease: "easeInOut" }
+          }
+        />
 
-          {/* Siluet perbukitan belakang Bartın */}
-          <path
-            d="M0 218C62 184 128 192 188 212C258 235 322 146 410 138C440 135 462 142 480 152V316H0V218Z"
-            fill="var(--landing-stage-surface)"
-          />
-          <path
-            d="M0 258C76 238 148 258 228 242C312 225 384 176 480 184V316H0V258Z"
-            fill="var(--landing-stage-bg)"
-            stroke="var(--landing-cream)"
-            strokeOpacity="0.12"
-            strokeWidth="1.8"
-          />
+        {/* Kontur perbukitan organik Bartın (mengambang halus tanpa kotak tepi) */}
+        <path
+          d="M14 226C74 188 134 194 192 212C260 234 326 144 410 138C440 136 458 144 470 156C472 222 446 276 364 282C264 290 120 296 34 276C14 270 10 246 14 226Z"
+          fill="var(--landing-fg)"
+          fillOpacity="0.045"
+        />
+        <path
+          d="M18 222C78 188 136 196 192 214C260 236 324 148 410 140C436 138 456 146 468 158"
+          stroke="var(--landing-fg)"
+          strokeOpacity="0.14"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+        />
+        <path
+          d="M28 260C96 244 160 258 232 242C312 224 380 180 462 186"
+          stroke="var(--landing-fg)"
+          strokeOpacity="0.12"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+          strokeDasharray="4 7"
+        />
 
-          {/* Aliran Sungai Bartın (Bartın Çayı) di bawah jembatan tengah */}
-          <path
-            d="M178 316C196 274 218 236 244 206L274 208C252 240 236 276 226 316H178Z"
-            fill="var(--landing-stage-surface)"
-          />
-          <motion.path
-            d="M204 308C214 276 228 244 248 214"
-            stroke="var(--landing-cream)"
-            strokeOpacity="0.26"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-            strokeDasharray="8 8"
-            animate={reduced ? undefined : { strokeDashoffset: [0, 32] }}
-            transition={
-              reduced
-                ? undefined
-                : { duration: 2.8, repeat: Infinity, ease: "linear" }
-            }
-          />
-          <motion.path
-            d="M220 310C229 280 242 250 260 218"
-            stroke="var(--landing-lamp-bright)"
-            strokeOpacity="0.22"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeDasharray="6 9"
-            animate={reduced ? undefined : { strokeDashoffset: [0, 30] }}
-            transition={
-              reduced
-                ? undefined
-                : { duration: 3.2, repeat: Infinity, ease: "linear" }
-            }
-          />
+        {/* Aliran Sungai Bartın (Bartın Çayı) di bawah jembatan tengah */}
+        <path
+          d="M180 288C198 256 218 226 244 204L274 206C252 234 236 262 224 290C208 292 192 290 180 288Z"
+          fill="var(--landing-fg)"
+          fillOpacity="0.07"
+        />
+        <motion.path
+          d="M198 286C210 258 226 232 248 208"
+          stroke="var(--landing-fg)"
+          strokeOpacity="0.24"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeDasharray="7 8"
+          animate={reduced ? undefined : { strokeDashoffset: [0, 30] }}
+          transition={
+            reduced
+              ? undefined
+              : { duration: 2.8, repeat: Infinity, ease: "linear" }
+          }
+        />
+        <motion.path
+          d="M214 288C226 262 240 236 260 212"
+          stroke="var(--landing-lamp-glow)"
+          strokeOpacity="0.45"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeDasharray="6 9"
+          animate={reduced ? undefined : { strokeDashoffset: [0, 30] }}
+          transition={
+            reduced
+              ? undefined
+              : { duration: 3.2, repeat: Infinity, ease: "linear" }
+          }
+        />
 
           {/* Pohon Pinus Vektor 2D yang bergoyang lembut */}
           <motion.g
@@ -244,7 +254,7 @@ export function BartinJourneyVector({
           {/* Jalur Dasar Perjalanan (Putus-Putus Redup) */}
           <path
             d="M 86 248 C 148 248, 176 186, 238 186 C 300 186, 326 124, 386 124"
-            stroke="var(--landing-cream)"
+            stroke="var(--landing-fg)"
             strokeOpacity="0.22"
             strokeWidth="2.8"
             strokeLinecap="round"
@@ -255,7 +265,7 @@ export function BartinJourneyVector({
           {activeStep >= 1 && (
             <motion.path
               d="M 86 248 C 148 248, 176 186, 238 186"
-              stroke="var(--landing-lamp-bright)"
+              stroke="var(--landing-lamp-glow)"
               strokeWidth="3"
               strokeLinecap="round"
               strokeDasharray="7 7"
@@ -272,7 +282,7 @@ export function BartinJourneyVector({
           {activeStep >= 2 && (
             <motion.path
               d="M 238 186 C 300 186, 326 124, 386 124"
-              stroke="var(--landing-lamp-bright)"
+              stroke="var(--landing-lamp-glow)"
               strokeWidth="3"
               strokeLinecap="round"
               strokeDasharray="7 7"
@@ -305,13 +315,13 @@ export function BartinJourneyVector({
               cy="272"
               rx="34"
               ry="6"
-              fill="var(--landing-cream)"
+              fill="var(--landing-fg)"
               fillOpacity="0.1"
             />
             {/* Pegangan atas koper */}
             <path
               d="M57 228V221C57 218.791 58.7909 217 61 217H71C73.2091 217 75 218.791 75 221V228"
-              stroke="var(--landing-cream)"
+              stroke="var(--landing-fg)"
               strokeWidth="2.8"
               strokeLinecap="round"
             />
@@ -497,7 +507,7 @@ export function BartinJourneyVector({
             {/* Gelombang Sinyal Notifikasi dari Atap Rumah PPI */}
             <motion.path
               d="M376 42C382 36 394 36 400 42"
-              stroke="var(--landing-lamp-bright)"
+              stroke="var(--landing-lamp-glow)"
               strokeWidth="2.4"
               strokeLinecap="round"
               animate={
@@ -513,8 +523,8 @@ export function BartinJourneyVector({
             />
             <motion.path
               d="M369 34C379 25 397 25 407 34"
-              stroke="var(--landing-lamp-bright)"
-              strokeOpacity="0.7"
+              stroke="var(--landing-lamp-glow)"
+              strokeOpacity="0.65"
               strokeWidth="2.2"
               strokeLinecap="round"
               animate={
@@ -650,46 +660,41 @@ export function BartinJourneyVector({
               fill="var(--landing-lamp-bright)"
             />
           </motion.g>
-        </svg>
-      </div>
+      </svg>
 
-      {/* Kartu Caption Butter Cream di Bawah Peta Vektor */}
-      <div className="mt-2.5 rounded-xl border-2 border-landing-ink bg-landing-cream px-3.5 py-2.5 text-landing-ink">
-        <AnimatePresence mode="wait">
+      {/* Info Tahap Aktif Terbuka Tanpa Kotak Border (Gaya Section Kabinet) */}
+      <div className="mt-2 min-h-[70px] px-1 text-center lg:text-left">
+        <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={current.number}
-            initial={reduced ? false : { opacity: 0, y: 5 }}
+            initial={reduced ? false : { opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={reduced ? undefined : { opacity: 0, y: -5 }}
+            exit={reduced ? undefined : { opacity: 0, y: -6 }}
             transition={{ duration: 0.22, ease: "easeOut" }}
-            className="flex items-start justify-between gap-3"
+            className="flex flex-col items-center justify-between gap-3 sm:flex-row sm:items-start"
           >
             <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <span className="rounded bg-landing-burgundy px-1.5 py-0.5 font-mono text-[9.5px] font-bold tracking-wider text-landing-cream">
-                  BAB {current.number}
-                </span>
-                <p className="truncate font-display text-sm font-semibold tracking-tight text-landing-ink sm:text-[15px]">
-                  {current.title}
-                </p>
-              </div>
-              <p className="mt-1 text-[11.5px] leading-snug text-landing-ink/80">
+              <p className="inline-flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-landing-lamp-glow">
+                <span>BAB {current.number}</span>
+                <span aria-hidden="true">·</span>
+                <span>{current.title}</span>
+              </p>
+              <p className="mt-1 text-pretty text-xs leading-relaxed text-landing-cream-muted sm:text-sm">
                 {current.caption}
               </p>
             </div>
 
-            {/* Indikator titik halaman mini */}
-            <div className="mt-1 flex shrink-0 items-center gap-1.5">
+            <div className="flex shrink-0 items-center gap-1.5 pt-1">
               {JOURNEY_STEPS.map((s, idx) => (
                 <button
                   key={s.number}
                   type="button"
                   aria-label={`Pilih tahap ${s.number}: ${s.title}`}
                   onClick={() => onSelectStep(idx)}
-                  className={`h-2 cursor-pointer rounded-full transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-burgundy ${
+                  className={`h-2 cursor-pointer rounded-full transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow ${
                     idx === activeStep
                       ? "w-5 bg-landing-burgundy"
-                      : "w-2 bg-landing-ink/25 hover:bg-landing-ink/45"
+                      : "w-2 bg-landing-fg/25 hover:bg-landing-fg/45"
                   }`}
                 />
               ))}

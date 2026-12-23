@@ -77,11 +77,11 @@ export const StorySection = () => {
             </p>
           </div>
 
-          {/* Stepper 3 Bab Perjalanan yang Terhubung Langsung dengan Peta Vektor */}
+          {/* Stepper 3 Bab Perjalanan Tanpa Border Kotak */}
           <div
             role="tablist"
             aria-label="Tahapan cerita perjalanan mahasiswa PPI Bartın"
-            className="mt-6 flex flex-wrap items-center gap-2"
+            className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2"
           >
             {JOURNEY_STEPS.map((step, idx) => {
               const isSelected = idx === activeStep;
@@ -93,22 +93,29 @@ export const StorySection = () => {
                   role="tab"
                   aria-selected={isSelected}
                   onClick={() => setActiveStep(idx)}
-                  className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow ${
+                  className={`relative inline-flex cursor-pointer items-center gap-2 pb-2 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow ${
                     isSelected
-                      ? "border-landing-burgundy bg-landing-burgundy text-landing-cream"
-                      : "border-landing-border bg-landing-surface/65 text-landing-cream-muted hover:border-landing-fg/25 hover:text-landing-fg"
+                      ? "text-landing-fg"
+                      : "text-landing-cream-muted hover:text-landing-fg"
                   }`}
                 >
                   <span
-                    className={`font-mono text-[10px] ${
+                    className={`font-mono text-[10px] transition-colors ${
                       isSelected
-                        ? "text-landing-lamp-bright"
-                        : "text-landing-cream-muted"
+                        ? "text-landing-lamp-glow"
+                        : "text-landing-cream-muted/75"
                     }`}
                   >
                     {step.number}
                   </span>
                   <span>{step.shortLabel}</span>
+                  {isSelected && (
+                    <motion.span
+                      layoutId={reduced ? undefined : "story-step-underline"}
+                      className="absolute right-0 bottom-0 left-0 h-0.5 rounded-full bg-landing-burgundy"
+                      transition={{ type: "spring", stiffness: 360, damping: 30 }}
+                    />
+                  )}
                 </button>
               );
             })}

@@ -92,100 +92,146 @@ export const FeaturesSection = () => {
       />
 
       <div className="relative z-10 mx-auto w-full max-w-5xl px-4">
-        {/* Header Editorial Fitur */}
+        {/* Header Editorial Terpusat (Gaya Section Kabinet) */}
         <motion.div
           initial={reduced ? false : { opacity: 0, y: 16 }}
           whileInView={reduced ? undefined : { opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.3 }}
           transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"
+          className="mx-auto mb-10 max-w-2xl text-center sm:mb-12"
         >
-          <div>
-            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-landing-cream-muted">
-              Fitur Utama
-            </p>
+          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-landing-cream-muted">
+            Fitur Utama
+          </p>
 
-            <h2
-              id="features-heading"
-              className="mt-2.5 text-balance font-display text-3xl font-normal leading-[1.06] tracking-[-0.025em] text-landing-fg sm:text-4xl"
-              style={{ fontVariationSettings: '"opsz" 144, "SOFT" 50' }}
-            >
-              Semuanya di satu tempat.
-            </h2>
-          </div>
+          <h2
+            id="features-heading"
+            className="mt-2.5 text-balance font-display text-3xl font-normal leading-[1.06] tracking-[-0.025em] text-landing-fg sm:text-4xl lg:text-[2.75rem]"
+            style={{ fontVariationSettings: '"opsz" 144, "SOFT" 50' }}
+          >
+            Semuanya di satu tempat.
+          </h2>
 
-          <p className="max-w-xs text-pretty text-xs leading-relaxed text-landing-cream-muted sm:text-right sm:text-sm">
+          <p className="mx-auto mt-3 max-w-md text-pretty text-xs leading-relaxed text-landing-cream-muted sm:text-[15px]">
             Dibangun untuk kebutuhan organisasi sehari-hari, bukan cuma untuk
             dipamerkan.
           </p>
         </motion.div>
 
-        {/* Grid 4 Kartu Fitur dengan Ilustrasi Vektor 2D Beranimasi */}
-        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
-          {FEATURES.map((feature, idx) => {
-            const Icon = feature.icon;
-            const isActive = idx === activeIndex;
+        {/* Panggung 4 Vektor 2D Mengambang Tanpa Border Kotak */}
+        <div className="relative">
+          {/* Garis penghubung putus-putus halus antar ilustrasi di desktop */}
+          <svg
+            viewBox="0 0 1000 120"
+            fill="none"
+            aria-hidden="true"
+            className="pointer-events-none absolute top-6 right-8 left-8 hidden h-28 w-[calc(100%-4rem)] lg:block"
+          >
+            <motion.path
+              d="M 40 68 C 190 24, 310 98, 500 58 C 690 18, 810 92, 960 54"
+              stroke="var(--landing-fg)"
+              strokeOpacity="0.16"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeDasharray="4 8"
+              animate={reduced ? undefined : { strokeDashoffset: [0, -48] }}
+              transition={
+                reduced
+                  ? undefined
+                  : { duration: 7, repeat: Infinity, ease: "linear" }
+              }
+            />
+          </svg>
 
-            return (
-              <motion.article
-                key={feature.key}
-                tabIndex={0}
-                initial={reduced ? false : { opacity: 0, y: 20 }}
-                whileInView={reduced ? undefined : { opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{
-                  duration: 0.55,
-                  delay: idx * 0.08,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
-                onMouseEnter={() => setActiveIndex(idx)}
-                onFocus={() => setActiveIndex(idx)}
-                className={`group flex flex-col rounded-2xl border p-3.5 transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow ${
-                  isActive
-                    ? "border-landing-fg/35 bg-landing-surface"
-                    : "border-landing-border bg-landing-surface/55 hover:border-landing-fg/25"
-                }`}
-              >
-                {/* Jendela Ilustrasi Vektor 2D */}
-                <div
-                  className={`overflow-hidden rounded-xl border transition-colors duration-300 ${
-                    isActive
-                      ? "border-landing-burgundy bg-landing-ink"
-                      : "border-landing-ink bg-landing-ink/85"
-                  }`}
+          <div className="relative z-10 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
+            {FEATURES.map((feature, idx) => {
+              const Icon = feature.icon;
+              const isActive = idx === activeIndex;
+
+              return (
+                <motion.button
+                  key={feature.key}
+                  type="button"
+                  initial={reduced ? false : { opacity: 0, y: 20 }}
+                  whileInView={reduced ? undefined : { opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{
+                    duration: 0.55,
+                    delay: idx * 0.08,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                  onClick={() => setActiveIndex(idx)}
+                  onMouseEnter={() => setActiveIndex(idx)}
+                  onFocus={() => setActiveIndex(idx)}
+                  aria-pressed={isActive}
+                  className="group flex cursor-pointer flex-col items-center text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-4 focus-visible:ring-offset-landing-bg rounded-2xl px-2 py-2"
                 >
-                  <FeatureVectorScene
-                    scene={feature.key}
-                    isActive={isActive}
-                    reduced={reduced}
-                  />
-                </div>
+                  {/* Ilustrasi Vektor 2D Mengambang Langsung di Kanvas */}
+                  <motion.div
+                    animate={
+                      reduced
+                        ? undefined
+                        : isActive
+                          ? { y: -3, scale: 1.03 }
+                          : { y: 0, scale: 1 }
+                    }
+                    transition={{ duration: 0.3, ease: "easeOut" }}
+                    className="w-full max-w-56"
+                  >
+                    <FeatureVectorScene
+                      scene={feature.key}
+                      isActive={isActive}
+                      reduced={reduced}
+                    />
+                  </motion.div>
 
-                {/* Baris Nomor & Ikon */}
-                <div className="mt-3.5 flex items-center justify-between">
-                  <span className="font-mono text-[10px] font-medium tracking-[0.14em] text-landing-cream-muted">
-                    {feature.number}
-                  </span>
-                  <Icon
-                    aria-hidden
-                    className={`size-4 transition-colors ${
-                      isActive
-                        ? "text-landing-burgundy"
-                        : "text-landing-cream-muted"
-                    }`}
-                  />
-                </div>
+                  {/* Baris Nomor & Ikon */}
+                  <div className="mt-3 flex items-center justify-center gap-2">
+                    <span
+                      className={`font-mono text-[10.5px] font-medium tracking-[0.16em] transition-colors ${
+                        isActive
+                          ? "text-landing-lamp-glow"
+                          : "text-landing-cream-muted"
+                      }`}
+                    >
+                      {feature.number}
+                    </span>
+                    <Icon
+                      aria-hidden
+                      className={`size-4 transition-colors ${
+                        isActive
+                          ? "text-landing-lamp-glow"
+                          : "text-landing-cream-muted"
+                      }`}
+                    />
+                  </div>
 
-                {/* Judul & Deskripsi Kartu */}
-                <h3 className="mt-2 font-display text-lg font-medium tracking-[-0.015em] text-landing-fg">
-                  {feature.title}
-                </h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-landing-cream-muted">
-                  {feature.description}
-                </p>
-              </motion.article>
-            );
-          })}
+                  {/* Garis Penanda Aktif Minimalis */}
+                  <div className="relative mt-2 h-0.5 w-10 overflow-hidden rounded-full bg-landing-border/60">
+                    {isActive && (
+                      <motion.span
+                        layoutId={reduced ? undefined : "features-active-bar"}
+                        className="absolute inset-0 rounded-full bg-landing-burgundy"
+                        transition={{
+                          type: "spring",
+                          stiffness: 360,
+                          damping: 30,
+                        }}
+                      />
+                    )}
+                  </div>
+
+                  {/* Judul & Deskripsi Terbuka */}
+                  <h3 className="mt-3 font-display text-lg font-medium tracking-[-0.015em] text-landing-fg">
+                    {feature.title}
+                  </h3>
+                  <p className="mt-1.5 max-w-60 text-pretty text-xs leading-relaxed text-landing-cream-muted">
+                    {feature.description}
+                  </p>
+                </motion.button>
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>
