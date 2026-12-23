@@ -15,6 +15,8 @@ Menyelaraskan `NewsEventsSection` (`/#berita`) dan `FinanceSection` (`/#finance`
    - Kolom kanan menampilkan **ilustrasi vektor 2D beranimasi "Buku Besar ke Google Sheets"** (buku catatan bendahara → aliran sinkronisasi → tabel spreadsheet butter cream dengan kaca pembesar audit yang bergerak halus, **tanpa nominal uang palsu**) disertai 3 baris kapabilitas interaktif.
 
 > Update 2026-12-20 — Mode terang/gelap: seluruh token landing kini adaptif terhadap tema aktif (lihat `docs/archive/ui-infra/theme-mode-plan.md` dan `design-guideline.md`). Permukaan, border, teks, serta ilustrasi memakai token adaptif; kanvas ilustrasi gelap tetap memakai token stage/bright agar kontras terjaga di kedua tema.
+>
+> Update 2026-12-23 — Redesign terbuka `FinanceSection` tanpa border kotak (selaras `KabinetSection`): pembungkus border luar, panggung gelap `bg-landing-ink`, pill border status, dan 3 kotak tombol bawah di `FinanceLedgerVector` dilepas sehingga buku besar & Google Sheets mengambang langsung di kanvas adaptif `--landing-bg` dengan tab garis bawah dan deskripsi aktif terbuka (`AnimatePresence`).
 
 ## Database Model (Prisma)
 

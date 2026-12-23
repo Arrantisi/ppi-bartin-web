@@ -6,23 +6,29 @@ import {
   IconFileText,
   IconReportMoney,
 } from "@tabler/icons-react";
-import { motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
 const LEDGER_ITEMS = [
   {
     key: "ledger",
+    number: "01",
+    shortLabel: "Buku Besar",
     icon: IconReportMoney,
     title: "Pemasukan & pengeluaran",
     description: "Tercatat rapi dan diperbarui berkala oleh bendahara.",
   },
   {
     key: "sheets",
+    number: "02",
+    shortLabel: "Google Sheets",
     icon: IconFileText,
     title: "Laporan via Google Sheets",
     description: "Format tabel terbuka yang nyaman dibaca di HP & laptop.",
   },
   {
     key: "oneclick",
+    number: "03",
+    shortLabel: "Akses Terbuka",
     icon: IconExternalLink,
     title: "Akses satu klik",
     description: "Langsung membuka buku besar organisasi tanpa birokrasi.",
@@ -44,6 +50,8 @@ export function FinanceLedgerVector() {
     return () => window.clearInterval(timer);
   }, [paused, reduced]);
 
+  const current = LEDGER_ITEMS[activeIndex] ?? LEDGER_ITEMS[0];
+
   return (
     <motion.div
       initial={reduced ? false : { opacity: 0, y: 20 }}
@@ -54,20 +62,15 @@ export function FinanceLedgerVector() {
       onMouseLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}
       onBlurCapture={() => setPaused(false)}
-      className="rounded-2xl border-[2.5px] border-landing-fg/22 bg-landing-surface/80 p-3 sm:p-4"
+      className="w-full"
     >
-      {/* Header Status */}
-      <div className="mb-3 flex items-center justify-between gap-3 px-1">
-        <div>
-          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-landing-cream-muted">
-            Status Laporan
-          </p>
-          <h3 className="font-display text-base font-medium text-landing-fg">
-            Buku Besar Organisasi
-          </h3>
-        </div>
+      {/* Status Terbuka Tanpa Border Kotak */}
+      <div className="mb-2 flex items-center justify-between gap-3 px-1">
+        <p className="font-mono text-[10.5px] font-medium uppercase tracking-[0.16em] text-landing-cream-muted">
+          Buku Besar Organisasi
+        </p>
 
-        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-landing-leaf/50 bg-landing-leaf/15 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-landing-leaf-light">
+        <span className="inline-flex shrink-0 items-center gap-1.5 font-mono text-[10.5px] font-medium uppercase tracking-[0.14em] text-landing-leaf-light">
           <span
             aria-hidden="true"
             className="size-1.5 rounded-full bg-landing-leaf-light"
@@ -76,36 +79,55 @@ export function FinanceLedgerVector() {
         </span>
       </div>
 
-      {/* Panggung Vektor 2D Beranimasi: Buku Besar Bendahara -> Spreadsheet Terbuka */}
-      <div className="overflow-hidden rounded-xl border-2 border-landing-ink bg-landing-ink">
-        <svg
-          viewBox="0 0 460 196"
-          fill="none"
-          role="img"
-          aria-label="Ilustrasi vektor buku besar bendahara tersinkron ke tabel spreadsheet terbuka"
-          className="block h-auto w-full select-none"
-        >
-          {/* Cahaya latar */}
-          <circle
-            cx={activeIndex === 0 ? 112 : 332}
-            cy="98"
-            r="76"
-            fill="var(--landing-lamp-bright)"
-            fillOpacity="0.12"
-            style={{ transition: "cx 450ms ease" }}
-          />
+      {/* Panggung Vektor 2D Beranimasi Mengambang Langsung di Kanvas Tanpa Border */}
+      <svg
+        viewBox="0 0 460 196"
+        fill="none"
+        role="img"
+        aria-label="Ilustrasi vektor buku besar bendahara tersinkron ke tabel spreadsheet terbuka"
+        className="block h-auto w-full select-none"
+      >
+        {/* Cahaya latar hangat yang berpindah mengikuti fokus */}
+        <circle
+          cx={activeIndex === 0 ? 112 : 332}
+          cy="96"
+          r="80"
+          fill="var(--landing-lamp-glow)"
+          fillOpacity="0.12"
+          style={{ transition: "cx 450ms ease" }}
+        />
 
-          {/* === KIRI: Buku Catatan Bendahara Vektor 2D === */}
-          <motion.g
-            animate={
-              !reduced && activeIndex === 0 ? { y: [-2.5, 2.5, -2.5] } : { y: 0 }
-            }
-            transition={
-              !reduced && activeIndex === 0
-                ? { duration: 2.8, repeat: Infinity, ease: "easeInOut" }
-                : { duration: 0.3 }
-            }
-          >
+        {/* Bayangan lantai vektor */}
+        <ellipse
+          cx="106"
+          cy="170"
+          rx="74"
+          ry="6"
+          fill="var(--landing-fg)"
+          fillOpacity="0.08"
+        />
+        <ellipse
+          cx="346"
+          cy="174"
+          rx="84"
+          ry="6"
+          fill="var(--landing-fg)"
+          fillOpacity="0.08"
+        />
+
+        {/* === KIRI: Buku Catatan Bendahara Vektor 2D === */}
+        <motion.g
+          onClick={() => setActiveIndex(0)}
+          className="cursor-pointer"
+          animate={
+            !reduced && activeIndex === 0 ? { y: [-2.5, 2.5, -2.5] } : { y: 0 }
+          }
+          transition={
+            !reduced && activeIndex === 0
+              ? { duration: 2.8, repeat: Infinity, ease: "easeInOut" }
+              : { duration: 0.3 }
+          }
+        >
             {/* Sampul buku burgundy */}
             <rect
               x="28"
@@ -258,8 +280,8 @@ export function FinanceLedgerVector() {
           {/* === TENGAH: Jalur Sinkronisasi Putus-Putus === */}
           <motion.path
             d="M 190 98 Q 222 72 254 98"
-            stroke="var(--landing-lamp-bright)"
-            strokeOpacity="0.7"
+            stroke="var(--landing-lamp-glow)"
+            strokeOpacity="0.75"
             strokeWidth="2.5"
             strokeLinecap="round"
             strokeDasharray="6 6"
@@ -290,7 +312,7 @@ export function FinanceLedgerVector() {
           )}
 
           {/* === KANAN: Jendela Tabel Google Sheets Vektor 2D === */}
-          <g>
+          <g onClick={() => setActiveIndex(1)} className="cursor-pointer">
             <rect
               x="260"
               y="32"
@@ -469,6 +491,8 @@ export function FinanceLedgerVector() {
 
           {/* Kaca Pembesar Audit Anggota yang Bergeser Halus */}
           <motion.g
+            onClick={() => setActiveIndex(2)}
+            className="cursor-pointer"
             animate={
               reduced
                 ? undefined
@@ -528,7 +552,7 @@ export function FinanceLedgerVector() {
           {/* Bintang Sparkle */}
           <motion.path
             d="M222 36L224 41L229 43L224 45L222 50L220 45L215 43L220 41L222 36Z"
-            fill="var(--landing-lamp-bright)"
+            fill="var(--landing-lamp-glow)"
             style={{ transformOrigin: "222px 43px" }}
             animate={
               reduced
@@ -541,45 +565,74 @@ export function FinanceLedgerVector() {
                 : { duration: 2.8, repeat: Infinity, ease: "easeInOut" }
             }
           />
-        </svg>
-      </div>
+      </svg>
 
-      {/* 3 Baris Kapabilitas Interaktif */}
-      <div className="mt-3 grid gap-2 sm:grid-cols-3">
-        {LEDGER_ITEMS.map((item, idx) => {
-          const Icon = item.icon;
-          const isSelected = idx === activeIndex;
+      {/* Info Kapabilitas Aktif Terbuka Tanpa Border Kotak (Gaya Section Kabinet) */}
+      <div className="mt-3 px-1">
+        <div
+          role="tablist"
+          aria-label="Detail keterbukaan laporan keuangan"
+          className="flex flex-wrap items-center gap-x-5 gap-y-2"
+        >
+          {LEDGER_ITEMS.map((item, idx) => {
+            const Icon = item.icon;
+            const isSelected = idx === activeIndex;
 
-          return (
-            <button
-              key={item.key}
-              type="button"
-              onClick={() => setActiveIndex(idx)}
-              onMouseEnter={() => setActiveIndex(idx)}
-              className={`flex cursor-pointer flex-col items-start rounded-xl border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow ${
-                isSelected
-                  ? "border-landing-fg/35 bg-landing-bg text-landing-fg"
-                  : "border-landing-border bg-landing-bg/45 text-landing-cream-muted hover:border-landing-fg/20 hover:text-landing-fg"
-              }`}
-            >
-              <span
-                className={`inline-flex size-7 items-center justify-center rounded-lg border ${
+            return (
+              <button
+                key={item.key}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                onClick={() => setActiveIndex(idx)}
+                onMouseEnter={() => setActiveIndex(idx)}
+                className={`relative inline-flex cursor-pointer items-center gap-1.5 pb-2 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow ${
                   isSelected
-                    ? "border-landing-burgundy bg-landing-burgundy text-landing-cream"
-                    : "border-landing-border bg-landing-surface text-landing-cream-muted"
+                    ? "text-landing-fg"
+                    : "text-landing-cream-muted hover:text-landing-fg"
                 }`}
               >
-                <Icon aria-hidden className="size-3.5" />
-              </span>
-              <p className="mt-2 text-xs font-semibold text-landing-fg">
-                {item.title}
+                <Icon
+                  aria-hidden
+                  className={`size-3.5 transition-colors ${
+                    isSelected
+                      ? "text-landing-lamp-glow"
+                      : "text-landing-cream-muted/75"
+                  }`}
+                />
+                <span>{item.shortLabel}</span>
+                {isSelected && (
+                  <motion.span
+                    layoutId={reduced ? undefined : "finance-tab-underline"}
+                    className="absolute right-0 bottom-0 left-0 h-0.5 rounded-full bg-landing-burgundy"
+                    transition={{ type: "spring", stiffness: 360, damping: 30 }}
+                  />
+                )}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="mt-3 min-h-[54px]">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={current.key}
+              initial={reduced ? false : { opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduced ? undefined : { opacity: 0, y: -6 }}
+              transition={{ duration: 0.22, ease: "easeOut" }}
+            >
+              <p className="inline-flex items-center gap-2 font-mono text-[10.5px] font-medium uppercase tracking-[0.14em] text-landing-lamp-glow">
+                <span>{current.number}</span>
+                <span aria-hidden="true">·</span>
+                <span>{current.title}</span>
               </p>
-              <p className="mt-1 text-[11px] leading-relaxed text-landing-cream-muted">
-                {item.description}
+              <p className="mt-1 text-pretty text-xs leading-relaxed text-landing-cream-muted sm:text-sm">
+                {current.description}
               </p>
-            </button>
-          );
-        })}
+            </motion.div>
+          </AnimatePresence>
+        </div>
       </div>
     </motion.div>
   );

@@ -49,7 +49,7 @@ export const FinanceSection = () => {
             pengurus.
           </p>
 
-          <ul className="mt-6 space-y-2.5 border-t border-landing-border pt-5">
+          <ul className="mt-6 space-y-2.5">
             {points.map((point) => (
               <li
                 key={point}

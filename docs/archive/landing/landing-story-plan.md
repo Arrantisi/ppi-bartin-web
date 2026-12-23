@@ -17,6 +17,8 @@ Mendesain ulang `StorySection` (`/#about`) pada landing page `/` agar selaras de
    - Penanda perjalanan beranimasi meluncur mengikuti jalur lengkung putus-putus antar ketiga titik secara otomatis (pause saat hover/focus) atau saat pengguna mengeklik tahapan cerita.
 
 > Update 2026-12-20 — Mode terang/gelap: seluruh token landing kini adaptif terhadap tema aktif (lihat `docs/archive/ui-infra/theme-mode-plan.md` dan `design-guideline.md`). Permukaan, border, teks, serta ilustrasi memakai token adaptif; kanvas ilustrasi gelap tetap memakai token stage/bright agar kontras terjaga di kedua tema.
+>
+> Update 2026-12-23 — Redesign terbuka tanpa border kotak (selaras `KabinetSection`): pembungkus border luar, panggung gelap `bg-landing-ink`, dan kartu caption berborder di `BartinJourneyVector` dilepas sehingga ilustrasi peta perjalanan dan kontur bukit/sungai Bartın mengambang langsung di kanvas adaptif `--landing-bg` dengan keterangan tahap aktif terbuka (`AnimatePresence`) dan tab garis bawah di `StorySection`.
 
 ## Database Model (Prisma)
 

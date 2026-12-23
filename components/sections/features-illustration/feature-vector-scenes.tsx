@@ -28,11 +28,20 @@ export function FeatureVectorScene({
         {/* Halo latar hangat */}
         <circle
           cx="116"
-          cy="72"
-          r="52"
-          fill="var(--landing-lamp-bright)"
+          cy="70"
+          r="54"
+          fill="var(--landing-lamp-glow)"
           fillOpacity={isActive ? 0.14 : 0.05}
           style={{ transition: "fill-opacity 350ms ease" }}
+        />
+
+        <ellipse
+          cx="116"
+          cy="126"
+          rx="62"
+          ry="5"
+          fill="var(--landing-fg)"
+          fillOpacity="0.08"
         />
 
         {/* Lembar arsip belakang miring */}
@@ -151,7 +160,7 @@ export function FeatureVectorScene({
         {/* Bintang Sparkle */}
         <motion.path
           d="M194 28L196.2 33.8L202 36L196.2 38.2L194 44L191.8 38.2L186 36L191.8 33.8L194 28Z"
-          fill="var(--landing-lamp-bright)"
+          fill="var(--landing-lamp-glow)"
           style={{ transformOrigin: "194px 36px" }}
           animate={
             reduced
@@ -178,11 +187,20 @@ export function FeatureVectorScene({
       >
         <circle
           cx="116"
-          cy="72"
-          r="52"
-          fill="var(--landing-lamp-bright)"
+          cy="70"
+          r="54"
+          fill="var(--landing-lamp-glow)"
           fillOpacity={isActive ? 0.14 : 0.05}
           style={{ transition: "fill-opacity 350ms ease" }}
+        />
+
+        <ellipse
+          cx="116"
+          cy="126"
+          rx="68"
+          ry="5"
+          fill="var(--landing-fg)"
+          fillOpacity="0.08"
         />
 
         {/* Kalender Vektor 2D di sisi kiri */}
@@ -210,7 +228,7 @@ export function FeatureVectorScene({
             y1="17"
             x2="64"
             y2="29"
-            stroke="var(--landing-cream)"
+            stroke="var(--landing-fg)"
             strokeWidth="3.2"
             strokeLinecap="round"
           />
@@ -219,7 +237,7 @@ export function FeatureVectorScene({
             y1="17"
             x2="114"
             y2="29"
-            stroke="var(--landing-cream)"
+            stroke="var(--landing-fg)"
             strokeWidth="3.2"
             strokeLinecap="round"
           />
@@ -353,16 +371,25 @@ export function FeatureVectorScene({
         <circle
           cx="116"
           cy="66"
-          r="52"
-          fill="var(--landing-lamp-bright)"
-          fillOpacity={isActive ? 0.16 : 0.05}
+          r="54"
+          fill="var(--landing-lamp-glow)"
+          fillOpacity={isActive ? 0.15 : 0.05}
           style={{ transition: "fill-opacity 350ms ease" }}
+        />
+
+        <ellipse
+          cx="116"
+          cy="132"
+          rx="64"
+          ry="4.5"
+          fill="var(--landing-fg)"
+          fillOpacity="0.08"
         />
 
         {/* Gelombang bunyi kiri & kanan lonceng */}
         <motion.path
           d="M72 40C65 47 65 59 72 66"
-          stroke="var(--landing-lamp-bright)"
+          stroke="var(--landing-lamp-glow)"
           strokeWidth="2.4"
           strokeLinecap="round"
           animate={
@@ -378,8 +405,8 @@ export function FeatureVectorScene({
         />
         <motion.path
           d="M62 33C52 44 52 62 62 73"
-          stroke="var(--landing-lamp-bright)"
-          strokeOpacity="0.65"
+          stroke="var(--landing-lamp-glow)"
+          strokeOpacity="0.6"
           strokeWidth="2.2"
           strokeLinecap="round"
           animate={
@@ -400,7 +427,7 @@ export function FeatureVectorScene({
         />
         <motion.path
           d="M160 40C167 47 167 59 160 66"
-          stroke="var(--landing-lamp-bright)"
+          stroke="var(--landing-lamp-glow)"
           strokeWidth="2.4"
           strokeLinecap="round"
           animate={
@@ -416,8 +443,8 @@ export function FeatureVectorScene({
         />
         <motion.path
           d="M170 33C180 44 180 62 170 73"
-          stroke="var(--landing-lamp-bright)"
-          strokeOpacity="0.65"
+          stroke="var(--landing-lamp-glow)"
+          strokeOpacity="0.6"
           strokeWidth="2.2"
           strokeLinecap="round"
           animate={
@@ -555,11 +582,20 @@ export function FeatureVectorScene({
     >
       <circle
         cx="116"
-        cy="72"
-        r="52"
-        fill="var(--landing-lamp-bright)"
+        cy="70"
+        r="54"
+        fill="var(--landing-lamp-glow)"
         fillOpacity={isActive ? 0.14 : 0.05}
         style={{ transition: "fill-opacity 350ms ease" }}
+      />
+
+      <ellipse
+        cx="116"
+        cy="128"
+        rx="66"
+        ry="5"
+        fill="var(--landing-fg)"
+        fillOpacity="0.08"
       />
 
       {/* Lembar Buku Besar Keuangan Terbuka (tanpa angka palsu) */}
