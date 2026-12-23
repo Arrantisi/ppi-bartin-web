@@ -24,6 +24,8 @@ export const env = createEnv({
 		NEXT_PUBLIC_SUPABASE_URL: z.url(),
 		// Phase 1 finale: opsional agar build tetap lolos sebelum link dari bendahara tersedia.
 		NEXT_PUBLIC_FINANCE_SHEET_URL: z.url().optional(),
+		// Feature flag pemilihan ketua ("true" untuk aktif; kosong atau "false" untuk nonaktif).
+		NEXT_PUBLIC_ELECTION_ENABLED: z.enum(["true", "false"]).optional(),
 	},
 	clientPrefix: "NEXT_PUBLIC_",
 	runtimeEnv: {
@@ -39,6 +41,7 @@ export const env = createEnv({
 		NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
 		NEXT_PUBLIC_FINANCE_SHEET_URL:
 			process.env.NEXT_PUBLIC_FINANCE_SHEET_URL,
+		NEXT_PUBLIC_ELECTION_ENABLED: process.env.NEXT_PUBLIC_ELECTION_ENABLED,
 		UPLOADTHING_TOKEN: process.env.UPLOADTHING_TOKEN,
 		GOOGLE_SHEET_ID: process.env.GOOGLE_SHEET_ID,
 		GOOGLE_CLIENT_EMAIL: process.env.GOOGLE_CLIENT_EMAIL,
@@ -47,3 +50,5 @@ export const env = createEnv({
 	},
 	emptyStringAsUndefined: true,
 });
+
+export const isElectionEnabled = env.NEXT_PUBLIC_ELECTION_ENABLED === "true";

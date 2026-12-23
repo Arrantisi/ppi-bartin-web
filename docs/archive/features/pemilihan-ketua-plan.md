@@ -4,6 +4,19 @@ status: done
 
 ## Changelog
 
+### 2026-12-23 — Feature flag env untuk menonaktifkan fitur pemilihan
+
+- `lib/env/index.ts` & `.env.example`: tambah `NEXT_PUBLIC_ELECTION_ENABLED` (`"true"` untuk aktif, `"false"` atau kosong untuk nonaktif) serta helper `isElectionEnabled`.
+- UI entry points:
+  - `features/home/home-page.tsx` & `features/pemilihan-ketua/pemilihan-home-banner.tsx`: sembunyikan banner pemilihan di `/home` saat nonaktif.
+  - `features/account/profile/tab-pengaturan.tsx`: sembunyikan menu **Kelola Pemilihan** saat nonaktif.
+  - `components/sidebar/app-sidebar.tsx`: sembunyikan item **Pemilihan Ketua** di sidebar `/dashboard` saat nonaktif.
+  - `components/notification-alert.tsx`: hapus penyebutan jadwal pemilihan pada deskripsi prompt notifikasi saat nonaktif.
+  - `hooks/use-pemilihan-ketua.ts`: nonaktifkan query React Query (`enabled: isElectionEnabled && ...`).
+- Route & backend guards:
+  - `app/(protected)/home/pemilihan/layout.tsx` (baru), `app/(protected)/home/kelola-pemilihan/layout.tsx`, `app/(protected)/dashboard/pemilihan/layout.tsx` (baru): redirect ke `/home` atau `/dashboard` saat nonaktif.
+  - `server/actions/pemilihan-ketua.ts`, `server/data/pemilihan-ketua.ts`, dan `app/api/uploadthing/core.ts`: tolak mutasi/upload dan kembalikan data kosong saat fitur dinonaktifkan.
+
 ### 2026-12-22 — Simetri tombol status mobile + alur ruang pemilihan (1 vs >1)
 
 - `features/pemilihan-ketua/election-status-action.tsx` & `admin-election-list.tsx`: tombol transisi status (`Tutup voting`, `Buka voting`, dll.) kini full-width & teks hint terpusat di mobile agar simetris dengan tombol `Kelola`/`Pemilih`/`Hasil` di `/home/kelola-pemilihan` maupun `/home/kelola-pemilihan/[slug]`.

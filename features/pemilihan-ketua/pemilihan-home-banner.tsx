@@ -13,6 +13,7 @@ import {
   useElectionResults,
   useElections,
 } from "@/hooks/use-pemilihan-ketua";
+import { isElectionEnabled } from "@/lib/env";
 import { cn } from "@/lib/utils";
 import type { TElectionListItem } from "@/types/pemilihan-ketua";
 import { formatVotePercent } from "@/utils/pemilihan-ketua";
@@ -36,8 +37,8 @@ export function PemilihanHomeBanner() {
     return (data ?? []).filter((e) => BANNER_STATUSES.has(e.status));
   }, [data]);
 
-  // Banner tidak tampil kalau memuat, error, atau tidak ada pemilihan.
-  if (isLoading || isError || elections.length === 0) {
+  // Banner tidak tampil kalau fitur nonaktif, memuat, error, atau tidak ada pemilihan.
+  if (!isElectionEnabled || isLoading || isError || elections.length === 0) {
     return null;
   }
 

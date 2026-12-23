@@ -3,6 +3,7 @@
 import { cache } from "react";
 
 import { prisma } from "@/lib/db";
+import { isElectionEnabled } from "@/lib/env";
 import {
   getCurrentUserRole,
   studentAccount,
@@ -37,6 +38,7 @@ const _getElections = cache(async (includeDrafts: boolean) => {
 });
 
 export async function getElections(options?: { includeDrafts?: boolean }) {
+  if (!isElectionEnabled) return [];
   return _getElections(options?.includeDrafts ?? false);
 }
 
@@ -53,6 +55,7 @@ const _getElectionBySlug = cache(async (slug: string) => {
 });
 
 export async function getElectionBySlug(slug: string) {
+  if (!isElectionEnabled) return null;
   return _getElectionBySlug(slug);
 }
 
@@ -69,6 +72,7 @@ const _getElectionById = cache(async (id: string) => {
 });
 
 export async function getElectionById(id: string) {
+  if (!isElectionEnabled) return null;
   return _getElectionById(id);
 }
 
@@ -81,6 +85,7 @@ const _getCandidates = cache(async (electionId: string) => {
 });
 
 export async function getCandidates(electionId: string) {
+  if (!isElectionEnabled) return [];
   return _getCandidates(electionId);
 }
 
@@ -184,6 +189,16 @@ const _getMyElectionState = cache(
 export async function getMyElectionState(
   electionId: string,
 ): Promise<TElectionMyState> {
+  if (!isElectionEnabled) {
+    return {
+      eligible: false,
+      voted: false,
+      open: false,
+      canVote: false,
+      requireQrScan: false,
+      reason: "Fitur pemilihan sedang dinonaktifkan",
+    };
+  }
   return _getMyElectionState(electionId);
 }
 
@@ -204,6 +219,7 @@ const _getEligibleCount = cache(async (electionId: string): Promise<number> => {
 });
 
 export async function getEligibleCount(electionId: string): Promise<number> {
+  if (!isElectionEnabled) return 0;
   return _getEligibleCount(electionId);
 }
 
@@ -259,6 +275,7 @@ const _getResults = cache(async (electionId: string): Promise<TElectionResult | 
 export async function getResults(
   electionId: string,
 ): Promise<TElectionResult | null> {
+  if (!isElectionEnabled) return null;
   return _getResults(electionId);
 }
 
@@ -317,6 +334,7 @@ const _getVoterPool = cache(async (electionId: string) => {
 });
 
 export async function getVoterPool(electionId: string) {
+  if (!isElectionEnabled) return [];
   return _getVoterPool(electionId);
 }
 
@@ -343,6 +361,7 @@ const _getElectionVoters = cache(async (electionId: string) => {
 });
 
 export async function getElectionVoters(electionId: string) {
+  if (!isElectionEnabled) return [];
   return _getElectionVoters(electionId);
 }
 
@@ -369,6 +388,7 @@ const _getVotedVoters = cache(async (electionId: string) => {
 });
 
 export async function getVotedVoters(electionId: string) {
+  if (!isElectionEnabled) return [];
   return _getVotedVoters(electionId);
 }
 
@@ -382,6 +402,7 @@ const _getAuditLog = cache(async (electionId: string) => {
 });
 
 export async function getAuditLog(electionId: string) {
+  if (!isElectionEnabled) return [];
   return _getAuditLog(electionId);
 }
 

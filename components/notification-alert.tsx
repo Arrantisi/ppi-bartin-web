@@ -14,6 +14,7 @@ import {
 import { IconBellRinging } from "@tabler/icons-react";
 import { registerPushSubscription } from "@/lib/push/client";
 import { toast } from "sonner";
+import { isElectionEnabled } from "@/lib/env";
 import { saveNotificationSubscription } from "@/server/actions/subscribe-notification";
 
 export function NotificationAlert() {
@@ -74,8 +75,9 @@ export function NotificationAlert() {
           </span>
           <AlertDialogTitle>Aktifkan Notifikasi?</AlertDialogTitle>
           <AlertDialogDescription>
-            Jangan ketinggalan info kegiatan, berita penting, dan jadwal
-            pemilihan PPI Bartın langsung di perangkatmu.
+            {isElectionEnabled
+              ? "Jangan ketinggalan info kegiatan, berita penting, dan jadwal pemilihan PPI Bartın langsung di perangkatmu."
+              : "Jangan ketinggalan info kegiatan dan berita penting PPI Bartın langsung di perangkatmu."}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter className="flex-row gap-2.5 pt-1 sm:justify-center">

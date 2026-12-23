@@ -4,6 +4,7 @@
 import { revalidatePath } from "next/cache";
 
 import { prisma } from "@/lib/db";
+import { isElectionEnabled } from "@/lib/env";
 import { Prisma } from "@/lib/generated/prisma/client";
 import { studentAccount, getCurrentUserRole } from "@/server/actions/account";
 import { deleteUploadedFile } from "./delete-upload";
@@ -50,6 +51,10 @@ import type {
 } from "@/types/pemilihan-ketua";
 
 const UNAUTH = { success: false, error: "Unauthorized" } as const;
+const ELECTION_DISABLED = {
+  success: false,
+  error: "Fitur pemilihan sedang dinonaktifkan",
+} as const;
 
 const ELECTION_MANAGER_ROLES = new Set(["ADMIN", "KPU"]);
 
@@ -117,6 +122,7 @@ function isEligibleUser(u: {
 export async function createElection(
   input: TcreateElectionSchema,
 ): Promise<TServerPrompt<{ id: string; slug: string }>> {
+  if (!isElectionEnabled) return ELECTION_DISABLED;
   try {
     const session = await requireElectionManager();
     if (!session) return UNAUTH;
@@ -184,6 +190,7 @@ export async function updateElection(
   id: string,
   input: Partial<TcreateElectionSchema> & { status?: string },
 ): Promise<TServerPrompt> {
+  if (!isElectionEnabled) return ELECTION_DISABLED;
   try {
     const session = await requireElectionManager();
     if (!session) return UNAUTH;
@@ -245,6 +252,7 @@ export async function updateElection(
 export async function setElectionStatus(
   input: { electionId: string; to: string },
 ): Promise<TServerPrompt> {
+  if (!isElectionEnabled) return ELECTION_DISABLED;
   try {
     const session = await requireElectionManager();
     if (!session) return UNAUTH;
@@ -371,6 +379,7 @@ export async function setElectionStatus(
 }
 
 export async function deleteElection(id: string): Promise<TServerPrompt> {
+  if (!isElectionEnabled) return ELECTION_DISABLED;
   try {
     const session = await requireElectionManager();
     if (!session) return UNAUTH;
@@ -429,6 +438,7 @@ export async function createCandidate(
   electionId: string,
   input: TcandidateInput,
 ): Promise<TServerPrompt> {
+  if (!isElectionEnabled) return ELECTION_DISABLED;
   try {
     const session = await requireElectionManager();
     if (!session) return UNAUTH;
@@ -470,6 +480,7 @@ export async function updateCandidate(
   id: string,
   input: TcandidateInput,
 ): Promise<TServerPrompt> {
+  if (!isElectionEnabled) return ELECTION_DISABLED;
   try {
     const session = await requireElectionManager();
     if (!session) return UNAUTH;
@@ -514,6 +525,7 @@ export async function updateCandidate(
 }
 
 export async function deleteCandidate(id: string): Promise<TServerPrompt> {
+  if (!isElectionEnabled) return ELECTION_DISABLED;
   try {
     const session = await requireElectionManager();
     if (!session) return UNAUTH;
@@ -552,6 +564,7 @@ export async function setElectionVoterScope(input: {
   electionId: string;
   scope: "MEMBERS" | "PENGURUS" | "CUSTOM";
 }): Promise<TServerPrompt> {
+  if (!isElectionEnabled) return ELECTION_DISABLED;
   try {
     const session = await requireElectionManager();
     if (!session) return UNAUTH;
@@ -603,6 +616,7 @@ export async function setElectionVoterScope(input: {
 export async function addElectionVoters(
   input: { electionId: string; voterIds: string[] },
 ): Promise<TServerPrompt<{ added: number }>> {
+  if (!isElectionEnabled) return ELECTION_DISABLED;
   try {
     const session = await requireElectionManager();
     if (!session) return UNAUTH;
@@ -644,6 +658,7 @@ export async function removeElectionVoter(
   electionId: string,
   voterId: string,
 ): Promise<TServerPrompt> {
+  if (!isElectionEnabled) return ELECTION_DISABLED;
   try {
     const session = await requireElectionManager();
     if (!session) return UNAUTH;
@@ -678,6 +693,7 @@ export async function removeElectionVoter(
 }
 
 export async function publishResults(id: string): Promise<TServerPrompt> {
+  if (!isElectionEnabled) return ELECTION_DISABLED;
   try {
     const session = await requireElectionManager();
     if (!session) return UNAUTH;
@@ -718,6 +734,7 @@ export async function resetVoterVote(
   electionId: string,
   voterId: string,
 ): Promise<TServerPrompt> {
+  if (!isElectionEnabled) return ELECTION_DISABLED;
   try {
     const session = await requireElectionManager();
     if (!session) return UNAUTH;
@@ -755,6 +772,7 @@ export async function resetVoterVote(
 export async function syncVotersFromGoogleSheet(
   input: TsyncElectionVotersSheetSchema,
 ): Promise<TServerPrompt<TSyncVotersSheetResult>> {
+  if (!isElectionEnabled) return ELECTION_DISABLED;
   try {
     const session = await requireElectionManager();
     if (!session) return UNAUTH;
@@ -949,6 +967,7 @@ export async function syncVotersFromGoogleSheet(
 export async function getElectionQrToken(
   electionId: string,
 ): Promise<TServerPrompt<TElectionQrToken>> {
+  if (!isElectionEnabled) return ELECTION_DISABLED;
   try {
     const session = await requireElectionManager();
     if (!session) return UNAUTH;
@@ -983,6 +1002,7 @@ export async function getElectionQrToken(
 export async function castVote(
   input: { electionId: string; candidateId: string; qrToken?: string },
 ): Promise<TServerPrompt<TCastVoteResult>> {
+  if (!isElectionEnabled) return ELECTION_DISABLED;
   let session;
   try {
     session = await studentAccount();
@@ -1104,6 +1124,7 @@ export async function castVote(
 }
 
 export async function getMyVoteStatus(electionId: string): Promise<TServerPrompt<{ voted: boolean }>> {
+  if (!isElectionEnabled) return ELECTION_DISABLED;
   try {
     const session = await studentAccount();
     const receipt = await prisma.voteReceipt.findUnique({
