@@ -18,10 +18,10 @@ export default function PublicHomePage() {
       <Navbar />
       <Hero />
       <StorySection />
+      <KabinetSection />
       <FeaturesSection />
       <NewsEventsSection />
       <FinanceSection />
-      <KabinetSection />
       <FaqSection />
       <ContactSection />
       <CtaSection />
