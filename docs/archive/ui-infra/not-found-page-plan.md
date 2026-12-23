@@ -2,6 +2,14 @@
 
 status: done
 
+## Changelog
+
+### 2026-12-23 — Redesign bertema vektor 2D & animasi landing
+
+- `components/shared/not-found-vector.tsx` (baru): ilustrasi vektor 2D beranimasi (peta lipat butter cream dengan jalur terputus, kompas pencari arah yang berayun, ranting daun, sparkle, dan halo cahaya `--landing-lamp-glow`), menghormati `useReducedMotion()`.
+- `components/shared/not-found-content.tsx`: diselaraskan ke palet landing (`--landing-bg`, `--landing-fg`, `--landing-cream-muted`, `--landing-burgundy`, `.landing-grain` + radial glow) tanpa bingkai border kotak, judul memakai `font-display` (Fraunces), tombol pill CTA selaras `CtaSection` & `Navbar`, plus pintasan ke `/berita`, `/acara`, dan `/home`.
+- `app/not-found.tsx` & `app/(public)/not-found.tsx`: menghapus bingkai `border-x border-border` lama agar menyatu mulus dengan navbar & footer landing, serta menyederhanakan `metadata.title` menjadi `"Halaman tidak ditemukan"` agar tidak ganda dengan template root.
+
 ## Overview
 
 Belum ada halaman 404 khusus, sehingga URL yang tidak cocok menampilkan halaman
