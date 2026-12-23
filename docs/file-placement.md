@@ -104,7 +104,7 @@ Hanya komponen yang bisa dipakai ulang lintas fitur. Jangan taruh komponen spesi
 components/
 ├── ui/               # Atomic: button, input, dialog, alert-dialog, select, card, badge, table, sidebar, collapsible, dll.
 ├── layout/           # Layout wrappers: home-layout, responsive-page-container, content-form-shell (shell form 2 kolom, appearance="default" | "landing")
-├── shared/           # Cross-cutting: share-popover, delete-dialog, nav-main-event, finance-sheet-link, responsive-table-card (primitif mobile card list untuk tabel responsif default & landing), content-search (+ empty vektor 2D), content-pagination, content-page-header (header editorial + slot ilustrasi vektor 2D), news-editorial (hero + sidebar + grid daftar berita bertoken --landing-*), not-found-content (panel 404 reusable), error-content (panel error boundary reusable)
+├── shared/           # Cross-cutting: share-popover, delete-dialog, nav-main-event, finance-sheet-link, responsive-table-card (primitif mobile card list untuk tabel responsif default & landing), content-search (+ empty vektor 2D), content-pagination, content-page-header (header editorial + slot ilustrasi vektor 2D), news-editorial (hero + sidebar + grid daftar berita bertoken --landing-*), not-found-content (+ not-found-vector ilustrasi peta & kompas 2D beranimasi), error-content (panel error boundary reusable)
 ├── cards/            # Reusable cards: card-event (tile tanggal vektor 2D + EventActionButton), card-news (bertoken --landing-*)
 ├── field/            # Form fields: event-form, calendar-event-form, news-form, create-bantuan (Bantuan/CS form sederhana tanpa upload)
 ├── providers/        # React context: realtime, tanstack-query, theme
@@ -576,7 +576,8 @@ curl -s -o /dev/null -w '%{http_code}\n' http://localhost:3111/acara/<slug-asli>
 - `utils/election-sheet-parser.ts` — pure parser & matcher Google Sheet pemilih ke akun `User`
 - `lib/election-qr.ts` — server-only HMAC-SHA256 signing & verifikasi token QR dinamis pemilu
 - `components/skeletons/admin-election-skeleton.tsx` — skeleton halaman admin pemilihan (detail, hasil, pemilih, edit)
-- Routes: `app/(protected)/home/pemilihan/...`, `app/(protected)/home/kelola-pemilihan/...` (ADMIN/KPU; `[slug]`, `[slug]/edit`, `[slug]/pemilih`, `[slug]/hasil`, `[slug]/qr`, `create`), `app/(protected)/dashboard/pemilihan/...` (ADMIN)
+- Routes: `app/(protected)/home/pemilihan/...` (layout guard `isElectionEnabled`), `app/(protected)/home/kelola-pemilihan/...` (ADMIN/KPU + `isElectionEnabled`; `[slug]`, `[slug]/edit`, `[slug]/pemilih`, `[slug]/hasil`, `[slug]/qr`, `create`), `app/(protected)/dashboard/pemilihan/...` (ADMIN + layout guard `isElectionEnabled`)
+- Feature flag: `NEXT_PUBLIC_ELECTION_ENABLED` di `lib/env/index.ts` (`isElectionEnabled`) dan `.env.example`
 - UploadThing: `app/api/uploadthing/core.ts` (route `onOploadCandidate`, `onOploadCandidatePdf`)
 - Prisma: model `Election`, `Candidate`, `Vote`, `VoteReceipt`, `ElectionVoter`, `ElectionAuditLog`
 - Docs: `docs/archive/features/pemilihan-ketua-plan.md`
