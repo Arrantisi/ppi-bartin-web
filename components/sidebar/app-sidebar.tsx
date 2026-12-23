@@ -27,6 +27,7 @@ import {
 } from "@tabler/icons-react";
 import NavUser from "./nav-user";
 import Link from "next/link";
+import { isElectionEnabled } from "@/lib/env";
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   return (
@@ -106,12 +107,16 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                 { title: "Wajib Kas", url: "/dashboard/finance#wajib-kas" },
               ],
             },
-            {
-              title: "Pemilihan Ketua",
-              url: "/dashboard/pemilihan",
-              matchPrefixes: ["/dashboard/pemilihan"],
-              icon: IconCrown,
-            },
+            ...(isElectionEnabled
+              ? [
+                  {
+                    title: "Pemilihan Ketua",
+                    url: "/dashboard/pemilihan",
+                    matchPrefixes: ["/dashboard/pemilihan"],
+                    icon: IconCrown,
+                  },
+                ]
+              : []),
             {
               title: "Settings",
               url: "/dashboard/settings",

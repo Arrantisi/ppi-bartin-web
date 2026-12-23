@@ -3,6 +3,7 @@ import { UploadThingError } from "uploadthing/server";
 
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { isElectionEnabled } from "@/lib/env";
 
 const f = createUploadthing();
 
@@ -13,6 +14,13 @@ const ELECTION_MANAGER_ROLES = new Set(["ADMIN", "KPU"]);
  * bisa dipanggil langsung, jadi pengecekan role tidak cukup di komponen form.
  */
 async function requireElectionManager(req: Request) {
+  if (!isElectionEnabled) {
+    throw new UploadThingError({
+      code: "FORBIDDEN",
+      message: "Fitur pemilihan sedang dinonaktifkan",
+    });
+  }
+
   const session = await auth.api.getSession({ headers: req.headers });
   if (!session?.user?.id) {
     throw new UploadThingError({ code: "FORBIDDEN", message: "Unauthorized" });

@@ -25,6 +25,7 @@ import {
   IconCrown,
 } from "@tabler/icons-react";
 import { usePWAInstallTourContext } from "@/hooks/pwa-install-tour-context";
+import { isElectionEnabled } from "@/lib/env";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -144,7 +145,8 @@ export const TabPengaturan = ({ user }: Props) => {
 
   const isAdmin = role === "ADMIN";
   const isAdminOrPengurus = isAdmin || role === "PENGURUS";
-  const canManageElection = isAdmin || role === "KPU";
+  const canManageElection =
+    isElectionEnabled && (isAdmin || role === "KPU");
 
   const handleLogout = async () => {
     await authClient.signOut({

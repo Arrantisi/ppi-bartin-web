@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { toast } from "sonner";
 
 import type { TcandidateInput } from "@/schemas/pemilihan-ketua";
+import { isElectionEnabled } from "@/lib/env";
 import { resolveElectionAdminBasePath } from "@/utils/pemilihan-ketua";
 
 import {
@@ -48,76 +49,77 @@ export const useElections = (options?: { includeDrafts?: boolean }) =>
   useQuery({
     queryKey: ["pemilihan-elections", options?.includeDrafts ?? false],
     queryFn: () => getElections({ includeDrafts: options?.includeDrafts }),
+    enabled: isElectionEnabled,
   });
 
 export const useElectionBySlug = (slug: string) =>
   useQuery({
     queryKey: ["pemilihan-election", slug],
     queryFn: () => getElectionBySlug(slug),
-    enabled: !!slug && slug !== "undefined",
+    enabled: isElectionEnabled && !!slug && slug !== "undefined",
   });
 
 export const useElectionById = (id: string) =>
   useQuery({
     queryKey: ["pemilihan-election-id", id],
     queryFn: () => getElectionById(id),
-    enabled: !!id && id !== "undefined",
+    enabled: isElectionEnabled && !!id && id !== "undefined",
   });
 
 export const useCandidates = (electionId: string) =>
   useQuery({
     queryKey: ["pemilihan-candidates", electionId],
     queryFn: () => getCandidates(electionId),
-    enabled: !!electionId,
+    enabled: isElectionEnabled && !!electionId,
   });
 
 export const useMyElectionState = (electionId: string) =>
   useQuery({
     queryKey: ["pemilihan-my-state", electionId],
     queryFn: () => getMyElectionState(electionId),
-    enabled: !!electionId,
+    enabled: isElectionEnabled && !!electionId,
   });
 
 export const useElectionResults = (electionId: string) =>
   useQuery({
     queryKey: ["pemilihan-results", electionId],
     queryFn: () => getResults(electionId),
-    enabled: !!electionId,
+    enabled: isElectionEnabled && !!electionId,
   });
 
 export const useVoterPool = (electionId: string) =>
   useQuery({
     queryKey: ["pemilihan-voter-pool", electionId],
     queryFn: () => getVoterPool(electionId),
-    enabled: !!electionId,
+    enabled: isElectionEnabled && !!electionId,
   });
 
 export const useElectionVoters = (electionId: string) =>
   useQuery({
     queryKey: ["pemilihan-election-voters", electionId],
     queryFn: () => getElectionVoters(electionId),
-    enabled: !!electionId,
+    enabled: isElectionEnabled && !!electionId,
   });
 
 export const useVotedVoters = (electionId: string) =>
   useQuery({
     queryKey: ["pemilihan-voted", electionId],
     queryFn: () => getVotedVoters(electionId),
-    enabled: !!electionId,
+    enabled: isElectionEnabled && !!electionId,
   });
 
 export const useAuditLog = (electionId: string) =>
   useQuery({
     queryKey: ["pemilihan-audit", electionId],
     queryFn: () => getAuditLog(electionId),
-    enabled: !!electionId,
+    enabled: isElectionEnabled && !!electionId,
   });
 
 export const useElectionQrToken = (electionId: string, enabled = true) =>
   useQuery({
     queryKey: ["pemilihan-qr-token", electionId],
     queryFn: () => getElectionQrToken(electionId),
-    enabled: !!electionId && enabled,
+    enabled: isElectionEnabled && !!electionId && enabled,
     staleTime: 0,
     refetchOnWindowFocus: false,
   });
@@ -256,5 +258,5 @@ export const useMyVoteStatus = (electionId: string) =>
   useQuery({
     queryKey: ["pemilihan-my-vote-status", electionId],
     queryFn: () => getMyVoteStatus(electionId),
-    enabled: !!electionId,
+    enabled: isElectionEnabled && !!electionId,
   });
