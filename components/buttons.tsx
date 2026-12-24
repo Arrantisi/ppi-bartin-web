@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Button, buttonVariants } from "./ui/button";
+import { Button } from "./ui/button";
 import { Spinner } from "./ui/spinner";
 import {
   IconArrowLeft,
@@ -25,9 +25,11 @@ import { toast } from "sonner";
 export const HoldButtonCancel = ({
   eventId,
   participantId,
+  className,
 }: {
   eventId: string;
   participantId: string;
+  className?: string;
 }) => {
   const [onLoading, setOnLoading] = useState(false);
 
@@ -48,7 +50,10 @@ export const HoldButtonCancel = ({
     <HoldButton
       holdDuration={1500}
       variant={"outline"}
-      className="inline-flex w-fit rounded-full border border-destructive/30 px-4 py-2.5 text-center text-sm capitalize text-destructive select-none"
+      className={cn(
+        "inline-flex w-fit rounded-full border border-destructive/30 px-4 py-2.5 text-center text-sm capitalize text-destructive select-none",
+        className,
+      )}
       onComplete={() => handleCancelEvent()}
       disabled={onLoading}
     >
@@ -68,9 +73,11 @@ export const HoldButtonCancel = ({
 export const HoldButtonJoin = ({
   children,
   eventId,
+  className,
 }: {
   eventId: string;
   children: React.ReactNode;
+  className?: string;
 }) => {
   const [onLoading, setOnLoading] = useState(false);
 
@@ -93,7 +100,10 @@ export const HoldButtonJoin = ({
     <HoldButton
       holdDuration={1500}
       variant={"default"}
-      className="inline-flex w-fit rounded-full px-4 py-2.5 text-center text-sm capitalize select-none"
+      className={cn(
+        "inline-flex w-fit rounded-full px-4 py-2.5 text-center text-sm capitalize select-none",
+        className,
+      )}
       onComplete={() => handleJoinEvent()}
       disabled={onLoading}
     >
@@ -143,11 +153,16 @@ export const ButtonCreate = ({
   return (
     <Link
       href={`/home/${catagory}/create`}
-      className={cn(buttonVariants({ size: "sm" }))}
       aria-label={label}
+      className="group inline-flex h-10.5 shrink-0 items-center justify-center gap-2 rounded-full border-2 border-landing-burgundy bg-landing-burgundy pr-1.5 pl-4 text-xs font-semibold text-landing-cream transition-colors hover:border-landing-burgundy-hover hover:bg-landing-burgundy-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow"
     >
-      <IconPlus aria-hidden />
-      <span className="hidden sm:inline">{label}</span>
+      <span>{label}</span>
+      <span className="flex size-7 items-center justify-center rounded-full bg-landing-cream text-landing-burgundy">
+        <IconPlus
+          aria-hidden
+          className="size-3.5 transition-transform group-hover:rotate-90"
+        />
+      </span>
     </Link>
   );
 };
@@ -186,7 +201,7 @@ export const ButtonField = ({
   );
 };
 
-export const GoogleProvider = () => {
+export const GoogleProvider = ({ className }: { className?: string }) => {
   const [loading, setLoading] = useState(false);
 
   const signIn = async () => {
@@ -204,7 +219,7 @@ export const GoogleProvider = () => {
       variant={"outline"}
       onClick={() => signIn()}
       disabled={loading}
-      className="w-full py-5"
+      className={cn("w-full py-5", className)}
     >
       {loading ? (
         <Spinner />
@@ -257,46 +272,69 @@ export const SignOutSessionButton = () => {
   );
 };
 
-export const ThemeToggle = () => {
-  const { setTheme, theme } = useTheme();
+export const ThemeToggle = ({ className }: { className?: string }) => {
+  const { setTheme, resolvedTheme } = useTheme();
+  const isDark = resolvedTheme === "dark";
 
   const handleTheme = () => {
-    setTheme(theme === "light" ? "dark" : "light");
+    setTheme(isDark ? "light" : "dark");
   };
   return (
     <Button
       variant="outline"
       size="icon"
-      onClick={() => handleTheme()}
-      aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+      onClick={handleTheme}
+      aria-label={isDark ? "Aktifkan mode terang" : "Aktifkan mode gelap"}
+      aria-pressed={isDark}
+      className={className}
     >
       <IconSun
+        aria-hidden
         className={cn(
           "size-4 transition-all duration-300",
-          theme === "dark"
+          isDark
             ? "scale-0 -rotate-90 opacity-0"
             : "scale-100 rotate-0 opacity-100",
         )}
       />
       <IconMoon
+        aria-hidden
         className={cn(
           "absolute size-4 transition-all duration-300",
-          theme === "dark"
+          isDark
             ? "scale-100 rotate-0 opacity-100"
             : "scale-0 rotate-90 opacity-0",
         )}
       />
-      <span className="sr-only">Toggle theme</span>
     </Button>
   );
 };
 
-export const ButtonPreviusePage = () => {
+export const ButtonPreviusePage = ({
+  label = "Kembali",
+  fallbackHref = "/",
+  className,
+  variant = "default",
+}: {
+  label?: string;
+  fallbackHref?: string;
+  className?: string;
+  variant?: React.ComponentProps<typeof Button>["variant"];
+}) => {
   const router = useRouter();
 
+  const handleBack = () => {
+    if (typeof window !== "undefined" && window.history.length > 1) {
+      router.back();
+      return;
+    }
+
+    router.push(fallbackHref);
+  };
+
   return (
-    <Button onClick={() => router.back()}>
-      <IconArrowLeftDashed /> Kembali
+    <Button className={className} onClick={handleBack} variant={variant}>
+      <IconArrowLeftDashed aria-hidden /> {label}
     </Button>
   );
 };

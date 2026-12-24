@@ -32,15 +32,15 @@ const InfoRow = ({
   label: string;
   value: string | null | undefined;
 }) => (
-  <div className="flex items-center gap-3 py-2.5 border-b border-border last:border-b-0">
-    <div className="flex items-center justify-center size-8 rounded-lg shrink-0 bg-surface-hover">
-      <div className="text-text-primary [&_svg]:size-4">{icon}</div>
+  <div className="flex items-center gap-3 border-b border-landing-border py-2.5 last:border-b-0">
+    <div className="shrink-0 text-landing-cream-muted [&_svg]:size-4">
+      {icon}
     </div>
     <div className="min-w-0 flex-1">
-      <p className="text-xs text-text-disabled uppercase tracking-wider">
+      <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-landing-cream-muted">
         {label}
       </p>
-      <p className="text-sm text-text-primary font-medium truncate">
+      <p className="truncate text-sm font-medium text-landing-fg">
         {value || "—"}
       </p>
     </div>
@@ -54,8 +54,13 @@ const InfoCard = ({
   title: string;
   children: React.ReactNode;
 }) => (
-  <div className="rounded-xl border border-border bg-card p-4">
-    <h3 className="card-title mb-2">{title}</h3>
+  <div className="rounded-2xl border border-landing-border bg-landing-surface/70 p-4 sm:p-5">
+    <h3
+      className="mb-2 font-display text-lg font-normal tracking-[-0.015em] text-landing-fg"
+      style={{ fontVariationSettings: '"opsz" 144, "SOFT" 50' }}
+    >
+      {title}
+    </h3>
     <div>{children}</div>
   </div>
 );
@@ -69,12 +74,12 @@ const StatCard = ({
   value: string | number;
   label: string;
 }) => (
-  <div className="rounded-xl border border-border bg-card p-4 flex flex-col items-center gap-1.5 text-center">
-    <div className="flex items-center justify-center size-9 rounded-lg bg-surface-hover">
-      <div className="text-text-primary [&_svg]:size-4.5">{icon}</div>
-    </div>
-    <span className="text-xl font-bold text-text-primary">{value}</span>
-    <span className="text-xs text-text-secondary">{label}</span>
+  <div className="flex flex-col items-center gap-1 rounded-2xl border border-landing-border bg-landing-surface/70 p-4 text-center">
+    <div className="text-landing-cream-muted [&_svg]:size-4">{icon}</div>
+    <span className="mt-0.5 font-mono text-lg font-semibold capitalize text-landing-fg sm:text-xl">
+      {value}
+    </span>
+    <span className="text-xs text-landing-cream-muted">{label}</span>
   </div>
 );
 
@@ -84,17 +89,14 @@ export const TabProfil = ({ user }: Props) => {
   const tahunAktif = user.angkatan
     ? Math.max(1, today.getFullYear() - parseInt(user.angkatan) + 1)
     : 1;
-  // const pastCount =
-  //   user.participants?.filter((p) => new Date(p.event.date) <= today).length ||
-  //   0;
 
-  const { setTheme, theme } = useTheme();
+  const { setTheme, resolvedTheme } = useTheme();
 
-  const gender = user.jenisKelamin === "laki-laki" ? "laki-laki" : "Wanita";
+  const gender = user.jenisKelamin === "laki-laki" ? "Laki-laki" : "Wanita";
 
   return (
-    <div className="flex flex-col md:flex-row gap-4 mt-4 w-full">
-      <div className="flex-1 min-w-0 flex flex-col gap-4">
+    <div className="mt-5 flex w-full flex-col gap-4 md:flex-row">
+      <div className="flex min-w-0 flex-1 flex-col gap-4">
         <InfoCard title="Informasi Akademik">
           <InfoRow
             icon={<IconBuilding />}
@@ -121,37 +123,37 @@ export const TabProfil = ({ user }: Props) => {
           <div className="space-y-0">
             <Link
               href="/home/profile/update"
-              className="flex items-center justify-between py-2.5 group cursor-pointer"
+              className="group flex cursor-pointer items-center justify-between border-b border-landing-border py-2.5 transition-colors hover:text-landing-lamp-glow"
             >
               <div className="flex items-center gap-3">
-                <div className="flex items-center justify-center size-8 rounded-lg bg-surface-hover">
-                  <IconUser className="size-4 text-text-primary" />
-                </div>
-                <span className="text-sm text-text-primary">Edit profil</span>
+                <IconUser className="size-4 text-landing-cream-muted" />
+                <span className="text-sm font-medium text-landing-fg group-hover:text-landing-lamp-glow">
+                  Edit profil
+                </span>
               </div>
-              <IconChevronRight className="size-4 text-text-disabled" />
+              <IconChevronRight className="size-4 text-landing-cream-muted transition-transform group-hover:translate-x-0.5" />
             </Link>
-            <div className="flex items-center justify-between py-2.5 border-b border-border">
+            <div className="flex items-center justify-between border-b border-landing-border py-2.5">
               <div className="flex items-center gap-3">
-                <div className="flex items-center justify-center size-8 rounded-lg bg-surface-hover">
-                  <IconMoon className="size-4 text-text-primary" />
-                </div>
-                <span className="text-sm text-text-primary">Mode gelap</span>
+                <IconMoon className="size-4 text-landing-cream-muted" />
+                <span className="text-sm font-medium text-landing-fg">
+                  Mode gelap
+                </span>
               </div>
               <Switch
-                checked={theme === "dark"}
+                checked={resolvedTheme === "dark"}
                 onCheckedChange={(checked) =>
                   setTheme(checked ? "dark" : "light")
                 }
-                className="data-checked:bg-text-primary data-checked:border-text-primary"
+                className="data-checked:border-landing-burgundy data-checked:bg-landing-burgundy"
               />
             </div>
-            <PushNotificationSwitch className="py-2.5" />
+            <PushNotificationSwitch appearance="landing" className="py-2.5" />
           </div>
         </InfoCard>
       </div>
 
-      <div className="flex-1 min-w-0 flex flex-col gap-4">
+      <div className="flex min-w-0 flex-1 flex-col gap-4">
         <div className="grid grid-cols-3 gap-3">
           <StatCard
             icon={<IconBook2 />}
@@ -179,18 +181,18 @@ export const TabProfil = ({ user }: Props) => {
                   <Link
                     href={`/home/acara/${p.event.slug}`}
                     key={p.id}
-                    className="flex items-center gap-3 py-2.5 border-b border-border last:border-b-0 max-h-112.5"
+                    className="group flex max-h-112.5 items-center gap-3 border-b border-landing-border py-2.5 transition-colors last:border-b-0"
                   >
                     <div className="min-w-0 flex-1">
                       <p
                         className={cn(
-                          "text-sm text-text-primary font-medium truncate",
-                          isPast && "text-text-disabled",
+                          "truncate text-sm font-medium text-landing-fg transition-colors group-hover:text-landing-lamp-glow",
+                          isPast && "text-landing-cream-muted",
                         )}
                       >
                         {p.event.judul}
                       </p>
-                      <p className="text-xs text-text-secondary">
+                      <p className="font-mono text-[11px] text-landing-cream-muted">
                         {new Date(p.event.date).toLocaleDateString("id-ID", {
                           day: "numeric",
                           month: "short",
@@ -198,7 +200,14 @@ export const TabProfil = ({ user }: Props) => {
                         })}
                       </p>
                     </div>
-                    <span className="shrink-0 text-xs text-text-disabled mono">
+                    <span
+                      className={cn(
+                        "shrink-0 rounded-full border border-landing-border px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em]",
+                        isPast
+                          ? "bg-landing-bg/50 text-landing-cream-muted"
+                          : "bg-landing-bg/75 text-landing-lamp-glow",
+                      )}
+                    >
                       {isPast ? "Selesai" : "Akan Datang"}
                     </span>
                   </Link>
@@ -206,7 +215,7 @@ export const TabProfil = ({ user }: Props) => {
               })}
             </div>
           ) : (
-            <p className="text-sm text-text-secondary py-2">
+            <p className="py-2 text-sm text-landing-cream-muted">
               Belum ada kegiatan
             </p>
           )}

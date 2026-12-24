@@ -11,7 +11,13 @@ import type { TFinanceTotals } from "@/types/finance";
 import { FinanceMetricCard } from "./finance-metric-card";
 
 /** Lanjutan blok A `DASHBOARD`: pendapatan, pengeluaran, dan total saldo. */
-export function FinanceSummaryCards({ totals }: { totals: TFinanceTotals }) {
+export function FinanceSummaryCards({
+  totals,
+  appearance = "default",
+}: {
+  totals: TFinanceTotals;
+  appearance?: "default" | "landing";
+}) {
   const cards = [
     {
       label: "Pendapatan",
@@ -53,7 +59,7 @@ export function FinanceSummaryCards({ totals }: { totals: TFinanceTotals }) {
       className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
     >
       {cards.map((card) => (
-        <FinanceMetricCard key={card.label} {...card} />
+        <FinanceMetricCard key={card.label} {...card} appearance={appearance} />
       ))}
     </section>
   );

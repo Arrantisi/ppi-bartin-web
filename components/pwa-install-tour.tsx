@@ -165,21 +165,21 @@ function TourContent({
   };
 
   return (
-    <div className="flex flex-col gap-6 px-1 py-2">
-      <div className="flex items-center justify-center">
-        <div
-          className="flex items-center justify-center size-16 rounded-2xl"
-          style={{ backgroundColor: "var(--accent-subtle)" }}
-        >
-          <Icon className="size-8" style={{ color: "var(--accent)" }} />
+    <div className="flex flex-col gap-5 px-1 py-1">
+      <div className="flex flex-col items-center gap-3">
+        <div className="flex size-15 items-center justify-center rounded-2xl border border-landing-border bg-landing-bg/75 text-landing-lamp-glow">
+          <Icon className="size-7" aria-hidden />
         </div>
+        <span className="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-landing-cream-muted">
+          Langkah {currentStep + 1} dari {steps.length}
+        </span>
       </div>
 
-      <div className="text-center space-y-2">
-        <h2 className="text-lg font-semibold text-text-primary">
+      <div className="space-y-2 text-center">
+        <h2 className="font-display text-xl font-medium tracking-[-0.02em] text-landing-fg">
           {step.title}
         </h2>
-        <p className="text-sm text-text-secondary leading-relaxed">
+        <p className="text-sm leading-relaxed text-landing-cream-muted">
           {step.desc}
         </p>
       </div>
@@ -188,53 +188,40 @@ function TourContent({
         {steps.map((_, idx) => (
           <span
             key={idx}
-            className={`rounded-full transition-all duration-300 ${
+            className={`h-1.5 rounded-full transition-all duration-300 ${
               idx === currentStep
-                ? "w-8 h-2"
+                ? "w-7 bg-landing-burgundy"
                 : idx < currentStep
-                  ? "w-2 h-2"
-                  : "w-2 h-2"
+                  ? "w-2 bg-landing-burgundy/45"
+                  : "w-2 bg-landing-border"
             }`}
-            style={{
-              backgroundColor:
-                idx === currentStep
-                  ? "var(--accent)"
-                  : idx < currentStep
-                    ? "var(--accent)"
-                    : "var(--text-disabled)",
-            }}
           />
         ))}
       </div>
 
-      <div className="flex items-center gap-3 pt-2">
+      <div className="flex items-center gap-2.5 pt-1">
         {!isFirst && (
           <Button
-            variant="ghost"
+            variant="outline"
             onClick={() => setCurrentStep((s) => Math.max(s - 1, 0))}
-            className="flex-1"
+            className="h-10 flex-1 rounded-full border-landing-border bg-landing-bg/70 text-landing-fg hover:border-landing-fg/25 hover:bg-landing-bg sm:h-10"
           >
             Kembali
           </Button>
         )}
         {isFirst && (
-          <Button variant="ghost" onClick={onDismiss} className="flex-1">
+          <Button
+            variant="outline"
+            onClick={onDismiss}
+            className="h-10 flex-1 rounded-full border-landing-border bg-landing-bg/70 text-landing-fg hover:border-landing-fg/25 hover:bg-landing-bg sm:h-10"
+          >
             Lewati
           </Button>
         )}
         <Button
-          variant="default"
           onClick={handlePrimary}
           disabled={installing}
-          className="flex-1"
-          style={
-            step.isAction
-              ? {
-                  backgroundColor: "var(--accent)",
-                  borderColor: "var(--accent)",
-                }
-              : undefined
-          }
+          className="h-10 flex-1 rounded-full border-landing-burgundy bg-landing-burgundy text-landing-cream hover:bg-landing-burgundy-hover sm:h-10"
         >
           {installing ? "Memasang..." : step.cta}
         </Button>
@@ -279,7 +266,7 @@ export function PWAInstallTour({
         <SheetContent
           side="bottom"
           showCloseButton={false}
-          className="rounded-t-2xl px-5 pb-8 pt-6"
+          className="rounded-t-3xl border-t border-landing-border bg-landing-surface px-5 pt-6 pb-8 text-landing-fg"
         >
           {content}
         </SheetContent>

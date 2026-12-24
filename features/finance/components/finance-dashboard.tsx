@@ -18,8 +18,10 @@ import {
   useCreateFinanceTransaction,
   useDeleteFinanceTransaction,
   useFinance,
+  useRefreshFinance,
   useUpdateFinanceTransaction,
 } from "@/hooks/use-finance";
+import { cn } from "@/lib/utils";
 import type {
   TCreateFinanceTransaction,
   TUpdateFinanceTransaction,
@@ -32,6 +34,7 @@ import { FinanceDataTable } from "./finance-data-table";
 import { FinanceDeleteDialog } from "./finance-delete-dialog";
 import { FinanceEmptyState } from "./finance-empty-state";
 import { FinanceFundCards } from "./finance-fund-cards";
+import { FinancePortalVector } from "./finance-portal-vector";
 import { FinanceReportSection } from "./finance-report-section";
 import { FinanceSummaryCards } from "./finance-summary-cards";
 import { FinanceToolbar, type TFinanceFilters } from "./finance-toolbar";
@@ -81,15 +84,20 @@ const HASH_TAB = Object.fromEntries(
 export function FinanceDashboard({
   sheetUrl,
   navigation = "tabs",
+  appearance = "default",
 }: {
   sheetUrl?: string;
   navigation?: "tabs" | "sections";
+  appearance?: "default" | "landing";
 }) {
+  const isLanding = appearance === "landing";
   const financeQuery = useFinance();
+  const refreshMutation = useRefreshFinance();
   const roleQuery = useCurrentUserRole();
   const createMutation = useCreateFinanceTransaction();
   const updateMutation = useUpdateFinanceTransaction();
   const deleteMutation = useDeleteFinanceTransaction();
+  const isRefreshing = financeQuery.isFetching || refreshMutation.isPending;
 
   const [filters, setFilters] = useState<TFinanceFilters>(EMPTY_FILTERS);
   const [action, setAction] = useState<TActionState>(CLOSED_ACTION);
@@ -210,6 +218,14 @@ export function FinanceDashboard({
     [action.mode, action.transaction, createMutation, updateMutation],
   );
 
+  const handleRefresh = useCallback(() => {
+    refreshMutation.mutate(undefined, {
+      onError: () => {
+        toast.error("Gagal memuat ulang data keuangan");
+      },
+    });
+  }, [refreshMutation]);
+
   const handleDeleteConfirm = useCallback(async () => {
     if (!deleteTarget) return;
 
@@ -237,15 +253,26 @@ export function FinanceDashboard({
       content: (
         <>
           {report ? (
-            <FinanceFundCards funds={report.funds} legend={report.legend} />
+            <FinanceFundCards
+              funds={report.funds}
+              legend={report.legend}
+              appearance={appearance}
+            />
           ) : (
-            <p className="footnote text-text-secondary">
+            <p
+              className={
+                isLanding
+                  ? "text-xs text-landing-cream-muted sm:text-sm"
+                  : "footnote text-text-secondary"
+              }
+            >
               Ringkasan dana belum tersedia dari tab DASHBOARD; arus kas di
               bawah dihitung dari buku besar.
             </p>
           )}
           <FinanceSummaryCards
             totals={financeQuery.data?.totals ?? EMPTY_TOTALS}
+            appearance={appearance}
           />
         </>
       ),
@@ -259,9 +286,15 @@ export function FinanceDashboard({
       description: "Pagu, realisasi, dan sisa anggaran per lembaga",
       content:
         report && report.budget.length > 0 ? (
-          <FinanceBudgetTable items={report.budget} />
+          <FinanceBudgetTable items={report.budget} appearance={appearance} />
         ) : (
-          <p className="footnote text-text-secondary">
+          <p
+            className={
+              isLanding
+                ? "text-xs text-landing-cream-muted sm:text-sm"
+                : "footnote text-text-secondary"
+            }
+          >
             Data penyerapan anggaran belum tersedia di tab DASHBOARD.
           </p>
         ),
@@ -281,8 +314,9 @@ export function FinanceDashboard({
             categories={suggestions.categories}
             canWrite={canWrite}
             canRefresh={!isDemo}
-            isFetching={financeQuery.isFetching}
-            onRefresh={() => void financeQuery.refetch()}
+            isFetching={isRefreshing}
+            appearance={appearance}
+            onRefresh={handleRefresh}
             onAdd={handleAdd}
           />
 
@@ -290,12 +324,14 @@ export function FinanceDashboard({
             <FinanceEmptyState
               canWrite={canWrite}
               sheetUrl={sheetUrl}
+              appearance={appearance}
               onAdd={handleAdd}
             />
           ) : (
             <FinanceDataTable
               data={filteredTransactions}
               canWrite={canWrite}
+              appearance={appearance}
               onEdit={handleEdit}
               onDelete={setDeleteTarget}
             />
@@ -310,7 +346,12 @@ export function FinanceDashboard({
       number: "D",
       title: "Wajib Kas PPI Bartın",
       description: "Siapa yang sudah dan belum membayar kas per bulan",
-      content: <FinanceWajibKas report={financeQuery.data?.wajibKas ?? null} />,
+      content: (
+        <FinanceWajibKas
+          report={financeQuery.data?.wajibKas ?? null}
+          appearance={appearance}
+        />
+      ),
     },
   ];
 
@@ -321,6 +362,7 @@ export function FinanceDashboard({
       number={section.number}
       title={section.title}
       description={section.description}
+      appearance={appearance}
     >
       {section.content}
     </FinanceReportSection>
@@ -328,63 +370,181 @@ export function FinanceDashboard({
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="space-y-1">
-          <h1 className="title-tiga text-text-primary">
-            {report?.title ?? "Keuangan PPI Bartın"}
-          </h1>
-          {report?.department ? (
-            <p className="footnote text-text-secondary">{report.department}</p>
-          ) : null}
-          {report?.period ? (
-            <p className="footnote text-text-secondary">{report.period}</p>
-          ) : null}
-          <p className="footnote text-text-secondary">
-            Sumber data: DKE - DATA KEUANGAN KESELURUHAN PPI BARTIN
-          </p>
-          {financeQuery.data && (
-            <p className="footnote text-text-disabled">
-              Diperbarui:{" "}
-              {new Date(financeQuery.data.updatedAt).toLocaleString("id-ID", {
-                dateStyle: "medium",
-                timeStyle: "short",
-              })}
+      {isLanding ? (
+        <header className="border-b border-landing-border pb-5 md:pb-7">
+          <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+            <div className="min-w-0 space-y-2.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-landing-cream-muted">
+                  Keuangan · PPI Bartın
+                </p>
+                {!isDemo && isRefreshing && !isInitialLoading && (
+                  <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-landing-lamp-glow">
+                    · Memperbarui…
+                  </span>
+                )}
+                {isDemo && (
+                  <Badge
+                    variant="outline"
+                    className="border-landing-border bg-landing-surface/70 font-mono text-[10px] uppercase tracking-[0.1em] text-warning"
+                  >
+                    Data contoh
+                  </Badge>
+                )}
+              </div>
+
+              <h1
+                className="text-balance font-display text-4xl font-normal leading-[1.05] tracking-[-0.025em] text-landing-fg sm:text-5xl lg:text-[3.25rem]"
+                style={{ fontVariationSettings: '"opsz" 144, "SOFT" 50' }}
+              >
+                {report?.title ?? "Keuangan PPI Bartın"}
+              </h1>
+
+              <div className="space-y-1 text-xs leading-relaxed text-landing-cream-muted sm:text-sm">
+                {report?.department || report?.period ? (
+                  <p>
+                    {[report?.department, report?.period]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </p>
+                ) : null}
+                <p className="font-mono text-[11px] text-landing-cream-muted/85">
+                  Sumber DKE Google Sheets
+                  {financeQuery.data
+                    ? ` · diperbarui ${new Date(
+                        financeQuery.data.updatedAt,
+                      ).toLocaleString("id-ID", {
+                        dateStyle: "medium",
+                        timeStyle: "short",
+                      })}`
+                    : ""}
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 pt-1.5">
+                <FinanceSheetLink href={sheetUrl} appearance="landing" />
+                {!isDemo && (
+                  <Button
+                    variant="outline"
+                    disabled={isRefreshing}
+                    onClick={handleRefresh}
+                    className="h-10 rounded-full border-landing-border bg-landing-surface/75 px-4 text-xs font-medium text-landing-fg hover:border-landing-fg/25 hover:bg-landing-surface sm:h-10 sm:text-sm"
+                  >
+                    <IconRefresh
+                      aria-hidden
+                      className={cn(
+                        "size-4",
+                        isRefreshing && "animate-spin",
+                      )}
+                    />
+                    Muat ulang
+                  </Button>
+                )}
+              </div>
+            </div>
+
+            <div className="hidden w-52 shrink-0 self-end md:block lg:w-56">
+              <FinancePortalVector />
+            </div>
+          </div>
+        </header>
+      ) : (
+        <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div className="space-y-1">
+            <h1 className="title-tiga text-text-primary">
+              {report?.title ?? "Keuangan PPI Bartın"}
+            </h1>
+            {report?.department ? (
+              <p className="footnote text-text-secondary">
+                {report.department}
+              </p>
+            ) : null}
+            {report?.period ? (
+              <p className="footnote text-text-secondary">{report.period}</p>
+            ) : null}
+            <p className="footnote text-text-secondary">
+              Sumber data: DKE - DATA KEUANGAN KESELURUHAN PPI BARTIN
             </p>
-          )}
-        </div>
-        <div className="flex flex-col items-end gap-4">
-          <div className="flex flex-wrap items-center gap-2">
-            {!isDemo && financeQuery.isFetching && !isInitialLoading && (
-              <span className="footnote text-text-secondary">Memperbarui…</span>
+            {financeQuery.data && (
+              <p className="footnote text-text-disabled">
+                Diperbarui:{" "}
+                {new Date(financeQuery.data.updatedAt).toLocaleString("id-ID", {
+                  dateStyle: "medium",
+                  timeStyle: "short",
+                })}
+              </p>
             )}
-            {isDemo ? (
-              <Badge variant="outline" className="text-warning">
-                Data contoh
-              </Badge>
-            ) : (
-              <>
+          </div>
+          <div className="flex flex-col items-end gap-4">
+            <div className="flex flex-wrap items-center gap-2">
+              {!isDemo && isRefreshing && !isInitialLoading && (
+                <span className="footnote text-text-secondary">
+                  Memperbarui…
+                </span>
+              )}
+              {isDemo ? (
+                <Badge variant="outline" className="text-warning">
+                  Data contoh
+                </Badge>
+              ) : (
                 <Badge variant="outline" className="text-text-secondary">
                   KPI dari buku besar
                 </Badge>
-                <Badge variant="outline" className="text-text-secondary">
-                  Sinkron 5 detik
-                </Badge>
-              </>
-            )}
+              )}
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {!isDemo && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={isRefreshing}
+                  onClick={handleRefresh}
+                  className="h-9 shrink-0"
+                >
+                  <IconRefresh
+                    aria-hidden
+                    className={cn(
+                      "size-4",
+                      isRefreshing && "animate-spin",
+                    )}
+                  />
+                  Muat ulang
+                </Button>
+              )}
+              <FinanceSheetLink href={sheetUrl} className="h-9 shrink-0 px-4" />
+            </div>
           </div>
-          <FinanceSheetLink href={sheetUrl} className="h-9 shrink-0 px-4" />
-        </div>
-      </header>
+        </header>
+      )}
 
       {isDemo && (
         <div
           role="status"
-          className="flex items-start gap-3 rounded-2xl border border-border bg-surface p-4"
+          className={cn(
+            "flex items-start gap-3 rounded-2xl p-4",
+            isLanding
+              ? "border border-landing-border bg-landing-surface/70"
+              : "border border-border bg-surface",
+          )}
         >
-          <IconInfoCircle aria-hidden className="mt-0.5 text-warning" />
+          <IconInfoCircle aria-hidden className="mt-0.5 shrink-0 text-warning" />
           <div>
-            <p className="body text-text-primary">Mode pratinjau</p>
-            <p className="footnote text-text-secondary">
+            <p
+              className={
+                isLanding
+                  ? "text-sm font-medium text-landing-fg"
+                  : "body text-text-primary"
+              }
+            >
+              Mode pratinjau
+            </p>
+            <p
+              className={
+                isLanding
+                  ? "mt-0.5 text-xs leading-relaxed text-landing-cream-muted sm:text-sm"
+                  : "footnote text-text-secondary"
+              }
+            >
               Angka di bawah adalah data contoh, bukan laporan asli. Tombol
               tambah/edit/hapus dinonaktifkan sampai Google Sheets dihubungkan.
             </p>
@@ -395,16 +555,36 @@ export function FinanceDashboard({
       {financeQuery.isError ? (
         <div
           role="alert"
-          className="rounded-2xl border border-border bg-surface p-6"
+          className={cn(
+            "rounded-2xl p-6",
+            isLanding
+              ? "border border-landing-border bg-landing-surface/70"
+              : "border border-border bg-surface",
+          )}
         >
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-3">
-              <IconAlertCircle aria-hidden className="mt-0.5 text-danger" />
+              <IconAlertCircle
+                aria-hidden
+                className="mt-0.5 shrink-0 text-danger"
+              />
               <div>
-                <p className="body text-text-primary">
+                <p
+                  className={
+                    isLanding
+                      ? "text-sm font-medium text-landing-fg"
+                      : "body text-text-primary"
+                  }
+                >
                   Gagal memuat data keuangan
                 </p>
-                <p className="footnote text-text-secondary">
+                <p
+                  className={
+                    isLanding
+                      ? "mt-0.5 text-xs text-landing-cream-muted sm:text-sm"
+                      : "footnote text-text-secondary"
+                  }
+                >
                   Pastikan Google Sheets sudah dihubungkan dan kamu sudah login.
                 </p>
               </div>
@@ -412,6 +592,10 @@ export function FinanceDashboard({
             <Button
               variant="outline"
               onClick={() => void financeQuery.refetch()}
+              className={cn(
+                isLanding &&
+                  "rounded-full border-landing-border bg-landing-bg/70 text-landing-fg hover:border-landing-fg/25 hover:bg-landing-surface",
+              )}
             >
               <IconRefresh aria-hidden />
               Coba lagi
@@ -419,7 +603,7 @@ export function FinanceDashboard({
           </div>
         </div>
       ) : isInitialLoading ? (
-        <FinanceSkeleton navigation={navigation} />
+        <FinanceSkeleton navigation={navigation} appearance={appearance} />
       ) : navigation === "sections" ? (
         <div className="space-y-8">{sections.map(renderSection)}</div>
       ) : (
@@ -430,13 +614,21 @@ export function FinanceDashboard({
         >
           <TabsList
             variant="line"
-            className="w-full justify-start gap-0 overflow-x-auto border-b border-border"
+            className={
+              isLanding
+                ? "flex h-auto w-full flex-nowrap justify-start gap-6 overflow-x-auto rounded-none border-b border-landing-border bg-transparent p-0 scrollbar-none"
+                : "w-full justify-start gap-0 overflow-x-auto border-b border-border"
+            }
           >
             {sections.map((section) => (
               <TabsTrigger
                 key={section.value}
                 value={section.value}
-                className="rounded-none after:bg-text-primary data-[variant=line]:data-active:after:opacity-100"
+                className={
+                  isLanding
+                    ? "flex-none rounded-none border-0 bg-transparent px-1 pt-1.5 pb-3 text-sm font-medium text-landing-cream-muted transition-colors hover:text-landing-fg data-active:bg-transparent data-active:font-semibold data-active:text-landing-fg after:inset-x-0 after:bottom-0! after:h-0.5 after:rounded-full after:bg-landing-burgundy dark:data-active:bg-transparent"
+                    : "rounded-none after:bg-text-primary data-[variant=line]:data-active:after:opacity-100"
+                }
               >
                 {section.label}
               </TabsTrigger>

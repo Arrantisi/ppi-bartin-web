@@ -3,9 +3,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
-  Icon,
+  type Icon,
   IconBell,
   IconCalendarWeek,
   IconChartBar,
@@ -13,7 +13,7 @@ import {
   IconSmartHome,
   IconUser,
 } from "@tabler/icons-react";
-
+import { ThemeToggle } from "@/components/buttons";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useProfileUser } from "@/hooks/use-users";
@@ -37,20 +37,26 @@ const isNavItemActive = (pathname: string, item: NavItem) =>
   pathname === item.url ||
   (item.url !== "/home" && pathname.startsWith(`${item.url}/`));
 
-const BottomNav = ({ show, items }: { show: boolean; items: NavItem[] }) => {
+const BottomNav = ({
+  show,
+  items,
+  reduced,
+}: {
+  show: boolean;
+  items: NavItem[];
+  reduced: boolean;
+}) => {
   const pathname = usePathname();
 
   return (
-    <div
+    <nav
+      aria-label="Navigasi bawah portal"
       className={cn(
-        // LAYOUT & POSITIONING: Melayang (floating) dengan margin samping, bukan w-full penuh
-        "fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-sm z-50",
-        "bg-surface/70 backdrop-blur-lg border border-white/10 shadow-lg shadow-black/5",
-        "rounded-full h-16 flex items-center justify-center",
+        "fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 z-50 flex h-16 w-[calc(100%-1.75rem)] max-w-sm -translate-x-1/2 items-center justify-center rounded-full border-2 border-landing-border bg-landing-surface/94 backdrop-blur-lg",
         !show && "hidden",
       )}
     >
-      <div className="flex items-stretch justify-center px-1 gap-1 w-full h-full">
+      <div className="flex h-full w-full items-stretch justify-center gap-0.5 px-1.5">
         {items.map((item) => {
           const isActive = isNavItemActive(pathname, item);
 
@@ -58,44 +64,61 @@ const BottomNav = ({ show, items }: { show: boolean; items: NavItem[] }) => {
             <Link
               href={item.url}
               key={item.title}
+              aria-current={isActive ? "page" : undefined}
               className={cn(
-                "relative flex flex-1 flex-col justify-center items-center gap-1 py-1 text-text-disabled transition-colors duration-200 tap-highlight-transparent",
-                isActive && "text-text-primary",
+                "relative flex flex-1 flex-col items-center justify-center gap-1 rounded-full py-1 transition-colors duration-200 tap-highlight-transparent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow",
+                isActive
+                  ? "text-landing-cream"
+                  : "text-landing-cream-muted hover:text-landing-fg",
               )}
             >
               <AnimatePresence>
                 {isActive && (
                   <motion.span
-                    layoutId="nav-active-bg"
-                    className="absolute inset-x-1 inset-y-1.5 rounded-full border border-border/40 bg-surface-hover/60"
-                    initial={{ opacity: 0 }}
+                    layoutId={reduced ? undefined : "nav-active-bg"}
+                    className="absolute inset-x-0.5 inset-y-1.5 rounded-full border border-landing-burgundy bg-landing-burgundy"
+                    initial={reduced ? false : { opacity: 0 }}
                     animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.15 }}
+                    exit={reduced ? undefined : { opacity: 0 }}
+                    transition={{ duration: 0.16 }}
                   />
                 )}
               </AnimatePresence>
 
               <motion.div
-                animate={isActive ? { y: -1, scale: 1.1 } : { y: 0, scale: 1 }}
+                animate={
+                  reduced
+                    ? undefined
+                    : isActive
+                      ? { y: -1, scale: 1.08 }
+                      : { y: 0, scale: 1 }
+                }
                 transition={{ type: "spring", stiffness: 350, damping: 25 }}
                 className="relative z-10"
               >
-                <item.icon className="size-5.5 stroke-[1.75]" aria-hidden />
+                <item.icon className="size-5 stroke-[1.8]" aria-hidden />
               </motion.div>
 
-              <motion.span className="relative z-10 text-[10px] font-medium tracking-wide">
+              <span className="relative z-10 font-mono text-[9.5px] font-medium tracking-wide">
                 {item.title}
-              </motion.span>
+              </span>
             </Link>
           );
         })}
       </div>
-    </div>
+    </nav>
   );
 };
 
-const HomeTopbar = ({ show, items }: { show: boolean; items: NavItem[] }) => {
+const HomeTopbar = ({
+  show,
+  items,
+  reduced,
+}: {
+  show: boolean;
+  items: NavItem[];
+  reduced: boolean;
+}) => {
   const pathname = usePathname();
   const { data: profile } = useProfileUser();
   const displayName = profile?.name || profile?.username || "Pengguna";
@@ -104,28 +127,36 @@ const HomeTopbar = ({ show, items }: { show: boolean; items: NavItem[] }) => {
   if (!show) return null;
 
   return (
-    <header className="sticky top-0 z-40 hidden w-full bg-transparent md:block">
-      <div className="relative flex h-16 w-full items-center justify-between px-4 md:px-6">
+    <header className="sticky top-0 z-40 hidden w-full border-b border-landing-border bg-landing-bg/88 backdrop-blur-md md:block">
+      <div className="relative mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-4 md:px-6">
         <Link
           href="/home"
-          aria-label="PPI Bartın — Beranda"
-          className="flex shrink-0 items-center gap-2.5 rounded-lg focus-visible:outline-2 focus-visible:outline-ring"
+          aria-label="PPI Bartın — Beranda Portal"
+          className="group flex shrink-0 items-center gap-2.5 rounded-xl p-1 transition-colors hover:bg-landing-surface/75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow"
         >
-          <Image
-            src="/logo-ppi.png"
-            alt=""
-            width={28}
-            height={28}
-            className="size-7"
-          />
-          <span className="title-tiga hidden whitespace-nowrap lg:inline">
+          <span className="flex size-8 items-center justify-center rounded-lg border border-landing-border bg-landing-surface transition-colors group-hover:border-landing-fg/20">
+            <Image
+              src="/logo-ppi-webp.webp"
+              alt=""
+              width={18}
+              height={18}
+              className="size-[18px] object-contain"
+            />
+          </span>
+          <span
+            className="hidden whitespace-nowrap font-display text-[1.05rem] font-medium tracking-[-0.02em] text-landing-fg lg:inline"
+            style={{ fontVariationSettings: '"opsz" 72, "SOFT" 40' }}
+          >
             PPI Bartın
+          </span>
+          <span className="hidden rounded border border-landing-border bg-landing-surface/70 px-1.5 py-0.5 font-mono text-[9px] font-medium uppercase tracking-[0.16em] text-landing-cream-muted xl:inline-block">
+            PORTAL
           </span>
         </Link>
 
         <nav
-          aria-label="Navigasi utama"
-          className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center gap-1 rounded-full border border-border bg-surface/90 p-1 shadow-lg shadow-black/5 backdrop-blur-lg"
+          aria-label="Navigasi utama portal"
+          className="absolute top-1/2 left-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center gap-0.5 rounded-full border border-landing-border bg-landing-surface/85 p-1 backdrop-blur-lg"
         >
           {items.map((item) => {
             const isActive = isNavItemActive(pathname, item);
@@ -136,22 +167,26 @@ const HomeTopbar = ({ show, items }: { show: boolean; items: NavItem[] }) => {
                 href={item.url}
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "relative flex items-center gap-2 rounded-full px-3 py-1.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-ring lg:px-3.5",
+                  "relative flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow lg:px-3.5",
                   isActive
-                    ? "text-text-primary"
-                    : "text-text-secondary hover:text-text-primary",
+                    ? "text-landing-cream"
+                    : "text-landing-cream-muted hover:text-landing-fg",
                 )}
               >
                 {isActive && (
                   <motion.span
-                    layoutId="home-topbar-active"
-                    className="absolute inset-0 rounded-full border border-border bg-surface-active"
+                    layoutId={reduced ? undefined : "home-topbar-active"}
+                    className="absolute inset-0 rounded-full border border-landing-burgundy bg-landing-burgundy"
                     initial={false}
-                    transition={{ type: "spring", stiffness: 400, damping: 32 }}
+                    transition={
+                      reduced
+                        ? { duration: 0 }
+                        : { type: "spring", stiffness: 400, damping: 32 }
+                    }
                   />
                 )}
                 <item.icon
-                  className="relative z-10 size-4.5 stroke-[1.75]"
+                  className="relative z-10 size-4 stroke-[1.8]"
                   aria-hidden
                 />
                 <span className="relative z-10 whitespace-nowrap">
@@ -163,23 +198,28 @@ const HomeTopbar = ({ show, items }: { show: boolean; items: NavItem[] }) => {
         </nav>
 
         <div className="flex shrink-0 items-center gap-2">
+          <ThemeToggle className="size-8.5 rounded-full border-landing-border bg-landing-surface/70 text-landing-cream-muted hover:bg-landing-surface hover:text-landing-fg focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-landing-bg" />
+
           <button
             type="button"
             aria-label="Notifikasi"
-            className="flex size-9 items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-surface-hover hover:text-text-primary focus-visible:outline-2 focus-visible:outline-ring"
+            className="flex size-8.5 cursor-pointer items-center justify-center rounded-full border border-landing-border bg-landing-surface/70 text-landing-cream-muted transition-colors hover:bg-landing-surface hover:text-landing-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow"
           >
-            <IconBell className="size-5" aria-hidden />
+            <IconBell className="size-4" aria-hidden />
           </button>
+
           <Link
             href="/home/profile"
             aria-label={`Profil ${displayName}`}
-            className="flex items-center gap-2 rounded-full py-1 pl-1 pr-2 transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-ring"
+            className="flex items-center gap-2 rounded-full border border-landing-border bg-landing-surface/70 py-1 pr-2.5 pl-1 transition-colors hover:border-landing-fg/20 hover:bg-landing-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow"
           >
-            <Avatar className="size-7">
+            <Avatar className="size-7 border border-landing-border">
               <AvatarImage src={profile?.image || ""} alt={displayName} />
-              <AvatarFallback>{initials}</AvatarFallback>
+              <AvatarFallback className="bg-landing-burgundy font-mono text-[10px] font-bold text-landing-cream">
+                {initials}
+              </AvatarFallback>
             </Avatar>
-            <span className="hidden max-w-24 truncate text-sm font-medium text-text-primary lg:inline">
+            <span className="hidden max-w-24 truncate text-xs font-medium text-landing-fg lg:inline">
               {displayName}
             </span>
           </Link>
@@ -191,12 +231,13 @@ const HomeTopbar = ({ show, items }: { show: boolean; items: NavItem[] }) => {
 
 const NavMainEvent = ({ show = true }: { show?: boolean }) => {
   const isMobile = useIsMobile();
+  const reduced = Boolean(useReducedMotion());
 
   if (isMobile) {
-    return <BottomNav show={show} items={navItems} />;
+    return <BottomNav show={show} items={navItems} reduced={reduced} />;
   }
 
-  return <HomeTopbar show={show} items={navItems} />;
+  return <HomeTopbar show={show} items={navItems} reduced={reduced} />;
 };
 
 export default NavMainEvent;

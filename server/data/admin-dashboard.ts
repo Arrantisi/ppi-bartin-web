@@ -1,3 +1,5 @@
+import "server-only";
+
 import { cache } from "react";
 
 import { prisma } from "@/lib/db";
@@ -26,7 +28,7 @@ import {
 const ADMIN_ROLES = new Set(["ADMIN"]);
 const ADMIN_TABLE_PAGE_SIZE = 10;
 const ALL_ENVIRONMENTS = ["local", "preview", "production"];
-const ALL_ROLES = ["USER", "ADMIN", "PENGURUS", "BENDAHARA"];
+const ALL_ROLES = ["USER", "ADMIN", "PENGURUS", "BENDAHARA", "KPU"];
 
 const getAccessScope = async (): Promise<{
   scope: TAdminDashboardAccessScope;

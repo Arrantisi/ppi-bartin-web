@@ -11,6 +11,7 @@ export const UpdateEventContent = ({
   return (
     <HomeLayoutComponent>
       <ContentFormShell
+        appearance="landing"
         eyebrow="Manajemen acara"
         title="Edit acara"
         description="Perbarui detail acara di bawah ini, lalu simpan perubahan."

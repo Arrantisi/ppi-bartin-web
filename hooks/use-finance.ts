@@ -9,8 +9,11 @@ import {
 } from "@/server/actions/finance";
 import type { TFinanceSnapshot } from "@/types/finance";
 
-const fetchFinanceSnapshot = async (): Promise<TFinanceSnapshot> => {
-  const response = await fetch("/api/finance", { credentials: "same-origin" });
+const fetchFinanceSnapshot = async (
+  refresh = false,
+): Promise<TFinanceSnapshot> => {
+  const url = refresh ? "/api/finance?refresh=1" : "/api/finance";
+  const response = await fetch(url, { credentials: "same-origin" });
   if (!response.ok) {
     throw new Error("Gagal memuat data keuangan");
   }
@@ -20,12 +23,21 @@ const fetchFinanceSnapshot = async (): Promise<TFinanceSnapshot> => {
 export function useFinance() {
   return useQuery({
     queryKey: ["finance"],
-    queryFn: fetchFinanceSnapshot,
+    queryFn: () => fetchFinanceSnapshot(false),
     staleTime: 30_000,
-    refetchInterval: (query) =>
-      query.state.data?.kpiSource === "dummy" ? false : 5_000,
-    refetchIntervalInBackground: false,
+    refetchInterval: false,
     placeholderData: keepPreviousData,
+  });
+}
+
+export function useRefreshFinance() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: () => fetchFinanceSnapshot(true),
+    onSuccess: (snapshot) => {
+      queryClient.setQueryData(["finance"], snapshot);
+    },
   });
 }
 

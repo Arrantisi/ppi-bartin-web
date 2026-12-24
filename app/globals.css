@@ -6,26 +6,26 @@
 @custom-variant dark (&:is(.dark *, [data-theme="dark"] *));
 
 :root {
-  --bg: #FFFFFF;
-  --surface: #F7F7F5;
-  --surface-hover: #EFEFED;
-  --surface-active: #E8E8E5;
-  --border: #E8E8E5;
-  --border-strong: #D0D0CC;
-  --text-primary: #1A1A19;
-  --text-secondary: #6B6B68;
-  --text-disabled: #AFAFAC;
-  --text-inverse: #FFFFFF;
-  --accent: #0F7DDB;
-  --accent-hover: #0A65B8;
-  --accent-subtle: rgba(15, 125, 219, 0.08);
-  --success: #3D8C5E;
+  --bg: #ffffff;
+  --surface: #f7f7f5;
+  --surface-hover: #efefed;
+  --surface-active: #e8e8e5;
+  --border: #e8e8e5;
+  --border-strong: #d0d0cc;
+  --text-primary: #1a1a19;
+  --text-secondary: #6b6b68;
+  --text-disabled: #afafac;
+  --text-inverse: #ffffff;
+  --accent: #7c1516;
+  --accent-hover: #961c1d;
+  --accent-subtle: rgba(124, 21, 22, 0.08);
+  --success: #3d8c5e;
   --success-subtle: rgba(61, 140, 94, 0.08);
-  --warning: #9E6C00;
+  --warning: #9e6c00;
   --warning-subtle: rgba(158, 108, 0, 0.08);
   --danger: #ff1100;
   --danger-subtle: rgba(196, 85, 77, 0.08);
-  --info: #0F7DDB;
+  --info: #0f7ddb;
   --info-subtle: rgba(15, 125, 219, 0.08);
 
   --background: var(--bg);
@@ -133,30 +133,54 @@
   --secondary-900: var(--text-primary);
   --secondary-950: var(--text-primary);
   --secondary-1000: var(--text-primary);
+
+  /* Landing palette — terang (kertas butter cream) & gelap (soft black) */
+  --landing-bg: #f5edd8;
+  --landing-ink: #181413;
+  --landing-surface: #fbf6e8;
+  --landing-border: rgba(24, 20, 19, 0.14);
+  --landing-cream: #f3e9c6;
+  --landing-cream-soft: #e5d8b0;
+  --landing-cream-muted: rgba(28, 24, 21, 0.66);
+  --landing-fg: #1c1815;
+  --landing-fg-soft: #3a322b;
+  --landing-burgundy: #811814;
+  --landing-burgundy-hover: #9b1e19;
+  --landing-burgundy-deep: #560d0b;
+  --landing-wood: #6b4a33;
+  --landing-leaf: #4f6b45;
+  --landing-leaf-light: #4f6b45;
+  --landing-lamp-glow: #8a5a12;
+
+  /* Nilai tetap untuk kanvas ilustrasi gelap & aksen di atas burgundy/ink */
+  --landing-stage-bg: #131110;
+  --landing-stage-surface: #1d1a18;
+  --landing-lamp-bright: #ffd99a;
+  --landing-leaf-bright: #7d9a6a;
 }
 
 [data-theme="dark"],
 .dark {
   --bg: #141414;
-  --surface: #1E1E1E;
+  --surface: #1e1e1e;
   --surface-hover: #272727;
-  --surface-active: #2F2F2F;
-  --border: #2A2A2A;
-  --border-strong: #3A3A3A;
-  --text-primary: #E8E8E6;
-  --text-secondary: #8C8C8A;
-  --text-disabled: #5A5A58;
+  --surface-active: #2f2f2f;
+  --border: #2a2a2a;
+  --border-strong: #3a3a3a;
+  --text-primary: #e8e8e6;
+  --text-secondary: #8c8c8a;
+  --text-disabled: #5a5a58;
   --text-inverse: #141414;
-  --accent: #3B9EFF;
-  --accent-hover: #5BADFF;
-  --accent-subtle: rgba(59, 158, 255, 0.08);
-  --success: #4CAF78;
+  --accent: #7c1516;
+  --accent-hover: #961c1d;
+  --accent-subtle: rgba(124, 21, 22, 0.14);
+  --success: #4caf78;
   --success-subtle: rgba(76, 175, 120, 0.08);
-  --warning: #C89A2E;
+  --warning: #c89a2e;
   --warning-subtle: rgba(200, 154, 46, 0.08);
-  --danger: #E06C67;
+  --danger: #e06c67;
   --danger-subtle: rgba(224, 108, 103, 0.08);
-  --info: #3B9EFF;
+  --info: #3b9eff;
   --info-subtle: rgba(59, 158, 255, 0.08);
   --background: var(--bg);
   --foreground: var(--text-secondary);
@@ -189,6 +213,16 @@
   --sidebar-border: var(--border);
   --sidebar-ring: var(--accent);
   --cream: var(--surface);
+
+  /* Landing palette — gelap (soft black, butter cream, burgundy) */
+  --landing-bg: #131110;
+  --landing-surface: #1d1a18;
+  --landing-border: rgba(243, 233, 198, 0.12);
+  --landing-cream-muted: rgba(243, 233, 198, 0.68);
+  --landing-fg: #f3e9c6;
+  --landing-fg-soft: #e5d8b0;
+  --landing-leaf-light: #7d9a6a;
+  --landing-lamp-glow: #ffd99a;
 }
 
 @theme inline {
@@ -203,6 +237,25 @@
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-danger: var(--danger);
+
+  --color-landing-bg: var(--landing-bg);
+  --color-landing-ink: var(--landing-ink);
+  --color-landing-surface: var(--landing-surface);
+  --color-landing-border: var(--landing-border);
+  --color-landing-cream: var(--landing-cream);
+  --color-landing-cream-soft: var(--landing-cream-soft);
+  --color-landing-cream-muted: var(--landing-cream-muted);
+  --color-landing-fg: var(--landing-fg);
+  --color-landing-fg-soft: var(--landing-fg-soft);
+  --color-landing-burgundy: var(--landing-burgundy);
+  --color-landing-burgundy-hover: var(--landing-burgundy-hover);
+  --color-landing-burgundy-deep: var(--landing-burgundy-deep);
+  --color-landing-wood: var(--landing-wood);
+  --color-landing-leaf: var(--landing-leaf);
+  --color-landing-leaf-light: var(--landing-leaf-light);
+  --color-landing-lamp-glow: var(--landing-lamp-glow);
+  --color-landing-lamp-bright: var(--landing-lamp-bright);
+  --color-landing-leaf-bright: var(--landing-leaf-bright);
 
   --color-base-50: var(--base-50);
   --color-base-100: var(--base-100);
@@ -303,6 +356,7 @@
   --tracking-wider: calc(var(--tracking-normal) + 0.05em);
   --tracking-widest: calc(var(--tracking-normal) + 0.1em);
   --font-heading: var(--font-sans);
+  --font-display: var(--font-fraunces), Georgia, serif;
   --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: var(--font-mono), "SFMono-Regular", Menlo, Consolas, monospace;
   --radius-2xl: 16px;
@@ -320,6 +374,12 @@
     font-family: var(--font-sans);
   }
 
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
   [data-theme="dark"],
   .dark {
     color-scheme: dark;
@@ -335,7 +395,7 @@
     color: var(--foreground);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     letter-spacing: var(--tracking-normal);
     text-rendering: optimizeLegibility;
   }
@@ -493,7 +553,9 @@
     background: var(--background);
     position: sticky;
     bottom: 0;
-    color: var(--text-primary); /* reset supaya button nggak inherit --text-secondary */
+    color: var(
+      --text-primary
+    ); /* reset supaya button nggak inherit --text-secondary */
   }
 
   .title-satu {
@@ -632,14 +694,20 @@
     color: var(--text-primary) !important;
   }
 
-  button[data-slot="button"][class*="bg-transparent"]:not([class*="text-danger"]) {
+  button[data-slot="button"][class*="bg-transparent"]:not(
+      [class*="text-danger"]
+    ) {
     background-color: transparent !important;
     border-color: transparent !important;
     color: var(--text-secondary) !important;
   }
 
-  button[data-slot="button"][class*="bg-transparent"]:not([class*="text-danger"]):hover,
-  button[data-slot="button"][class*="bg-transparent"]:not([class*="text-danger"])[data-pressed] {
+  button[data-slot="button"][class*="bg-transparent"]:not(
+      [class*="text-danger"]
+    ):hover,
+  button[data-slot="button"][class*="bg-transparent"]:not(
+      [class*="text-danger"]
+    )[data-pressed] {
     background-color: var(--surface-hover) !important;
     color: var(--text-primary) !important;
   }
@@ -664,7 +732,7 @@
   .mono,
   [class*="font-mono"] {
     font-family: var(--font-mono) !important;
-    font-feature-settings: 'zero', 'ss01';
+    font-feature-settings: "zero", "ss01";
   }
 
   .prose :is(h1, h2, h3, h4, h5, h6) {
@@ -711,5 +779,125 @@ body[data-vaul-drawer-wrapper] {
 }
 
 html.vaul-circular-indicator {
-  scroll-behavior: auto !important
+  scroll-behavior: auto !important;
+}
+
+/* Tekstur grain halus untuk landing hero agar latar tidak polos */
+.landing-grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  opacity: 0.08;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 180px 180px;
+}
+
+/* Animasi Pure CSS (Zero-JS) untuk PpiBartinLoader agar langsung jalan saat first paint / PWA */
+@keyframes ppi-loader-spin-cw {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ppi-loader-spin-ccw {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+@keyframes ppi-loader-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.035);
+  }
+}
+
+@keyframes ppi-loader-twinkle {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+@keyframes ppi-loader-float {
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: translateY(0px);
+  }
+  50% {
+    opacity: 0.9;
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes ppi-loader-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(240%);
+  }
+}
+
+.ppi-loader-orbit-outer {
+  transform-origin: 120px 120px;
+  animation: ppi-loader-spin-cw 24s linear infinite;
+}
+
+.ppi-loader-arc {
+  transform-origin: 120px 120px;
+  animation: ppi-loader-spin-cw 4.8s linear infinite;
+}
+
+.ppi-loader-orbit-inner {
+  transform-origin: 120px 120px;
+  animation: ppi-loader-spin-ccw 14s linear infinite;
+}
+
+.ppi-loader-twinkle {
+  transform-origin: 196px 56px;
+  animation: ppi-loader-twinkle 2.8s ease-in-out infinite;
+}
+
+.ppi-loader-float {
+  animation: ppi-loader-float 3.4s ease-in-out infinite;
+}
+
+.ppi-loader-breathe {
+  animation: ppi-loader-breathe 3.2s ease-in-out infinite;
+}
+
+.ppi-loader-sweep {
+  animation: ppi-loader-sweep 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ppi-loader-orbit-outer,
+  .ppi-loader-arc,
+  .ppi-loader-orbit-inner,
+  .ppi-loader-twinkle,
+  .ppi-loader-float,
+  .ppi-loader-breathe,
+  .ppi-loader-sweep {
+    animation: none;
+  }
 }

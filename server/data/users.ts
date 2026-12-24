@@ -1,13 +1,11 @@
 "use server";
 
 import { headers } from "next/headers";
-import { studentAccount } from "../actions/account";
+import { getCurrentUserRole, studentAccount } from "../actions/account";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 
-export const userSession = async () => {
-  return await auth.api.getSession({ headers: await headers() });
-};
+const USER_LIST_ROLES = new Set(["ADMIN", "PENGURUS"]);
 
 export const getProfileUser = async () => {
   const session = await studentAccount();
@@ -65,6 +63,11 @@ export const getProfileUser = async () => {
 export type TgetProfileUser = Awaited<ReturnType<typeof getProfileUser>>;
 
 export const getUsers = async () => {
+  const role = await getCurrentUserRole();
+  if (!USER_LIST_ROLES.has(role)) {
+    throw new Error("Forbidden");
+  }
+
   return await prisma.user.findMany({
     orderBy: {
       name: "desc",
@@ -90,12 +93,4 @@ export const checkNoSiswa = async () => {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return null;
   return await prisma.user.findUnique({ where: { id: session.user.id } });
-};
-
-export const dataSiswa = async () => {
-  return await prisma.dataSiswa.findMany({
-    orderBy: {
-      nama_siswa: "desc",
-    },
-  });
 };

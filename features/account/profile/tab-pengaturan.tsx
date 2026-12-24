@@ -22,8 +22,10 @@ import {
   IconDownload,
   IconInbox,
   IconLayoutDashboard,
+  IconCrown,
 } from "@tabler/icons-react";
 import { usePWAInstallTourContext } from "@/hooks/pwa-install-tour-context";
+import { isElectionEnabled } from "@/lib/env";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -31,16 +33,15 @@ type Props = {
 };
 
 const GroupHeader = ({ title }: { title: string }) => (
-  <h3 className="text-xs text-text-disabled uppercase tracking-wider font-medium px-1 mb-2">
+  <h3 className="mb-2 px-1 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-landing-cream-muted">
     {title}
   </h3>
 );
 
-const iconWrap =
-  "flex items-center justify-center p-2 rounded-lg shrink-0 bg-surface-hover text-text-primary";
+const iconWrap = "flex shrink-0 items-center justify-center text-landing-cream-muted";
 
 const destructiveIconWrap =
-  "flex items-center justify-center p-2 rounded-lg shrink-0 bg-destructive-subtle text-destructive";
+  "flex shrink-0 items-center justify-center text-destructive";
 
 const SettingRow = ({
   icon,
@@ -53,12 +54,14 @@ const SettingRow = ({
   subtitle?: string;
   control: React.ReactNode;
 }) => (
-  <div className="flex items-center justify-between py-3 px-4 border-b border-border last:border-b-0">
-    <div className="flex items-center gap-3 min-w-0 flex-1">
+  <div className="flex items-center justify-between border-b border-landing-border px-4 py-3 last:border-b-0">
+    <div className="flex min-w-0 flex-1 items-center gap-3">
       <div className={iconWrap}>{icon}</div>
       <div className="min-w-0">
-        <p className="text-sm text-text-primary font-medium">{label}</p>
-        {subtitle && <p className="text-xs text-text-secondary">{subtitle}</p>}
+        <p className="text-sm font-medium text-landing-fg">{label}</p>
+        {subtitle && (
+          <p className="text-xs text-landing-cream-muted">{subtitle}</p>
+        )}
       </div>
     </div>
     <div className="shrink-0">{control}</div>
@@ -86,25 +89,36 @@ const ClickRow = ({
   const content = (
     <div
       className={cn(
-        "flex items-center justify-between py-3 px-4 border-b border-border last:border-b-0 transition-colors",
-        isActionable && "cursor-pointer hover:bg-surface-hover",
+        "flex items-center justify-between border-b border-landing-border px-4 py-3 transition-colors last:border-b-0",
+        isActionable && "cursor-pointer hover:bg-landing-bg/55",
       )}
     >
-      <div className="flex items-center gap-3 min-w-0 flex-1">
+      <div className="flex min-w-0 flex-1 items-center gap-3">
         <div className={destructive ? destructiveIconWrap : iconWrap}>
           {icon}
         </div>
         <div className="min-w-0">
-          <p className="text-sm text-text-primary font-medium">{label}</p>
+          <p
+            className={cn(
+              "text-sm font-medium",
+              destructive ? "text-destructive" : "text-landing-fg",
+            )}
+          >
+            {label}
+          </p>
           {subtitle && (
-            <p className="text-xs text-text-secondary">{subtitle}</p>
+            <p className="text-xs text-landing-cream-muted">{subtitle}</p>
           )}
         </div>
       </div>
-      <div className="flex items-center gap-2 shrink-0">
-        {value && <span className="text-xs text-text-disabled">{value}</span>}
+      <div className="flex shrink-0 items-center gap-2">
+        {value && (
+          <span className="font-mono text-xs text-landing-cream-muted">
+            {value}
+          </span>
+        )}
         {isActionable && (
-          <IconChevronRight className="size-4 text-text-disabled" />
+          <IconChevronRight className="size-4 text-landing-cream-muted" />
         )}
       </div>
     </div>
@@ -125,12 +139,14 @@ const ClickRow = ({
 
 export const TabPengaturan = ({ user }: Props) => {
   const router = useRouter();
-  const { setTheme, theme } = useTheme();
+  const { setTheme, resolvedTheme } = useTheme();
   const { replayTour } = usePWAInstallTourContext();
   const { data: role } = useCurrentUserRole();
 
   const isAdmin = role === "ADMIN";
   const isAdminOrPengurus = isAdmin || role === "PENGURUS";
+  const canManageElection =
+    isElectionEnabled && (isAdmin || role === "KPU");
 
   const handleLogout = async () => {
     await authClient.signOut({
@@ -141,10 +157,10 @@ export const TabPengaturan = ({ user }: Props) => {
   };
 
   return (
-    <div className="mt-4 flex flex-col gap-6">
+    <div className="mt-5 flex flex-col gap-6">
       <div>
         <GroupHeader title="Akun" />
-        <div className="rounded-xl border border-border bg-card overflow-hidden">
+        <div className="overflow-hidden rounded-2xl border border-landing-border bg-landing-surface/70">
           <ClickRow
             icon={<IconUser className="size-4.5" />}
             label="Edit profil"
@@ -160,21 +176,24 @@ export const TabPengaturan = ({ user }: Props) => {
 
       <div>
         <GroupHeader title="Preferensi" />
-        <div className="rounded-xl border border-border bg-card overflow-hidden">
+        <div className="overflow-hidden rounded-2xl border border-landing-border bg-landing-surface/70">
           <SettingRow
             icon={<IconMoon className="size-4.5" />}
             label="Mode gelap"
             control={
               <Switch
-                checked={theme === "dark"}
+                checked={resolvedTheme === "dark"}
                 onCheckedChange={(checked) =>
                   setTheme(checked ? "dark" : "light")
                 }
-                className="data-checked:bg-text-primary data-checked:border-text-primary"
+                className="data-checked:border-landing-burgundy data-checked:bg-landing-burgundy"
               />
             }
           />
-          <PushNotificationSwitch className="py-3 px-4" />
+          <PushNotificationSwitch
+            appearance="landing"
+            className="px-4 py-3"
+          />
           <SettingRow
             icon={<IconBellRinging className="size-4.5" />}
             label="Notifikasi email"
@@ -182,7 +201,7 @@ export const TabPengaturan = ({ user }: Props) => {
             control={
               <Switch
                 disabled
-                className="data-checked:bg-text-primary data-checked:border-text-primary"
+                className="data-checked:border-landing-burgundy data-checked:bg-landing-burgundy"
               />
             }
           />
@@ -197,7 +216,7 @@ export const TabPengaturan = ({ user }: Props) => {
 
       <div>
         <GroupHeader title="Lainnya" />
-        <div className="rounded-xl border border-border bg-card overflow-hidden">
+        <div className="overflow-hidden rounded-2xl border border-landing-border bg-landing-surface/70">
           {isAdmin && (
             <ClickRow
               icon={<IconLayoutDashboard className="size-4.5" />}
@@ -220,6 +239,14 @@ export const TabPengaturan = ({ user }: Props) => {
               href="/home/profile/customer-service/list"
             />
           )}
+          {canManageElection && (
+            <ClickRow
+              icon={<IconCrown className="size-4.5" />}
+              label="Kelola Pemilihan"
+              subtitle="Buat, atur, dan publikasikan hasil"
+              href="/home/kelola-pemilihan"
+            />
+          )}
           <ClickRow
             icon={<IconInfoCircle className="size-4.5" />}
             label="Tentang aplikasi"
@@ -236,7 +263,7 @@ export const TabPengaturan = ({ user }: Props) => {
 
       <div>
         <GroupHeader title="Sesi" />
-        <div className="rounded-xl border border-border bg-card overflow-hidden">
+        <div className="overflow-hidden rounded-2xl border border-landing-border bg-landing-surface/70">
           <ClickRow
             icon={<IconLogout className="size-4.5" />}
             label="Logout"

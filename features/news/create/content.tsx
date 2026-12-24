@@ -10,6 +10,7 @@ export const CreateNewsContent = ({
   return (
     <HomeLayoutComponent>
       <ContentFormShell
+        appearance="landing"
         eyebrow="Manajemen berita"
         title="Buat berita"
         description="Bagikan informasi terbaru kepada seluruh anggota PPI Bartın."

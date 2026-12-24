@@ -11,6 +11,7 @@ export const UpdateNewsContent = ({
   return (
     <HomeLayoutComponent>
       <ContentFormShell
+        appearance="landing"
         eyebrow="Manajemen berita"
         title="Edit berita"
         description="Perbarui detail berita di bawah ini, lalu simpan perubahan."

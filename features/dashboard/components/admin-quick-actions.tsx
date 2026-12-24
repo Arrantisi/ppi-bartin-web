@@ -66,11 +66,16 @@ const ACTIONS: TAction[] = [
 
 export function AdminQuickActions() {
   return (
-    <Card data-size="sm">
+    <Card
+      data-size="sm"
+      className="rounded-2xl border border-landing-border bg-landing-surface/70 shadow-none"
+    >
       <CardHeader>
         <div className="space-y-1">
-          <CardTitle className="content-title">Akses cepat</CardTitle>
-          <CardDescription className="footnote">
+          <CardTitle className="font-display text-lg font-medium tracking-[-0.015em] text-landing-fg">
+            Akses cepat
+          </CardTitle>
+          <CardDescription className="text-xs text-landing-cream-muted">
             Pintasan ke halaman manajemen admin
           </CardDescription>
         </div>
@@ -81,9 +86,9 @@ export function AdminQuickActions() {
             key={action.label}
             render={<Link href={action.href} />}
             variant="outline"
-            className="h-auto justify-start px-3 py-2.5"
+            className="h-auto justify-start rounded-xl border-landing-border bg-landing-bg/70 px-3 py-2.5 text-xs font-medium text-landing-fg hover:border-landing-fg/30 hover:bg-landing-surface hover:text-landing-lamp-glow"
           >
-            {action.icon}
+            <span className="text-landing-lamp-glow">{action.icon}</span>
             <span className="truncate">{action.label}</span>
           </Button>
         ))}

@@ -305,13 +305,24 @@ VAPID_PRIVATE_KEY=q1w...
 
 ```bash
 # Terapkan skema database
-pnpm exec prisma db push
+pnpm db:push
 
 # Jalankan server development
 pnpm dev
 ```
 
 Buka [http://localhost:3000](http://localhost:3000).
+
+### Perintah database
+
+| Script                | Fungsi                                       |
+| --------------------- | -------------------------------------------- |
+| `pnpm db:generate`    | Generate Prisma Client                       |
+| `pnpm db:push`        | Sinkronkan schema ke database                |
+| `pnpm db:migrate`     | Terapkan migration (`migrate deploy`)        |
+| `pnpm db:migrate:dev` | Buat dan terapkan migration baru             |
+| `pnpm db:studio`      | Buka Prisma Studio                           |
+| `pnpm db:validate`    | Validasi schema Prisma                       |
 
 ---
 
@@ -327,7 +338,7 @@ Aplikasi ini dirancang untuk di-deploy di [Vercel](https://vercel.com).
 6. Terapkan skema database di produksi:
 
 ```bash
-pnpm exec prisma migrate deploy
+pnpm db:migrate
 ```
 
 ---

@@ -1,16 +1,16 @@
 "use client";
 
-import { DataKosong } from "@/components/data-kosong";
-import CardEvent from "@/components/cards/card-event";
-import { SkeletonCardAcara } from "@/components/skeletons/card-event-skeleton";
-import { useEventsPage } from "@/hooks/use-events";
-import { useClientList } from "@/hooks/use-client-list";
 import { ButtonCreate } from "@/components/buttons";
+import CardEvent from "@/components/cards/card-event";
+import { DataKosong } from "@/components/data-kosong";
 import { ContentPagination } from "@/components/shared/content-pagination";
 import {
   ContentSearch,
   ContentSearchEmpty,
 } from "@/components/shared/content-search";
+import { SkeletonCardAcara } from "@/components/skeletons/card-event-skeleton";
+import { useClientList } from "@/hooks/use-client-list";
+import { useEventsPage } from "@/hooks/use-events";
 import type { TgetAllEvent } from "@/server/data/events";
 
 const getEventSearchText = (event: TgetAllEvent) =>
@@ -45,13 +45,13 @@ const CardAcaras = () => {
         <ContentSearch
           value={list.query}
           onChange={list.setQuery}
-          placeholder="Cari acara..."
+          placeholder="Cari kegiatan atau lokasi..."
           label="Cari acara"
         />
         <ButtonCreate catagory="acara" />
       </div>
 
-      <div className="mt-4 grid w-full grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+      <div className="mt-5 grid w-full grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
         {list.pageItems.map((event) => (
           <CardEvent {...event} key={event.id} hrefBase="/home/acara" />
         ))}

@@ -11,11 +11,11 @@ import {
 } from "@tabler/icons-react";
 
 const Toaster = ({ ...props }: ToasterProps) => {
-  const { theme = "system" } = useTheme();
+  const { resolvedTheme } = useTheme();
 
   return (
     <Sonner
-      theme={theme as ToasterProps["theme"]}
+      theme={(resolvedTheme ?? "system") as ToasterProps["theme"]}
       className="toaster group"
       icons={{
         success: <IconCircleCheck className="size-4 text-success" />,

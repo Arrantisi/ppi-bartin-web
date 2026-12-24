@@ -1,7 +1,6 @@
 "use client";
 
 import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
-
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { getPaginationItems } from "@/utils/admin-dashboard";
@@ -27,7 +26,7 @@ export function ContentPagination({
   return (
     <nav
       aria-label={label}
-      className="mt-6 flex flex-wrap items-center justify-center gap-1.5"
+      className="mt-8 flex flex-wrap items-center justify-center gap-1.5"
     >
       <Button
         variant="outline"
@@ -35,8 +34,9 @@ export function ContentPagination({
         disabled={page <= 1}
         onClick={() => onNavigate(page - 1)}
         aria-label="Halaman sebelumnya"
+        className="h-8.5 rounded-full border-landing-border bg-landing-surface/75 px-3 text-xs text-landing-fg hover:border-landing-fg/25 hover:bg-landing-surface"
       >
-        <IconChevronLeft aria-hidden />
+        <IconChevronLeft aria-hidden className="size-4" />
         <span className="hidden sm:inline">Sebelumnya</span>
       </Button>
 
@@ -45,21 +45,23 @@ export function ContentPagination({
           <span
             key={`ellipsis-${index}`}
             aria-hidden
-            className="px-1 text-sm text-text-disabled"
+            className="px-1.5 font-mono text-xs text-landing-cream-muted"
           >
             …
           </span>
         ) : (
           <Button
             key={item}
-            variant={item === page ? "default" : "outline"}
+            variant="outline"
             size="sm"
             aria-label={`Halaman ${item}`}
             aria-current={item === page ? "page" : undefined}
             onClick={() => onNavigate(item)}
             className={cn(
-              "min-w-8 px-2 font-mono",
-              item === page && "font-semibold",
+              "size-8.5 rounded-full p-0 font-mono text-xs",
+              item === page
+                ? "border-landing-burgundy bg-landing-burgundy font-semibold text-landing-cream hover:bg-landing-burgundy-hover hover:text-landing-cream"
+                : "border-landing-border bg-landing-surface/75 text-landing-fg hover:border-landing-fg/25 hover:bg-landing-surface",
             )}
           >
             {item}
@@ -73,9 +75,10 @@ export function ContentPagination({
         disabled={page >= totalPages}
         onClick={() => onNavigate(page + 1)}
         aria-label="Halaman berikutnya"
+        className="h-8.5 rounded-full border-landing-border bg-landing-surface/75 px-3 text-xs text-landing-fg hover:border-landing-fg/25 hover:bg-landing-surface"
       >
         <span className="hidden sm:inline">Berikutnya</span>
-        <IconChevronRight aria-hidden />
+        <IconChevronRight aria-hidden className="size-4" />
       </Button>
     </nav>
   );

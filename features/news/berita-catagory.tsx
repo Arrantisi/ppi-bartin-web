@@ -1,41 +1,31 @@
 "use client";
 
 import { useMemo, useState } from "react";
-
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { cn } from "@/lib/utils";
-import { NewsCaratogorySkeleton } from "@/components/skeletons/news-catagory-skeleton";
-import { FrameNews } from "@/components/cards/card-news";
-import { useNews } from "@/hooks/use-news";
-import { useClientList } from "@/hooks/use-client-list";
-import { DataKosong } from "@/components/data-kosong";
 import { ButtonCreate } from "@/components/buttons";
+import { FrameNews } from "@/components/cards/card-news";
+import { DataKosong } from "@/components/data-kosong";
 import { ContentPagination } from "@/components/shared/content-pagination";
-import { NewsEditorial } from "@/components/shared/news-editorial";
 import {
   ContentSearch,
   ContentSearchEmpty,
 } from "@/components/shared/content-search";
-import {
-  getNewsCategoryTone,
-  newsCategoryDotStyles,
-} from "@/utils/news-category";
+import { NewsEditorial } from "@/components/shared/news-editorial";
+import { NewsCaratogorySkeleton } from "@/components/skeletons/news-catagory-skeleton";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useClientList } from "@/hooks/use-client-list";
+import { useNews } from "@/hooks/use-news";
+import { cn } from "@/lib/utils";
 import type { TgetNews } from "@/server/data/news";
 
 const catagoryTrigger = [
-  { ctg: "all" },
-  // --- KATEGORI ACARA/KEGIATAN ---
-  { ctg: "beasiswa" }, // Info beasiswa (YTB, kampus, dll)
-  { ctg: "kegiatan" }, // Event yang akan datang (Makrab, Futsal)
-
-  // --- KATEGORI BERITA/INFO ---
-  { ctg: "berita-utama" }, // Berita penting/headline PPI
-  { ctg: "kabar-kampus" }, // Berita seputar Bartın Üniversitesi
-  { ctg: "prestasi" }, // Berita mahasiswa berprestasi di Bartin
-  { ctg: "artikel" }, // Tulisan edukatif atau opini mahasiswa
-
-  // --- KATEGORI UMUM ---
-  { ctg: "pengumuman" }, // Urgent (Verifikasi, admin, dll)
+  { ctg: "all", label: "Semua" },
+  { ctg: "beasiswa", label: "Beasiswa" },
+  { ctg: "kegiatan", label: "Kegiatan" },
+  { ctg: "berita-utama", label: "Berita Utama" },
+  { ctg: "kabar-kampus", label: "Kabar Kampus" },
+  { ctg: "prestasi", label: "Prestasi" },
+  { ctg: "artikel", label: "Artikel" },
+  { ctg: "pengumuman", label: "Pengumuman" },
 ];
 
 const getNewsSearchText = (news: TgetNews) =>
@@ -60,7 +50,7 @@ const BeritaCatagory = () => {
 
   if (isLoading) {
     return (
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         {Array.from({ length: 6 }).map((_, idx) => (
           <NewsCaratogorySkeleton key={idx} />
         ))}
@@ -81,7 +71,7 @@ const BeritaCatagory = () => {
         <ContentSearch
           value={list.query}
           onChange={list.setQuery}
-          placeholder="Cari berita..."
+          placeholder="Cari judul, kategori, atau topik berita..."
           label="Cari berita"
         />
         <ButtonCreate catagory="berita" />
@@ -93,37 +83,31 @@ const BeritaCatagory = () => {
           setActiveCategory(value);
           list.setPage(1);
         }}
-        className="mt-4 w-full"
+        className="mt-5 w-full"
       >
         <div className="w-full overflow-x-auto overflow-y-hidden scrollbar-none">
-          <TabsList className="flex h-auto w-max gap-1 rounded-full border border-border bg-surface p-1">
+          <TabsList
+            variant="line"
+            className="flex h-auto w-full min-w-max flex-nowrap justify-start gap-6 rounded-none border-b border-landing-border bg-transparent p-0"
+          >
             {catagoryTrigger.map((item) => (
               <TabsTrigger
                 key={item.ctg}
                 value={item.ctg}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-full px-4 py-2 capitalize transition-colors",
-                  "data-[state=active]:bg-surface-active data-[state=active]:text-text-primary",
+                  "flex-none cursor-pointer rounded-none border-0 bg-transparent px-1 pt-1.5 pb-3 text-sm font-medium transition-colors",
+                  "text-landing-cream-muted hover:text-landing-fg",
+                  "data-active:bg-transparent data-active:font-semibold data-active:text-landing-fg dark:data-active:bg-transparent",
+                  "after:inset-x-0 after:bottom-0! after:h-0.5 after:rounded-full after:bg-landing-burgundy",
                 )}
               >
-                <span
-                  aria-hidden
-                  className={cn(
-                    "size-1.5 shrink-0 rounded-full",
-                    newsCategoryDotStyles[
-                      item.ctg === "all"
-                        ? "neutral"
-                        : getNewsCategoryTone(item.ctg)
-                    ],
-                  )}
-                />
-                {item.ctg}
+                {item.label}
               </TabsTrigger>
             ))}
           </TabsList>
         </div>
 
-        <TabsContent value={activeCategory} className="mt-4">
+        <TabsContent value={activeCategory} className="mt-5">
           {showEditorial ? (
             <NewsEditorial items={list.pageItems} hrefBase="/home/berita" />
           ) : (

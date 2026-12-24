@@ -29,7 +29,7 @@ function Avatar({
   return (
     <AvatarPrimitive.Root
       data-slot="avatar"
-      className={cn("relative flex shrink-0 size-10", className)}
+      className={cn("relative flex size-10 shrink-0 rounded-full", className)}
       {...props}
     />
   );
@@ -38,6 +38,7 @@ function Avatar({
 function AvatarImage({
   className,
   src,
+  referrerPolicy = "no-referrer",
   ...props
 }: React.ComponentProps<typeof AvatarPrimitive.Image>) {
   // src kosong membuat browser meng-download ulang halaman. Tanpa gambar,
@@ -50,8 +51,9 @@ function AvatarImage({
     <div className={cn("relative overflow-hidden rounded-full", className)}>
       <AvatarPrimitive.Image
         data-slot="avatar-image"
-        className={cn("aspect-square h-full w-full")}
+        className={cn("aspect-square h-full w-full object-cover")}
         src={src}
+        referrerPolicy={referrerPolicy}
         {...props}
       />
     </div>

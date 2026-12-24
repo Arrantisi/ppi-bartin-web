@@ -1,7 +1,5 @@
-import { IconArrowRight, IconChartBar } from "@tabler/icons-react";
+import { IconArrowUpRight } from "@tabler/icons-react";
 import Link from "next/link";
-
-import { Button } from "@/components/ui/button";
 import { getFinanceSnapshot } from "@/server/data/finance";
 import { FinanceSummary } from "./finance-summary";
 
@@ -14,36 +12,36 @@ export async function FinanceShortcut() {
   }
 
   return (
-    <section className="rounded-3xl border border-border bg-card p-5 md:p-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-start gap-4">
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-success/10 text-success">
-            <IconChartBar className="size-5" aria-hidden />
-          </div>
-          <div className="space-y-1">
-            <h2 className="subheadline text-text-primary">
-              Transparansi Keuangan
-            </h2>
-            <p className="footnote">
-              Ringkasan pemasukan, pengeluaran, dan saldo PPI Bartın.
-            </p>
-          </div>
+    <section className="rounded-2xl border border-landing-border bg-landing-surface/70 p-5 sm:p-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1">
+          <h2 className="font-display text-xl font-normal tracking-[-0.015em] text-landing-fg sm:text-2xl">
+            Transparansi Keuangan
+          </h2>
+          <p className="text-xs text-landing-cream-muted sm:text-sm">
+            Ringkasan saldo, arus kas, wajib kas, dan penyerapan anggaran.
+          </p>
         </div>
-        <Button
-          render={<Link href="/home/finance" />}
-          className="h-9 shrink-0 px-4"
+
+        <Link
+          href="/home/finance"
+          className="group inline-flex shrink-0 items-center gap-1 self-start text-xs font-medium text-landing-fg underline decoration-landing-border underline-offset-4 transition-colors hover:text-landing-lamp-glow hover:decoration-landing-lamp-glow sm:self-auto sm:text-sm"
         >
-          Lihat Laporan Keuangan
-          <IconArrowRight aria-hidden />
-        </Button>
+          Lihat laporan lengkap
+          <IconArrowUpRight
+            aria-hidden
+            className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+          />
+        </Link>
       </div>
 
       {snapshot ? (
         <FinanceSummary snapshot={snapshot} />
       ) : (
-        <div className="mt-6 border-t border-border pt-6">
-          <p className="footnote text-text-disabled">
-            Ringkasan belum tersedia.
+        <div className="mt-5 border-t border-landing-border pt-5">
+          <p className="text-xs text-landing-cream-muted">
+            Ringkasan belum tersedia saat ini. Buka halaman keuangan untuk
+            melihat detail terbaru.
           </p>
         </div>
       )}

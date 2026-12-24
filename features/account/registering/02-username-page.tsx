@@ -4,9 +4,10 @@ import { OnboardingShell } from "./onboarding-shell";
 const UsernamePage = () => {
   return (
     <OnboardingShell
-      title="Buat Username"
-      description="Lengkapi profil kamu dengan username yang unik dan mudah dikenali."
-      formClassName="flex w-full flex-col items-stretch gap-6 md:max-w-md max-w-xs"
+      step={2}
+      layout="split"
+      title="Buat username unik untuk akunmu."
+      description="Username ini akan menjadi identitas profil kamu saat berinteraksi dan mengikuti kegiatan di Portal PPI Bartın."
     >
       <UpdateProfileField />
     </OnboardingShell>

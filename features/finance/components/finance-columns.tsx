@@ -19,28 +19,46 @@ import {
 
 type TFinanceColumnOptions = {
   canWrite: boolean;
+  appearance?: "default" | "landing";
   onEdit: (transaction: TFinanceTransaction) => void;
   onDelete: (transaction: TFinanceTransaction) => void;
 };
 
 export function getFinanceColumns({
   canWrite,
+  appearance = "default",
   onEdit,
   onDelete,
 }: TFinanceColumnOptions): ColumnDef<TFinanceTransaction>[] {
+  const isLanding = appearance === "landing";
+
   return [
     {
       accessorKey: "no",
       header: "No",
       cell: ({ row }) => (
-        <span className="font-mono text-text-secondary">{row.original.no}</span>
+        <span
+          className={
+            isLanding
+              ? "font-mono text-xs text-landing-cream-muted"
+              : "font-mono text-text-secondary"
+          }
+        >
+          {row.original.no}
+        </span>
       ),
     },
     {
       accessorKey: "tanggal",
       header: "Tanggal",
       cell: ({ row }) => (
-        <span className="font-mono whitespace-nowrap">
+        <span
+          className={
+            isLanding
+              ? "font-mono text-xs whitespace-nowrap text-landing-fg-soft"
+              : "font-mono whitespace-nowrap"
+          }
+        >
           {formatDateForSheet(row.original.tanggal)}
         </span>
       ),
@@ -50,10 +68,22 @@ export function getFinanceColumns({
       header: "Keterangan",
       cell: ({ row }) => (
         <div className="max-w-xs">
-          <p className="body truncate text-text-primary">
+          <p
+            className={
+              isLanding
+                ? "truncate text-sm font-medium text-landing-fg"
+                : "body truncate text-text-primary"
+            }
+          >
             {row.original.keterangan}
           </p>
-          <p className="footnote truncate text-text-secondary">
+          <p
+            className={
+              isLanding
+                ? "truncate text-xs text-landing-cream-muted"
+                : "footnote truncate text-text-secondary"
+            }
+          >
             {row.original.bulanPelaporan} · {row.original.kategori}
           </p>
         </div>
@@ -63,21 +93,33 @@ export function getFinanceColumns({
       accessorKey: "arusKas",
       header: "Arus",
       cell: ({ row }) => (
-        <FinanceArusBadge arusKas={row.original.arusKas} />
+        <FinanceArusBadge
+          arusKas={row.original.arusKas}
+          appearance={appearance}
+        />
       ),
     },
     {
       accessorKey: "mataUang",
       header: "MU",
       cell: ({ row }) => (
-        <FinanceMataUangBadge mataUang={row.original.mataUang} />
+        <FinanceMataUangBadge
+          mataUang={row.original.mataUang}
+          appearance={appearance}
+        />
       ),
     },
     {
       id: "nominal",
       header: "Nominal",
       cell: ({ row }) => (
-        <span className="font-mono whitespace-nowrap text-text-primary">
+        <span
+          className={
+            isLanding
+              ? "font-mono text-sm font-medium whitespace-nowrap text-landing-fg"
+              : "font-mono whitespace-nowrap text-text-primary"
+          }
+        >
           {formatFinanceAmount(
             row.original.mataUang === "TRY"
               ? row.original.nominalTry
@@ -91,7 +133,10 @@ export function getFinanceColumns({
       accessorKey: "rekeningPenampung",
       header: "Rekening",
       cell: ({ row }) => (
-        <FinanceRekeningToken value={row.original.rekeningPenampung} />
+        <FinanceRekeningToken
+          value={row.original.rekeningPenampung}
+          appearance={appearance}
+        />
       ),
     },
     {
@@ -101,6 +146,7 @@ export function getFinanceColumns({
         <FinanceDokumenBadge
           url={row.original.tautanDokumen}
           transactionNo={row.original.no}
+          appearance={appearance}
         />
       ),
     },

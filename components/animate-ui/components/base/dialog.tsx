@@ -48,7 +48,7 @@ function DialogBackdrop({ className, ...props }: DialogBackdropProps) {
   return (
     <DialogBackdropPrimitive
       className={cn(
-        "fixed inset-0 z-50 bg-black/50 backdrop-blur-xs",
+        "fixed inset-0 z-50 bg-black/55 backdrop-blur-sm",
         className,
       )}
       {...props}
@@ -71,16 +71,16 @@ function DialogPopup({
       <DialogBackdrop />
       <DialogPopupPrimitive
         className={cn(
-          "bg-background fixed top-[50%] left-[50%] z-50 grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-4xl border p-6 shadow-lg sm:max-w-lg",
+          "fixed top-[50%] left-[50%] z-50 grid max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-5 overflow-y-auto overscroll-contain rounded-3xl border border-landing-border bg-landing-surface p-6 text-sm text-landing-fg sm:max-w-lg",
           className,
         )}
         {...props}
       >
         {children}
         {showCloseButton && (
-          <DialogClosePrimitive className="ring-offset-background focus:ring-ring data-open:bg-accent data-open:text-muted-foreground absolute top-5 right-5 rounded-full opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 shadow-2xl p-1.5">
-            <IconX />
-            <span className="sr-only">Close</span>
+          <DialogClosePrimitive className="absolute top-4 right-4 flex size-8 cursor-pointer items-center justify-center rounded-full border border-landing-border bg-landing-bg/75 text-landing-cream-muted transition-colors hover:border-landing-fg/25 hover:bg-landing-bg hover:text-landing-fg focus:ring-2 focus:ring-landing-lamp-glow focus:outline-hidden disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4">
+            <IconX aria-hidden />
+            <span className="sr-only">Tutup</span>
           </DialogClosePrimitive>
         )}
       </DialogPopupPrimitive>
@@ -118,7 +118,10 @@ type DialogTitleProps = DialogTitlePrimitiveProps;
 function DialogTitle({ className, ...props }: DialogTitleProps) {
   return (
     <DialogTitlePrimitive
-      className={cn("text-lg leading-none font-semibold", className)}
+      className={cn(
+        "font-display text-xl leading-tight font-medium tracking-[-0.02em] text-landing-fg",
+        className,
+      )}
       {...props}
     />
   );
@@ -129,7 +132,7 @@ type DialogDescriptionProps = DialogDescriptionPrimitiveProps;
 function DialogDescription({ className, ...props }: DialogDescriptionProps) {
   return (
     <DialogDescriptionPrimitive
-      className={cn("text-muted-foreground text-sm", className)}
+      className={cn("text-sm leading-relaxed text-landing-cream-muted", className)}
       {...props}
     />
   );

@@ -2,7 +2,6 @@
 
 import { IconHelp } from "@tabler/icons-react";
 import type { ReactNode } from "react";
-
 import {
   Tooltip,
   TooltipContent,
@@ -23,7 +22,7 @@ export function FinanceInfoHint({
         <button
           type="button"
           aria-label={`Penjelasan ${label}`}
-          className="inline-flex size-4 shrink-0 items-center justify-center rounded-full text-text-disabled outline-hidden transition-colors hover:text-text-secondary focus-visible:ring-2 focus-visible:ring-ring"
+          className="inline-flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-full text-landing-cream-muted outline-hidden transition-colors hover:text-landing-fg focus-visible:ring-2 focus-visible:ring-landing-lamp-glow"
         >
           <IconHelp aria-hidden className="size-3.5" />
         </button>

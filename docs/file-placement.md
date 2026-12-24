@@ -17,8 +17,8 @@ lib/              # Konfigurasi dan helper (auth, prisma, env, supabase, uploadt
 server/           # Server-only logic (actions, data fetching, adapters)
 prisma/           # Skema database
 schemas/          # Zod validation schemas
-public/           # Aset statis (manifest, service worker, ikon, logo)
-docs/             # Dokumentasi fitur dan panduan
+public/           # Aset statis (manifest, service worker, ikon, logo, fonts/, splash/)
+docs/             # Dokumentasi: README.md (indeks), file-placement.md, performance-plan.md, plans/ (aktif), archive/ (done)
 proxy.ts          # Next.js proxy: redirect guest dari /home/berita|acara ke route publik
 design-guideline.md  # Token warna, tipografi, spacing, aturan komponen UI
 __tests__/        # Unit test Vitest (finance-parser.ts, finance-dummy.ts)
@@ -40,7 +40,14 @@ app/
 ├── (public)/
 │   ├── acara/
 │   ├── berita/
-│   └── login/
+│   ├── login/
+│   └── not-found.tsx          # 404 konten-saja di dalam layout publik
+├── kabinet/                   # Halaman publik murni (Navbar + Footer, tidak berubah ke HomeLayout saat login): /kabinet & /kabinet/[slug]
+├── not-found.tsx              # 404 global: navbar + footer + konten
+├── error.tsx                  # Error boundary route (memakai ErrorContent)
+├── global-error.tsx           # Root error boundary mandiri (<html> + <body>)
+├── robots.ts                  # Metadata route /robots.txt
+├── sitemap.ts                 # Metadata route /sitemap.xml (ISR 3600s, safeDb)
 ├── (protected)/
 │   ├── dashboard/               # Panel ADMIN (role gate di layout)
 │   │   ├── layout.tsx
@@ -96,20 +103,108 @@ Hanya komponen yang bisa dipakai ulang lintas fitur. Jangan taruh komponen spesi
 
 ```
 components/
-├── ui/               # Atomic: button, input, dialog, select, card, badge, table, sidebar, collapsible, dll.
-├── layout/           # Layout wrappers: home-layout, responsive-page-container, content-form-shell (shell form 2 kolom)
-├── shared/           # Cross-cutting: share-popover, delete-dialog, nav-main-event, finance-sheet-link, content-search, content-pagination, content-page-header (header editorial daftar), news-editorial (hero + sidebar + grid daftar berita)
-├── cards/            # Reusable cards: card-event, card-news
+├── ui/               # Atomic: button, input, dialog, alert-dialog, select, card, badge, table, sidebar, collapsible, dll.
+├── layout/           # Layout wrappers: home-layout, responsive-page-container, content-form-shell (shell form 2 kolom, appearance="default" | "landing")
+├── shared/           # Cross-cutting: share-popover, delete-dialog, nav-main-event, finance-sheet-link, responsive-table-card (primitif mobile card list untuk tabel responsif default & landing), content-search (+ empty vektor 2D), content-pagination, content-page-header (header editorial + slot ilustrasi vektor 2D), news-editorial (hero + sidebar + grid daftar berita bertoken --landing-*), not-found-content (+ not-found-vector ilustrasi peta & kompas 2D beranimasi), error-content (panel error boundary reusable)
+├── cards/            # Reusable cards: card-event (tile tanggal vektor 2D + EventActionButton), card-news (bertoken --landing-*)
 ├── field/            # Form fields: event-form, calendar-event-form, news-form, create-bantuan (Bantuan/CS form sederhana tanpa upload)
 ├── providers/        # React context: realtime, tanstack-query, theme
-├── sections/         # Landing page: navbar, hero, features, footer
+├── sections/         # Landing & public shell: navbar, hero (+ hero-copy, hero-illustration/), story (+ story-illustration/), features (+ features-illustration/), news-events (+ news-events-illustration/), finance (+ finance-illustration/), faq (+ faq-illustration/), contact (+ contact-illustration/), cta (+ cta-illustration/), public-news-illustration/, news-detail-illustration/, public-events-illustration/, event-detail-illustration/, footer
+├── efferd/           # Helper visual from Efferd registry: decor-icon
 ├── skeletons/        # Loading skeletons (finance, admin-* per halaman /dashboard)
 ├── sidebar/          # App sidebar: nav-main (submenu collapsible), nav-user, app-sidebar
 ├── dashboard/        # Dashboard: data-table, columns
-├── dates/            # Date picker
+├── dates/            # Date picker: date-picker-future, date-time-picker (tanggal + jam)
 ├── animate-ui/       # Animated: dialog, alert-dialog, tooltip
 └── kokonutui/        # Third-party patterns
 ```
+
+### Landing page (`app/page.tsx`)
+
+Landing page disusun dari section terpisah full-bleed di
+`components/sections/` yang dirender langsung di `app/page.tsx` tanpa frame
+`max-w-5xl border-x`. Section memakai helper visual Efferd dari
+`components/efferd/` (mis. `DecorIcon`), bukan copy block remote langsung.
+
+| File | Isi |
+| --- | --- |
+| `sections/navbar.tsx` | Header sticky publik berpalet `--landing-*`: emblem + wordmark Fraunces, kapsul nav tengah, theme toggle, pill CTA burgundy, menu mobile Motion |
+| `sections/hero.tsx` | Hero full-bleed dengan lampu vektor 2D, teks tengah Fraunces, dan ilustrasi alur produk 2D beranimasi (`.landing-grain`, `HeroStage`) |
+| `sections/hero-copy.tsx` | Judul Fraunces editorial, deskripsi, dan CTA hero dengan animasi entrance Motion |
+| `sections/hero-illustration/` | Komponen hero vektor 2D beranimasi berbasis Motion (`hero-stage.tsx`, `vector-lamp.tsx`, `product-flow-illustration.tsx`, `dust-particles.tsx`) |
+| `sections/story-section.tsx` | Section cerita satu layar penuh (`/#about`) berpalet `--landing-*` dengan judul Fraunces, stepper 3 tahap, dan peta vektor 2D |
+| `sections/story-illustration/` | Ilustrasi SVG vektor 2D beranimasi perjalanan mahasiswa di Bartın (`bartin-journey-vector.tsx`) |
+| `sections/features-section.tsx` | Section fitur satu layar penuh (`/#features`) berpalet `--landing-*` dengan 4 kartu fitur interaktif |
+| `sections/features-illustration/` | 4 ilustrasi SVG vektor 2D beranimasi per fitur (`feature-vector-scenes.tsx`) |
+| `sections/news-events-section.tsx` | Server Component fetch berita & agenda publik lalu merender `NewsEventsClient` |
+| `sections/news-events-illustration/` | Papan berita & agenda berpalet `--landing-*` dengan tile tanggal vektor 2D & ilustrasi empty state beranimasi (`news-events-client.tsx`) |
+| `sections/finance-section.tsx` | Section transparansi keuangan satu layar penuh (`/#finance`) berpalet `--landing-*` + tautan Google Sheets |
+| `sections/finance-illustration/` | Diorama vektor 2D beranimasi buku besar ke spreadsheet terbuka (`finance-ledger-vector.tsx`) |
+| `sections/kabinet-section.tsx` | Section kabinet satu layar penuh (`/#kabinet`, sebelum `FaqSection`) berpalet `--landing-*` + CTA `/kabinet` |
+| `sections/kabinet-illustration/` | Pohon vektor 2D beranimasi 10 lini kabinet (Presidium & 9 departemen) terhubung ke pusat PPI Bartın (`kabinet-tree-vector.tsx`, `kabinet-section-client.tsx`) |
+| `sections/faq-section.tsx` | FAQ full-bleed (`/#faq`) berpalet `--landing-*` + `.landing-grain`, judul Fraunces, dan accordion Base UI bergaya landing |
+| `sections/faq-illustration/` | Ilustrasi vektor 2D beranimasi kartu panduan & tanda tanya (`faq-guide-vector.tsx`) |
+| `sections/contact-section.tsx` | Kontak full-bleed (`/#contact`) berpalet `--landing-*` + `.landing-grain`, judul Fraunces, 3 kanal nyata (Instagram, Bantuan Portal, Ikut Kegiatan) |
+| `sections/contact-illustration/` | Aksen vektor 2D beranimasi amplop, pesawat kertas, dan jalur putus-putus (`contact-postcard-vector.tsx`) |
+| `sections/cta-section.tsx` | CTA full-bleed berpalet `--landing-*` + `.landing-grain` dengan bingkai `DecorIcon` di 4 sudut, tombol pill burgundy `Masuk ke Portal` + `Lihat Berita` |
+| `sections/cta-illustration/` | Aksen vektor 2D beranimasi gerbang portal & panah masuk (`cta-portal-vector.tsx`) |
+| `sections/footer.tsx` | Footer publik full-bleed berpalet `--landing-*` + `.landing-grain`: wordmark Fraunces, link Layanan & Organisasi, pill Instagram `@ppibartin`, `ThemeToggle` |
+
+> Navbar dan footer dipakai `app/(public)/layout.tsx` (tamu `/berita`, `/acara`, `/login`)
+> serta `app/kabinet/layout.tsx` (`/kabinet` dan `/kabinet/[slug]` selalu memakai layout publik,
+> baik saat login maupun tamu). Navbar bersifat sticky (bukan fixed), jadi layout tidak menambahkan padding atas.
+
+### Halaman publik `/berita`
+
+Halaman publik `/berita` memakai palet landing full-bleed; komponennya diletakkan di
+`components/sections/public-news-illustration/` agar tidak memengaruhi
+`components/shared/news-editorial.tsx` yang dipakai `/home/berita`.
+
+| File | Isi |
+| --- | --- |
+| `sections/public-news-illustration/public-news-editorial.tsx` | Editorial berita publik bergaya landing: hero article, sidebar "Terbaru", grid kartu, entrance Motion |
+| `sections/public-news-illustration/news-bulletin-vector.tsx` | Aksen vektor 2D beranimasi lembar buletin & jalur putus-putus untuk header `/berita` |
+| `sections/public-news-illustration/news-empty-vector.tsx` | Ilustrasi vektor 2D beranimasi papan buletin kosong + CTA `/acara` |
+
+### Halaman detail berita `/berita/[slug]` & `/home/berita/[slug]`
+
+Halaman detail berita memakai palet landing full-bleed dan komponen bersama
+`features/news/news-detail/`. Ilustrasi state kosong diletakkan di
+`components/sections/news-detail-illustration/`; `SharePopover` menerima prop
+styling opsional agar halaman acara tidak berubah.
+
+| File | Isi |
+| --- | --- |
+| `sections/news-detail-illustration/news-missing-vector.tsx` | Ilustrasi vektor 2D beranimasi lembar berita kosong untuk state "Berita tidak ditemukan" |
+| `features/news/news-detail/index.tsx` | Detail berita bergaya landing: breadcrumb, judul Fraunces, byline + share/opsi, hero gambar, prose bertoken landing, CTA publik, state loading/tidak ditemukan |
+| `features/news/news-detail/related-news.tsx` | 3 kartu berita terkait bergaya landing dengan entrance Motion |
+
+### Halaman publik `/acara`
+
+Halaman publik `/acara` memakai palet landing full-bleed; komponennya diletakkan di
+`components/sections/public-events-illustration/` agar tidak memengaruhi
+`components/cards/card-event.tsx` dan `DataKosong` yang dipakai `/home/acara`,
+dashboard, dan beranda.
+
+| File | Isi |
+| --- | --- |
+| `sections/public-events-illustration/public-events-editorial.tsx` | Editorial acara publik bergaya landing: hero acara, sidebar "Agenda lain", grid kartu, status deadline, entrance Motion |
+| `sections/public-events-illustration/events-calendar-vector.tsx` | Aksen vektor 2D beranimasi kalender & pin lokasi untuk header `/acara` |
+| `sections/public-events-illustration/events-empty-vector.tsx` | Ilustrasi vektor 2D beranimasi kalender meja kosong + satu CTA `/login` |
+
+### Halaman detail acara `/acara/[eventSlug]` & `/home/acara/[eventSlug]`
+
+Halaman detail acara memakai palet landing full-bleed dan komponen bersama
+`features/events/acara/event-detail/`. Ilustrasi state kosong diletakkan di
+`components/sections/event-detail-illustration/`.
+
+| File | Isi |
+| --- | --- |
+| `sections/event-detail-illustration/event-missing-vector.tsx` | Ilustrasi vektor 2D beranimasi kalender kosong untuk state "Acara tidak ditemukan" |
+| `features/events/acara/event-detail/index.tsx` | Detail acara bergaya landing: breadcrumb, judul Fraunces, status deadline, byline + share/opsi, hero gambar + tombol perbesar, fact strip, peserta, prose bertoken landing, CTA pendaftaran/publik, state loading/tidak ditemukan |
+| `features/events/acara/event-detail/related-events.tsx` | 3 kartu acara terkait bergaya landing dengan entrance Motion |
+| `features/events/acara/action-button-event.tsx` | Tombol daftar/batal/status dengan prop opsional `appearance="landing"` |
+| `features/events/acara/avatars/avatar-participant.tsx` | Stack avatar peserta dengan prop opsional kelas landing |
 
 ---
 
@@ -130,16 +225,18 @@ features/
 ├── calendar/
 │   └── components/         # calendar-view, calendar-mini, event-list, event-dialog, dll.
 ├── account/
-│   ├── auth/
-│   ├── profile/            # tab-kegiatan, profile-header, profile-content
-│   └── registering/        # 01, 02, 03 step pages
+│   ├── auth/               # login-page (full-bleed landing palette + DecorIcon), login-portal-vector (ilustrasi vektor 2D gerbang portal)
+│   ├── profile/            # header-band (+ profile-portal-vector.tsx), tabs-section, tab-profil, tab-kegiatan, tab-pengaturan, profile-update-component
+│   └── registering/        # onboarding-shell (header 3-step + DecorIcon + split/wide), register-profile-vector (ilustrasi vektor 2D pencocokan kartu öğrenci), 01, 02, 03 step pages
 ├── events/
-│   ├── acara/              # create, update
+│   ├── acara/              # header (EventsCalendarVector), content (search + CardEvent + pagination), create, update
 │   │   └── event-detail/
 │   │       └── related-events.tsx   # 3 kartu acara terkait di bawah artikel
 │   ├── components.ts       # barrel export
 │   └── events-page.tsx
 ├── news/
+│   ├── header.tsx          # HeaderBerita (NewsBulletinVector)
+│   ├── berita-catagory.tsx # Search, kapsul tab kategori, NewsEditorial / FrameNews, pagination
 │   ├── create/
 │   ├── update/
 │   ├── news-detail/
@@ -157,7 +254,8 @@ features/
 │   └── index.ts
 ├── finance/                  # Dashboard keuangan
 │   ├── components/
-│   │   ├── finance-dashboard.tsx       # Orkestrasi query; navigation="tabs" (home) | "sections" (dashboard)
+│   │   ├── finance-dashboard.tsx       # Orkestrasi query; navigation="tabs" (home) | "sections" (dashboard); appearance="default" | "landing"
+│   │   ├── finance-portal-vector.tsx   # Ilustrasi vektor 2D beranimasi header /home/finance (palet --landing-*)
 │   │   ├── finance-report-section.tsx   # Pembagi blok A/B/C/D + anchor untuk submenu sidebar
 │   │   ├── finance-metric-card.tsx     # Kartu satu metrik dengan pasangan nilai IDR + TRY
 │   │   ├── finance-fund-cards.tsx      # Blok A: saldo dana lembaga/darurat/abadi + legenda
@@ -176,14 +274,21 @@ features/
 │   │   └── finance-empty-state.tsx     # Empty state + CTA
 │   └── finance-page.tsx               # Wrapper HomeLayoutComponent
 ├── home/
-│   ├── events/
-│   ├── news/
+│   ├── events/                 # acara-mendatang & render-event (carousel kartu kegiatan bergaya landing)
+│   ├── news/                   # berita-terbaru & render-news (daftar berita terbaru bergaya landing)
+│   ├── header.tsx              # Hero sapaan anggota berbingkai DecorIcon + CTA pill burgundy
+│   ├── home-lounge-vector.tsx  # Ilustrasi vektor 2D beranimasi meja anggota & papan info PPI Bartın
+│   ├── home-empty-vector.tsx   # Ilustrasi vektor 2D beranimasi empty state kegiatan & berita di /home
 │   ├── content.tsx             # Grid 12 kolom + Suspense untuk ringkasan keuangan
 │   ├── finance-shortcut.tsx    # Server async: getFinanceSnapshot + fallback netral
 │   ├── finance-summary.tsx     # Ringkasan DKE server-only (4 kartu, tanpa daftar transaksi)
 │   ├── finance-info-hint.tsx   # Client: tooltip tanda tanya untuk penjelasan tiap kartu
 │   └── home-page.tsx
 ├── uploads/
+│   ├── upload-candidate-asset.tsx   # Drag-drop foto calon + proposal PDF (UploadThing)
+│   ├── upload-event-news.tsx        # Drag-drop foto berita/acara
+│   ├── upload-photo-profile.tsx     # Ganti foto profil
+│   └── index.ts
 ├── dashboard/
 │   ├── admin-dashboard-page.tsx     # Server component: role gate + agregasi snapshot
 │   ├── settings-page.tsx            # Halaman pengaturan admin
@@ -207,6 +312,8 @@ features/
 │       ├── admin-tickets-page.tsx     # Wrapper CS admin (basePath /dashboard)
 │       └── admin-finance-page.tsx     # Wrapper finance (tanpa HomeLayout)
 ├── notifications/
+├── kabinet/                  # Organigram kabinet publik (/kabinet) & portofolio anggota (/kabinet/[slug])
+│   └── components/           # kabinet-header-vector, kabinet-organigram, kabinet-organigram-cables, kabinet-member-card, member-gender-avatar, kabinet-member-button, member-portfolio-page, member-portfolio-pdf-button, member-missing-vector
 └── realtime/
 ```
 
@@ -229,6 +336,8 @@ hooks/
 ├── use-users.ts
 ├── use-customer-service.ts
 ├── use-mobile.ts
+├── use-scroll.ts            # Hysteresis scroll state untuk header sticky
+├── use-css-var-colors.ts    # Membaca token CSS `--landing-*` (reaktif terhadap perubahan tema) untuk canvas partikel debu hero
 ├── use-client-list.ts        # Filter + pagination client-side (search + halaman daftar berita/acara)
 ├── use-construct-url.ts
 ├── use-push-notifications.ts
@@ -250,7 +359,8 @@ types/
 ├── index.ts          # Tparticipants, TupdateEventProps, TCatagory, TServerPrompt, dll.
 ├── admin-dashboard.ts # Snapshot KPI, TAdminTablePage<T>, baris & detail admin
 ├── calendar.ts       # CalendarEvent, Category, ViewType, DialogState
-└── finance.ts        # TFinanceTransaction, TFinanceTotals, TFinanceDashboardReport, TWajibKasReport, TFinanceSnapshot
+├── finance.ts        # TFinanceTransaction, TFinanceTotals, TFinanceDashboardReport, TWajibKasReport, TFinanceSnapshot
+└── kabinet.ts        # TKabinetDivision, TKabinetMember, TKabinetEducation, TKabinetExperience, TKabinetSocial, TKabinetMemberDetail, TKabinetSummary
 ```
 
 ---
@@ -269,8 +379,15 @@ utils/
 ├── image-url.ts            # URL image helpers
 ├── copy-link.ts            # Share/clipboard helpers + toPublicContentPath (normalkan /home/berita|acara)
 ├── get-twowords.ts         # Text helpers
-├── meta-description.ts     # HTML rich-text -> meta/OG description
-└── news-category.ts        # getNewsCategoryTone + kelas warna token untuk label kategori berita
+├── meta-description.ts     # HTML rich-text -> meta/OG description (`stripHtml`, `toMetaDescription`)
+├── news-category.ts        # getNewsCategoryTone + kelas warna token untuk label kategori berita
+├── election-qr.ts          # Pure format/parse & window check token QR dinamis pemilu
+├── election-sheet-parser.ts # Parser URL/ID & matcher baris Google Sheet pemilih ke akun user
+├── pemilihan-ketua.ts      # Pure functions & label/helper pemilihan ketua
+├── rich-text.ts            # Pure helpers HTML rich-text (`looksLikeHtml`, `isRichTextEmpty`, `toRichTextHtml`)
+├── sanitize-rich-text.ts   # Sanitasi HTML rich-text basic memakai DOMPurify
+├── kabinet.ts              # Pure helpers kabinet (`getMemberInitials`, `formatPortfolioFilename`, `isSafeHttpsUrl`, `normalizePdfText`, `normalizeSearchText`, `getAvatarVariantIndex`, `isLeadershipRole`, `filterKabinetMembers`)
+└── kabinet-pdf.ts          # Generator PDF A4 portofolio anggota berbasis `jspdf` (di-load lazy)
 ```
 
 ### `meta-description.ts`
@@ -314,7 +431,8 @@ server/
 │   ├── finance.ts                # getFinanceSnapshot (React.cache)
 │   ├── finance-dummy.ts          # Data contoh read-only untuk preview UI
 │   ├── admin-dashboard.ts        # Snapshot + tabel pagination 10 + detail (React.cache, ADMIN saja)
-│   └── customer-service.ts
+│   ├── customer-service.ts
+│   └── kabinet.ts                # Data statis resmi Presidium & 9 departemen (44 pengurus) (`getAllKabinet`, `getKabinetMemberBySlug`, `getKabinetSummary`)
 └── adapters/
     └── index.ts
 ```
@@ -332,6 +450,7 @@ lib/
 ├── uploadthing/       # UploadThing config
 ├── push/              # Web push helpers
 ├── generated/         # Auto-generated Prisma client
+├── election-qr.ts     # Server-only HMAC signing & verifikasi token QR dinamis pemilu
 ├── google-sheets.ts   # Phase 3: auth + batchGet 3 tab (buku besar, DASHBOARD, WAJIB KAS) + update/clear
 ├── utils.ts           # General lib helpers
 └── og.ts              # Open Graph helpers
@@ -379,7 +498,9 @@ schemas/
 | Unit test | `__tests__/` | `__tests__/finance-parser.test.ts` |
 | Config/client | `lib/` | `lib/db/index.ts` |
 | Resilient DB helper | `lib/db/` | `lib/db/safe.ts` |
-| Docs | `docs/` | `docs/file-placement.md` |
+| Docs (referensi) | `docs/` | `docs/README.md`, `docs/file-placement.md` |
+| Docs (plan aktif) | `docs/plans/` | `docs/plans/gantt-plan.md` |
+| Docs (arsip done) | `docs/archive/<kategori>/` | `docs/archive/features/pemilihan-ketua-plan.md` |
 
 **Golden rule:** hooks, types, dan utils milik sebuah feature tidak boleh disembunyikan di dalam `features/<name>/`. Taruh di root `hooks/`, `types/`, `utils/` agar mudah ditemukan dan dipakai lintas fitur.
 
@@ -445,3 +566,25 @@ curl -s -o /dev/null -w '%{http_code}\n' http://localhost:3111/acara/<slug-asli>
 ```
 
 `pnpm dev` tidak akan menunjukkan masalah ini karena dev server tidak melakukan prerender.
+
+---
+
+## Fitur `pemilihan-ketua` (Pemilihan Ketua PPI Bartin)
+
+- `features/pemilihan-ketua/` — komponen spesifik fitur (member + admin); `pemilihan-home-banner.tsx` banner kondisional di `/home`; `election-qr-scanner.tsx` pemindai QR kamera instan (native `BarcodeDetector` + fallback `jsqr`, dimuat `next/dynamic`); `admin-election-detail/` modul detail pemilihan admin (overview, penanda tahap, actions, candidate list/card/form, audit log); `admin-sheet-sync-card.tsx` sinkronisasi pemilih dari Google Sheet; `admin-election-qr.tsx` layar QR dinamis panggung KPU (`/qr`); `election-status-badge.tsx` badge status bersama; `election-status-action.tsx` tombol transisi status + konfirmasi bersama (list & detail admin); `ballot.tsx` surat suara member (baca, scan QR, pilih, kirim); `voting-deadline.tsx` status pemilih + jadwal voting; `result-summary.tsx` ringkasan hasil & perolehan suara; `election-ui.tsx` potongan UI member bersama. Komponen admin dipakai bersama `/dashboard/pemilihan` dan `/home/kelola-pemilihan`; base link dipilih lewat `useElectionAdminBasePath()`.
+- `components/ui/rich-text-content.tsx` — renderer aman (DOMPurify) untuk konten rich-text basic
+- `schemas/pemilihan-ketua.ts` — Zod schemas
+- `server/actions/pemilihan-ketua.ts` — server actions ("use server"); pengelolaan `ADMIN`/`KPU`
+- `server/data/pemilihan-ketua.ts` — data fetching ("use server", React.cache); data admin dibatasi `ADMIN`/`KPU`
+- `types/pemilihan-ketua.ts` — types per domain
+- `hooks/use-pemilihan-ketua.ts` — TanStack Query hooks + `useElectionAdminBasePath`
+- `utils/pemilihan-ketua.ts` — pure functions, termasuk `resolveElectionAdminBasePath`
+- `utils/election-qr.ts` — pure format/parse & validasi lokal token QR dinamis pemilu
+- `utils/election-sheet-parser.ts` — pure parser & matcher Google Sheet pemilih ke akun `User`
+- `lib/election-qr.ts` — server-only HMAC-SHA256 signing & verifikasi token QR dinamis pemilu
+- `components/skeletons/admin-election-skeleton.tsx` — skeleton halaman admin pemilihan (detail, hasil, pemilih, edit)
+- Routes: `app/(protected)/home/pemilihan/...` (layout guard `isElectionEnabled`), `app/(protected)/home/kelola-pemilihan/...` (ADMIN/KPU + `isElectionEnabled`; `[slug]`, `[slug]/edit`, `[slug]/pemilih`, `[slug]/hasil`, `[slug]/qr`, `create`), `app/(protected)/dashboard/pemilihan/...` (ADMIN + layout guard `isElectionEnabled`)
+- Feature flag: `NEXT_PUBLIC_ELECTION_ENABLED` di `lib/env/index.ts` (`isElectionEnabled`) dan `.env.example`
+- UploadThing: `app/api/uploadthing/core.ts` (route `onOploadCandidate`, `onOploadCandidatePdf`)
+- Prisma: model `Election`, `Candidate`, `Vote`, `VoteReceipt`, `ElectionVoter`, `ElectionAuditLog`
+- Docs: `docs/archive/features/pemilihan-ketua-plan.md`
