@@ -1,28 +1,31 @@
 # Kabinet PPI Bartın — Plan
 
-status: planned
+status: done
 
 ## Overview
 
-Menambahkan fitur **Kabinet** di halaman publik untuk memperkenalkan struktur kepengurusan aktif PPI Bartın (1 kabinet aktif dengan 7 departemen/divisi) beserta halaman portofolio lengkap tiap anggota dan fitur unduh PDF profesional:
+Menambahkan fitur **Kabinet** di halaman publik untuk memperkenalkan struktur kepengurusan aktif PPI Bartın (1 kabinet aktif dengan Presidium + 9 departemen = 10 lini, 44 pengurus) beserta halaman portofolio lengkap tiap anggota dan fitur unduh PDF profesional:
 
 1. **Section Kabinet di Landing Page (`/#kabinet`)**
    - Ditempatkan di `app/page.tsx` **sebelum `FaqSection`** (`FinanceSection` → `KabinetSection` → `FaqSection`).
-   - Menampilkan **pohon (tree) struktur 7 departemen/divisi yang saling tersambung dengan pusat PPI Bartın** dalam bentuk **ilustrasi vektor 2D beranimasi** (Motion).
-   - Node pusat menampilkan identitas **PPI Bartın**, bercabang ke **7 node departemen/divisi** dengan garis penghubung beranimasi (*stroke dash* / titik paket cahaya), interaktif saat hover/klik/keyboard focus untuk menampilkan ringkasan singkat divisi terpilih, serta CTA menuju `/kabinet`.
+   - Menampilkan **pohon (tree) struktur 10 lini kabinet (Presidium & 9 departemen) yang saling tersambung dengan pusat PPI Bartın** dalam bentuk **ilustrasi vektor 2D beranimasi** (Motion).
+   - Node pusat menampilkan identitas **PPI Bartın**, bercabang ke **10 node lini/departemen** dengan garis penghubung beranimasi (*stroke dash* / titik paket cahaya), interaktif saat hover/klik/keyboard focus untuk menampilkan ringkasan singkat divisi terpilih, serta CTA menuju `/kabinet`.
 2. **Navigasi Publik (`Navbar` & `Footer`)**
    - Menambahkan tautan **Kabinet** (`/kabinet`) di kapsul `Navbar` (desktop & mobile) dan di grup **Organisasi** pada `Footer`.
 3. **Halaman Khusus Daftar Kabinet (`/kabinet`)**
    - Didesain ulang dari referensi tabel editorial: pemisah garis tipis `--landing-border` (tanpa kartu besar, tanpa shadow, dan **tanpa** slot ajakan `? You?`).
-   - Kolom kiri menampilkan nomor urut mono, nama departemen/divisi, dan jumlah anggota; kolom kanan menampilkan grid **tombol anggota kompak** (avatar bulat/inisial + nama + ikon panah `↗` yang muncul saat hover/focus).
-   - Fase 1 memakai **data statis** berisi **7 departemen/divisi dalam 1 kabinet aktif**, masing-masing **2–4 anggota**:
-     1. **BPH (Badan Pengurus Harian)** — 4 anggota (Ketua, Wakil Ketua, Sekretaris Umum, Bendahara Umum)
-     2. **Pendidikan & Keilmuan** — 3 anggota
-     3. **Hubungan Masyarakat (Humas)** — 3 anggota
-     4. **Media & Informasi (Medinfo)** — 3 anggota
-     5. **Dana & Keuangan (DKE)** — 3 anggota
-     6. **Minat & Bakat** — 3 anggota
-     7. **Kaderisasi & PSDM** — 3 anggota
+   - Kolom kiri menampilkan nomor urut mono, nama departemen/divisi, dan jumlah anggota; kolom kanan menampilkan grid **tombol anggota kompak** (avatar bulat/inisial + nama + jabatan + ikon panah `↗` yang muncul saat hover/focus).
+   - Fase 1 memakai **data statis resmi PPI Bartın** berisi **10 lini (Presidium + 9 departemen, 44 pengurus)**:
+     1. **Presidium** — 3 pengurus (Ketua, Wakil Ketua, Sekretaris Jenderal)
+     2. **Departemen Sekretaris** — 2 pengurus
+     3. **Departemen Keuangan & Ekonomi** — 4 pengurus (Kadep: Dinda Mahel Lhelga)
+     4. **Departemen Akademik & Pelajar** — 4 pengurus
+     5. **Departemen Agama** — 4 pengurus
+     6. **Departemen Advokasi** — 4 pengurus
+     7. **Departemen PSDM** — 4 pengurus
+     8. **Departemen Media Kreatif** — 7 pengurus
+     9. **Departemen BMB** — 7 pengurus
+     10. **Departemen JK** — 5 pengurus
    - Dilengkapi aksen **vektor 2D beranimasi** di header halaman (`/kabinet`) yang selaras dengan `/berita` dan `/acara`.
 4. **Halaman Portofolio Anggota (`/kabinet/[slug]`)**
    - Saat tombol anggota di `/kabinet` diklik, pengguna masuk ke halaman portofolio lengkap anggota tersebut yang berisi:
@@ -64,7 +67,7 @@ Fase 1 bersifat *read-only* (publik, data statis), sehingga belum memerlukan `"u
 - `TKabinetEducation`: `level` (`"SD" | "SMP" | "SMA" | "Universitas" | string`), `institution`, `period`, `detail?`
 - `TKabinetExperience`: `title`, `organization`, `period`, `description`
 - `TKabinetSocial`: `platform` (`"instagram" | "linkedin" | "github" | "website"`), `label`, `url`
-- `TKabinetMember`: `slug`, `name`, `role`, `divisionSlug`, `avatarUrl?`, `major`, `batch`, `bio`, `education: TKabinetEducation[]`, `contributions: string[]`, `experiences: TKabinetExperience[]`, `skills: string[]`, `socials: TKabinetSocial[]`
+- `TKabinetMember`: `slug`, `name`, `role`, `divisionSlug`, `avatarUrl?`, `studyLevel`, `major`, `origin?`, `batch?`, `bio`, `education: TKabinetEducation[]`, `contributions: string[]`, `experiences: TKabinetExperience[]`, `skills: string[]`, `socials: TKabinetSocial[]`
 - `TKabinetDivision`: `id`, `slug`, `code`, `name`, `shortName`, `description`, `order`, `members: TKabinetMember[]`
 
 ---
@@ -92,7 +95,7 @@ Fase 1 bersifat *read-only* (publik, data statis), sehingga belum memerlukan `"u
 ### 3. Shared Types & Utils (Root Level sesuai `AGENTS.md §4`)
 
 - `types/kabinet.ts` — seluruh tipe data kabinet & portofolio
-- `utils/kabinet.ts` — helper murni (`getMemberInitials`, `formatPortfolioFilename`, `isSafeHttpsUrl`)
+- `utils/kabinet.ts` — helper murni (`getMemberInitials`, `formatPortfolioFilename`, `isSafeHttpsUrl`, `normalizePdfText`)
 - `utils/kabinet-pdf.ts` — generator PDF A4 profesional berbasis `jspdf` (di-import dinamis saat tombol diklik agar tidak membebani bundle awal)
 
 ### 4. Navigasi, SEO & Dependency
@@ -119,7 +122,7 @@ Fase 1 bersifat *read-only* (publik, data statis), sehingga belum memerlukan `"u
 ## Security
 
 - **Whitelist data publik:** Hanya field publik di `types/kabinet.ts` yang disimpan dan ditampilkan.
-- **Tidak ada data sensitif:** Tidak menampilkan `nomorSiswa`, alamat rumah, nomor telepon pribadi, atau data akun internal user.
+- **Tidak ada data sensitif:** Tidak menampilkan alamat email pribadi, tanggal lahir lengkap, `nomorSiswa`, alamat rumah, nomor telepon pribadi, atau data akun internal user di halaman publik maupun PDF.
 - **Validasi slug:** `getKabinetMemberBySlug(slug)` mencocokkan slug secara ketat terhadap daftar statis; jika tidak ditemukan, merender tampilan state kosong yang aman.
 - **Tautan eksternal aman:** Semua URL sosial divalidasi hanya menerima skema `https://` (`isSafeHttpsUrl`) dan dibuka dengan `rel="noopener noreferrer" target="_blank"`.
 
@@ -139,12 +142,12 @@ Seluruh warna komponen dan SVG vektor wajib memakai CSS variables tanpa hardcode
 
 ## Testing Checklist
 
-- [ ] Happy path: Section tree kabinet di `/` muncul tepat sebelum `FaqSection`, 7 departemen tersambung ke pusat PPI Bartın, animasi halus dan interaktif di desktop & mobile
-- [ ] Happy path: Klik **Kabinet** di `Navbar` / `Footer` / CTA landing membuka `/kabinet`
-- [ ] Happy path: Halaman `/kabinet` menampilkan 7 departemen (masing-masing 2–4 tombol anggota kompak, tanpa tombol `? You?`), tampilan rapi di mode terang & gelap
-- [ ] Happy path: Klik tombol anggota membuka `/kabinet/[slug]` dengan portofolio lengkap termasuk timeline jenjang pendidikan (SD–SMP–SMA–Universitas)
-- [ ] Happy path: Klik tombol **Unduh PDF** langsung mengunduh file `Portofolio-<Nama>-PPI-Bartin.pdf` yang rapi, terstruktur, dan teksnya bisa diseleksi
-- [ ] Invalid slug: Akses `/kabinet/slug-tidak-ada` menampilkan ilustrasi vektor *tidak ditemukan* + tombol kembali ke `/kabinet`
-- [ ] Aksesibilitas: Navigasi keyboard (Tab/Enter/Space) berfungsi pada node tree, tombol anggota, dan tombol unduh PDF; animasi berhenti saat `prefers-reduced-motion: reduce`
-- [ ] Unit test: `__tests__/kabinet.test.ts` menguji helper murni di `utils/kabinet.ts`
-- [ ] Verifikasi produksi: `pnpm lint` lolos, `pnpm build` lolos, dan `pnpm start` mengembalikan HTTP 200 untuk `/`, `/kabinet`, dan `/kabinet/<slug>`
+- [x] Happy path: Section tree kabinet di `/` muncul tepat sebelum `FaqSection`, 7 departemen tersambung ke pusat PPI Bartın, animasi halus dan interaktif di desktop & mobile
+- [x] Happy path: Klik **Kabinet** di `Navbar` / `Footer` / CTA landing membuka `/kabinet`
+- [x] Happy path: Halaman `/kabinet` menampilkan 7 departemen (masing-masing 2–4 tombol anggota kompak, tanpa tombol `? You?`), tampilan rapi di mode terang & gelap
+- [x] Happy path: Klik tombol anggota membuka `/kabinet/[slug]` dengan portofolio lengkap termasuk timeline jenjang pendidikan (SD–SMP–SMA–Universitas)
+- [x] Happy path: Klik tombol **Unduh PDF** langsung mengunduh file `Portofolio-<Nama>-PPI-Bartin.pdf` yang rapi, terstruktur, dan teksnya bisa diseleksi
+- [x] Invalid slug: Akses `/kabinet/slug-tidak-ada` menampilkan ilustrasi vektor *tidak ditemukan* + tombol kembali ke `/kabinet`
+- [x] Aksesibilitas: Navigasi keyboard (Tab/Enter/Space) berfungsi pada node tree, tombol anggota, dan tombol unduh PDF; animasi berhenti saat `prefers-reduced-motion: reduce`
+- [x] Unit test: `__tests__/kabinet.test.ts` menguji helper murni di `utils/kabinet.ts`
+- [x] Verifikasi produksi: `pnpm lint` lolos, `pnpm build` lolos, dan `pnpm start` mengembalikan HTTP 200 untuk `/`, `/kabinet`, dan `/kabinet/<slug>`

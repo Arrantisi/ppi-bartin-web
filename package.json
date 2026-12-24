@@ -55,6 +55,7 @@
     "embla-carousel-react": "^8.6.0",
     "html-react-parser": "^6.1.0",
     "json2csv": "6.0.0-alpha.2",
+    "jspdf": "^4.2.1",
     "jsqr": "^1.4.0",
     "linkify-html": "^4.3.3",
     "motion": "^12.29.2",

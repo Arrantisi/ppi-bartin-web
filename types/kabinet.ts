@@ -1,3 +1,5 @@
+export type TKabinetGender = "male" | "female";
+
 export type TKabinetSocialPlatform =
   | "instagram"
   | "linkedin"
@@ -5,7 +7,7 @@ export type TKabinetSocialPlatform =
   | "website";
 
 export type TKabinetEducation = {
-  level: "SD" | "SMP" | "SMA" | "Universitas" | string;
+  level: "SD" | "SMP" | "SMA" | "TÖMER" | "S1" | "Universitas" | string;
   institution: string;
   period: string;
   detail?: string;
@@ -28,10 +30,13 @@ export type TKabinetMember = {
   slug: string;
   name: string;
   role: string;
+  gender: TKabinetGender;
   divisionSlug: string;
   avatarUrl?: string;
+  studyLevel: string;
   major: string;
-  batch: string;
+  origin?: string;
+  batch?: string;
   bio: string;
   education: TKabinetEducation[];
   contributions: string[];

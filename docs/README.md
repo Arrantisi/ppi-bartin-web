@@ -41,7 +41,6 @@ docs/
 | --- | --- | --- |
 | [email-password-plan.md](./plans/email-password-plan.md) | `planned` | Autentikasi email & password selain Google OAuth |
 | [gantt-plan.md](./plans/gantt-plan.md) | `draft` | Timeline kegiatan organisasi (Gantt chart) |
-| [kabinet-plan.md](./plans/kabinet-plan.md) | `planned` | Section tree kabinet di landing, daftar `/kabinet`, portofolio anggota & unduh PDF |
 | [link-profil-plan.md](./plans/link-profil-plan.md) | `planned` | Halaman link profil publik anggota |
 | [maintenance-plan.md](./plans/maintenance-plan.md) | `ongoing` (`p0-done`) | Audit kesehatan & maintenance berkala proyek |
 
@@ -55,6 +54,7 @@ docs/
 - [calendar-plan.md](./archive/features/calendar-plan.md) — Kalender kegiatan di tab profil
 - [customer-service-plan.md](./archive/features/customer-service-plan.md) — Umpan balik & tiket CS
 - [event-plan.md](./archive/features/event-plan.md) — Manajemen & tampilan acara
+- [kabinet-plan.md](./archive/features/kabinet-plan.md) — Section tree kabinet di landing, daftar `/kabinet`, portofolio anggota & unduh PDF
 - [news-plan.md](./archive/features/news-plan.md) — Manajemen & tampilan berita
 - [pemilihan-ketua-plan.md](./archive/features/pemilihan-ketua-plan.md) — Sistem pemilihan ketua & QR voting
 
@@ -93,6 +93,7 @@ docs/
 - [home-profile-redesign-plan.md](./archive/redesign/home-profile-redesign-plan.md) — Redesign `/home/profile` & update profil
 - [public-acara-redesign-plan.md](./archive/redesign/public-acara-redesign-plan.md) — Redesign halaman publik `/acara`
 - [public-berita-redesign-plan.md](./archive/redesign/public-berita-redesign-plan.md) — Redesign halaman publik `/berita`
+- [kabinet-redesign-plan.md](./archive/redesign/kabinet-redesign-plan.md) — Redesign `/kabinet` (organigram interaktif, pencarian real-time & avatar vektor sesuai gender)
 - [event-detail-redesign-plan.md](./archive/redesign/event-detail-redesign-plan.md) — Redesign detail acara
 - [news-detail-redesign-plan.md](./archive/redesign/news-detail-redesign-plan.md) — Redesign detail berita
 - [news-events-layout-plan.md](./archive/redesign/news-events-layout-plan.md) — Layout bersama berita & acara

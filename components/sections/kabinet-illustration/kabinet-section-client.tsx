@@ -71,12 +71,13 @@ export function KabinetSectionClient({
             className="mt-2.5 text-balance font-display text-[1.9rem] font-normal leading-[1.08] tracking-[-0.025em] text-landing-fg sm:mt-3 sm:text-4xl lg:text-[2.75rem]"
             style={{ fontVariationSettings: '"opsz" 144, "SOFT" 50' }}
           >
-            Tujuh departemen, satu pusat gerak.
+            Sepuluh lini, satu pusat gerak.
           </h2>
 
           <p className="mx-auto mt-3 max-w-md text-pretty text-[13.5px] leading-relaxed text-landing-cream-muted sm:mt-3.5 sm:max-w-lg sm:text-[15px]">
-            Seluruh departemen saling terhubung dan berporos pada PPI Bartın —
-            menggerakkan akademik, kekeluargaan, hingga publikasi organisasi.
+            Presidium bersama sembilan departemen saling terhubung dan berporos
+            pada PPI Bartın — menggerakkan akademik, keagamaan, advokasi, hingga
+            media kreatif.
           </p>
         </motion.div>
 
@@ -139,7 +140,8 @@ export function KabinetSectionClient({
           </Button>
 
           <p className="font-mono text-[11px] text-landing-cream-muted">
-            {summary.totalDivisions} departemen · {summary.totalMembers} pengurus
+            Presidium &amp; {Math.max(0, summary.totalDivisions - 1)} departemen ·{" "}
+            {summary.totalMembers} pengurus
           </p>
         </div>
       </div>

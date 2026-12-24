@@ -31,171 +31,244 @@ type PeerArc = {
   d: string;
 };
 
-const NODE_W = 196;
-const NODE_H = 58;
-const HUB = { cx: 480, cy: 224 };
+const NODE_W = 192;
+const NODE_H = 54;
+const HUB = { cx: 480, cy: 252 };
 
-// Desktop: 7 departemen dalam komposisi kanopi organik (viewBox 960x448)
+// Desktop: 10 lini kabinet (Presidium + 9 departemen) dalam komposisi kanopi simetris (viewBox 960x510)
 const DESKTOP_NODES: NodeBox[] = [
   {
+    // 01 Presidium (puncak atas)
     cx: 480,
-    cy: 54,
+    cy: 50,
     tilt: 0,
-    branchPath: "M 480 168 C 480 132, 480 116, 480 83",
+    branchPath: "M 480 194 C 480 150, 480 120, 480 77",
     portX: 480,
-    portY: 83,
+    portY: 77,
   },
   {
-    cx: 178,
-    cy: 122,
-    tilt: -1.4,
-    branchPath: "M 426 206 C 356 202, 352 122, 276 122",
-    portX: 276,
-    portY: 122,
-  },
-  {
-    cx: 782,
-    cy: 122,
-    tilt: 1.4,
-    branchPath: "M 534 206 C 604 202, 608 122, 684 122",
-    portX: 684,
-    portY: 122,
-  },
-  {
-    cx: 122,
-    cy: 232,
-    tilt: 1,
-    branchPath: "M 424 226 C 356 226, 290 232, 220 232",
-    portX: 220,
-    portY: 232,
-  },
-  {
-    cx: 838,
-    cy: 232,
-    tilt: -1,
-    branchPath: "M 536 226 C 604 226, 670 232, 740 232",
-    portX: 740,
-    portY: 232,
-  },
-  {
+    // 02 Sekretaris (kiri atas)
     cx: 204,
-    cy: 346,
-    tilt: -1.2,
-    branchPath: "M 432 252 C 368 264, 366 346, 302 346",
-    portX: 302,
-    portY: 346,
+    cy: 112,
+    tilt: -1.3,
+    branchPath: "M 426 226 C 362 218, 360 112, 300 112",
+    portX: 300,
+    portY: 112,
   },
   {
+    // 03 Keuangan (kanan atas)
     cx: 756,
-    cy: 346,
+    cy: 112,
+    tilt: 1.3,
+    branchPath: "M 534 226 C 598 218, 600 112, 660 112",
+    portX: 660,
+    portY: 112,
+  },
+  {
+    // 04 Akademik (kiri tengah-atas)
+    cx: 120,
+    cy: 208,
+    tilt: 0.9,
+    branchPath: "M 422 242 C 344 238, 286 208, 216 208",
+    portX: 216,
+    portY: 208,
+  },
+  {
+    // 05 Agama (kanan tengah-atas)
+    cx: 840,
+    cy: 208,
+    tilt: -0.9,
+    branchPath: "M 538 242 C 616 238, 674 208, 744 208",
+    portX: 744,
+    portY: 208,
+  },
+  {
+    // 06 Advokasi (kiri tengah-bawah)
+    cx: 120,
+    cy: 304,
+    tilt: -0.9,
+    branchPath: "M 422 264 C 344 268, 286 304, 216 304",
+    portX: 216,
+    portY: 304,
+  },
+  {
+    // 07 PSDM (kanan tengah-bawah)
+    cx: 840,
+    cy: 304,
+    tilt: 0.9,
+    branchPath: "M 538 264 C 616 268, 674 304, 744 304",
+    portX: 744,
+    portY: 304,
+  },
+  {
+    // 08 Media Kreatif (kiri bawah)
+    cx: 204,
+    cy: 400,
     tilt: 1.2,
-    branchPath: "M 528 252 C 592 264, 594 346, 658 346",
-    portX: 658,
-    portY: 346,
+    branchPath: "M 432 282 C 366 294, 362 400, 300 400",
+    portX: 300,
+    portY: 400,
+  },
+  {
+    // 09 BMB (kanan bawah)
+    cx: 756,
+    cy: 400,
+    tilt: -1.2,
+    branchPath: "M 528 282 C 594 294, 598 400, 660 400",
+    portX: 660,
+    portY: 400,
+  },
+  {
+    // 10 JK (jangkar bawah tengah)
+    cx: 480,
+    cy: 454,
+    tilt: 0,
+    branchPath: "M 480 317 C 480 360, 480 390, 480 427",
+    portX: 480,
+    portY: 427,
   },
 ];
 
 const DESKTOP_PEER_ARCS: PeerArc[] = [
-  { id: "arch-top-left", from: 1, to: 0, d: "M 178 93 C 216 54, 286 52, 382 54" },
-  { id: "arch-top-right", from: 0, to: 2, d: "M 578 54 C 674 52, 744 54, 782 93" },
-  { id: "wing-left-upper", from: 1, to: 3, d: "M 140 151 C 126 168, 122 184, 122 203" },
-  { id: "wing-left-lower", from: 3, to: 5, d: "M 122 261 C 126 284, 142 302, 168 317" },
-  { id: "wing-right-upper", from: 2, to: 4, d: "M 820 151 C 834 168, 838 184, 838 203" },
-  { id: "wing-right-lower", from: 4, to: 6, d: "M 838 261 C 834 284, 818 302, 792 317" },
-  { id: "arch-bottom", from: 5, to: 6, d: "M 232 375 C 338 424, 622 424, 728 375" },
+  { id: "arch-top-left", from: 1, to: 0, d: "M 204 85 C 242 48, 306 48, 384 50" },
+  { id: "arch-top-right", from: 0, to: 2, d: "M 576 50 C 654 48, 718 48, 756 85" },
+  { id: "wing-left-1", from: 1, to: 3, d: "M 150 139 C 130 154, 120 166, 120 181" },
+  { id: "wing-left-2", from: 3, to: 5, d: "M 120 235 C 114 252, 114 260, 120 277" },
+  { id: "wing-left-3", from: 5, to: 7, d: "M 120 331 C 120 348, 132 362, 154 373" },
+  { id: "wing-right-1", from: 2, to: 4, d: "M 810 139 C 830 154, 840 166, 840 181" },
+  { id: "wing-right-2", from: 4, to: 6, d: "M 840 235 C 846 252, 846 260, 840 277" },
+  { id: "wing-right-3", from: 6, to: 8, d: "M 840 331 C 840 348, 828 362, 806 373" },
+  { id: "arch-bottom-left", from: 7, to: 9, d: "M 204 427 C 242 456, 306 456, 384 454" },
+  { id: "arch-bottom-right", from: 9, to: 8, d: "M 576 454 C 654 456, 718 456, 756 427" },
 ];
 
-// Mobile: pohon vertikal 1:1 mudah dibaca & nyaman disentuh (viewBox 360x534)
+// Mobile: pohon vertikal 1:1 untuk 10 lini (viewBox 360x698)
 const MOBILE_HUB = { cx: 180, cy: 56 };
 
 const MOBILE_NODES: MobileNodeBox[] = [
   {
-    // 01 BPH (puncak di bawah pusat PPI Bartın)
+    // 01 Presidium (puncak di bawah pusat PPI Bartın)
     cx: 180,
-    cy: 168,
-    w: 220,
-    h: 56,
+    cy: 164,
+    w: 224,
+    h: 54,
     tilt: 0,
-    branchPath: "M 180 108 C 180 122, 180 130, 180 140",
+    branchPath: "M 180 108 C 180 120, 180 128, 180 137",
     portX: 180,
-    portY: 140,
+    portY: 137,
   },
   {
-    // 02 Pendidikan (kiri baris 1)
+    // 02 Sekretaris (kiri baris 1)
     cx: 86,
-    cy: 256,
-    w: 160,
-    h: 60,
-    tilt: -0.9,
-    branchPath: "M 180 196 C 180 214, 154 212, 134 226",
-    portX: 134,
-    portY: 226,
-  },
-  {
-    // 03 Humas (kanan baris 1)
-    cx: 274,
-    cy: 256,
-    w: 160,
-    h: 60,
-    tilt: 0.9,
-    branchPath: "M 180 196 C 180 214, 206 212, 226 226",
-    portX: 226,
-    portY: 226,
-  },
-  {
-    // 04 Medinfo (kiri baris 2)
-    cx: 86,
-    cy: 344,
-    w: 160,
-    h: 60,
-    tilt: 0.8,
-    branchPath: "M 180 196 L 180 294 C 180 308, 154 302, 134 314",
-    portX: 134,
-    portY: 314,
-  },
-  {
-    // 05 DKE (kanan baris 2)
-    cx: 274,
-    cy: 344,
-    w: 160,
-    h: 60,
+    cy: 248,
+    w: 162,
+    h: 58,
     tilt: -0.8,
-    branchPath: "M 180 196 L 180 294 C 180 308, 206 302, 226 314",
-    portX: 226,
-    portY: 314,
-  },
-  {
-    // 06 Minat & Bakat (kiri baris 3)
-    cx: 86,
-    cy: 432,
-    w: 160,
-    h: 60,
-    tilt: -0.9,
-    branchPath: "M 180 196 L 180 382 C 180 396, 154 390, 134 402",
+    branchPath: "M 180 191 C 180 208, 154 206, 134 219",
     portX: 134,
-    portY: 402,
+    portY: 219,
   },
   {
-    // 07 Kaderisasi (kanan baris 3)
+    // 03 Keuangan (kanan baris 1)
     cx: 274,
-    cy: 432,
-    w: 160,
-    h: 60,
-    tilt: 0.9,
-    branchPath: "M 180 196 L 180 382 C 180 396, 206 390, 226 402",
+    cy: 248,
+    w: 162,
+    h: 58,
+    tilt: 0.8,
+    branchPath: "M 180 191 C 180 208, 206 206, 226 219",
     portX: 226,
-    portY: 402,
+    portY: 219,
+  },
+  {
+    // 04 Akademik (kiri baris 2)
+    cx: 86,
+    cy: 332,
+    w: 162,
+    h: 58,
+    tilt: 0.8,
+    branchPath: "M 180 191 L 180 284 C 180 298, 154 292, 134 303",
+    portX: 134,
+    portY: 303,
+  },
+  {
+    // 05 Agama (kanan baris 2)
+    cx: 274,
+    cy: 332,
+    w: 162,
+    h: 58,
+    tilt: -0.8,
+    branchPath: "M 180 191 L 180 284 C 180 298, 206 292, 226 303",
+    portX: 226,
+    portY: 303,
+  },
+  {
+    // 06 Advokasi (kiri baris 3)
+    cx: 86,
+    cy: 416,
+    w: 162,
+    h: 58,
+    tilt: -0.8,
+    branchPath: "M 180 191 L 180 368 C 180 382, 154 376, 134 387",
+    portX: 134,
+    portY: 387,
+  },
+  {
+    // 07 PSDM (kanan baris 3)
+    cx: 274,
+    cy: 416,
+    w: 162,
+    h: 58,
+    tilt: 0.8,
+    branchPath: "M 180 191 L 180 368 C 180 382, 206 376, 226 387",
+    portX: 226,
+    portY: 387,
+  },
+  {
+    // 08 Media Kreatif (kiri baris 4)
+    cx: 86,
+    cy: 500,
+    w: 162,
+    h: 58,
+    tilt: 0.8,
+    branchPath: "M 180 191 L 180 452 C 180 466, 154 460, 134 471",
+    portX: 134,
+    portY: 471,
+  },
+  {
+    // 09 BMB (kanan baris 4)
+    cx: 274,
+    cy: 500,
+    w: 162,
+    h: 58,
+    tilt: -0.8,
+    branchPath: "M 180 191 L 180 452 C 180 466, 206 460, 226 471",
+    portX: 226,
+    portY: 471,
+  },
+  {
+    // 10 JK (jangkar bawah tengah)
+    cx: 180,
+    cy: 588,
+    w: 224,
+    h: 54,
+    tilt: 0,
+    branchPath: "M 180 191 L 180 561",
+    portX: 180,
+    portY: 561,
   },
 ];
 
 const MOBILE_PEER_ARCS: PeerArc[] = [
-  { id: "m-top-left", from: 0, to: 1, d: "M 70 168 C 46 174, 44 198, 52 226" },
-  { id: "m-top-right", from: 0, to: 2, d: "M 290 168 C 314 174, 316 198, 308 226" },
-  { id: "m-left-1", from: 1, to: 3, d: "M 52 286 C 44 298, 44 302, 52 314" },
-  { id: "m-left-2", from: 3, to: 5, d: "M 52 374 C 44 386, 44 390, 52 402" },
-  { id: "m-right-1", from: 2, to: 4, d: "M 308 286 C 316 298, 316 302, 308 314" },
-  { id: "m-right-2", from: 4, to: 6, d: "M 308 374 C 316 386, 316 390, 308 402" },
-  { id: "m-bottom", from: 5, to: 6, d: "M 86 462 C 118 506, 242 506, 274 462" },
+  { id: "m-top-left", from: 0, to: 1, d: "M 68 164 C 46 172, 44 192, 52 219" },
+  { id: "m-top-right", from: 0, to: 2, d: "M 292 164 C 314 172, 316 192, 308 219" },
+  { id: "m-left-1", from: 1, to: 3, d: "M 52 277 C 44 289, 44 291, 52 303" },
+  { id: "m-left-2", from: 3, to: 5, d: "M 52 361 C 44 373, 44 375, 52 387" },
+  { id: "m-left-3", from: 5, to: 7, d: "M 52 445 C 44 457, 44 459, 52 471" },
+  { id: "m-right-1", from: 2, to: 4, d: "M 308 277 C 316 289, 316 291, 308 303" },
+  { id: "m-right-2", from: 4, to: 6, d: "M 308 361 C 316 373, 316 375, 308 387" },
+  { id: "m-right-3", from: 6, to: 8, d: "M 308 445 C 316 457, 316 459, 308 471" },
+  { id: "m-bottom-left", from: 7, to: 9, d: "M 52 529 C 46 558, 52 580, 68 588" },
+  { id: "m-bottom-right", from: 8, to: 9, d: "M 308 529 C 314 558, 308 580, 292 588" },
 ];
 
 /**
@@ -203,6 +276,7 @@ const MOBILE_PEER_ARCS: PeerArc[] = [
  */
 function DivisionMiniIllustration({ slug }: { slug: string }) {
   switch (slug) {
+    case "presidium":
     case "bph":
       return (
         <g>
@@ -233,7 +307,7 @@ function DivisionMiniIllustration({ slug }: { slug: string }) {
         </g>
       );
 
-    case "pendidikan":
+    case "sekretaris":
       return (
         <g>
           <circle
@@ -244,120 +318,54 @@ function DivisionMiniIllustration({ slug }: { slug: string }) {
             stroke="var(--landing-ink)"
             strokeWidth="2"
           />
-          <path
-            d="M-10 -5.5C-6 -7 -2 -6 0 -3.5C2 -6 6 -7 10 -5.5V7C6 5.8 2 6.5 0 8.2C-2 6.5 -6 5.8 -10 7V-5.5Z"
+          <rect
+            x="-8.5"
+            y="-9"
+            width="14"
+            height="18"
+            rx="2.5"
             fill="var(--landing-cream)"
             stroke="var(--landing-ink)"
-            strokeWidth="1.7"
-            strokeLinejoin="round"
-          />
-          <path d="M0 -3.5V8.2" stroke="var(--landing-ink)" strokeWidth="1.6" />
-          <path
-            d="M3.5 -6.2H7V0.5L5.25 -1L3.5 0.5V-6.2Z"
-            fill="var(--landing-burgundy)"
+            strokeWidth="1.6"
           />
           <line
-            x1="-7"
-            y1="-1.5"
-            x2="-2.5"
-            y2="-1"
+            x1="-5.2"
+            y1="-4.5"
+            x2="2.2"
+            y2="-4.5"
+            stroke="var(--landing-ink)"
+            strokeWidth="1.4"
+            strokeLinecap="round"
+          />
+          <line
+            x1="-5.2"
+            y1="-0.5"
+            x2="2.2"
+            y2="-0.5"
             stroke="var(--landing-wood)"
             strokeWidth="1.4"
             strokeLinecap="round"
           />
           <line
-            x1="-7"
-            y1="2"
-            x2="-3"
-            y2="2.4"
-            stroke="var(--landing-leaf)"
+            x1="-5.2"
+            y1="3.5"
+            x2="0"
+            y2="3.5"
+            stroke="var(--landing-wood)"
             strokeWidth="1.4"
             strokeLinecap="round"
           />
-        </g>
-      );
-
-    case "humas":
-      return (
-        <g>
-          <circle
-            cx="0"
-            cy="0"
-            r="16"
-            fill="var(--landing-cream-soft)"
-            stroke="var(--landing-ink)"
-            strokeWidth="2"
-          />
-          <rect
-            x="-10"
-            y="-6.5"
-            width="20"
-            height="13.5"
-            rx="2.8"
-            fill="var(--landing-cream)"
-            stroke="var(--landing-ink)"
-            strokeWidth="1.7"
-          />
           <path
-            d="M-9.5 -5.5L0 1.5L9.5 -5.5"
-            stroke="var(--landing-ink)"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <circle
-            cx="0"
-            cy="1.8"
-            r="3.2"
+            d="M2.5 5.5L9.5 -4.5L11.5 -3L4.5 7L2 8Z"
             fill="var(--landing-burgundy)"
             stroke="var(--landing-ink)"
             strokeWidth="1.3"
-          />
-        </g>
-      );
-
-    case "medinfo":
-      return (
-        <g>
-          <circle
-            cx="0"
-            cy="0"
-            r="16"
-            fill="var(--landing-cream-soft)"
-            stroke="var(--landing-ink)"
-            strokeWidth="2"
-          />
-          <rect
-            x="-10"
-            y="-5.5"
-            width="20"
-            height="13.5"
-            rx="3.2"
-            fill="var(--landing-burgundy)"
-            stroke="var(--landing-ink)"
-            strokeWidth="1.7"
-          />
-          <path
-            d="M-4.5 -5.5L-2.8 -8.5H2.8L4.5 -5.5"
-            fill="var(--landing-burgundy)"
-            stroke="var(--landing-ink)"
-            strokeWidth="1.6"
             strokeLinejoin="round"
           />
-          <circle
-            cx="0"
-            cy="1.2"
-            r="4.5"
-            fill="var(--landing-cream)"
-            stroke="var(--landing-ink)"
-            strokeWidth="1.5"
-          />
-          <circle cx="0" cy="1.2" r="1.8" fill="var(--landing-lamp-bright)" />
-          <circle cx="6.2" cy="-2.2" r="1.2" fill="var(--landing-lamp-bright)" />
         </g>
       );
 
-    case "dke":
+    case "keuangan-ekonomi":
       return (
         <g>
           <circle
@@ -413,7 +421,148 @@ function DivisionMiniIllustration({ slug }: { slug: string }) {
         </g>
       );
 
-    case "minat-bakat":
+    case "akademik-pelajar":
+      return (
+        <g>
+          <circle
+            cx="0"
+            cy="0"
+            r="16"
+            fill="var(--landing-cream-soft)"
+            stroke="var(--landing-ink)"
+            strokeWidth="2"
+          />
+          <path
+            d="M-10 -5.5C-6 -7 -2 -6 0 -3.5C2 -6 6 -7 10 -5.5V7C6 5.8 2 6.5 0 8.2C-2 6.5 -6 5.8 -10 7V-5.5Z"
+            fill="var(--landing-cream)"
+            stroke="var(--landing-ink)"
+            strokeWidth="1.7"
+            strokeLinejoin="round"
+          />
+          <path d="M0 -3.5V8.2" stroke="var(--landing-ink)" strokeWidth="1.6" />
+          <path
+            d="M3.5 -6.2H7V0.5L5.25 -1L3.5 0.5V-6.2Z"
+            fill="var(--landing-burgundy)"
+          />
+          <line
+            x1="-7"
+            y1="-1.5"
+            x2="-2.5"
+            y2="-1"
+            stroke="var(--landing-wood)"
+            strokeWidth="1.4"
+            strokeLinecap="round"
+          />
+          <line
+            x1="-7"
+            y1="2"
+            x2="-3"
+            y2="2.4"
+            stroke="var(--landing-leaf)"
+            strokeWidth="1.4"
+            strokeLinecap="round"
+          />
+        </g>
+      );
+
+    case "agama":
+      return (
+        <g>
+          <circle
+            cx="0"
+            cy="0"
+            r="16"
+            fill="var(--landing-cream-soft)"
+            stroke="var(--landing-ink)"
+            strokeWidth="2"
+          />
+          <path
+            d="M3.5 -8.5C-2.5 -8.5 -7.5 -4 -7.5 1.5C-7.5 6.8 -3 10 2.5 10C5.5 10 8 8.8 9.6 6.8C5.4 7.5 1.5 4.4 1.5 -0.2C1.5 -4.2 3.2 -6.8 6 -8.1C5.2 -8.4 4.3 -8.5 3.5 -8.5Z"
+            fill="var(--landing-burgundy)"
+            stroke="var(--landing-ink)"
+            strokeWidth="1.6"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M6.8 -4.8L7.7 -2.4L10.1 -1.5L7.7 -0.6L6.8 1.8L5.9 -0.6L3.5 -1.5L5.9 -2.4Z"
+            fill="var(--landing-lamp-bright)"
+            stroke="var(--landing-ink)"
+            strokeWidth="0.9"
+            strokeLinejoin="round"
+          />
+        </g>
+      );
+
+    case "advokasi":
+      return (
+        <g>
+          <circle
+            cx="0"
+            cy="0"
+            r="16"
+            fill="var(--landing-cream-soft)"
+            stroke="var(--landing-ink)"
+            strokeWidth="2"
+          />
+          <path
+            d="M0 -9.5L8 -6V0.5C8 5.2 4.6 8.6 0 10.2C-4.6 8.6 -8 5.2 -8 0.5V-6L0 -9.5Z"
+            fill="var(--landing-burgundy)"
+            stroke="var(--landing-ink)"
+            strokeWidth="1.7"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M-3.4 0.4L-1 2.8L3.8 -2.2"
+            stroke="var(--landing-cream)"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </g>
+      );
+
+    case "media-kreatif":
+      return (
+        <g>
+          <circle
+            cx="0"
+            cy="0"
+            r="16"
+            fill="var(--landing-cream-soft)"
+            stroke="var(--landing-ink)"
+            strokeWidth="2"
+          />
+          <rect
+            x="-10"
+            y="-5.5"
+            width="20"
+            height="13.5"
+            rx="3.2"
+            fill="var(--landing-burgundy)"
+            stroke="var(--landing-ink)"
+            strokeWidth="1.7"
+          />
+          <path
+            d="M-4.5 -5.5L-2.8 -8.5H2.8L4.5 -5.5"
+            fill="var(--landing-burgundy)"
+            stroke="var(--landing-ink)"
+            strokeWidth="1.6"
+            strokeLinejoin="round"
+          />
+          <circle
+            cx="0"
+            cy="1.2"
+            r="4.5"
+            fill="var(--landing-cream)"
+            stroke="var(--landing-ink)"
+            strokeWidth="1.5"
+          />
+          <circle cx="0" cy="1.2" r="1.8" fill="var(--landing-lamp-bright)" />
+          <circle cx="6.2" cy="-2.2" r="1.2" fill="var(--landing-lamp-bright)" />
+        </g>
+      );
+
+    case "bmb":
       return (
         <g>
           <circle
@@ -435,7 +584,47 @@ function DivisionMiniIllustration({ slug }: { slug: string }) {
         </g>
       );
 
+    case "jk":
+      return (
+        <g>
+          <circle
+            cx="0"
+            cy="0"
+            r="16"
+            fill="var(--landing-cream-soft)"
+            stroke="var(--landing-ink)"
+            strokeWidth="2"
+          />
+          <rect
+            x="-10"
+            y="-6.5"
+            width="20"
+            height="13.5"
+            rx="2.8"
+            fill="var(--landing-cream)"
+            stroke="var(--landing-ink)"
+            strokeWidth="1.7"
+          />
+          <path
+            d="M-9.5 -5.5L0 1.5L9.5 -5.5"
+            stroke="var(--landing-ink)"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <circle
+            cx="0"
+            cy="1.8"
+            r="3.2"
+            fill="var(--landing-burgundy)"
+            stroke="var(--landing-ink)"
+            strokeWidth="1.3"
+          />
+        </g>
+      );
+
     default:
+      // psdm
       return (
         <g>
           <circle
@@ -507,13 +696,13 @@ export function KabinetTreeVector({
   return (
     <div className="relative mx-auto w-full max-w-4xl">
       {/* ================================================================= */}
-      {/* MOBILE: Pohon Vertikal Vektor 2D (1:1 tajam & nyaman disentuh)    */}
+      {/* MOBILE: Pohon Vertikal Vektor 2D (10 lini, tajam & mudah disentuh) */}
       {/* ================================================================= */}
       <svg
-        viewBox="0 0 360 534"
+        viewBox="0 0 360 698"
         fill="none"
         role="img"
-        aria-label="Ilustrasi vektor 2D pohon vertikal Kabinet PPI Bartın dengan 7 departemen yang saling terhubung"
+        aria-label="Ilustrasi vektor 2D pohon vertikal Kabinet PPI Bartın dengan Presidium dan 9 departemen yang saling terhubung"
         className="mx-auto block h-auto w-full max-w-[400px] overflow-visible select-none md:hidden"
       >
         <defs>
@@ -552,7 +741,7 @@ export function KabinetTreeVector({
         {/* Bayangan lantai vektor lembut */}
         <ellipse
           cx="180"
-          cy="520"
+          cy="684"
           rx="108"
           ry="7"
           fill="var(--landing-fg)"
@@ -673,7 +862,7 @@ export function KabinetTreeVector({
 
           {/* Batang utama vertikal menopang pohon menuju akar daun bawah */}
           <path
-            d="M 180 196 V 496"
+            d="M 180 191 V 660"
             stroke="var(--landing-fg)"
             strokeOpacity="0.18"
             strokeWidth="1.6"
@@ -681,7 +870,7 @@ export function KabinetTreeVector({
           />
 
           {/* Dua helai daun akar di dasar pohon */}
-          <g transform="translate(180, 496)" aria-hidden="true">
+          <g transform="translate(180, 660)" aria-hidden="true">
             <path
               d="M 0 0 C 4 -7, 12 -9, 17 -5 C 12 0, 6 2, 0 0 Z"
               fill="var(--landing-leaf)"
@@ -707,7 +896,7 @@ export function KabinetTreeVector({
           </g>
         </g>
 
-        {/* Cabang organik dari batang pusat ke 7 departemen (mobile) */}
+        {/* Cabang organik dari batang pusat ke 10 lini (mobile) */}
         <g>
           {MOBILE_NODES.map((node, idx) => {
             const isActive = idx === activeIndex;
@@ -882,13 +1071,13 @@ export function KabinetTreeVector({
           </text>
         </g>
 
-        {/* 7 Lencana Departemen Mobile (besar, jelas, mudah disentuh) */}
+        {/* 10 Lencana Departemen Mobile */}
         {divisions.slice(0, MOBILE_NODES.length).map((division, idx) => {
           const node = MOBILE_NODES[idx];
           const isActive = idx === activeIndex;
           const x = node.cx - node.w / 2;
           const y = node.cy - node.h / 2;
-          const isCrown = idx === 0;
+          const isWide = idx === 0 || idx === MOBILE_NODES.length - 1;
 
           return (
             <motion.g
@@ -940,18 +1129,18 @@ export function KabinetTreeVector({
 
               {/* Ilustrasi mini vektor 2D */}
               <g
-                transform={`translate(${x + 25}, ${node.cy}) scale(${isCrown ? 0.96 : 0.88})`}
+                transform={`translate(${x + 24}, ${node.cy}) scale(${isWide ? 0.94 : 0.85})`}
               >
                 <DivisionMiniIllustration slug={division.slug} />
               </g>
 
               {/* Nama departemen */}
               <text
-                x={x + 48}
+                x={x + 46}
                 y={node.cy - 2}
                 textAnchor="start"
                 fill={isActive ? "var(--landing-ink)" : "var(--landing-fg)"}
-                fontSize={isCrown ? "14" : "13"}
+                fontSize={isWide ? "13.5" : "12"}
                 fontFamily="var(--font-sans)"
                 fontWeight="700"
               >
@@ -960,23 +1149,23 @@ export function KabinetTreeVector({
 
               {/* Kode + jumlah pengurus */}
               <text
-                x={x + 48}
-                y={node.cy + 14}
+                x={x + 46}
+                y={node.cy + 13}
                 textAnchor="start"
                 fill={
                   isActive
                     ? "var(--landing-burgundy)"
                     : "var(--landing-cream-muted)"
                 }
-                fontSize="10.5"
+                fontSize="10"
                 fontFamily="var(--font-mono)"
                 fontWeight="600"
               >
                 {division.code} · {division.members.length} pengurus
               </text>
 
-              {/* Badge nomor kanan hanya di kartu puncak BPH yang lebih lebar */}
-              {isCrown && (
+              {/* Badge nomor kanan untuk kartu lebar atas & bawah */}
+              {isWide && (
                 <>
                   <rect
                     x={x + node.w - 34}
@@ -1015,13 +1204,13 @@ export function KabinetTreeVector({
       </svg>
 
       {/* ================================================================= */}
-      {/* DESKTOP & TABLET: Kanopi Vektor 2D Lebar (viewBox 960x448)        */}
+      {/* DESKTOP & TABLET: Kanopi Vektor 2D Lebar 10 Lini (viewBox 960x510) */}
       {/* ================================================================= */}
       <svg
-        viewBox="0 0 960 448"
+        viewBox="0 0 960 510"
         fill="none"
         role="img"
-        aria-label="Ilustrasi vektor 2D pohon Kabinet PPI Bartın dengan 7 departemen yang saling terhubung dan berpusat pada PPI Bartın"
+        aria-label="Ilustrasi vektor 2D pohon Kabinet PPI Bartın dengan Presidium dan 9 departemen yang saling terhubung dan berpusat pada PPI Bartın"
         className="hidden h-auto w-full overflow-visible select-none md:block"
       >
         <defs>
@@ -1048,7 +1237,7 @@ export function KabinetTreeVector({
         <motion.circle
           cx={HUB.cx}
           cy={HUB.cy}
-          r="168"
+          r="176"
           fill="url(#kabinet-hub-ambient)"
           animate={reduced ? undefined : { opacity: [0.75, 1, 0.75] }}
           transition={
@@ -1061,8 +1250,8 @@ export function KabinetTreeVector({
         {/* Bayangan lantai vektor lembut di dasar ilustrasi */}
         <ellipse
           cx="480"
-          cy="430"
-          rx="180"
+          cy="498"
+          rx="188"
           ry="9"
           fill="var(--landing-fg)"
           fillOpacity="0.06"
@@ -1153,7 +1342,7 @@ export function KabinetTreeVector({
         </motion.g>
 
         {/* Kiri Bawah: Mug hangat + uap halus */}
-        <g aria-hidden="true" transform="translate(26, 344)">
+        <g aria-hidden="true" transform="translate(20, 424)">
           <motion.path
             d="M 18 16 C 16 11, 21 8, 19 3"
             stroke="var(--landing-fg)"
@@ -1217,7 +1406,7 @@ export function KabinetTreeVector({
         </g>
 
         {/* Kanan Bawah: Tunas daun dalam pot kayu hangat */}
-        <g aria-hidden="true" transform="translate(888, 344)">
+        <g aria-hidden="true" transform="translate(894, 424)">
           <motion.g
             style={{ transformOrigin: "24px 30px" }}
             animate={reduced ? undefined : { rotate: [-2.5, 2.5, -2.5] }}
@@ -1269,10 +1458,10 @@ export function KabinetTreeVector({
 
         {/* Bintang sparkle 4-sudut berkelip lembut */}
         {[
-          { x: 326, y: 40, s: 7, fill: "var(--landing-lamp-glow)", dur: 2.8 },
-          { x: 636, y: 42, s: 6, fill: "var(--landing-leaf-light)", dur: 3.3 },
-          { x: 356, y: 312, s: 6.5, fill: "var(--landing-lamp-glow)", dur: 3.1 },
-          { x: 604, y: 310, s: 5.5, fill: "var(--landing-leaf-light)", dur: 2.6 },
+          { x: 334, y: 40, s: 7, fill: "var(--landing-lamp-glow)", dur: 2.8 },
+          { x: 626, y: 42, s: 6, fill: "var(--landing-leaf-light)", dur: 3.3 },
+          { x: 356, y: 344, s: 6.5, fill: "var(--landing-lamp-glow)", dur: 3.1 },
+          { x: 604, y: 342, s: 5.5, fill: "var(--landing-leaf-light)", dur: 2.6 },
         ].map((star, idx) => (
           <motion.path
             key={idx}
@@ -1340,42 +1529,9 @@ export function KabinetTreeVector({
               </g>
             );
           })}
-
-          <path
-            d="M 480 294 C 480 338, 480 374, 480 412"
-            stroke="var(--landing-fg)"
-            strokeOpacity="0.18"
-            strokeWidth="1.6"
-            strokeDasharray="4 5"
-            strokeLinecap="round"
-          />
-          <g transform="translate(480, 412)" aria-hidden="true">
-            <path
-              d="M 0 0 C 4 -8, 12 -10, 17 -6 C 13 0, 6 2, 0 0 Z"
-              fill="var(--landing-leaf)"
-              stroke="var(--landing-ink)"
-              strokeWidth="1.6"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M 0 0 C -4 -8, -12 -10, -17 -6 C -13 0, -6 2, 0 0 Z"
-              fill="var(--landing-leaf-bright)"
-              stroke="var(--landing-ink)"
-              strokeWidth="1.6"
-              strokeLinejoin="round"
-            />
-            <circle
-              cx="0"
-              cy="0"
-              r="3.2"
-              fill="var(--landing-cream)"
-              stroke="var(--landing-ink)"
-              strokeWidth="1.6"
-            />
-          </g>
         </g>
 
-        {/* 2. Cabang S-curve dari pusat PPI Bartın ke 7 departemen */}
+        {/* 2. Cabang S-curve dari pusat PPI Bartın ke 10 lini kabinet */}
         <g>
           {DESKTOP_NODES.map((box, idx) => {
             const isActive = idx === activeIndex;
@@ -1563,7 +1719,7 @@ export function KabinetTreeVector({
           </text>
         </g>
 
-        {/* 4. 7 Lencana Departemen Desktop */}
+        {/* 4. 10 Lencana Departemen Desktop */}
         {divisions.slice(0, DESKTOP_NODES.length).map((division, idx) => {
           const box = DESKTOP_NODES[idx];
           const isActive = idx === activeIndex;
@@ -1598,7 +1754,7 @@ export function KabinetTreeVector({
                   y={y + 4}
                   width={NODE_W}
                   height={NODE_H}
-                  rx="18"
+                  rx="17"
                   fill="var(--landing-burgundy)"
                   stroke="var(--landing-ink)"
                   strokeWidth="2"
@@ -1610,7 +1766,7 @@ export function KabinetTreeVector({
                 y={y}
                 width={NODE_W}
                 height={NODE_H}
-                rx="18"
+                rx="17"
                 fill={
                   isActive ? "var(--landing-cream)" : "var(--landing-surface)"
                 }
@@ -1619,16 +1775,16 @@ export function KabinetTreeVector({
                 strokeWidth={isActive ? 2.4 : 1.7}
               />
 
-              <g transform={`translate(${x + 29}, ${box.cy})`}>
+              <g transform={`translate(${x + 27}, ${box.cy}) scale(0.92)`}>
                 <DivisionMiniIllustration slug={division.slug} />
               </g>
 
               <text
-                x={x + 54}
+                x={x + 50}
                 y={box.cy - 2}
                 textAnchor="start"
                 fill={isActive ? "var(--landing-ink)" : "var(--landing-fg)"}
-                fontSize="13.5"
+                fontSize="12.5"
                 fontFamily="var(--font-sans)"
                 fontWeight="700"
               >
@@ -1636,15 +1792,15 @@ export function KabinetTreeVector({
               </text>
 
               <text
-                x={x + 54}
-                y={box.cy + 14}
+                x={x + 50}
+                y={box.cy + 13}
                 textAnchor="start"
                 fill={
                   isActive
                     ? "var(--landing-burgundy)"
                     : "var(--landing-cream-muted)"
                 }
-                fontSize="10"
+                fontSize="9.8"
                 fontFamily="var(--font-mono)"
                 fontWeight="600"
                 letterSpacing="0.03em"
@@ -1653,9 +1809,9 @@ export function KabinetTreeVector({
               </text>
 
               <rect
-                x={x + NODE_W - 34}
+                x={x + NODE_W - 32}
                 y={box.cy - 10}
-                width="24"
+                width="23"
                 height="20"
                 rx="7"
                 fill={
@@ -1667,7 +1823,7 @@ export function KabinetTreeVector({
                 strokeWidth={isActive ? 1.5 : 1}
               />
               <text
-                x={x + NODE_W - 22}
+                x={x + NODE_W - 20.5}
                 y={box.cy + 3.5}
                 textAnchor="middle"
                 fill={
@@ -1675,7 +1831,7 @@ export function KabinetTreeVector({
                     ? "var(--landing-cream)"
                     : "var(--landing-cream-muted)"
                 }
-                fontSize="9"
+                fontSize="8.8"
                 fontFamily="var(--font-mono)"
                 fontWeight="700"
               >

@@ -16,6 +16,7 @@ const footerGroups = [
     title: "Organisasi",
     links: [
       { label: "Tentang kami", href: "/#about" },
+      { label: "Kabinet", href: "/kabinet" },
       { label: "Portal anggota", href: "/login" },
       { label: "Masuk", href: "/home" },
     ],
