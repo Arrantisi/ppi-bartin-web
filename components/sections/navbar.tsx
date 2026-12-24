@@ -15,6 +15,7 @@ const navLinks = [
   { label: "Tentang", href: "/#about" },
   { label: "Berita", href: "/berita" },
   { label: "Acara", href: "/acara" },
+  { label: "Kabinet", href: "/kabinet" },
   { label: "Keuangan", href: "/#finance" },
   { label: "Kontak", href: "/#contact" },
 ];

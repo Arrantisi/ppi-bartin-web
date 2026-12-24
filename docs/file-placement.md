@@ -42,6 +42,7 @@ app/
 │   ├── berita/
 │   ├── login/
 │   └── not-found.tsx          # 404 konten-saja di dalam layout publik
+├── kabinet/                   # Halaman publik murni (Navbar + Footer, tidak berubah ke HomeLayout saat login): /kabinet & /kabinet/[slug]
 ├── not-found.tsx              # 404 global: navbar + footer + konten
 ├── error.tsx                  # Error boundary route (memakai ErrorContent)
 ├── global-error.tsx           # Root error boundary mandiri (<html> + <body>)
@@ -139,6 +140,8 @@ Landing page disusun dari section terpisah full-bleed di
 | `sections/news-events-illustration/` | Papan berita & agenda berpalet `--landing-*` dengan tile tanggal vektor 2D & ilustrasi empty state beranimasi (`news-events-client.tsx`) |
 | `sections/finance-section.tsx` | Section transparansi keuangan satu layar penuh (`/#finance`) berpalet `--landing-*` + tautan Google Sheets |
 | `sections/finance-illustration/` | Diorama vektor 2D beranimasi buku besar ke spreadsheet terbuka (`finance-ledger-vector.tsx`) |
+| `sections/kabinet-section.tsx` | Section kabinet satu layar penuh (`/#kabinet`, sebelum `FaqSection`) berpalet `--landing-*` + CTA `/kabinet` |
+| `sections/kabinet-illustration/` | Pohon vektor 2D beranimasi 10 lini kabinet (Presidium & 9 departemen) terhubung ke pusat PPI Bartın (`kabinet-tree-vector.tsx`, `kabinet-section-client.tsx`) |
 | `sections/faq-section.tsx` | FAQ full-bleed (`/#faq`) berpalet `--landing-*` + `.landing-grain`, judul Fraunces, dan accordion Base UI bergaya landing |
 | `sections/faq-illustration/` | Ilustrasi vektor 2D beranimasi kartu panduan & tanda tanya (`faq-guide-vector.tsx`) |
 | `sections/contact-section.tsx` | Kontak full-bleed (`/#contact`) berpalet `--landing-*` + `.landing-grain`, judul Fraunces, 3 kanal nyata (Instagram, Bantuan Portal, Ikut Kegiatan) |
@@ -147,9 +150,9 @@ Landing page disusun dari section terpisah full-bleed di
 | `sections/cta-illustration/` | Aksen vektor 2D beranimasi gerbang portal & panah masuk (`cta-portal-vector.tsx`) |
 | `sections/footer.tsx` | Footer publik full-bleed berpalet `--landing-*` + `.landing-grain`: wordmark Fraunces, link Layanan & Organisasi, pill Instagram `@ppibartin`, `ThemeToggle` |
 
-> Navbar dan footer juga dipakai `app/(public)/layout.tsx` untuk `/berita`,
-> `/acara`, dan `/login`. Navbar bersifat sticky (bukan fixed), jadi layout
-> publik tidak menambahkan padding atas.
+> Navbar dan footer dipakai `app/(public)/layout.tsx` (tamu `/berita`, `/acara`, `/login`)
+> serta `app/kabinet/layout.tsx` (`/kabinet` dan `/kabinet/[slug]` selalu memakai layout publik,
+> baik saat login maupun tamu). Navbar bersifat sticky (bukan fixed), jadi layout tidak menambahkan padding atas.
 
 ### Halaman publik `/berita`
 
@@ -309,6 +312,8 @@ features/
 │       ├── admin-tickets-page.tsx     # Wrapper CS admin (basePath /dashboard)
 │       └── admin-finance-page.tsx     # Wrapper finance (tanpa HomeLayout)
 ├── notifications/
+├── kabinet/                  # Organigram kabinet publik (/kabinet) & portofolio anggota (/kabinet/[slug])
+│   └── components/           # kabinet-header-vector, kabinet-organigram, kabinet-organigram-cables, kabinet-member-card, member-gender-avatar, kabinet-member-button, member-portfolio-page, member-portfolio-pdf-button, member-missing-vector
 └── realtime/
 ```
 
@@ -354,7 +359,8 @@ types/
 ├── index.ts          # Tparticipants, TupdateEventProps, TCatagory, TServerPrompt, dll.
 ├── admin-dashboard.ts # Snapshot KPI, TAdminTablePage<T>, baris & detail admin
 ├── calendar.ts       # CalendarEvent, Category, ViewType, DialogState
-└── finance.ts        # TFinanceTransaction, TFinanceTotals, TFinanceDashboardReport, TWajibKasReport, TFinanceSnapshot
+├── finance.ts        # TFinanceTransaction, TFinanceTotals, TFinanceDashboardReport, TWajibKasReport, TFinanceSnapshot
+└── kabinet.ts        # TKabinetDivision, TKabinetMember, TKabinetEducation, TKabinetExperience, TKabinetSocial, TKabinetMemberDetail, TKabinetSummary
 ```
 
 ---
@@ -379,7 +385,9 @@ utils/
 ├── election-sheet-parser.ts # Parser URL/ID & matcher baris Google Sheet pemilih ke akun user
 ├── pemilihan-ketua.ts      # Pure functions & label/helper pemilihan ketua
 ├── rich-text.ts            # Pure helpers HTML rich-text (`looksLikeHtml`, `isRichTextEmpty`, `toRichTextHtml`)
-└── sanitize-rich-text.ts   # Sanitasi HTML rich-text basic memakai DOMPurify
+├── sanitize-rich-text.ts   # Sanitasi HTML rich-text basic memakai DOMPurify
+├── kabinet.ts              # Pure helpers kabinet (`getMemberInitials`, `formatPortfolioFilename`, `isSafeHttpsUrl`, `normalizePdfText`, `normalizeSearchText`, `getAvatarVariantIndex`, `isLeadershipRole`, `filterKabinetMembers`)
+└── kabinet-pdf.ts          # Generator PDF A4 portofolio anggota berbasis `jspdf` (di-load lazy)
 ```
 
 ### `meta-description.ts`
@@ -423,7 +431,8 @@ server/
 │   ├── finance.ts                # getFinanceSnapshot (React.cache)
 │   ├── finance-dummy.ts          # Data contoh read-only untuk preview UI
 │   ├── admin-dashboard.ts        # Snapshot + tabel pagination 10 + detail (React.cache, ADMIN saja)
-│   └── customer-service.ts
+│   ├── customer-service.ts
+│   └── kabinet.ts                # Data statis resmi Presidium & 9 departemen (44 pengurus) (`getAllKabinet`, `getKabinetMemberBySlug`, `getKabinetSummary`)
 └── adapters/
     └── index.ts
 ```

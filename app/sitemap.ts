@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/db";
 import { safeDb } from "@/lib/db/safe";
 import { env } from "@/lib/env";
+import { getAllKabinet } from "@/server/data/kabinet";
 
 export const revalidate = 3600;
 
@@ -50,7 +51,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "daily",
       priority: 0.8,
     },
+    {
+      url: `${SITE_URL}/kabinet`,
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
   ];
+
+  const kabinetRoutes: MetadataRoute.Sitemap = getAllKabinet().flatMap(
+    (division) =>
+      division.members.map((member) => ({
+        url: `${SITE_URL}/kabinet/${member.slug}`,
+        changeFrequency: "monthly",
+        priority: 0.6,
+      })),
+  );
 
   const eventRoutes: MetadataRoute.Sitemap = events.map((item) => ({
     url: `${SITE_URL}/acara/${item.slug}`,
@@ -66,5 +81,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }));
 
-  return [...staticRoutes, ...eventRoutes, ...newsRoutes];
+  return [...staticRoutes, ...kabinetRoutes, ...eventRoutes, ...newsRoutes];
 }
