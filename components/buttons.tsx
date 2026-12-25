@@ -19,101 +19,96 @@ import { useTheme } from "next-themes";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import HoldButton from "./kokonutui/hold-button";
-import { cancelParticipant, joinEvent } from "@/server/actions/acara";
+import {
+  useCancelEventMutation,
+  useJoinEventMutation,
+} from "@/hooks/use-events";
 import { toast } from "sonner";
 
 export const HoldButtonCancel = ({
   eventId,
   participantId,
+  slug,
   className,
+  progressClassName,
 }: {
   eventId: string;
   participantId: string;
+  slug?: string;
   className?: string;
+  progressClassName?: string;
 }) => {
-  const [onLoading, setOnLoading] = useState(false);
-
-  const handleCancelEvent = async () => {
-    setOnLoading(true);
-    const respons = await cancelParticipant(eventId, participantId);
-    if (!respons.success) {
-      toast.error("Gagal", { description: respons.error });
-    } else if (respons.success) {
-      toast.warning("Partisipasi anda telah dibatalkan!", {
-        description: respons.message,
-      });
-    }
-    setOnLoading(false);
-  };
+  const { mutate, isPending } = useCancelEventMutation(slug);
 
   return (
     <HoldButton
-      holdDuration={1500}
-      variant={"outline"}
+      holdDuration={1200}
+      holdingLabel="Tahan..."
+      variant="outline"
+      progressClassName={progressClassName ?? "bg-danger/20"}
       className={cn(
-        "inline-flex w-fit rounded-full border border-destructive/30 px-4 py-2.5 text-center text-sm capitalize text-destructive select-none",
+        "inline-flex w-fit rounded-full border border-danger/30 px-4 py-2.5 text-center text-sm text-danger select-none",
         className,
       )}
-      onComplete={() => handleCancelEvent()}
-      disabled={onLoading}
+      onComplete={() => mutate({ eventId, participantId })}
+      onShortTap={() =>
+        toast.info("Tekan dan tahan tombol untuk membatalkan pendaftaran")
+      }
+      disabled={isPending}
     >
-      {onLoading ? (
-        <h1 className="flex gap-2 items-center">
+      {isPending ? (
+        <span className="flex items-center gap-2">
           <Spinner className="size-4" /> Memproses
-        </h1>
+        </span>
       ) : (
-        <h1 className="flex gap-2 items-center">
-          <IconHandClick className="size-4" /> <span>Tekan Untuk Batal</span>
-        </h1>
+        <span className="flex items-center gap-2">
+          <IconHandClick aria-hidden className="size-4" />
+          <span>Tahan untuk batal</span>
+        </span>
       )}
     </HoldButton>
   );
 };
 
 export const HoldButtonJoin = ({
-  children,
+  children = "Tahan untuk daftar",
   eventId,
+  slug,
   className,
+  progressClassName,
 }: {
   eventId: string;
-  children: React.ReactNode;
+  slug?: string;
+  children?: React.ReactNode;
   className?: string;
+  progressClassName?: string;
 }) => {
-  const [onLoading, setOnLoading] = useState(false);
+  const { mutate, isPending } = useJoinEventMutation(slug);
 
-  const handleJoinEvent = async () => {
-    setOnLoading(true);
-    try {
-      const fetch = await joinEvent(eventId);
-      if (!fetch.success) {
-        toast.error(`Maaf ${fetch.error}`);
-      } else {
-        toast.success("Selamat, kamu sudah join event");
-      }
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setOnLoading(false);
-    }
-  };
   return (
     <HoldButton
-      holdDuration={1500}
-      variant={"default"}
+      holdDuration={900}
+      holdingLabel="Tahan..."
+      variant="default"
+      progressClassName={progressClassName}
       className={cn(
-        "inline-flex w-fit rounded-full px-4 py-2.5 text-center text-sm capitalize select-none",
+        "inline-flex w-fit rounded-full px-4 py-2.5 text-center text-sm select-none",
         className,
       )}
-      onComplete={() => handleJoinEvent()}
-      disabled={onLoading}
+      onComplete={() => mutate(eventId)}
+      onShortTap={() =>
+        toast.info("Tekan dan tahan tombol untuk mendaftar acara")
+      }
+      disabled={isPending}
     >
-      {onLoading ? (
-        <span className="flex gap-2 items-center">
+      {isPending ? (
+        <span className="flex items-center gap-2">
           <Spinner className="size-4" /> Memproses
         </span>
       ) : (
-        <span className="flex gap-2 items-center">
-          <IconHandClick className="size-4" /> <span>{children}</span>
+        <span className="flex items-center gap-2">
+          <IconHandClick aria-hidden className="size-4" />
+          <span>{children}</span>
         </span>
       )}
     </HoldButton>

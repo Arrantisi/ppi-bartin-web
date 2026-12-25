@@ -43,7 +43,9 @@ export const EventActionButton = ({
         <HoldButtonCancel
           eventId={event.id}
           participantId={myParticipation.id}
+          slug={event.slug}
           className={isLanding ? landingCancelClass : undefined}
+          progressClassName="bg-danger/20"
         />
       </div>
     );
@@ -83,9 +85,11 @@ export const EventActionButton = ({
     <div className="flex justify-end">
       <HoldButtonJoin
         eventId={event.id}
+        slug={event.slug}
         className={isLanding ? landingJoinClass : undefined}
+        progressClassName={isLanding ? "bg-landing-cream/25" : undefined}
       >
-        Tekan untuk mendaftar
+        Tahan untuk daftar
       </HoldButtonJoin>
     </div>
   );

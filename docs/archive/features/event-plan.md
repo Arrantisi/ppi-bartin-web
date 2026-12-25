@@ -6,6 +6,14 @@ status: done
 
 ## Changelog
 
+### 2026-12-25 — Upgrade HoldButton pendaftaran acara & perbaikan bug mutasi/validasi
+
+- `components/kokonutui/hold-button.tsx`: upgrade ke Pointer Events (`onPointerDown/Move/Up/Leave/Cancel`) + `onContextMenu` preventDefault (aman di mobile iOS/Android), dukungan keyboard (`Space`/`Enter`), deteksi tap singkat (`onShortTap`), pembersihan timer saat unmount, progress bar bertoken (`bg-current/20` + prop `progressClassName`), dan `motion-safe` untuk reduced motion.
+- `hooks/use-events.ts`: menambahkan mutation hooks `useJoinEventMutation()` dan `useCancelEventMutation()` berbasis TanStack React Query dengan invalidasi otomatis `["events"]`, `["events_by_slug"]`, dan `["participants", eventId]`.
+- `components/buttons.tsx` & `features/events/acara/action-button-event.tsx`: migrasi `HoldButtonJoin` (`900ms`, label `"Tahan untuk daftar"`) dan `HoldButtonCancel` (`1200ms`, label `"Tahan untuk batal"`) ke mutation hooks + hint toast saat tap cepat; hapus tag `<h1>` invalid di dalam `<button>`.
+- `server/actions/acara.ts`: menambahkan validasi server-side `batasDaftar` pada `joinEvent`, menyelaraskan batas `MAX_CANCEL_PER_EVENT = 2` (fix off-by-one di `cancelParticipant`), dan memperbaiki `revalidatePath` ke `/home/acara`, `/acara`, `/home`, serta route slug terkait.
+- `components/cards/card-event.tsx` & `features/home/events/render-event.tsx`: peserta yang sudah terdaftar tetap melihat tombol aksi meski kuota acara penuh (`isClosed && !isJoined`).
+
 ### 2026-12-20 — Redesign halaman publik `/acara` dan detail acara bergaya landing
 
 - `app/(public)/acara/page.tsx`: full-bleed palet landing (`--landing-*`) + `.landing-grain`, header Fraunces, badge jumlah acara, aksen vektor kalender beranimasi, dan pemetaan data kartu publik minimal (tanpa data user peserta lengkap).

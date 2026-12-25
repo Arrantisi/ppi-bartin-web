@@ -25,6 +25,10 @@ const CardEvent = ({
   ...props
 }: TgetAllEvent & { hrefBase?: string; showActions?: boolean }) => {
   const { data: session } = authClient.useSession();
+  const isJoined = Boolean(
+    session?.user.id &&
+      props.participants.some((p) => p.user.id === session.user.id),
+  );
   const isFull = props.participants.length >= props.maxCapacity;
   const deadlineDate = new Date(props.batasDaftar);
   const daysLeft = differenceInCalendarDays(deadlineDate, new Date());
@@ -159,7 +163,7 @@ const CardEvent = ({
               fallbackClassName="bg-landing-burgundy text-landing-cream text-[10px]"
             />
           </DialogTrigger>
-          {isClosed ? (
+          {isClosed && !isJoined ? (
             <div className="pointer-events-none font-mono text-xs font-medium text-landing-cream-muted">
               Ditutup
             </div>

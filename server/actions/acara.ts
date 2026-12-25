@@ -6,30 +6,47 @@ import { TcreateEventSchema } from "@/schemas/event";
 import { revalidatePath } from "next/cache";
 import { TServerPrompt } from "@/types";
 import { createSlug } from "@/utils/slug";
+import { endOfDay } from "date-fns/endOfDay";
+import { isBefore } from "date-fns/isBefore";
 import { sendPushToAll } from "@/lib/push/server";
 import { deleteUploadedFile } from "./delete-upload";
 
+const MAX_CANCEL_PER_EVENT = 2;
+
+const revalidateEventPaths = (slug?: string) => {
+  revalidatePath("/home");
+  revalidatePath("/home/acara");
+  revalidatePath("/acara");
+  if (slug) {
+    revalidatePath(`/home/acara/${slug}`);
+    revalidatePath(`/acara/${slug}`);
+  }
+};
+
 export const cancelParticipant = async (
   eventId: string,
-  participantsId: string, // Tetap kita terima untuk validasi extra
-) => {
-  const MAX_CANCEL_PER_EVENT = 2;
-
+  participantsId: string,
+): Promise<TServerPrompt> => {
   try {
     const { user } = await studentAccount();
 
-    // hitung log pembatalan per event
-    const cancelCount = await prisma.cancelLog.count({
-      where: {
-        eventId: eventId,
-        userId: user.id,
-      },
-    });
+    const [cancelCount, event] = await Promise.all([
+      prisma.cancelLog.count({
+        where: {
+          eventId,
+          userId: user.id,
+        },
+      }),
+      prisma.events.findUnique({
+        where: { id: eventId },
+        select: { slug: true },
+      }),
+    ]);
 
-    if (cancelCount > MAX_CANCEL_PER_EVENT) {
+    if (cancelCount >= MAX_CANCEL_PER_EVENT) {
       return {
         success: false,
-        error: `Kamu sudah mencapai batas maksimal pembatalan ${cancelCount + 1}/${MAX_CANCEL_PER_EVENT} untuk event ini.`,
+        error: `Kamu sudah mencapai batas maksimal pembatalan (${MAX_CANCEL_PER_EVENT}/${MAX_CANCEL_PER_EVENT}) untuk acara ini.`,
       };
     }
 
@@ -38,7 +55,7 @@ export const cancelParticipant = async (
         where: {
           id: participantsId,
           userId: user.id,
-          eventId: eventId,
+          eventId,
         },
       }),
       prisma.cancelLog.create({
@@ -49,10 +66,16 @@ export const cancelParticipant = async (
       }),
     ]);
 
-    revalidatePath("/home/events");
+    revalidateEventPaths(event?.slug);
+
+    const nextCancelCount = cancelCount + 1;
+    const remaining = MAX_CANCEL_PER_EVENT - nextCancelCount;
 
     return {
-      message: `Kamu telah membatalkan sebanyak ${cancelCount + 1}/${MAX_CANCEL_PER_EVENT}; setelah itu pendaftaran akan diblokir.`,
+      message:
+        remaining <= 0
+          ? `Pembatalan ke-${nextCancelCount}/${MAX_CANCEL_PER_EVENT} tercatat. Kamu tidak dapat mendaftar ulang ke acara ini.`
+          : `Pembatalan ke-${nextCancelCount}/${MAX_CANCEL_PER_EVENT} tercatat. Sisa kesempatan batal: ${remaining} kali lagi.`,
       success: true,
       data: undefined,
     };
@@ -215,60 +238,66 @@ export const deleteEvent = async (eventId: string): Promise<TServerPrompt> => {
 };
 
 export const joinEvent = async (eventId: string): Promise<TServerPrompt> => {
-  const MAX_CANCEL_PER_EVENT = 2;
-
-  const { user } = await studentAccount();
-
-  const cancelCount = await prisma.cancelLog.count({
-    where: {
-      eventId,
-      userId: user.id,
-    },
-  });
-
-  if (cancelCount > MAX_CANCEL_PER_EVENT - 1) {
-    return {
-      success: false,
-      error: "Kamu sudah di blokir dari event ini",
-    };
-  }
-
-  const event = await prisma.events.findUnique({
-    where: { id: eventId },
-    include: {
-      _count: {
-        select: {
-          participants: true,
-        },
-      },
-      participants: {
-        where: { userId: user.id },
-      },
-    },
-  });
-
-  if (!event) {
-    return {
-      error: "event tidak di temukan",
-      success: false,
-    };
-  }
-
-  if (event.participants.length > 0) {
-    return {
-      success: false,
-      error: "kamu telah join event",
-    };
-  }
-
-  if (event._count.participants >= event.maxCapacity) {
-    return {
-      error: "event sudah penuh",
-      success: false,
-    };
-  }
-
   try {
+    const { user } = await studentAccount();
+
+    const [cancelCount, event] = await Promise.all([
+      prisma.cancelLog.count({
+        where: {
+          eventId,
+          userId: user.id,
+        },
+      }),
+      prisma.events.findUnique({
+        where: { id: eventId },
+        include: {
+          _count: {
+            select: {
+              participants: true,
+            },
+          },
+          participants: {
+            where: { userId: user.id },
+          },
+        },
+      }),
+    ]);
+
+    if (cancelCount >= MAX_CANCEL_PER_EVENT) {
+      return {
+        success: false,
+        error: "Kamu sudah diblokir dari acara ini karena mencapai batas pembatalan.",
+      };
+    }
+
+    if (!event) {
+      return {
+        error: "Acara tidak ditemukan",
+        success: false,
+      };
+    }
+
+    if (event.participants.length > 0) {
+      return {
+        success: false,
+        error: "Kamu sudah terdaftar di acara ini",
+      };
+    }
+
+    if (isBefore(endOfDay(event.batasDaftar), new Date())) {
+      return {
+        success: false,
+        error: "Pendaftaran acara ini sudah berakhir",
+      };
+    }
+
+    if (event._count.participants >= event.maxCapacity) {
+      return {
+        error: "Kapasitas acara sudah penuh",
+        success: false,
+      };
+    }
+
     await prisma.participants.create({
       data: {
         eventId,
@@ -276,16 +305,18 @@ export const joinEvent = async (eventId: string): Promise<TServerPrompt> => {
       },
     });
 
+    revalidateEventPaths(event.slug);
+
     return {
       success: true,
       data: undefined,
-      message: "kamu sudah berhasil join acara",
+      message: "Kamu berhasil mendaftar acara ini",
     };
   } catch (error) {
-    console.error(error);
+    console.error("Error joinEvent:", error);
     return {
       success: false,
-      error: "masalah pada server join acara",
+      error: "Terjadi masalah pada server saat mendaftar acara",
     };
   }
 };

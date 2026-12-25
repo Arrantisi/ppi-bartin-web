@@ -55,6 +55,10 @@ function HomeEventCard({
   event: TgetAllEvent;
   sessionUserId?: string;
 }) {
+  const isJoined = Boolean(
+    sessionUserId &&
+      event.participants.some((p) => p.user.id === sessionUserId),
+  );
   const isFull = event.participants.length >= event.maxCapacity;
   const deadlineDate = new Date(event.batasDaftar);
   const daysLeft = differenceInCalendarDays(deadlineDate, new Date());
@@ -178,7 +182,7 @@ function HomeEventCard({
             />
           </DialogTrigger>
 
-          {isClosed ? (
+          {isClosed && !isJoined ? (
             <span className="font-mono text-xs font-medium text-landing-cream-muted">
               Ditutup
             </span>
