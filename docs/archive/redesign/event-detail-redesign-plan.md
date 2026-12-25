@@ -14,6 +14,8 @@ Perbaikan perilaku yang ikut disertakan: logika gating saat ini terbalik dari ko
 
 **Update 2026-12-20 (Audit nesting `/home/acara/[eventSlug]` & kontras Light Mode):** Menambahkan prop `embedded?: boolean` pada `EventDetail` (diaktifkan di `features/events/event-detail-page.tsx`) agar saat dirender di dalam `HomeLayoutComponent` tidak terjadi duplikasi `bg-landing-bg`, `.landing-grain`, ambient radial, `border-b`, maupun padding horizontal ganda. Memperbaiki token `landingProseStyle` (`--tw-prose-headings`, `--tw-prose-bold`, `--tw-prose-pre-code` memakai `--landing-fg`, `--tw-prose-quotes` memakai `--landing-fg-soft`) agar kontras terbaca jelas di Light Mode maupun Dark Mode. Memperbaiki dimensi pratinjau gambar pada dialog zoom agar proporsional (`max-h-[80svh] object-contain`).
 
+**Update 2026-12-24 (Redesign Layout Editorial Asimetris & Lightbox Rasio Penuh):** Mengganti grid kaku 2x2 + 5 kartu bertumpuk menjadi layout editorial asimetris 12-kolom (`lg:grid-cols-12 lg:grid-rows-[auto_1fr]`): kolom utama (`lg:col-span-7`) memuat hero gambar & deskripsi acara, sementara kolom kanan (`lg:col-span-5 lg:row-span-2 lg:sticky lg:top-24`) berupa satu panel ringkasan & pendaftaran terpadu dengan pemisah garis tipis (tile kalender + batas daftar, lokasi, kuota dengan progress bar + baris peserta interaktif, serta CTA pendaftaran/login). Di mobile, panel terpadu tampil ringkas tepat di bawah hero sebelum deskripsi. Ikon mata (`IconEye`) pada hero diganti menjadi seluruh gambar interaktif (`cursor-zoom-in`, hover scale halus, badge frosted `"Lihat penuh"` dengan `IconArrowsMaximize`) yang membuka komponen baru `components/shared/image-lightbox.tsx` — lightbox frameless berlatar gelap (`--landing-stage-bg`) yang merender gambar pada rasio asli penuh, mendukung klik-untuk-zoom, buka berkas asli di tab baru, dan tutup via klik area gelap / tombol `Esc`.
+
 ## Database Model (Prisma)
 
 Tidak ada perubahan schema. Acara terkait diambil dari `useEvents()` yang sudah ada, diurutkan: acara mendatang lebih dulu, lalu terdekat, maksimal 3, tanpa acara saat ini.
@@ -36,6 +38,7 @@ Tidak ada server action baru. `getEventBySlug()` dan `getAllEvents()` sudah ters
 | `components/buttons.tsx` | Update 2026-12-20: `HoldButtonJoin` / `HoldButtonCancel` menerima `className` opsional untuk override gaya landing. |
 | `features/events/acara/avatars/avatar-participant.tsx` | Update 2026-12-20: prop opsional kelas avatar/fallback agar bertoken landing di detail acara tanpa mengubah tampilan kartu. |
 | `components/sections/event-detail-illustration/event-missing-vector.tsx` | Baru (2026-12-20): ilustrasi vektor 2D beranimasi kalender acara kosong untuk state "Acara tidak ditemukan". |
+| `components/shared/image-lightbox.tsx` | Baru (2026-12-24): lightbox frameless berbasis `@base-ui/react/dialog` + Motion untuk pratinjau foto rasio asli penuh, toggle zoom 1x/perbesar, tautan buka asli di tab baru, dan tutup via klik area gelap / `Esc`. |
 | `components/shared/navigation/nav-main-event.tsx` | Tidak diubah; topbar sudah transparan dari redesign detail berita. |
 
 Fungsi existing tetap dipertahankan: sanitasi DOMPurify + linkify, dialog perbesar gambar, dialog daftar peserta, `EventActionButton`, `DrawerOpsi` (edit/hapus hanya untuk pemilik), dan `AlertDEelete`.

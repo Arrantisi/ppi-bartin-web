@@ -6,19 +6,18 @@ import Link from "next/link";
 import parse from "html-react-parser";
 import linkifyHtml from "linkify-html";
 import { sanitizeArticleHtml } from "@/utils/sanitize-rich-text";
-import { differenceInCalendarDays, endOfDay, isBefore } from "date-fns";
+import { differenceInCalendarDays, endOfDay, format, isBefore } from "date-fns";
+import { id as idLocale } from "date-fns/locale";
 import {
   IconArrowLeft,
   IconArrowRight,
   IconArrowUpRight,
-  IconCalendarWeek,
+  IconArrowsMaximize,
   IconChevronRight,
   IconClock,
   IconDots,
-  IconEye,
   IconMapPin,
   IconUsers,
-  IconX,
 } from "@tabler/icons-react";
 import { motion, useReducedMotion } from "motion/react";
 import { toast } from "sonner";
@@ -29,10 +28,9 @@ import { Drawer } from "@/components/ui/drawer";
 import { AlertDEelete } from "@/components/shared/confirm-delete-dialog";
 import { DrawerOpsi } from "@/components/shared/content-actions-drawer";
 import { SharePopover } from "@/components/shared/share-popover";
+import { ImageLightbox } from "@/components/shared/image-lightbox";
 import {
   Dialog,
-  DialogClose,
-  DialogPopup,
   DialogTrigger,
 } from "@/components/animate-ui/components/base/dialog";
 import { EventMissingVector } from "@/components/sections/event-detail-illustration/event-missing-vector";
@@ -178,25 +176,41 @@ export const EventDetail = ({
                 <div className="h-10 w-20 rounded-full bg-landing-surface/70 motion-safe:animate-pulse" />
               </div>
             </div>
-            <div className="mt-8 aspect-[16/9] w-full rounded-3xl border-2 border-landing-border bg-landing-surface/70 motion-safe:animate-pulse" />
-            <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {Array.from({ length: 4 }).map((_, index) => (
-                <div
-                  key={index}
-                  className="h-20 rounded-2xl border border-landing-border bg-landing-surface/60 motion-safe:animate-pulse"
-                />
-              ))}
-            </div>
-            <div className="mx-auto mt-10 max-w-3xl space-y-3">
-              {Array.from({ length: 5 }).map((_, index) => (
-                <div
-                  key={index}
-                  className={cn(
-                    "h-3.5 rounded bg-landing-surface/70 motion-safe:animate-pulse",
-                    index === 4 ? "w-2/3" : "w-full",
-                  )}
-                />
-              ))}
+            <div className="mt-8 grid grid-cols-1 gap-7 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-10 lg:gap-y-8">
+              <div className="aspect-[16/10] w-full rounded-2xl border border-landing-border bg-landing-surface/70 motion-safe:animate-pulse sm:aspect-[16/9] lg:col-span-7" />
+              <div className="rounded-2xl border border-landing-border bg-landing-surface/65 p-5 motion-safe:animate-pulse lg:col-span-5 lg:row-span-2">
+                <div className="flex items-center gap-3.5">
+                  <div className="h-14 w-12 rounded-xl bg-landing-surface" />
+                  <div className="flex-1 space-y-2">
+                    <div className="h-3.5 w-40 rounded bg-landing-surface" />
+                    <div className="h-3 w-32 rounded bg-landing-surface/70" />
+                  </div>
+                </div>
+                <div className="my-4 h-px w-full bg-landing-border" />
+                <div className="space-y-2">
+                  <div className="h-2.5 w-16 rounded bg-landing-surface/70" />
+                  <div className="h-3.5 w-48 rounded bg-landing-surface" />
+                </div>
+                <div className="my-4 h-px w-full bg-landing-border" />
+                <div className="space-y-2.5">
+                  <div className="h-2.5 w-24 rounded bg-landing-surface/70" />
+                  <div className="h-1.5 w-full rounded-full bg-landing-surface" />
+                  <div className="h-9 w-full rounded-xl bg-landing-surface/70" />
+                </div>
+                <div className="my-4 h-px w-full bg-landing-border" />
+                <div className="h-10 w-full rounded-full bg-landing-surface" />
+              </div>
+              <div className="space-y-3 lg:col-span-7">
+                {Array.from({ length: 5 }).map((_, index) => (
+                  <div
+                    key={index}
+                    className={cn(
+                      "h-3.5 rounded bg-landing-surface/70 motion-safe:animate-pulse",
+                      index === 4 ? "w-2/3" : "w-full",
+                    )}
+                  />
+                ))}
+              </div>
             </div>
           </div>
         </div>
@@ -295,7 +309,7 @@ export const EventDetail = ({
   const handleGatedClick = () => {
     toast.info("Informasi terkunci", {
       description:
-        "Tekan dan tahan tombol daftar di bawah untuk mengakses detail ini.",
+        "Tekan dan tahan tombol daftar pada panel pendaftaran untuk mengakses detail ini.",
     });
   };
 
@@ -349,6 +363,17 @@ export const EventDetail = ({
   const participantImages = data.participants.map((p) => ({
     image: p.user.image || "",
   }));
+
+  const eventDate = new Date(data.date);
+  const eventDay = format(eventDate, "d", { locale: idLocale });
+  const eventMonth = format(eventDate, "LLL", { locale: idLocale });
+  const participantCount = data.participants.length;
+  const remainingSeats = Math.max(0, data.maxCapacity - participantCount);
+  const fillPercent =
+    data.maxCapacity > 0
+      ? Math.min(100, Math.round((participantCount / data.maxCapacity) * 100))
+      : 0;
+  const heroImageSrc = imageUrl(data.fileKey);
 
   return (
     <>
@@ -467,262 +492,302 @@ export const EventDetail = ({
             </header>
           </motion.div>
 
-          <motion.figure
-            initial={reduced ? false : { opacity: 0, y: 16 }}
-            animate={reduced ? undefined : { opacity: 1, y: 0 }}
-            transition={{
-              duration: 0.55,
-              delay: 0.08,
-              ease: [0.22, 1, 0.36, 1],
-            }}
-            className="relative mt-8 overflow-hidden rounded-3xl border-2 border-landing-border bg-landing-surface"
-          >
-            <div className="relative aspect-[16/9] w-full">
-              <Image
-                src={imageUrl(data.fileKey)}
-                alt={data.judul}
-                fill
-                priority
-                sizes="(max-width: 1024px) 100vw, 1024px"
-                className="object-cover"
-              />
-            </div>
-            <button
-              type="button"
-              aria-label="Perbesar gambar acara"
-              onClick={() => setIsOpenImageDialog(true)}
-              className="absolute right-3 bottom-3 flex size-9 items-center justify-center rounded-full border border-landing-border bg-landing-bg/85 text-landing-fg transition-colors hover:border-landing-fg/25 hover:bg-landing-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-2 focus-visible:ring-offset-landing-bg"
-            >
-              <IconEye className="size-4" aria-hidden />
-            </button>
-          </motion.figure>
-
-          <motion.div
-            initial={reduced ? false : { opacity: 0, y: 16 }}
-            animate={reduced ? undefined : { opacity: 1, y: 0 }}
-            transition={{
-              duration: 0.55,
-              delay: 0.14,
-              ease: [0.22, 1, 0.36, 1],
-            }}
-            className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2"
-          >
-            <div className="flex items-start gap-3 rounded-2xl border-2 border-landing-border bg-landing-surface/65 p-4">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-landing-border bg-landing-bg/75 text-landing-lamp-glow">
-                <IconCalendarWeek className="size-4" aria-hidden />
-              </span>
-              <div className="min-w-0 space-y-1">
-                <p className="font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-landing-cream-muted">
-                  Tanggal acara
-                </p>
-                <p className="text-sm leading-relaxed text-landing-fg">
-                  {formatDateTime(new Date(data.date))}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3 rounded-2xl border-2 border-landing-border bg-landing-surface/65 p-4">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-landing-border bg-landing-bg/75 text-landing-lamp-glow">
-                <IconMapPin className="size-4" aria-hidden />
-              </span>
-              <div className="min-w-0 space-y-1">
-                <p className="font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-landing-cream-muted">
-                  Lokasi
-                </p>
-                <p className="text-sm leading-relaxed break-words text-landing-fg">
-                  {renderLokasiContent()}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3 rounded-2xl border-2 border-landing-border bg-landing-surface/65 p-4">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-landing-border bg-landing-bg/75 text-landing-lamp-glow">
-                <IconUsers className="size-4" aria-hidden />
-              </span>
-              <div className="min-w-0 space-y-1">
-                <p className="font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-landing-cream-muted">
-                  Kuota peserta
-                </p>
-                <p className="text-sm leading-relaxed text-landing-fg">
-                  {data.participants.length} / {data.maxCapacity} peserta
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3 rounded-2xl border-2 border-landing-border bg-landing-surface/65 p-4">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-landing-border bg-landing-bg/75 text-landing-lamp-glow">
-                <IconClock className="size-4" aria-hidden />
-              </span>
-              <div className="min-w-0 space-y-1">
-                <p className="font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-landing-cream-muted">
-                  Batas pendaftaran
-                </p>
-                <p
-                  className={cn(
-                    "text-sm leading-relaxed",
-                    isClosed
-                      ? "text-landing-cream-muted"
-                      : "text-landing-fg",
-                  )}
-                >
-                  {formatDateTime(deadlineDate)}
-                </p>
-              </div>
-            </div>
-          </motion.div>
-
-          {!isPublicVisitor && (
-            <motion.div
-              initial={reduced ? false : { opacity: 0, y: 14 }}
+          <div className="mt-7 grid grid-cols-1 gap-7 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-10 lg:gap-y-8">
+            <motion.figure
+              initial={reduced ? false : { opacity: 0, y: 16 }}
               animate={reduced ? undefined : { opacity: 1, y: 0 }}
               transition={{
-                duration: 0.5,
-                delay: 0.18,
+                duration: 0.55,
+                delay: 0.08,
                 ease: [0.22, 1, 0.36, 1],
               }}
-              className="mt-3 flex flex-wrap items-center gap-3 rounded-2xl border-2 border-landing-border bg-landing-surface/65 p-4"
+              className="lg:col-span-7"
             >
-              <Dialog>
-                <DialogTrigger
-                  aria-label="Lihat daftar peserta"
-                  className="cursor-pointer rounded-2xl px-1 transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-2 focus-visible:ring-offset-landing-surface"
-                >
-                  <AvatarParticipant
-                    participant={participantImages}
-                    avatarClassName="size-9 ring-2 ring-landing-border ring-offset-2 ring-offset-landing-surface"
-                    fallbackClassName="border-landing-border bg-landing-surface text-[10px] font-medium text-landing-fg"
-                  />
-                </DialogTrigger>
-                <DialogTableParticipant
-                  userCreatorId={data.creator.id}
-                  judul={data.judul}
-                  participants={data.participants}
-                  eventId={data.id}
-                />
-              </Dialog>
-              <p className="text-xs text-landing-cream-muted">
-                Lihat daftar peserta ({data.participants.length})
-              </p>
-            </motion.div>
-          )}
-
-          <div className="relative mt-10">
-            {shouldGateContent && (
               <button
                 type="button"
-                aria-label="Informasi terkunci, daftar untuk mengakses"
-                onClick={handleGatedClick}
-                className="absolute inset-0 z-20 h-full w-full cursor-pointer bg-transparent"
-              />
-            )}
-            <div
-              className={cn(
-                "prose prose-sm max-w-none wrap-anywhere text-landing-cream-muted sm:prose-base",
-                "prose-headings:font-display prose-headings:font-normal prose-headings:tracking-[-0.02em] prose-headings:text-landing-fg",
-                "prose-strong:text-landing-fg",
-                "prose-a:text-landing-lamp-glow prose-a:underline-offset-4 prose-a:decoration-landing-lamp-glow/40 hover:prose-a:decoration-landing-lamp-glow",
-                "prose-img:rounded-2xl prose-img:border prose-img:border-landing-border",
-                "prose-pre:border prose-pre:border-landing-border prose-pre:bg-landing-surface",
-                "prose-code:text-landing-lamp-glow",
-                "prose-th:text-landing-fg",
-                "prose-hr:border-landing-border",
-                "prose-blockquote:border-landing-lamp-glow/50 prose-blockquote:text-landing-fg-soft",
-                "[&_p]:block",
-              )}
-              style={landingProseStyle}
-            >
-              {parse(cleanDeskripsi)}
-            </div>
-          </div>
-
-          {!isPublicVisitor ? (
-            <motion.section
-              initial={reduced ? false : { opacity: 0, y: 16 }}
-              whileInView={reduced ? undefined : { opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.3 }}
-              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-              className="mx-auto mt-10 flex max-w-3xl flex-wrap items-center justify-between gap-4 rounded-2xl border-2 border-landing-border bg-landing-surface/65 p-5"
-            >
-              <div className="space-y-1">
-                <p className="font-display text-lg font-medium leading-snug tracking-[-0.01em] text-landing-fg">
-                  Pendaftaran acara
-                </p>
-                <p className="text-xs leading-relaxed text-landing-cream-muted sm:text-sm">
-                  {isJoined
-                    ? "Kamu sudah terdaftar. Gunakan tombol di samping untuk membatalkan."
-                    : isClosed
-                      ? deadlineCopy
-                      : "Tekan dan tahan tombol di samping untuk mendaftar."}
-                </p>
-              </div>
-              <EventActionButton
-                event={data}
-                sessionUserId={session?.user.id}
-                appearance="landing"
-              />
-            </motion.section>
-          ) : (
-            <motion.aside
-              initial={reduced ? false : { opacity: 0, y: 16 }}
-              whileInView={reduced ? undefined : { opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.3 }}
-              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-              className="mx-auto mt-10 flex max-w-3xl flex-col gap-4 rounded-2xl border-2 border-landing-border bg-landing-surface/65 p-5 sm:flex-row sm:items-center sm:justify-between"
-            >
-              <div className="flex items-start gap-3">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-landing-border bg-landing-bg/75 text-landing-lamp-glow">
-                  <IconArrowUpRight aria-hidden className="size-4" />
+                onClick={() => setIsOpenImageDialog(true)}
+                aria-label={`Lihat foto penuh untuk ${data.judul}`}
+                className="group relative block w-full cursor-zoom-in overflow-hidden rounded-2xl border border-landing-border bg-landing-surface text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-2 focus-visible:ring-offset-landing-bg"
+              >
+                <div className="relative aspect-[16/10] w-full overflow-hidden sm:aspect-[16/9]">
+                  <Image
+                    src={heroImageSrc}
+                    alt={data.judul}
+                    fill
+                    priority
+                    sizes="(max-width: 1024px) 100vw, 600px"
+                    className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-landing-stage-bg/45 via-landing-stage-bg/10 to-transparent opacity-70 transition-opacity duration-300 group-hover:opacity-100"
+                  />
+                </div>
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-full border border-landing-cream/20 bg-landing-stage-bg/75 px-3 py-1.5 text-[11px] font-medium text-landing-cream backdrop-blur-md transition-all duration-200 group-hover:border-landing-cream/35 group-hover:bg-landing-stage-bg/90"
+                >
+                  <IconArrowsMaximize className="size-3.5 shrink-0" />
+                  <span>Lihat penuh</span>
                 </span>
-                <div className="space-y-1">
-                  <p className="font-display text-lg font-medium leading-snug tracking-[-0.01em] text-landing-fg">
-                    Ikuti acara di portal PPI Bartın
+              </button>
+            </motion.figure>
+
+            <motion.aside
+              aria-label="Ringkasan dan pendaftaran acara"
+              initial={reduced ? false : { opacity: 0, y: 16 }}
+              animate={reduced ? undefined : { opacity: 1, y: 0 }}
+              transition={{
+                duration: 0.55,
+                delay: 0.14,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+              className="overflow-hidden rounded-2xl border border-landing-border bg-landing-surface/70 lg:sticky lg:top-24 lg:col-span-5 lg:row-span-2"
+            >
+              {/* Waktu & Batas Pendaftaran */}
+              <div className="flex items-start gap-3.5 p-4 sm:p-5">
+                <div
+                  aria-hidden="true"
+                  className="flex w-12 shrink-0 flex-col items-center rounded-xl border border-landing-border bg-landing-cream py-1.5 text-center leading-none"
+                >
+                  <span className="font-mono text-[9px] font-semibold uppercase tracking-[0.12em] text-landing-burgundy">
+                    {eventMonth}
+                  </span>
+                  <span
+                    className="mt-1 font-display text-xl font-medium text-landing-ink"
+                    style={{ fontVariationSettings: '"opsz" 144, "SOFT" 50' }}
+                  >
+                    {eventDay}
+                  </span>
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-landing-cream-muted">
+                    Jadwal acara
                   </p>
-                  <p className="text-xs leading-relaxed text-landing-cream-muted sm:text-sm">
-                    Masuk untuk melihat lokasi, mendaftar, dan mengakses detail
-                    lengkap.
+                  <p className="mt-0.5 text-sm font-medium leading-snug text-landing-fg">
+                    {formatDateTime(eventDate)}
+                  </p>
+                  <p
+                    className={cn(
+                      "mt-1.5 inline-flex items-center gap-1.5 font-mono text-[11px] leading-snug",
+                      isClosed
+                        ? "text-landing-cream-muted/80"
+                        : "text-landing-cream-muted",
+                    )}
+                  >
+                    <IconClock
+                      className="size-3.5 shrink-0 text-landing-lamp-glow"
+                      aria-hidden
+                    />
+                    <span>Batas daftar · {formatDateTime(deadlineDate)}</span>
                   </p>
                 </div>
               </div>
-              <Button
-                render={<Link href="/login" />}
-                size="sm"
-                className="group h-9 shrink-0 self-start rounded-full border-landing-burgundy bg-landing-burgundy pr-1.5 pl-4 text-xs font-medium text-landing-cream hover:bg-landing-burgundy-hover focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-landing-bg sm:h-9 sm:self-auto"
-              >
-                Masuk
-                <span className="ml-0.5 flex size-6 items-center justify-center rounded-full bg-landing-cream text-landing-burgundy">
-                  <IconArrowRight
-                    aria-hidden
-                    className="size-3.5 transition-transform group-hover:translate-x-0.5"
-                  />
+
+              {/* Lokasi */}
+              <div className="flex items-start gap-3.5 border-t border-landing-border px-4 py-4 sm:px-5">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-landing-border bg-landing-bg/70 text-landing-lamp-glow">
+                  <IconMapPin className="size-4" aria-hidden />
                 </span>
-              </Button>
+                <div className="min-w-0 flex-1">
+                  <p className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-landing-cream-muted">
+                    Lokasi
+                  </p>
+                  <div className="mt-0.5 text-sm leading-relaxed break-words text-landing-fg">
+                    {renderLokasiContent()}
+                  </div>
+                </div>
+              </div>
+
+              {/* Kuota & Daftar Peserta */}
+              <div className="border-t border-landing-border px-4 py-4 sm:px-5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-landing-cream-muted">
+                    <IconUsers
+                      className="size-3.5 text-landing-lamp-glow"
+                      aria-hidden
+                    />
+                    Kuota peserta
+                  </span>
+                  <span className="font-mono text-xs font-medium text-landing-fg">
+                    {participantCount} / {data.maxCapacity}
+                    <span className="ml-1.5 font-normal text-landing-cream-muted">
+                      · {isCapacityFull ? "penuh" : `${remainingSeats} tersisa`}
+                    </span>
+                  </span>
+                </div>
+
+                <div
+                  aria-hidden="true"
+                  className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-landing-bg/85"
+                >
+                  <div
+                    className={cn(
+                      "h-full rounded-full transition-all duration-500 ease-out",
+                      isClosed
+                        ? "bg-landing-cream-muted/55"
+                        : "bg-landing-burgundy-hover",
+                    )}
+                    style={{ width: `${fillPercent}%` }}
+                  />
+                </div>
+
+                {!isPublicVisitor && (
+                  <Dialog>
+                    <DialogTrigger
+                      aria-label={`Lihat daftar peserta (${participantCount})`}
+                      className="group mt-3 flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl border border-landing-border bg-landing-bg/45 px-3 py-2 text-left transition-colors hover:border-landing-fg/20 hover:bg-landing-bg/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-2 focus-visible:ring-offset-landing-surface"
+                    >
+                      <div className="flex min-w-0 items-center gap-2.5">
+                        {participantCount > 0 ? (
+                          <AvatarParticipant
+                            participant={participantImages}
+                            avatarClassName="size-7 ring-2 ring-landing-border ring-offset-1 ring-offset-landing-surface"
+                            fallbackClassName="border-landing-border bg-landing-surface text-[9px] font-medium text-landing-fg"
+                          />
+                        ) : (
+                          <span className="flex size-7 shrink-0 items-center justify-center rounded-full border border-landing-border bg-landing-surface text-landing-cream-muted">
+                            <IconUsers className="size-3.5" aria-hidden />
+                          </span>
+                        )}
+                        <span className="truncate text-xs font-medium text-landing-fg-soft transition-colors group-hover:text-landing-fg">
+                          {participantCount > 0
+                            ? `Lihat daftar peserta (${participantCount})`
+                            : "Belum ada peserta"}
+                        </span>
+                      </div>
+                      <IconChevronRight
+                        aria-hidden
+                        className="size-4 shrink-0 text-landing-cream-muted transition-transform group-hover:translate-x-0.5 group-hover:text-landing-fg"
+                      />
+                    </DialogTrigger>
+                    <DialogTableParticipant
+                      userCreatorId={data.creator.id}
+                      judul={data.judul}
+                      participants={data.participants}
+                      eventId={data.id}
+                    />
+                  </Dialog>
+                )}
+              </div>
+
+              {/* Footer Aksi Pendaftaran / Login */}
+              {!isPublicVisitor ? (
+                <div className="border-t border-landing-border bg-landing-bg/35 p-4 sm:p-5">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between lg:flex-col lg:items-stretch">
+                    <div className="space-y-0.5">
+                      <p className="font-display text-base font-medium leading-snug tracking-[-0.01em] text-landing-fg">
+                        Pendaftaran acara
+                      </p>
+                      <p className="text-xs leading-relaxed text-landing-cream-muted">
+                        {isJoined
+                          ? "Kamu sudah terdaftar. Tekan dan tahan untuk membatalkan."
+                          : isClosed
+                            ? deadlineCopy
+                            : "Tekan dan tahan tombol untuk mendaftar."}
+                      </p>
+                    </div>
+                    <EventActionButton
+                      event={data}
+                      sessionUserId={session?.user.id}
+                      appearance="landing"
+                    />
+                  </div>
+                </div>
+              ) : (
+                <div className="border-t border-landing-border bg-landing-bg/35 p-4 sm:p-5">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between lg:flex-col lg:items-stretch">
+                    <div className="flex items-start gap-2.5">
+                      <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-landing-border bg-landing-surface text-landing-lamp-glow">
+                        <IconArrowUpRight aria-hidden className="size-4" />
+                      </span>
+                      <div className="space-y-0.5">
+                        <p className="font-display text-base font-medium leading-snug tracking-[-0.01em] text-landing-fg">
+                          Ikuti acara di portal
+                        </p>
+                        <p className="text-xs leading-relaxed text-landing-cream-muted">
+                          Masuk untuk melihat lokasi, mendaftar, dan akses
+                          detail lengkap.
+                        </p>
+                      </div>
+                    </div>
+                    <Button
+                      render={<Link href="/login" />}
+                      size="sm"
+                      className="group h-9 shrink-0 self-start rounded-full border-landing-burgundy bg-landing-burgundy pr-1.5 pl-4 text-xs font-medium text-landing-cream hover:bg-landing-burgundy-hover focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-landing-bg sm:h-9 sm:self-auto lg:self-end"
+                    >
+                      Masuk
+                      <span className="ml-0.5 flex size-6 items-center justify-center rounded-full bg-landing-cream text-landing-burgundy">
+                        <IconArrowRight
+                          aria-hidden
+                          className="size-3.5 transition-transform group-hover:translate-x-0.5"
+                        />
+                      </span>
+                    </Button>
+                  </div>
+                </div>
+              )}
             </motion.aside>
-          )}
+
+            <section
+              aria-labelledby="event-description-heading"
+              className="relative lg:col-span-7"
+            >
+              <div className="mb-4 flex items-center gap-3">
+                <h2
+                  id="event-description-heading"
+                  className="font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-landing-cream-muted"
+                >
+                  Tentang acara
+                </h2>
+                <span
+                  aria-hidden="true"
+                  className="h-px flex-1 bg-landing-border"
+                />
+              </div>
+
+              <div className="relative">
+                {shouldGateContent && (
+                  <button
+                    type="button"
+                    aria-label="Informasi terkunci, daftar untuk mengakses"
+                    onClick={handleGatedClick}
+                    className="absolute inset-0 z-20 h-full w-full cursor-pointer bg-transparent"
+                  />
+                )}
+                <div
+                  className={cn(
+                    "prose prose-sm max-w-none wrap-anywhere text-landing-cream-muted sm:prose-base",
+                    "prose-headings:font-display prose-headings:font-normal prose-headings:tracking-[-0.02em] prose-headings:text-landing-fg",
+                    "prose-strong:text-landing-fg",
+                    "prose-a:text-landing-lamp-glow prose-a:underline-offset-4 prose-a:decoration-landing-lamp-glow/40 hover:prose-a:decoration-landing-lamp-glow",
+                    "prose-img:rounded-2xl prose-img:border prose-img:border-landing-border",
+                    "prose-pre:border prose-pre:border-landing-border prose-pre:bg-landing-surface",
+                    "prose-code:text-landing-lamp-glow",
+                    "prose-th:text-landing-fg",
+                    "prose-hr:border-landing-border",
+                    "prose-blockquote:border-landing-lamp-glow/50 prose-blockquote:text-landing-fg-soft",
+                    "[&_p]:block",
+                  )}
+                  style={landingProseStyle}
+                >
+                  {parse(cleanDeskripsi)}
+                </div>
+              </div>
+            </section>
+          </div>
 
           <RelatedEvents currentSlug={data.slug} hrefBase={hrefBase} />
         </article>
       </div>
 
-      <Dialog open={isOpenImageDialog} onOpenChange={setIsOpenImageDialog}>
-        <DialogPopup
-          showCloseButton={false}
-          className="relative border-landing-border bg-landing-surface p-4 sm:max-w-3xl"
-        >
-          <Image
-            src={imageUrl(data.fileKey)}
-            alt={data.judul}
-            height={900}
-            width={1600}
-            className="z-0 h-auto max-h-[80svh] w-full rounded-2xl border border-landing-border object-contain"
-          />
-          <DialogClose
-            aria-label="Tutup pratinjau gambar"
-            className="absolute top-5 right-5 z-10 flex size-10 items-center justify-center rounded-full border border-landing-border bg-landing-bg/85 text-landing-fg transition-colors hover:border-landing-fg/25 hover:bg-landing-surface hover:text-landing-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-lamp-glow focus-visible:ring-offset-2 focus-visible:ring-offset-landing-bg"
-          >
-            <IconX size={16} aria-hidden />
-          </DialogClose>
-        </DialogPopup>
-      </Dialog>
+      <ImageLightbox
+        open={isOpenImageDialog}
+        onOpenChange={setIsOpenImageDialog}
+        src={heroImageSrc}
+        alt={data.judul}
+        caption={data.judul}
+      />
 
       {!isPublicVisitor && (
         <AlertDEelete
