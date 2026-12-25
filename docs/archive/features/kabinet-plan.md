@@ -7,7 +7,7 @@ status: done
 Menambahkan fitur **Kabinet** di halaman publik untuk memperkenalkan struktur kepengurusan aktif PPI Bartın (1 kabinet aktif dengan Presidium + 9 departemen = 10 lini, 44 pengurus) beserta halaman portofolio lengkap tiap anggota dan fitur unduh PDF profesional:
 
 1. **Section Kabinet di Landing Page (`/#kabinet`)**
-   - Ditempatkan di `app/page.tsx` **sebelum `FaqSection`** (`FinanceSection` → `KabinetSection` → `FaqSection`).
+   - Ditempatkan di `app/page.tsx` **tepat di bawah `StorySection`** (`StorySection` → `KabinetSection` → `FeaturesSection`).
    - Menampilkan **pohon (tree) struktur 10 lini kabinet (Presidium & 9 departemen) yang saling tersambung dengan pusat PPI Bartın** dalam bentuk **ilustrasi vektor 2D beranimasi** (Motion).
    - Node pusat menampilkan identitas **PPI Bartın**, bercabang ke **10 node lini/departemen** dengan garis penghubung beranimasi (*stroke dash* / titik paket cahaya), interaktif saat hover/klik/keyboard focus untuk menampilkan ringkasan singkat divisi terpilih, serta CTA menuju `/kabinet`.
 2. **Navigasi Publik (`Navbar` & `Footer`)**
