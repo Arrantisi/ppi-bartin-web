@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { NotificationAlert } from "@/components/notification-alert";
+import { isElectionEnabledForMembers } from "@/server/data/election-setting";
 
 export default async function ProtectedLayout({
   children,
@@ -48,9 +49,11 @@ export default async function ProtectedLayout({
     redirect("/complete-profile");
   }
 
+  const electionEnabled = await isElectionEnabledForMembers();
+
   return (
     <>
-      <NotificationAlert />
+      <NotificationAlert electionEnabled={electionEnabled} />
       {children}
     </>
   );

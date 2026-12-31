@@ -4,6 +4,14 @@ status: done
 
 ## Changelog
 
+### 2026-12-31 (revisi 90) — Toggle visibilitas anggota lewat DB
+
+- `NEXT_PUBLIC_ELECTION_ENABLED` dihapus dari `lib/env/index.ts` dan `.env.example`. Penggantinya model singleton `ElectionSetting` (`election_setting`, id 1) dengan default `enabled: false` bila baris/tabel belum ada.
+- Switch on/off ada di `/dashboard/settings` (khusus ADMIN) lewat `ElectionVisibilityCard` dan server action `setElectionEnabled`; KPU tidak bisa mengubahnya.
+- Saat OFF: anggota tidak melihat banner/menu dan diarahkan dari `/home/pemilihan`; ADMIN/KPU tetap bisa mengakses `/home/kelola-pemilihan`, `/dashboard/pemilihan`, dan halaman pemilihan untuk pengecekan.
+- Saat OFF: `castVote` dan `getMyVoteStatus` ditolak; semua `sendPushToAll` pemilihan (status berubah & publikasi hasil) dilewati.
+- Detail: `docs/archive/features/pemilihan-visibilitas-anggota-plan.md`.
+
 ### 2026-12-31 (revisi 89) — Perbaikan sisa konflik PR #50
 
 - `pemilihan-detail-page.tsx`, `ballot.tsx`, dan `result-summary.tsx` dikembalikan ke desain revisi 88. Penggabungan PR #50 meninggalkan tag JSX yang tidak cocok, sehingga build gagal.

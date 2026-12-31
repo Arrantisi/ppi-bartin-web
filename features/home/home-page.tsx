@@ -1,13 +1,14 @@
 import { HomeContent, ProfileHome } from "./components";
 import { HomeLayoutComponent } from "@/components/layout/home-layout";
 import { PemilihanHomeBanner } from "@/features/pemilihan-ketua/pemilihan-home-banner";
-import { isElectionEnabled } from "@/lib/env";
+import { isElectionEnabledForMembers } from "@/server/data/election-setting";
 
-const HomePage = () => {
+const HomePage = async () => {
+  const showElection = await isElectionEnabledForMembers();
   return (
     <HomeLayoutComponent>
       <ProfileHome />
-      {isElectionEnabled && <PemilihanHomeBanner />}
+      {showElection && <PemilihanHomeBanner />}
       <HomeContent />
     </HomeLayoutComponent>
   );
