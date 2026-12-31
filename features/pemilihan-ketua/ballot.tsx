@@ -3,23 +3,23 @@
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useState } from "react";
+import type { ReactNode } from "react";
 import { toast } from "sonner";
 import {
-  IconCheck,
+  IconBook,
   IconChevronDown,
   IconCircleCheck,
   IconDownload,
-  IconEyeOff,
+  IconInfoCircle,
   IconLock,
+  IconPlus,
   IconQrcode,
-  IconTrophy,
 } from "@tabler/icons-react";
 
 import { Button } from "@/components/ui/button";
 import { RichTextContent } from "@/components/ui/rich-text-content";
 import { ConfirmStatusDialog } from "@/features/pemilihan-ketua/confirm-status-dialog";
-import { InfoList } from "@/features/pemilihan-ketua/election-ui";
 import { useCastVote } from "@/hooks/use-pemilihan-ketua";
 import { cn } from "@/lib/utils";
 import type { TElectionWithCandidates } from "@/types/pemilihan-ketua";
@@ -34,99 +34,41 @@ const ElectionQrScanner = dynamic(
   { ssr: false },
 );
 
-// Buka-tutup halus tanpa mengukur tinggi: baris grid 0fr ke 1fr.
-const SLIDE_MS = 300;
-const slide = (open: boolean) =>
-  cn(
-    "grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none",
-    open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
-  );
-
-// Ruang untuk navigasi bawah HP (h-16 + jarak), termasuk area aman iPhone.
-const CLEAR_NAV =
-  "scroll-mb-[calc(max(1rem,env(safe-area-inset-bottom))_+_5rem)] md:scroll-mb-4";
-
 type TCandidate = TElectionWithCandidates["candidates"][number];
 
 /**
- * Surat suara: satu daftar untuk membaca, memilih, dan mengirim.
- * Mengetuk baris membuka misi dan program; bila `canVote`, sekaligus menandai pilihan.
+ * Panel pemilihan dua kolom mengikuti referensi Pemilihan-Ketua.html:
+ * - Kiri: kartu miring editorial (`Kenali calon`) yang langsung melebar saat di-hover/diklik
+ *   untuk menampilkan visi, misi, program, dan proposal.
+ * - Kanan: kartu aksi sticky (`Kamu belum memilih` / `Pindai kode QR` / `Kirim suara`)
+ *   dan akordeon `Aturan pemilihan`.
  */
 export function Ballot({
   election,
   canVote,
+  ticketPanel,
 }: {
   election: Pick<
     TElectionWithCandidates,
     "id" | "slug" | "winnerRule" | "candidates" | "requireQrScan"
   >;
   canVote: boolean;
+  ticketPanel?: ReactNode;
 }) {
   const { candidates } = election;
   const router = useRouter();
   const castVote = useCastVote();
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [scannedQrToken, setScannedQrToken] = useState<string | null>(null);
   const [scannerOpen, setScannerOpen] = useState(false);
 
   const requireQrScan = Boolean(election.requireQrScan);
   const votingUnlocked = canVote && (!requireQrScan || !!scannedQrToken);
+  const openId = activeId ?? hoveredId;
   const picked = votingUnlocked
-    ? candidates.find((c) => c.id === openId)
+    ? candidates.find((c) => c.id === activeId)
     : undefined;
-
-  // Selama animasi, baris yang diketuk tetap di bawah jempol walau baris di atasnya
-  // menutup. Setelah itu halaman bergeser secukupnya agar panel kirim ikut terlihat,
-  // tanpa mendorong kepala kartu keluar layar.
-  const panel = useRef<HTMLDivElement>(null);
-  const anchor = useRef<{ el: HTMLElement; top: number } | null>(null);
-  useLayoutEffect(() => {
-    const a = anchor.current;
-    anchor.current = null;
-    if (!a) return;
-    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const start = performance.now();
-    let frame = 0;
-    const stop = () => cancelAnimationFrame(frame);
-    const step = () => {
-      const t = calm ? 1 : Math.min(1, (performance.now() - start) / SLIDE_MS);
-      window.scrollBy({
-        top: a.el.getBoundingClientRect().top - a.top,
-        behavior: "instant",
-      });
-      if (openId) {
-        const from = window.scrollY;
-        (panel.current ?? a.el).scrollIntoView({
-          block: "nearest",
-          behavior: "instant",
-        });
-        const limit = parseFloat(getComputedStyle(a.el).scrollMarginTop);
-        if (a.el.getBoundingClientRect().top < limit) {
-          a.el.scrollIntoView({ block: "start", behavior: "instant" });
-        }
-        const eased = 1 - (1 - t) ** 3;
-        window.scrollTo({
-          top: from + (window.scrollY - from) * eased,
-          behavior: "instant",
-        });
-      }
-      if (t < 1) frame = requestAnimationFrame(step);
-    };
-    step();
-    // Jangan melawan pengguna yang mulai menggulir.
-    window.addEventListener("wheel", stop, { passive: true });
-    window.addEventListener("touchmove", stop, { passive: true });
-    return () => {
-      stop();
-      window.removeEventListener("wheel", stop);
-      window.removeEventListener("touchmove", stop);
-    };
-  }, [openId]);
-
-  const toggle = (id: string, el: HTMLElement | null) => {
-    if (el) anchor.current = { el, top: el.getBoundingClientRect().top };
-    setOpenId((prev) => (prev === id ? null : id));
-  };
 
   const handleVote = async () => {
     if (!picked) return;
@@ -152,153 +94,201 @@ export function Ballot({
     toast.success("QR terverifikasi! Silakan pilih calon ketua.");
   };
 
-  const rows = candidates.map((c) => (
-    <BallotRow
-      key={c.id}
-      candidate={c}
-      open={openId === c.id}
-      canVote={votingUnlocked}
-      onToggle={(el) => toggle(c.id, el)}
-    />
-  ));
-
   const rules = [
-    {
-      icon: IconTrophy,
-      text: `${memberWinnerRuleLabel[election.winnerRule] ?? election.winnerRule} menang.`,
-    },
-    {
-      icon: IconEyeOff,
-      text: "Pilihanmu rahasia. Yang dicatat hanya bahwa kamu sudah memilih.",
-    },
-    { icon: IconLock, text: "Suara yang sudah dikirim tidak bisa diubah." },
+    `${memberWinnerRuleLabel[election.winnerRule] ?? election.winnerRule} menang.`,
+    "Pilihanmu bersifat rahasia. Yang dicatat hanya bahwa kamu sudah memilih.",
+    "Suara yang sudah dikirim tidak bisa diubah.",
   ];
 
-  return (
-    <div>
-      {canVote && requireQrScan && !scannedQrToken && (
-        <div className="mb-5 flex flex-col gap-3 rounded-2xl border border-landing-border bg-landing-surface/75 p-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="min-w-0 space-y-1">
-            <p className="flex items-center gap-2 text-sm font-semibold text-landing-fg">
-              <IconQrcode className="size-4 shrink-0 text-landing-lamp-glow" aria-hidden />
-              Scan QR di panggung untuk mulai memilih
-            </p>
-            <p className="text-xs text-landing-cream-muted">
-              Hak pilih kamu sudah terverifikasi. Saat giliranmu di panggung,
-              scan QR dinamis di layar KPU untuk membuka pilihan calon.
-            </p>
-          </div>
-          <Button
-            className="min-h-11 shrink-0 rounded-full border-landing-burgundy bg-landing-burgundy px-5 text-landing-cream hover:bg-landing-burgundy-hover"
-            onClick={() => setScannerOpen(true)}
-          >
-            <IconQrcode className="size-4" aria-hidden />
-            Scan QR Pemilu
-          </Button>
-        </div>
-      )}
+  const renderActionCard = () => {
+    if (ticketPanel && !canVote) return ticketPanel;
 
-      {canVote && requireQrScan && scannedQrToken && (
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-success/40 bg-landing-surface/75 px-4 py-3">
-          <p className="flex items-center gap-2 text-sm font-medium text-landing-fg">
-            <IconCircleCheck
-              className="size-4 shrink-0 text-success"
-              aria-hidden
-            />
-            QR terverifikasi — silakan pilih calon di bawah
+    if (canVote && requireQrScan && !scannedQrToken) {
+      return (
+        <aside
+          aria-labelledby="status-pemilih"
+          className="rounded-2xl border border-landing-border bg-landing-surface/85 p-6 sm:p-7"
+        >
+          <p className="flex items-center gap-2 text-sm font-semibold text-success">
+            <IconCircleCheck className="size-4 shrink-0" aria-hidden />
+            Hak pilih terverifikasi
+          </p>
+          <h2
+            id="status-pemilih"
+            className="mt-3.5 font-display text-[27px] font-normal leading-tight tracking-[-0.025em] text-landing-fg"
+          >
+            Kamu belum memilih
+          </h2>
+          <p className="mt-2.5 text-sm leading-relaxed text-landing-cream-muted">
+            Saat giliranmu di panggung, pindai kode QR di layar KPU untuk
+            membuka surat suara.
           </p>
           <Button
-            size="sm"
-            variant="outline"
+            size="default"
             onClick={() => setScannerOpen(true)}
-            className="rounded-full border-landing-border bg-landing-bg/70 text-landing-fg hover:border-landing-fg/25"
+            className="mt-5 h-12 w-full justify-center gap-2.5 rounded-xl border-landing-burgundy bg-landing-burgundy text-sm font-semibold text-landing-cream hover:bg-landing-burgundy-hover"
           >
-            <IconQrcode className="size-4" aria-hidden />
-            Scan ulang
+            <IconQrcode className="size-5" aria-hidden />
+            Pindai kode QR
           </Button>
-        </div>
-      )}
+          <p className="mt-3.5 flex items-center justify-center gap-1.5 text-xs text-landing-cream-muted">
+            <IconLock className="size-3.5" aria-hidden />
+            Pilihanmu bersifat rahasia
+          </p>
+        </aside>
+      );
+    }
 
-      <h2 className="font-display text-xl font-medium leading-snug tracking-[-0.015em] text-landing-fg">
-        {votingUnlocked ? "Pilih satu calon" : "Calon ketua"}
-      </h2>
-      <p className="mt-1 text-sm leading-normal text-landing-cream-muted">
-        {votingUnlocked
-          ? "Ketuk kartu untuk memilih dan membaca programnya. Ketuk lagi untuk batal."
-          : "Ketuk kartu untuk membaca programnya."}
-      </p>
-
-      {votingUnlocked ? (
-        <fieldset className="mt-4 space-y-3 [overflow-anchor:none]">
-          <legend className="sr-only">Pilih satu calon ketua</legend>
-          {rows}
-        </fieldset>
-      ) : (
-        <div className="mt-4 space-y-3 [overflow-anchor:none]">{rows}</div>
-      )}
-
-      {votingUnlocked && (
-        <div
-          ref={panel}
-          className={cn(
-            CLEAR_NAV,
-            "mt-3 flex min-h-17 flex-wrap items-center justify-end gap-2 rounded-2xl border border-landing-border bg-landing-surface/80 py-3 pr-3 pl-4",
-          )}
+    if (votingUnlocked) {
+      return (
+        <aside
+          aria-labelledby="status-pemilih"
+          className="rounded-2xl border border-landing-border bg-landing-surface/85 p-6 sm:p-7"
         >
-          <div className="min-w-28 flex-1">
-            <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-landing-cream-muted">
-              {picked ? "Belum terkirim" : "Pilihanmu"}
-            </p>
-            <p
-              className={cn(
-                "text-sm leading-snug sm:text-[0.9375rem]",
-                picked
-                  ? "font-semibold text-landing-fg"
-                  : "text-landing-cream-muted",
-              )}
-            >
-              {picked ? `${picked.number}. ${picked.name}` : "Belum ada"}
-            </p>
-          </div>
-          {picked && (
-            <Button
-              variant="ghost"
-              className="h-11 rounded-full px-4 text-landing-cream-muted hover:text-landing-fg sm:h-11"
-              disabled={castVote.isPending}
-              onClick={() => {
-                document
-                  .querySelector<HTMLInputElement>("input[name=calon]:checked")
-                  ?.focus({ preventScroll: true });
-                setOpenId(null);
-              }}
-            >
-              Batal
-            </Button>
-          )}
-          <ConfirmStatusDialog
-            title={
-              picked ? `Pilih nomor ${picked.number}, ${picked.name}?` : ""
-            }
-            description="Suara langsung dikirim dan tidak bisa diubah."
-            triggerLabel="Kirim suara"
-            triggerSize="default"
-            triggerClassName={cn(
-              "h-11 rounded-full px-5 sm:h-11",
-              picked &&
-                "border-landing-burgundy bg-landing-burgundy text-landing-cream hover:bg-landing-burgundy-hover",
-            )}
-            confirmLabel="Ya, kirim suara"
-            cancelLabel="Belum"
-            disabled={!picked}
-            isPending={castVote.isPending}
-            onConfirm={handleVote}
-          />
-        </div>
-      )}
+          <p className="flex items-center gap-2 text-sm font-semibold text-success">
+            <IconCircleCheck className="size-4 shrink-0" aria-hidden />
+            {requireQrScan ? "QR terverifikasi" : "Hak pilih terverifikasi"}
+          </p>
+          <h2
+            id="status-pemilih"
+            className="mt-3.5 font-display text-[27px] font-normal leading-tight tracking-[-0.025em] text-landing-fg"
+          >
+            {picked
+              ? `Calon #${String(picked.number).padStart(2, "0")}`
+              : "Pilih satu calon"}
+          </h2>
+          <p className="mt-2.5 text-sm leading-relaxed text-landing-cream-muted">
+            {picked
+              ? `Kamu memilih ${picked.name}. Pastikan pilihanmu sudah yakin sebelum mengirim.`
+              : "Arahkan kursor atau klik salah satu foto calon untuk melihat visi, misi, dan memilihnya."}
+          </p>
 
-      <div className="mt-6">
-        <InfoList items={rules} />
+          <div className="mt-5 space-y-2.5">
+            <ConfirmStatusDialog
+              title={
+                picked ? `Pilih nomor ${picked.number}, ${picked.name}?` : ""
+              }
+              description="Suara langsung dikirim dan tidak bisa diubah."
+              triggerLabel={
+                picked
+                  ? `Kirim suara untuk ${picked.name}`
+                  : "Pilih calon terlebih dahulu"
+              }
+              triggerSize="default"
+              triggerVariant="default"
+              triggerClassName={cn(
+                "h-12 w-full justify-center rounded-xl border-landing-burgundy bg-landing-burgundy text-sm font-semibold text-landing-cream hover:bg-landing-burgundy-hover",
+                !picked && "opacity-60",
+              )}
+              confirmLabel="Ya, kirim suara"
+              cancelLabel="Belum"
+              disabled={!picked}
+              isPending={castVote.isPending}
+              onConfirm={handleVote}
+            />
+            {requireQrScan && (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => setScannerOpen(true)}
+                className="h-9 w-full justify-center gap-2 rounded-xl border-landing-border bg-landing-bg/70 text-xs text-landing-fg hover:border-landing-fg/25"
+              >
+                <IconQrcode className="size-4" aria-hidden />
+                Scan ulang QR
+              </Button>
+            )}
+          </div>
+
+          <p className="mt-3.5 flex items-center justify-center gap-1.5 text-xs text-landing-cream-muted">
+            <IconLock className="size-3.5" aria-hidden />
+            Pilihanmu bersifat rahasia
+          </p>
+        </aside>
+      );
+    }
+
+    return ticketPanel ?? null;
+  };
+
+  return (
+    <div className="grid grid-cols-1 items-start gap-7 lg:grid-cols-[minmax(0,1fr)_350px] lg:gap-12">
+      {/* Kolom kanan: kartu aksi sticky & akordeon aturan */}
+      <div className="order-1 space-y-4 lg:order-2 lg:sticky lg:top-24">
+        {renderActionCard()}
+
+        <details className="group border-y border-landing-border text-sm text-landing-cream-muted">
+          <summary className="flex min-h-[54px] cursor-pointer list-none items-center gap-2.5 px-1 font-medium text-landing-fg [&::-webkit-details-marker]:hidden">
+            <IconBook
+              className="size-4 shrink-0 text-landing-lamp-glow"
+              aria-hidden
+            />
+            <span>Aturan pemilihan</span>
+            <IconChevronDown
+              className="ml-auto size-4 shrink-0 text-landing-cream-muted transition-transform duration-200 group-open:rotate-180"
+              aria-hidden
+            />
+          </summary>
+          <ul className="list-disc space-y-2.5 pb-4 pl-6 pr-2 marker:text-landing-lamp-glow">
+            {rules.map((text) => (
+              <li key={text} className="leading-relaxed">
+                {text}
+              </li>
+            ))}
+          </ul>
+        </details>
       </div>
+
+      {/* Kolom kiri: Kenali calon */}
+      <section aria-labelledby="judul-calon" className="order-2 min-w-0 lg:order-1">
+        <div className="mb-5">
+          <h2
+            id="judul-calon"
+            className="font-display text-2xl font-normal tracking-[-0.025em] text-landing-fg sm:text-[30px]"
+            style={{ fontVariationSettings: '"opsz" 144, "SOFT" 50' }}
+          >
+            {votingUnlocked ? "Pilih calon" : "Kenali calon"}
+          </h2>
+          <p className="mt-1 text-sm text-landing-cream-muted">
+            {votingUnlocked
+              ? "Arahkan kursor atau klik foto untuk melihat visi, misi, dan menandai pilihanmu."
+              : "Arahkan kursor atau klik foto untuk melihat visi dan misi."}
+          </p>
+        </div>
+
+        <div
+          className="flex flex-col gap-4 md:flex-row md:items-stretch md:gap-2.5 md:px-3"
+          onMouseLeave={() => setHoveredId(null)}
+        >
+          {candidates.map((c) => {
+            const isActive = openId === c.id;
+            const hasOpen = openId !== null;
+            return (
+              <CandidateTiltCard
+                key={c.id}
+                candidate={c}
+                isActive={isActive}
+                hasOpen={hasOpen}
+                onHover={() => {
+                  if (
+                    typeof window !== "undefined" &&
+                    window.matchMedia("(hover: hover) and (pointer: fine)").matches
+                  ) {
+                    setHoveredId(c.id);
+                  }
+                }}
+                onToggle={() =>
+                  setActiveId((prev) => (prev === c.id ? null : c.id))
+                }
+              />
+            );
+          })}
+        </div>
+
+        <p className="mt-4 flex items-center gap-2 text-xs text-landing-cream-muted">
+          <IconInfoCircle className="size-4 shrink-0" aria-hidden />
+          Membuka profil tidak mencatat suara.
+        </p>
+      </section>
 
       <div aria-live="polite" className="sr-only">
         {picked
@@ -318,164 +308,184 @@ export function Ballot({
   );
 }
 
-function BallotRow({
+function CandidateTiltCard({
   candidate: c,
-  open,
-  canVote,
+  isActive,
+  hasOpen,
+  onHover,
   onToggle,
 }: {
   candidate: TCandidate;
-  open: boolean;
-  canVote: boolean;
-  onToggle: (el: HTMLElement | null) => void;
+  isActive: boolean;
+  hasOpen: boolean;
+  onHover: () => void;
+  onToggle: () => void;
 }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const panelId = `calon-${c.id}-detail`;
+  const numLabel = String(c.number).padStart(2, "0");
   const details = [
-    { label: "Misi", value: c.mission },
-    { label: "Program kerja", value: c.program },
+    { label: `Misi ${c.name}`, value: c.mission },
+    { label: "Program", value: c.program },
     { label: "Latar belakang", value: c.bio },
   ].filter((d) => !isRichTextEmpty(d.value));
 
-  const summary = (
-    <>
-      <span
-        aria-hidden
-        className={cn(
-          "w-8 shrink-0 font-display text-[2.25rem] leading-none font-normal tracking-tight tabular-nums transition-colors duration-150",
-          open && canVote ? "text-landing-burgundy" : "text-landing-fg",
-        )}
-      >
-        {c.number}
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="sr-only">Nomor {c.number}, </span>
-        <span className="block font-display text-lg font-medium leading-snug text-landing-fg">
-          {c.name}
-        </span>
-        {c.wakilName && (
-          <span className="block text-xs text-landing-cream-muted sm:text-sm">
-            bersama {c.wakilName}
-          </span>
-        )}
-        <span className="mt-1 block text-sm leading-relaxed whitespace-pre-wrap text-landing-fg-soft">
-          {c.vision || "Belum mengisi visi."}
-        </span>
-      </span>
-      {c.imageKey && (
-        <Image
-          src={candidateAssetUrl(c.imageKey)}
-          alt=""
-          width={56}
-          height={56}
-          className="size-14 shrink-0 rounded-xl border border-landing-border object-cover"
-        />
-      )}
-      {canVote ? (
-        <span
-          aria-hidden
-          className={cn(
-            "flex size-7 shrink-0 items-center justify-center rounded-full border-2 transition-colors duration-150",
-            open
-              ? "border-landing-burgundy bg-landing-burgundy text-landing-cream"
-              : "border-landing-border bg-landing-bg/60",
-          )}
-        >
-          {open && <IconCheck className="size-4" stroke={3} />}
-        </span>
-      ) : (
-        <IconChevronDown
-          aria-hidden
-          className={cn(
-            "size-5 shrink-0 text-landing-cream-muted transition-transform duration-200",
-            open && "rotate-180",
-          )}
-        />
-      )}
-    </>
-  );
-
-  const rowClass =
-    "flex w-full cursor-pointer touch-manipulation items-start gap-3 rounded-2xl p-4 text-left select-none active:bg-landing-bg/60";
-
   return (
-    <div
-      ref={ref}
+    <article
+      onMouseEnter={onHover}
       className={cn(
-        CLEAR_NAV,
-        "scroll-mt-4 rounded-2xl border bg-landing-surface/75 transition-colors duration-150 md:scroll-mt-20",
-        // Garis fokus mengelilingi seluruh kartu, bukan hanya kepalanya.
-        "outline-offset-2 has-[input:focus-visible,button:focus-visible]:outline-2 has-[input:focus-visible,button:focus-visible]:outline-landing-lamp-glow",
-        open && canVote
-          ? "border-landing-burgundy ring-1 ring-landing-burgundy"
-          : "border-landing-border hover:border-landing-fg/30",
+        "group relative isolate min-w-0 overflow-hidden rounded-[6px] border border-landing-border transition-[flex-grow,background-color,border-color] duration-500 ease-[cubic-bezier(.22,.75,.16,1)] motion-reduce:transition-none",
+        "md:h-[395px] md:skew-x-[3deg]",
+        isActive
+          ? "border-landing-lamp-glow/35 bg-landing-surface md:flex-[3.5]"
+          : hasOpen
+            ? "bg-landing-bg md:flex-[0.8]"
+            : "bg-landing-bg md:flex-1",
       )}
     >
-      {canVote ? (
-        <label className={rowClass}>
-          <input
-            type="radio"
-            name="calon"
-            value={c.id}
-            checked={open}
-            onChange={() => onToggle(ref.current)}
-            // Radio terpilih tidak memicu onChange, jadi batal lewat onClick.
-            onClick={() => open && onToggle(ref.current)}
-            onKeyDown={(e) => {
-              if (e.key !== " " || !open) return;
-              e.preventDefault();
-              onToggle(ref.current);
-            }}
-            className="sr-only"
+      {/* Foto & label */}
+      <div
+        className={cn(
+          "relative h-80 w-full overflow-hidden transition-[width,background-color] duration-500 ease-[cubic-bezier(.22,.75,.16,1)] motion-reduce:transition-none md:absolute md:inset-y-0 md:left-0 md:h-full",
+          isActive
+            ? "bg-landing-burgundy md:w-[39%]"
+            : "bg-landing-surface md:w-full",
+        )}
+      >
+        {c.imageKey ? (
+          <Image
+            src={candidateAssetUrl(c.imageKey)}
+            alt={c.name}
+            fill
+            sizes="(min-width: 768px) 420px, 100vw"
+            className={cn(
+              "object-cover object-top transition-[filter,transform,opacity] duration-500 ease-[cubic-bezier(.22,.75,.16,1)] motion-reduce:transition-none md:-skew-x-[3deg] md:scale-[1.12]",
+              isActive
+                ? "opacity-100 grayscale-0"
+                : hasOpen
+                  ? "opacity-80 grayscale"
+                  : "grayscale contrast-[1.04] group-hover:scale-[1.15]",
+            )}
           />
-          {summary}
-        </label>
-      ) : (
+        ) : (
+          <div className="flex h-full w-full items-center justify-center font-display text-7xl text-landing-cream/25 md:-skew-x-[3deg]">
+            {numLabel}
+          </div>
+        )}
+
+        {/* Gradasi gelap halus di bagian bawah */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-landing-bg/70 to-transparent"
+        />
+
+        {/* Nomor urut */}
+        <div className="absolute top-0 left-0 flex h-12 w-13 items-center justify-center bg-landing-bg font-display text-[25px] leading-none tracking-tight text-landing-cream">
+          <span className="md:-skew-x-[3deg]">{numLabel}</span>
+        </div>
+
+        {/* Nama calon: vertikal saat tertutup di desktop, horizontal saat terbuka */}
+        <div
+          className={cn(
+            "absolute bottom-0 left-0 flex h-12 min-w-[140px] items-center justify-center border-l-4 bg-landing-bg px-4 font-display text-[28px] leading-none tracking-[-0.02em] text-landing-cream whitespace-nowrap transition-transform duration-500 ease-[cubic-bezier(.22,.75,.16,1)] motion-reduce:transition-none",
+            isActive
+              ? "translate-x-0 rotate-0 border-landing-cream"
+              : "border-landing-burgundy md:origin-bottom-left md:translate-x-12 md:-rotate-90",
+          )}
+        >
+          {c.name}
+        </div>
+
+        {/* Tombol +/- */}
+        {!isActive && !hasOpen && (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute right-4 bottom-4 flex size-10 items-center justify-center rounded-full bg-landing-cream text-landing-bg transition-transform duration-300"
+          >
+            <IconPlus className="size-4 md:-skew-x-[3deg]" />
+          </span>
+        )}
+      </div>
+
+      {/* Tombol overlay toggle */}
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={isActive}
+        aria-label={`${isActive ? "Tutup" : "Lihat"} profil calon ${numLabel} ${c.name}`}
+        className={cn(
+          "absolute inset-0 z-10 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-landing-lamp-glow",
+          isActive && "md:w-[39%]",
+        )}
+      />
+
+      {/* Tombol tutup (×) di kanan atas saat terbuka */}
+      {isActive && (
         <button
           type="button"
-          aria-expanded={open}
-          aria-controls={panelId}
-          onClick={() => onToggle(ref.current)}
-          className={cn(rowClass, "outline-none")}
+          onClick={onToggle}
+          aria-label="Tutup profil"
+          className="absolute top-3.5 right-3.5 z-20 flex size-8 cursor-pointer items-center justify-center rounded-full border border-landing-border bg-landing-bg/80 text-landing-cream transition-colors hover:border-landing-fg/30 md:-skew-x-[3deg]"
         >
-          {summary}
+          <IconPlus className="size-4 rotate-45" aria-hidden />
         </button>
       )}
 
-      <div id={panelId} inert={!open} className={slide(open)}>
-        <div className="min-h-0 overflow-hidden">
-          <div className="mx-4 space-y-4 border-t border-landing-border py-4">
-            {details.map((d) => (
-              <div key={d.label}>
-                <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.1em] text-landing-lamp-glow">
-                  {d.label}
-                </h3>
-                <RichTextContent
-                  html={toRichTextHtml(d.value)}
-                  className="mt-1 text-sm text-landing-fg-soft"
-                />
-              </div>
-            ))}
-            {details.length === 0 && (
-              <p className="text-sm text-landing-cream-muted">
-                Belum mengisi misi dan program kerja.
+      {/* Panel detail Visi & Misi */}
+      <div
+        className={cn(
+          "transition-all duration-500 ease-[cubic-bezier(.22,.75,.16,1)] motion-reduce:transition-none",
+          "md:absolute md:inset-y-0 md:left-[39%] md:right-0 md:-skew-x-[3deg] md:overflow-y-auto",
+          isActive
+            ? "block p-5 opacity-100 md:flex md:flex-col md:justify-center md:px-7 md:py-6"
+            : "hidden md:pointer-events-none md:flex md:flex-col md:justify-center md:px-7 md:py-6 md:opacity-0",
+        )}
+      >
+        <div className="space-y-4">
+          {c.wakilName && (
+            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-landing-cream-muted">
+              Wakil: {c.wakilName}
+            </p>
+          )}
+
+          {c.vision && (
+            <div>
+              <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-landing-lamp-glow">
+                Visi
+              </h3>
+              <p className="mt-1.5 font-display text-xl leading-snug tracking-[-0.025em] text-landing-fg sm:text-[23px]">
+                {c.vision}
               </p>
-            )}
-            {c.proposalFileKey && (
-              <a
-                href={candidateAssetUrl(c.proposalFileKey)}
-                target="_blank"
-                rel="noreferrer"
-                aria-label={`Buka proposal ${c.name} (PDF, tab baru)`}
-                className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-landing-lamp-glow underline underline-offset-4 hover:text-landing-fg"
-              >
-                <IconDownload className="size-4" aria-hidden />
-                Proposal (PDF)
-              </a>
-            )}
-          </div>
+            </div>
+          )}
+
+          {details.length > 0 && (
+            <div className="space-y-3 border-t border-landing-border pt-4">
+              {details.map((d) => (
+                <div key={d.label}>
+                  <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-landing-lamp-glow">
+                    {d.label}
+                  </h3>
+                  <RichTextContent
+                    html={toRichTextHtml(d.value)}
+                    className="mt-1 text-sm leading-relaxed text-landing-cream-muted"
+                  />
+                </div>
+              ))}
+            </div>
+          )}
+
+          {c.proposalFileKey && (
+            <a
+              href={candidateAssetUrl(c.proposalFileKey)}
+              target="_blank"
+              rel="noreferrer"
+              className="relative z-20 inline-flex items-center gap-1.5 font-mono text-xs text-landing-lamp-glow underline-offset-4 hover:underline"
+            >
+              <IconDownload className="size-3.5" aria-hidden />
+              Lihat proposal
+            </a>
+          )}
         </div>
       </div>
-    </div>
+    </article>
   );
 }
