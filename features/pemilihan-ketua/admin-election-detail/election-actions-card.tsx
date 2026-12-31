@@ -116,18 +116,16 @@ export function ElectionActionsCard({
               )}
             </Button>
           )}
-          {editable && (
-            <Link
-              href={`${basePath}/${slug}/edit`}
-              className={
-                buttonVariants({ variant: "outline", size: "sm" }) +
-                " rounded-full border-landing-border bg-landing-bg/70 text-landing-fg hover:border-landing-fg/25"
-              }
-            >
-              <IconPencil className="size-4" aria-hidden />
-              Edit pemilihan
-            </Link>
-          )}
+          <Link
+            href={`${basePath}/${slug}/edit`}
+            className={
+              buttonVariants({ variant: "outline", size: "sm" }) +
+              " rounded-full border-landing-border bg-landing-bg/70 text-landing-fg hover:border-landing-fg/25"
+            }
+          >
+            <IconPencil className="size-4" aria-hidden />
+            Edit pemilihan
+          </Link>
           <Link
             href={`${basePath}/${slug}/pemilih`}
             className={

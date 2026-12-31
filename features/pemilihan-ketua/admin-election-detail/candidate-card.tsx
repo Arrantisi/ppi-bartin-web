@@ -76,17 +76,18 @@ export function CandidateCard({ candidate: c, editable, onEdit }: Props) {
                 </p>
               )}
             </div>
-            {editable && (
-              <div className="flex shrink-0 items-center gap-1">
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  aria-label={`Edit calon ${c.name}`}
-                  onClick={() => onEdit(c)}
-                  className="text-landing-cream-muted hover:text-landing-fg"
-                >
-                  <IconPencil className="size-4" />
-                </Button>
+            <div className="flex shrink-0 items-center gap-1">
+              <Button
+                size="sm"
+                variant="outline"
+                aria-label={`Edit calon ${c.name}`}
+                onClick={() => onEdit(c)}
+                className="h-8 gap-1.5 rounded-full border-landing-border bg-landing-bg/70 px-3 text-xs text-landing-fg hover:border-landing-fg/25"
+              >
+                <IconPencil className="size-3.5" />
+                Edit
+              </Button>
+              {editable && (
                 <Button
                   size="icon"
                   variant="ghost"
@@ -96,8 +97,8 @@ export function CandidateCard({ candidate: c, editable, onEdit }: Props) {
                 >
                   <IconTrash className="size-4 text-destructive" />
                 </Button>
-              </div>
-            )}
+              )}
+            </div>
           </div>
 
           <div className="grid gap-2 text-sm">

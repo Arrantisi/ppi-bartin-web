@@ -22,8 +22,9 @@ export function CandidateList({ candidates, editable, onCreate, onEdit }: Props)
             Daftar calon
           </h2>
           <p className="text-xs text-landing-cream-muted">
-            {candidates.length} calon terdaftar. Calon hanya bisa diubah saat
-            status draft atau terjadwal.
+            {candidates.length} calon terdaftar. Data calon bisa diedit kapan
+            saja; tambah atau hapus calon hanya saat status draft atau
+            terjadwal.
           </p>
         </div>
       </div>
