@@ -265,6 +265,15 @@ model Election {
   @@map("election")
 }
 
+/// Singleton (id = 1): mengatur apakah modul pemilihan terlihat oleh anggota.
+model ElectionSetting {
+  id        Int      @id @default(1)
+  enabled   Boolean  @default(false)
+  updatedAt DateTime @updatedAt
+
+  @@map("election_setting")
+}
+
 model Candidate {
   id              String    @id @default(uuid())
   electionId      String

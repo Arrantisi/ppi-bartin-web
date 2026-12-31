@@ -17,7 +17,7 @@ lib/              # Konfigurasi dan helper (auth, prisma, env, supabase, uploadt
 server/           # Server-only logic (actions, data fetching, adapters)
 prisma/           # Skema database
 schemas/          # Zod validation schemas
-public/           # Aset statis (manifest, service worker, ikon, logo, fonts/, splash/)
+public/           # Aset statis (manifest, service worker, ikon, logo, fonts/, pemilihan/, splash/)
 docs/             # Dokumentasi: README.md (indeks), file-placement.md, performance-plan.md, plans/ (aktif), archive/ (done)
 proxy.ts          # Next.js proxy: redirect guest dari /home/berita|acara ke route publik
 design-guideline.md  # Token warna, tipografi, spacing, aturan komponen UI
@@ -291,8 +291,12 @@ features/
 │   └── index.ts
 ├── dashboard/
 │   ├── admin-dashboard-page.tsx     # Server component: role gate + agregasi snapshot
-│   ├── settings-page.tsx            # Halaman pengaturan admin
+│   ├── settings-page.tsx            # Halaman pengaturan admin (grid 12 kolom: pemilihan, tema, notifikasi, bantuan)
 │   └── components/
+│       ├── election-visibility-card.tsx     # Switch ADMIN on/off modul pemilihan + daftar dampak
+│       ├── settings-theme-card.tsx          # Pemilih tema Terang/Gelap/Sistem (segmen)
+│       ├── settings-notification-card.tsx   # Status & switch notifikasi push perangkat
+│       ├── settings-help-card.tsx           # Tautan bantuan @ppibartin + catatan akses ADMIN
 │       ├── admin-kpi-grid.tsx       # KPI cards + status sistem
 │       ├── admin-action-queue.tsx   # Antrean tiket/user/event/berita/ban
 │       ├── admin-trend-chart.tsx    # Grafik batang 14 hari (CSS)
@@ -340,6 +344,7 @@ hooks/
 ├── use-css-var-colors.ts    # Membaca token CSS `--landing-*` (reaktif terhadap perubahan tema) untuk canvas partikel debu hero
 ├── use-client-list.ts        # Filter + pagination client-side (search + halaman daftar berita/acara)
 ├── use-construct-url.ts
+├── use-mounted.ts            # Guard hydration (`useSyncExternalStore`) untuk komponen yang bergantung tema/browser
 ├── use-push-notifications.ts
 ├── use-pwa-install-tour.ts
 └── ...
@@ -571,7 +576,7 @@ curl -s -o /dev/null -w '%{http_code}\n' http://localhost:3111/acara/<slug-asli>
 
 ## Fitur `pemilihan-ketua` (Pemilihan Ketua PPI Bartin)
 
-- `features/pemilihan-ketua/` — komponen spesifik fitur (member + admin); `pemilihan-home-banner.tsx` banner kondisional di `/home`; `election-qr-scanner.tsx` pemindai QR kamera instan (native `BarcodeDetector` + fallback `jsqr`, dimuat `next/dynamic`); `admin-election-detail/` modul detail pemilihan admin (overview, penanda tahap, actions, candidate list/card/form, audit log); `admin-sheet-sync-card.tsx` sinkronisasi pemilih dari Google Sheet; `admin-election-qr.tsx` layar QR dinamis panggung KPU (`/qr`); `election-status-badge.tsx` badge status bersama; `election-status-action.tsx` tombol transisi status + konfirmasi bersama (list & detail admin); `ballot.tsx` surat suara member (baca, scan QR, pilih, kirim); `voting-deadline.tsx` status pemilih + jadwal voting; `result-summary.tsx` ringkasan hasil & perolehan suara; `election-ui.tsx` potongan UI member bersama. Komponen admin dipakai bersama `/dashboard/pemilihan` dan `/home/kelola-pemilihan`; base link dipilih lewat `useElectionAdminBasePath()`.
+- `features/pemilihan-ketua/` — komponen spesifik fitur (member + admin); `pemilihan-home-banner.tsx` banner kondisional di `/home`; `election-qr-scanner.tsx` pemindai QR kamera instan (native `BarcodeDetector` + fallback `jsqr`, dimuat `next/dynamic`); `admin-election-detail/` modul detail pemilihan admin (overview, penanda tahap, actions, candidate list/card/form, audit log); `admin-sheet-sync-card.tsx` sinkronisasi pemilih dari Google Sheet; `admin-election-qr.tsx` layar QR dinamis panggung KPU (`/qr`); `election-status-badge.tsx` badge status bersama; `election-status-action.tsx` tombol transisi status + konfirmasi bersama (list & detail admin); `ballot.tsx` surat suara member (baca, scan QR, pilih, kirim); `voting-deadline.tsx` status pemilih + jadwal voting; `result-summary.tsx` ringkasan hasil & perolehan suara; `election-ui.tsx` potongan UI member bersama; `editorial-theme.ts` font + kelas tema editorial member; `editorial-cover.tsx` sampul dan tata letak satu kolom bersambung (gambar sampulnya dibuat `scripts/sampul-pemilu.py`); `rules-poster.tsx` aturan main dan pita penyambung (gambarnya dibuat `scripts/aturan-pemilu.py`); `step-carousel.tsx` carousel cara memilih; `ballot-paper.tsx` surat suara dan kotak suara; `vote-confirm-dialog.tsx` konfirmasi sebelum suara dikirim; `thank-you-poster.tsx` poster terima kasih; `voted-story.tsx` halaman untuk yang sudah memilih dan `voted-cover.tsx` sampulnya (gambarnya dibuat `scripts/sudah-memilih-pemilu.py`, huruf judulnya `scripts/judul-sudah-memilih.py`); `pinned-poster.tsx` kerangka poster bertumpuk yang bergerak mengikuti gulir (gambarnya dibuat `scripts/sesudah-memilih-pemilu.py`); `calendar-poster.tsx` kalender sobek (kertas dan turusnya dibuat `scripts/kalender-pemilu.py`, lembar 3D-nya digerakkan `paper-tear.ts`); `think-poster.tsx` poster "Pikir sendiri" sebelum surat suara (kolasenya dibuat `scripts/pikir-pemilu.py`, sobekannya digeser jari lewat `loose-papers.tsx`); `stairs-poster.tsx` poster tangga "Naik bersama" (gambarnya dibuat `scripts/tangga-pemilu.py`); `vote-curtain.tsx` peralihan dari surat suara ke halaman terima kasih, dipasang di layout pemilihan; `glide.ts` gulir mulus antarbagian; `portal-link.tsx` tautan masuk ke halaman pemilihan beserta animasinya; `portal-exit.tsx` tombol kembali ke portal dan `reopen-link.tsx` tombol dari terima kasih ke pemilihan, beserta animasinya; `curtain-link.tsx` tautan berperalihan dan `paper-screen.ts` lembar kertas yang dipakai ketiganya; `masthead-font.ts` huruf judul sampul; `motion-stage.tsx` pengatur gerak masuk dan condong halaman pemilihan; `paper-cut.tsx` + `paper-cut.worker.ts` efek guntingan kertas pada gambar pilihan (alas kertasnya, kelas `.lembar`, dibuat `scripts/lembar-kertas.py`); `options-guide.tsx` bagian "Kenali pilihanmu" (poster semua pilihan dan profil calon); `poster.tsx` judul, logo, gambar calon, dan elemen grafis tema editorial. Komponen admin dipakai bersama `/dashboard/pemilihan` dan `/home/kelola-pemilihan`; base link dipilih lewat `useElectionAdminBasePath()`.
 - `components/ui/rich-text-content.tsx` — renderer aman (DOMPurify) untuk konten rich-text basic
 - `schemas/pemilihan-ketua.ts` — Zod schemas
 - `server/actions/pemilihan-ketua.ts` — server actions ("use server"); pengelolaan `ADMIN`/`KPU`
@@ -583,8 +588,10 @@ curl -s -o /dev/null -w '%{http_code}\n' http://localhost:3111/acara/<slug-asli>
 - `utils/election-sheet-parser.ts` — pure parser & matcher Google Sheet pemilih ke akun `User`
 - `lib/election-qr.ts` — server-only HMAC-SHA256 signing & verifikasi token QR dinamis pemilu
 - `components/skeletons/admin-election-skeleton.tsx` — skeleton halaman admin pemilihan (detail, hasil, pemilih, edit)
-- Routes: `app/(protected)/home/pemilihan/...` (layout guard `isElectionEnabled`), `app/(protected)/home/kelola-pemilihan/...` (ADMIN/KPU + `isElectionEnabled`; `[slug]`, `[slug]/edit`, `[slug]/pemilih`, `[slug]/hasil`, `[slug]/qr`, `create`), `app/(protected)/dashboard/pemilihan/...` (ADMIN + layout guard `isElectionEnabled`)
-- Feature flag: `NEXT_PUBLIC_ELECTION_ENABLED` di `lib/env/index.ts` (`isElectionEnabled`) dan `.env.example`
+- `server/data/election-setting.ts` — pengaturan singleton `ElectionSetting` (`getElectionSetting`, `isElectionEnabledForMembers`, `isElectionVisibleToCurrentUser`) dengan `React.cache`; default nonaktif bila tabel belum ada.
+- `features/dashboard/components/election-visibility-card.tsx` — switch on/off modul pemilihan untuk anggota di `/dashboard/settings` (khusus ADMIN).
+- Routes: `app/(protected)/home/pemilihan/...` (layout guard: anggota hanya saat toggle ON; ADMIN/KPU selalu bisa), `app/(protected)/home/kelola-pemilihan/...` (ADMIN/KPU; `[slug]`, `[slug]/edit`, `[slug]/pemilih`, `[slug]/hasil`, `[slug]/qr`, `create`), `app/(protected)/dashboard/pemilihan/...` (ADMIN)
+- Toggle visibilitas: disimpan di tabel `election_setting` (model `ElectionSetting`), diubah lewat server action `setElectionEnabled` (ADMIN) di `/dashboard/settings`. Saat OFF, anggota tidak melihat modul dan semua push notification pemilihan ditahan; KPU/ADMIN tetap bisa mengelola.
 - UploadThing: `app/api/uploadthing/core.ts` (route `onOploadCandidate`, `onOploadCandidatePdf`)
-- Prisma: model `Election`, `Candidate`, `Vote`, `VoteReceipt`, `ElectionVoter`, `ElectionAuditLog`
-- Docs: `docs/archive/features/pemilihan-ketua-plan.md`
+- Prisma: model `Election`, `ElectionSetting`, `Candidate`, `Vote`, `VoteReceipt`, `ElectionVoter`, `ElectionAuditLog`
+- Docs: `docs/archive/features/pemilihan-ketua-plan.md`, `docs/archive/features/pemilihan-visibilitas-anggota-plan.md`

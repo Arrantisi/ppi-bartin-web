@@ -145,6 +145,7 @@ export type TcastVoteSchema = z.infer<typeof castVoteSchema>;
 export const setElectionStatusSchema = z.object({
   electionId: z.string().min(1),
   to: electionStatusSchema,
+  closeAt: z.string().optional().nullable(),
 });
 
 export type TsetElectionStatusSchema = z.infer<typeof setElectionStatusSchema>;
@@ -165,12 +166,12 @@ export type TsetElectionVoterScopeSchema = z.infer<
   typeof setElectionVoterScopeSchema
 >;
 
-export const resetVoterVoteSchema = z.object({
-  electionId: z.string().min(1),
-  voterId: z.string().min(1),
+
+export const setElectionEnabledSchema = z.object({
+  enabled: z.boolean(),
 });
 
-export type TresetVoterVoteSchema = z.infer<typeof resetVoterVoteSchema>;
+export type TsetElectionEnabledSchema = z.infer<typeof setElectionEnabledSchema>;
 
 export const syncElectionVotersSheetSchema = z.object({
   electionId: z.string().min(1, "Pemilihan tidak valid"),

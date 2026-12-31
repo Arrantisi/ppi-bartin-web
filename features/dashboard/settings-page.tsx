@@ -1,41 +1,34 @@
-import { ButtonPreviusePage } from "@/components/buttons";
-import { GantiTema } from "@/components/setting/card";
-import { PushNotificationSwitch } from "@/components/push-notification-switch";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-} from "@/components/ui/card";
+import { AdminManagementShell } from "@/features/dashboard/components/admin-management-shell";
+import { ElectionVisibilityCard } from "@/features/dashboard/components/election-visibility-card";
+import { SettingsHelpCard } from "@/features/dashboard/components/settings-help-card";
+import { SettingsNotificationCard } from "@/features/dashboard/components/settings-notification-card";
+import { SettingsThemeCard } from "@/features/dashboard/components/settings-theme-card";
 
-const SettingsPage = () => {
+const SettingsPage = ({
+  electionEnabled,
+}: {
+  electionEnabled: boolean;
+}) => {
   return (
-    <div className="flex flex-col space-y-3 pb-24">
-      <div className="flex justify-between items-start h-full">
-        <div className="mt-4">
-          <ButtonPreviusePage />
+    <AdminManagementShell
+      title="Pengaturan"
+      description="Atur tampilan panel, notifikasi perangkat, dan visibilitas modul pemilihan untuk anggota."
+    >
+      <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-12">
+        <div className="min-w-0 lg:col-span-7">
+          <ElectionVisibilityCard initialEnabled={electionEnabled} />
         </div>
-        <div className="space-y-3 py-5 hidden md:flex flex-col items-end">
-          <h1 className="text-4xl">Pengaturan Akun</h1>
-          <p className="text-sm text-foreground">
-            Kamu bisa atur tampilan dan preferensi akun kamu disini
-          </p>
+        <div className="min-w-0 lg:col-span-5">
+          <SettingsThemeCard />
+        </div>
+        <div className="min-w-0 lg:col-span-7">
+          <SettingsNotificationCard />
+        </div>
+        <div className="min-w-0 lg:col-span-5">
+          <SettingsHelpCard />
         </div>
       </div>
-      <GantiTema />
-      <Card>
-        <CardHeader>
-          <CardTitle className="font-2xl">Notifikasi</CardTitle>
-          <CardDescription>
-            Kelola notifikasi push untuk ponsel kamu
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="p-0">
-          <PushNotificationSwitch />
-        </CardContent>
-      </Card>
-    </div>
+    </AdminManagementShell>
   );
 };
 

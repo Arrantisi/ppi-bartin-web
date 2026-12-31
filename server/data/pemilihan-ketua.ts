@@ -3,7 +3,9 @@
 import { cache } from "react";
 
 import { prisma } from "@/lib/db";
-import { isElectionEnabled } from "@/lib/env";
+import {
+  isElectionVisibleToCurrentUser,
+} from "@/server/data/election-setting";
 import {
   getCurrentUserRole,
   studentAccount,
@@ -19,9 +21,18 @@ const ELIGIBLE_WHERE = {
 
 const ELECTION_MANAGER_ROLES = new Set(["ADMIN", "KPU"]);
 
+async function isElectionManager() {
+  return ELECTION_MANAGER_ROLES.has(await getCurrentUserRole());
+}
+
 async function assertElectionManager() {
-  const role = await getCurrentUserRole();
-  if (!ELECTION_MANAGER_ROLES.has(role)) throw new Error("Forbidden");
+  if (!(await isElectionManager())) throw new Error("Forbidden");
+}
+
+/** Draft hanya untuk pengelola; bagi yang lain dianggap tidak ada. */
+async function hideDraft<T extends { status: string }>(election: T | null) {
+  if (election?.status === "DRAFT" && !(await isElectionManager())) return null;
+  return election;
 }
 
 const _getElections = cache(async (includeDrafts: boolean) => {
@@ -38,7 +49,7 @@ const _getElections = cache(async (includeDrafts: boolean) => {
 });
 
 export async function getElections(options?: { includeDrafts?: boolean }) {
-  if (!isElectionEnabled) return [];
+  if (!(await isElectionVisibleToCurrentUser())) return [];
   return _getElections(options?.includeDrafts ?? false);
 }
 
@@ -55,8 +66,8 @@ const _getElectionBySlug = cache(async (slug: string) => {
 });
 
 export async function getElectionBySlug(slug: string) {
-  if (!isElectionEnabled) return null;
-  return _getElectionBySlug(slug);
+  if (!(await isElectionVisibleToCurrentUser())) return null;
+  return hideDraft(await _getElectionBySlug(slug));
 }
 
 const _getElectionById = cache(async (id: string) => {
@@ -72,20 +83,21 @@ const _getElectionById = cache(async (id: string) => {
 });
 
 export async function getElectionById(id: string) {
-  if (!isElectionEnabled) return null;
-  return _getElectionById(id);
+  if (!(await isElectionVisibleToCurrentUser())) return null;
+  return hideDraft(await _getElectionById(id));
 }
 
 const _getCandidates = cache(async (electionId: string) => {
   if (!electionId) return [];
+  const drafts = await isElectionManager();
   return prisma.candidate.findMany({
-    where: { electionId },
+    where: { electionId, ...(drafts ? {} : { election: { status: { not: "DRAFT" as const } } }) },
     orderBy: [{ number: "asc" }, { order: "asc" }],
   });
 });
 
 export async function getCandidates(electionId: string) {
-  if (!isElectionEnabled) return [];
+  if (!(await isElectionVisibleToCurrentUser())) return [];
   return _getCandidates(electionId);
 }
 
@@ -189,14 +201,14 @@ const _getMyElectionState = cache(
 export async function getMyElectionState(
   electionId: string,
 ): Promise<TElectionMyState> {
-  if (!isElectionEnabled) {
+  if (!(await isElectionVisibleToCurrentUser())) {
     return {
       eligible: false,
       voted: false,
       open: false,
       canVote: false,
       requireQrScan: false,
-      reason: "Fitur pemilihan sedang dinonaktifkan",
+      reason: "Pemilihan sedang disembunyikan dari anggota",
     };
   }
   return _getMyElectionState(electionId);
@@ -219,7 +231,7 @@ const _getEligibleCount = cache(async (electionId: string): Promise<number> => {
 });
 
 export async function getEligibleCount(electionId: string): Promise<number> {
-  if (!isElectionEnabled) return 0;
+  if (!(await isElectionVisibleToCurrentUser())) return 0;
   return _getEligibleCount(electionId);
 }
 
@@ -240,18 +252,12 @@ const _getResults = cache(async (electionId: string): Promise<TElectionResult | 
   }
 
   const eligibleCount = await getEligibleCount(electionId);
-  const isFinal =
-    election.status === "CLOSED" ||
-    election.status === "PUBLISHED" ||
-    election.status === "ARCHIVED";
   const published =
     election.resultVisibility === "ADMIN_ONLY"
       ? false
       : election.status === "PUBLISHED" ||
         election.status === "ARCHIVED" ||
-        (election.resultVisibility === "LIVE" &&
-          (election.status === "OPEN" || isFinal)) ||
-        (election.resultVisibility === "AFTER_CLOSE" && isFinal);
+        (election.resultVisibility === "LIVE" && election.status === "OPEN");
 
   return computeResults({
     electionId: election.id,
@@ -272,11 +278,22 @@ const _getResults = cache(async (electionId: string): Promise<TElectionResult | 
   }) as TElectionResult;
 });
 
+/**
+ * Hasil untuk anggota yang login. Selama belum boleh dilihat, angkanya tidak dikirim sama
+ * sekali (`null`), karena fungsi ini bisa dipanggil langsung dari browser. Pengelola selalu dapat.
+ */
 export async function getResults(
   electionId: string,
 ): Promise<TElectionResult | null> {
-  if (!isElectionEnabled) return null;
-  return _getResults(electionId);
+  if (!(await isElectionVisibleToCurrentUser())) return null;
+  try {
+    await studentAccount();
+  } catch {
+    return null;
+  }
+  const results = await _getResults(electionId);
+  if (!results?.published && !(await isElectionManager())) return null;
+  return results;
 }
 
 const VOTER_SELECT = {
@@ -334,7 +351,6 @@ const _getVoterPool = cache(async (electionId: string) => {
 });
 
 export async function getVoterPool(electionId: string) {
-  if (!isElectionEnabled) return [];
   return _getVoterPool(electionId);
 }
 
@@ -361,7 +377,6 @@ const _getElectionVoters = cache(async (electionId: string) => {
 });
 
 export async function getElectionVoters(electionId: string) {
-  if (!isElectionEnabled) return [];
   return _getElectionVoters(electionId);
 }
 
@@ -388,7 +403,6 @@ const _getVotedVoters = cache(async (electionId: string) => {
 });
 
 export async function getVotedVoters(electionId: string) {
-  if (!isElectionEnabled) return [];
   return _getVotedVoters(electionId);
 }
 
@@ -402,7 +416,6 @@ const _getAuditLog = cache(async (electionId: string) => {
 });
 
 export async function getAuditLog(electionId: string) {
-  if (!isElectionEnabled) return [];
   return _getAuditLog(electionId);
 }
 

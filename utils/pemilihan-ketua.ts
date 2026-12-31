@@ -169,6 +169,20 @@ export const memberWinnerRuleLabel: Record<string, string> = {
   ABSOLUTE_MAJORITY: "Calon dengan lebih dari 50% suara",
 };
 
+/** Siapa yang boleh memilih, dalam kalimat untuk anggota. */
+export const memberVoterScopeNote: Record<string, string> = {
+  MEMBERS: "Semua anggota PPI Bartin yang akunnya aktif.",
+  PENGURUS: "Pengurus PPI Bartin yang akunnya aktif.",
+  CUSTOM: "Anggota yang namanya ada di daftar pemilih.",
+};
+
+/** Kapan anggota bisa melihat hasil. */
+export const memberResultVisibilityNote: Record<string, string> = {
+  AFTER_CLOSE: "Jumlah suara baru terlihat setelah voting ditutup.",
+  LIVE: "Jumlah suara sementara terlihat selama voting berjalan.",
+  ADMIN_ONLY: "Jumlah suara hanya terlihat oleh pengurus.",
+};
+
 /** Label aturan menang versi ringkas untuk kartu daftar admin. */
 export const winnerRuleShortLabel: Record<string, string> = {
   PLURALITY: "Plurality",
@@ -218,6 +232,34 @@ export function formatMemberElectionDateTime(
     : null;
 }
 
+const BARTIN = "Europe/Istanbul";
+const bartin = (date: Date, options: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat("id-ID", { ...options, timeZone: BARTIN }).format(date);
+
+/**
+ * Pemilihan yang buka dan tutup di tanggal yang sama, menurut waktu Bartın; `null` bila
+ * lebih dari satu hari. Buka 00.00 dan tutup 23.59 berarti jamnya belum ditentukan,
+ * jadi `hours` kosong.
+ */
+export function electionDay(
+  openAt?: Date | string | null,
+  closeAt?: Date | string | null,
+): { date: string; short: string; weekday: string; hours: string | null } | null {
+  if (!openAt || !closeAt) return null;
+  const [open, close] = [new Date(openAt), new Date(closeAt)];
+  const long: Intl.DateTimeFormatOptions = { day: "numeric", month: "long", year: "numeric" };
+  const date = bartin(open, long);
+  if (date !== bartin(close, long)) return null;
+  const clock: Intl.DateTimeFormatOptions = { hour: "2-digit", minute: "2-digit", hourCycle: "h23" };
+  const [from, to] = [bartin(open, clock), bartin(close, clock)];
+  return {
+    date,
+    short: bartin(open, { day: "numeric", month: "short" }),
+    weekday: bartin(open, { weekday: "long" }),
+    hours: from === "00.00" && to === "23.59" ? null : `${from} sampai ${to}`,
+  };
+}
+
 /** Persentase satu desimal dari rasio 0..1, contoh: 0.456 → "45.6%". */
 export function formatVotePercent(value: number): string {
   return `${(value * 100).toFixed(1)}%`;
@@ -225,7 +267,18 @@ export function formatVotePercent(value: number): string {
 
 /** URL publik file UploadThing untuk aset calon (foto/proposal). */
 export function candidateAssetUrl(key: string): string {
-  return key.startsWith("http") ? key : `https://utfs.io/f/${key}`;
+  return /^(https?:|\/)/.test(key) ? key : `https://utfs.io/f/${key}`;
+}
+
+/** Pilihan "Kotak kosong" pada pemilihan dengan satu calon. */
+export function isBlankOption(name: string): boolean {
+  return name.trim().toLowerCase() === "kotak kosong";
+}
+
+/** Satu-satunya calon orang, bila lawannya hanya kotak kosong. */
+export function soleCandidate<T extends { name: string }>(candidates: T[]): T | null {
+  const people = candidates.filter((c) => !isBlankOption(c.name));
+  return people.length === 1 ? people[0] : null;
 }
 
 export type TTallyCandidateInput = {

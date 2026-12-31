@@ -4,6 +4,18 @@
 
 status: done
 
+## Changelog
+
+### 2026-12-31 — Redesign `/dashboard/settings`
+
+- Halaman pengaturan admin kini memakai bahasa visual panel admin: `AdminManagementShell`, kartu `rounded-2xl` ber-border `--landing-border` dengan latar `--landing-surface/70`, judul `font-display`, eyebrow `font-mono`, tanpa shadow dan tanpa warna hardcode.
+- Konten dibagi menjadi grid 12 kolom: kartu **Pemilihan Ketua** (`ElectionVisibilityCard`) dan **Tema Antarmuka** (`SettingsThemeCard`) di baris pertama, kartu **Notifikasi Perangkat** (`SettingsNotificationCard`) dan **Bantuan** (`SettingsHelpCard`) di baris kedua. Di mobile semua kartu menumpuk satu kolom.
+- `SettingsThemeCard` menggantikan `GantiTema` (`components/setting/card.tsx` dihapus): pilihan tema Terang/Gelap/Sistem berbentuk segmen dengan `aria-pressed`, memakai `useTheme` + guard hydration `useMounted` (`hooks/use-mounted.ts`).
+- `SettingsNotificationCard` memakai hook `usePushNotifications` yang sama dengan `PushNotificationSwitch`, menampilkan status pill (Aktif/Nonaktif/Tidak didukung), pesan izin browser, dan spinner saat memproses.
+- `ElectionVisibilityCard` di-redesign menjadi kartu mandiri berisi status pill, switch, dan daftar dampak yang berubah sesuai toggle ON/OFF.
+- `SettingsHelpCard` menampilkan tautan Instagram resmi `@ppibartin` (menggantikan tautan kosong di `GantiTema`) dan catatan akses khusus ADMIN.
+- `AdminSettingsSkeleton` disesuaikan menjadi grid 12 kolom empat kartu agar bentuk loading sama dengan layout baru.
+
 ## Overview
 
 Panel admin penuh di bawah `/dashboard/*`. Fase 1 membuat overview berisi KPI dan antrean aksi. Fase 2 mengubah dashboard menjadi **benar-benar panel admin**. Fase 2.2 (perubahan saat ini) menambahkan kontrol tabel, kartu detail, dan identitas visual:
@@ -206,6 +218,8 @@ CSS variables yang dipakai (contoh: `--primary`, `--muted`, dll):
 - [ ] Input invalid → role/environment/id/tanggal invalid → `fieldErrors` muncul sebagai toast, DB tidak berubah.
 - [ ] Empty state → tabel kosong menampilkan `text-disabled` + satu CTA reset filter.
 - [ ] Loading → skeleton `/dashboard`, `/users`, `/events`, `/news`, `/tickets`, `/tickets/[id]`, `/finance`, `/acara/create`, `/berita/create`, dan `/settings` berbeda bentuk sesuai konten halamannya.
+- [ ] Settings — `/dashboard/settings` menampilkan kartu Pemilihan Ketua, Tema (Terang/Gelap/Sistem), Notifikasi Perangkat, dan Bantuan; pilihan tema langsung berubah dan tersimpan; switch notifikasi menampilkan status; tautan `@ppibartin` membuka Instagram resmi di tab baru.
+- [ ] Settings mobile — semua kartu menumpuk satu kolom tanpa scroll horizontal; target sentuh switch dan tombol tema minimal 44px.
 - [ ] Tidak ada data sensitif → response tidak memuat password/token/row `Account`.
 - [x] Unit test util & validasi ID admin lolos (`__tests__/admin-dashboard.test.ts`, 24 test).
 - [x] `pnpm lint` lolos.

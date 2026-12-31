@@ -37,6 +37,9 @@ const isNavItemActive = (pathname: string, item: NavItem) =>
   pathname === item.url ||
   (item.url !== "/home" && pathname.startsWith(`${item.url}/`));
 
+const isElectionPage = (pathname: string) =>
+  pathname === "/home/pemilihan" || pathname.startsWith("/home/pemilihan/");
+
 const BottomNav = ({
   show,
   items,
@@ -232,8 +235,11 @@ const HomeTopbar = ({
 const NavMainEvent = ({ show = true }: { show?: boolean }) => {
   const isMobile = useIsMobile();
   const reduced = Boolean(useReducedMotion());
+  const pathname = usePathname();
 
   if (isMobile) {
+    // Halaman pemilihan punya tombol kembali ke portal sendiri.
+    if (isElectionPage(pathname)) return null;
     return <BottomNav show={show} items={navItems} reduced={reduced} />;
   }
 

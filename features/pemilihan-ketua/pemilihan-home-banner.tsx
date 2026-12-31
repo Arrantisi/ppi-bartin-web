@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useMemo } from "react";
 import {
   IconAlertTriangle,
@@ -9,11 +8,11 @@ import {
   IconTrophy,
 } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
+import { PortalLink } from "@/features/pemilihan-ketua/portal-link";
 import {
   useElectionResults,
   useElections,
 } from "@/hooks/use-pemilihan-ketua";
-import { isElectionEnabled } from "@/lib/env";
 import { cn } from "@/lib/utils";
 import type { TElectionListItem } from "@/types/pemilihan-ketua";
 import { formatVotePercent } from "@/utils/pemilihan-ketua";
@@ -21,6 +20,7 @@ import { formatVotePercent } from "@/utils/pemilihan-ketua";
 // Banner muncul saat ada pemilihan non-Draft dan belum diarsipkan.
 // Tidak bergantung pada apakah user ini sudah memilih / eligible.
 const BANNER_STATUSES = new Set(["SCHEDULED", "OPEN", "CLOSED", "PUBLISHED"]);
+const ACTIVE_STATUSES = new Set(["SCHEDULED", "OPEN"]);
 const RESULT_STATUSES = new Set(["CLOSED", "PUBLISHED"]);
 
 const STATUS_PHRASE: Record<string, string> = {
@@ -37,20 +37,22 @@ export function PemilihanHomeBanner() {
     return (data ?? []).filter((e) => BANNER_STATUSES.has(e.status));
   }, [data]);
 
-  // Banner tidak tampil kalau fitur nonaktif, memuat, error, atau tidak ada pemilihan.
-  if (!isElectionEnabled || isLoading || isError || elections.length === 0) {
+  // Banner hanya dirender saat modul aktif; sembunyikan jika memuat, error, atau tidak ada pemilihan.
+  if (isLoading || isError || elections.length === 0) {
     return null;
   }
 
   const lead = pickLeadElection(elections);
+  // Halaman daftar hanya memuat yang dibuka dan terjadwal, jadi yang selesai tidak ikut dihitung.
+  const count = Math.max(1, elections.filter((e) => ACTIVE_STATUSES.has(e.status)).length);
   const showResult =
     RESULT_STATUSES.has(lead.status) && lead.resultVisibility !== "ADMIN_ONLY";
 
   if (showResult) {
-    return <ElectionResultBanner election={lead} count={elections.length} />;
+    return <ElectionResultBanner election={lead} count={count} />;
   }
 
-  return <ElectionInfoBanner election={lead} count={elections.length} />;
+  return <ElectionInfoBanner election={lead} count={count} />;
 }
 
 function ElectionInfoBanner({
@@ -90,7 +92,7 @@ function ElectionInfoBanner({
         </div>
 
         <Button
-          render={<Link href={href} />}
+          render={<PortalLink href={href} />}
           size="sm"
           className="group h-9 shrink-0 self-start rounded-full border-landing-burgundy bg-landing-burgundy pr-1.5 pl-4 text-xs font-medium text-landing-cream hover:bg-landing-burgundy-hover sm:h-9 sm:self-center"
         >
@@ -199,19 +201,11 @@ function ElectionResultBanner({
 
         <div className="flex shrink-0 flex-wrap items-center gap-2 self-start sm:self-center">
           <Button
-            render={<Link href={`/home/pemilihan/${election.slug}/hasil`} />}
+            render={<PortalLink href={`/home/pemilihan/${election.slug}/hasil`} word="Hasil" />}
             size="sm"
             className="h-9 rounded-full border-landing-burgundy bg-landing-burgundy px-4 text-xs font-medium text-landing-cream hover:bg-landing-burgundy-hover"
           >
             Lihat hasil
-          </Button>
-          <Button
-            render={<Link href="/home/pemilihan" />}
-            size="sm"
-            variant="outline"
-            className="h-9 rounded-full border-landing-border bg-landing-bg/70 px-4 text-xs text-landing-fg hover:border-landing-fg/25 hover:bg-landing-bg"
-          >
-            Daftar pemilihan
           </Button>
         </div>
       </div>

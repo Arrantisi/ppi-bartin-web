@@ -1,179 +1,118 @@
-import Image from "next/image";
-import { IconAlertTriangle, IconTrophy } from "@tabler/icons-react";
-
+import {
+  PersonFeature,
+  RunningHead,
+  WideHeading,
+  fitSize,
+  splitName,
+} from "@/features/pemilihan-ketua/poster";
 import { cn } from "@/lib/utils";
 import type { TElectionResult } from "@/types/pemilihan-ketua";
-import { candidateAssetUrl, formatVotePercent } from "@/utils/pemilihan-ketua";
+import { formatVotePercent, isBlankOption } from "@/utils/pemilihan-ketua";
 
-/** Pemenang, partisipasi, lalu perolehan suara tiap calon. */
+const shareOf = (votes: number, total: number) => (total ? votes / total : 0);
+
+/** Pemenang, perolehan tiap pilihan, lalu partisipasi. */
 export function ResultSummary({ results }: { results: TElectionResult }) {
   const winner = results.tallies.find((t) => t.candidateId === results.winnerId);
   const final = ["CLOSED", "PUBLISHED", "ARCHIVED"].includes(results.status);
   const noVotes = results.totalVotes === 0;
+  const blankWon = !!winner && isBlankOption(winner.name);
 
   const headline = noVotes
     ? "Belum ada suara masuk"
-    : winner
-      ? final
-        ? `${winner.name} terpilih`
-        : `${winner.name} sementara unggul`
+    : blankWon
+      ? "Kotak kosong unggul"
       : results.isTie
         ? "Hasil seri"
         : "Belum ada pemenang";
 
   const note = noVotes
     ? "Hasil akan tampil setelah pemilih mulai memberikan suara."
-    : winner
-      ? null
+    : blankWon
+      ? "Suara terbanyak diberikan ke kotak kosong."
       : results.isTie
-        ? "Dua calon atau lebih memperoleh suara tertinggi yang sama. Tidak ada pemenang otomatis."
-        : "Tidak ada calon yang memperoleh lebih dari 50% suara sah.";
+        ? "Dua pilihan atau lebih memperoleh suara tertinggi yang sama. Tidak ada pemenang otomatis."
+        : "Tidak ada pilihan yang memperoleh lebih dari 50% suara sah.";
 
   return (
-    <div className="space-y-6">
-      <section className="rounded-2xl border border-landing-border bg-landing-surface/75">
-        <div className="border-b border-landing-border px-4 py-3.5">
-          <h2 className="flex items-center gap-2 font-display text-xl font-medium leading-snug tracking-[-0.015em] text-landing-fg">
-            {winner && final && (
-              <IconTrophy className="size-5 shrink-0 text-success" aria-hidden />
-            )}
-            {!winner && !noVotes && (
-              <IconAlertTriangle
-                className="size-5 shrink-0 text-warning"
-                aria-hidden
-              />
-            )}
+    <div className="space-y-12">
+      {winner && !blankWon ? (
+        <div className="-mx-4 md:-mx-8">
+          <PersonFeature
+            name={winner.name}
+            imageKey={winner.imageKey}
+            kicker={final ? "Terpilih" : "Sementara unggul"}
+            caption={[`${winner.votes} dari ${results.totalVotes} suara`]}
+          />
+        </div>
+      ) : (
+        <section>
+          <RunningHead>{final ? "Hasil akhir" : "Hasil sementara"}</RunningHead>
+          <h2 className="mt-5 font-poster text-5xl leading-[0.9] text-balance text-ink uppercase">
             {headline}
           </h2>
-          {note && (
-            <p className="mt-1 text-sm leading-relaxed text-landing-cream-muted">
-              {note}
-            </p>
-          )}
-        </div>
-        <dl className="flex gap-4 px-4 py-3.5">
-          <Stat
-            label="Suara masuk"
-            value={`${results.totalVotes} dari ${results.eligibleCount} pemilih`}
-            className="flex-1"
-          />
-          <Stat
-            label="Partisipasi"
-            value={formatVotePercent(results.turnout)}
-            className="shrink-0 border-l border-landing-border pl-4"
-          />
-        </dl>
-        {results.quorumPercent != null && (
-          <p
-            className={cn(
-              "border-t border-landing-border px-4 py-3 text-sm leading-normal",
-              results.quorumMet === false
-                ? "text-warning"
-                : "text-landing-cream-muted",
-            )}
-          >
-            Kuorum {results.quorumPercent}%{" "}
-            {results.quorumMet ? "tercapai" : "belum tercapai"}.
-          </p>
-        )}
-      </section>
+          <p className="mt-4 text-base leading-relaxed text-ink">{note}</p>
+        </section>
+      )}
 
       <section>
-        <h2 className="font-display text-xl font-medium leading-snug tracking-[-0.015em] text-landing-fg">
-          Perolehan suara
-        </h2>
-        <p className="mt-1 text-sm leading-normal text-landing-cream-muted">
-          Persentase dihitung dari suara yang masuk.
-        </p>
+        <RunningHead>Hasil</RunningHead>
+        <div className="mt-5">
+          <WideHeading>Perolehan suara</WideHeading>
+        </div>
         {results.tallies.length === 0 ? (
-          <p className="mt-4 text-sm text-landing-cream-muted">
-            Pemilihan ini belum memiliki calon.
-          </p>
+          <p className="mt-4 text-base text-ink">Pemilihan ini belum memiliki calon.</p>
         ) : (
-          <ul className="mt-4 space-y-3">
+          <ul className="mt-6 grid grid-cols-2 gap-x-6 gap-y-10">
             {results.tallies.map((t) => {
-              const won = final && t.candidateId === results.winnerId;
+              const top = t.candidateId === results.winnerId;
+              const percent = formatVotePercent(t.percent)
+                .replace(".0%", "%")
+                .replace(".", ",");
+              const lines = splitName(t.name);
               return (
-                <li
-                  key={t.candidateId}
-                  className={cn(
-                    "rounded-2xl border bg-landing-surface/75 p-4",
-                    won
-                      ? "border-success ring-1 ring-success"
-                      : "border-landing-border",
-                  )}
-                >
-                  <div className="flex items-start gap-3">
-                    <span
-                      aria-hidden
-                      className={cn(
-                        "w-8 shrink-0 font-display text-[2.25rem] leading-none font-normal tracking-tight tabular-nums",
-                        won ? "text-success" : "text-landing-fg",
-                      )}
-                    >
-                      {t.number}
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p className="font-display text-lg font-medium leading-snug text-landing-fg">
-                        <span className="sr-only">Nomor {t.number}, </span>
-                        {t.name}
-                      </p>
-                      <p className="text-sm leading-normal text-landing-cream-muted">
-                        {t.votes} suara{won && ", terpilih"}
-                      </p>
-                    </div>
-                    {t.imageKey && (
-                      <Image
-                        src={candidateAssetUrl(t.imageKey)}
-                        alt=""
-                        width={56}
-                        height={56}
-                        className="size-14 shrink-0 rounded-xl border border-landing-border object-cover"
-                      />
+                <li key={t.candidateId} className="@container flex flex-col text-ink">
+                  <span className="font-poster text-[11cqw] leading-[0.95] uppercase">
+                    <span className="sr-only">{t.name}</span>
+                    {lines.map((line) => (
+                      <span
+                        key={line}
+                        aria-hidden
+                        className="block whitespace-nowrap"
+                        style={{ fontSize: `${fitSize([line], 100, 14).toFixed(2)}cqw` }}
+                      >
+                        {line}
+                      </span>
+                    ))}
+                  </span>
+                  <span
+                    className={cn(
+                      "mt-auto pt-[6cqw] font-poster leading-[0.78] whitespace-nowrap",
+                      top && "text-red-main",
                     )}
-                    <p className="shrink-0 font-mono text-lg font-semibold leading-snug tabular-nums text-landing-fg">
-                      {formatVotePercent(t.percent)}
-                    </p>
-                  </div>
-                  <div
-                    aria-hidden
-                    className="mt-3 h-2 overflow-hidden rounded-full border border-landing-border bg-landing-bg"
+                    style={{ fontSize: `${fitSize([percent], 100, 44).toFixed(2)}cqw` }}
                   >
-                    <div
-                      className={cn(
-                        "h-full rounded-full",
-                        won ? "bg-success" : "bg-landing-burgundy",
-                      )}
-                      style={{ width: formatVotePercent(t.percent) }}
+                    {percent}
+                  </span>
+                  <span className="mt-[6cqw] block border-b-2 border-ink" aria-hidden>
+                    <span
+                      className={cn("block h-6", top ? "bg-red-main" : "bg-ink")}
+                      style={{ width: `${100 * shareOf(t.votes, results.totalVotes)}%` }}
                     />
-                  </div>
+                  </span>
+                  <span className="mt-2 text-base font-bold">{t.votes} suara</span>
                 </li>
               );
             })}
           </ul>
         )}
+        <p className="mt-8 text-base leading-relaxed text-ink">
+          {results.totalVotes} dari {results.eligibleCount} pemilih memberikan suara (
+          {Math.round(results.turnout * 100)}%).
+          {results.quorumPercent != null &&
+            ` Kuorum ${results.quorumPercent}% ${results.quorumMet ? "tercapai" : "belum tercapai"}.`}
+        </p>
       </section>
-    </div>
-  );
-}
-
-function Stat({
-  label,
-  value,
-  className,
-}: {
-  label: string;
-  value: string;
-  className?: string;
-}) {
-  return (
-    <div className={cn("min-w-0", className)}>
-      <dt className="font-mono text-[11px] uppercase tracking-[0.1em] text-landing-cream-muted">
-        {label}
-      </dt>
-      <dd className="mt-1 font-mono text-sm font-semibold leading-snug tabular-nums text-landing-fg sm:text-[0.9375rem]">
-        {value}
-      </dd>
     </div>
   );
 }
