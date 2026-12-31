@@ -3,22 +3,18 @@
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import type { ReactNode } from "react";
-import { toast } from "sonner";
-import {
-  IconBook,
-  IconChevronDown,
-  IconCircleCheck,
-  IconDownload,
-  IconInfoCircle,
-  IconLock,
-  IconPlus,
-  IconQrcode,
-} from "@tabler/icons-react";
+import { format } from "date-fns";
+import { id as idLocale } from "date-fns/locale";
+import { IconQrcode } from "@tabler/icons-react";
 
 import { Button } from "@/components/ui/button";
-import { RichTextContent } from "@/components/ui/rich-text-content";
-import { ConfirmStatusDialog } from "@/features/pemilihan-ketua/confirm-status-dialog";
+import { BallotBox, BallotOption, LockedBallot } from "@/features/pemilihan-ketua/ballot-paper";
+import { optionWord, OptionsGuide } from "@/features/pemilihan-ketua/options-guide";
+import { mastheadSize, SECTION_OFFSET, Wave } from "@/features/pemilihan-ketua/poster";
+import { PaperSeam, RulesPoster, SeamOver, type TFact } from "@/features/pemilihan-ketua/rules-poster";
+import { ThinkPoster } from "@/features/pemilihan-ketua/think-poster";
+import { dropCurtain } from "@/features/pemilihan-ketua/vote-curtain";
+import { VoteConfirmDialog } from "@/features/pemilihan-ketua/vote-confirm-dialog";
 import { useCastVote } from "@/hooks/use-pemilihan-ketua";
 import { cn } from "@/lib/utils";
 import type { TElectionWithCandidates } from "@/types/pemilihan-ketua";
@@ -35,15 +31,7 @@ const ElectionQrScanner = dynamic(
   { ssr: false },
 );
 
-type TCandidate = TElectionWithCandidates["candidates"][number];
-
-/**
- * Panel pemilihan dua kolom mengikuti referensi Pemilihan-Ketua.html:
- * - Kiri: kartu miring editorial (`Kenali calon`) yang langsung melebar saat di-hover/diklik
- *   untuk menampilkan visi, misi, program, dan proposal.
- * - Kanan: kartu aksi sticky (`Kamu belum memilih` / `Pindai kode QR` / `Kirim suara`)
- *   dan akordeon `Aturan pemilihan`.
- */
+/** Pengenalan semua pilihan, lalu poster jeda dan surat suara bila anggota masih bisa memilih. */
 export function Ballot({
   election,
   canVote,
