@@ -362,6 +362,79 @@
   --radius-2xl: 16px;
   --radius-3xl: 20px;
   --radius-4xl: 24px;
+
+  /* Tema editorial halaman pemilihan; nilainya hanya ada di dalam .editorial */
+  --color-paper: var(--paper);
+  --color-cream: var(--cream);
+  --color-ink: var(--ink);
+  --color-red-main: var(--red-main);
+  --color-red-deep: var(--red-deep);
+  --font-poster: var(--font-judul), var(--font-adventor), sans-serif;
+  --font-sampul: var(--font-anton), sans-serif;
+  --font-profil: var(--font-instrument), sans-serif;
+}
+
+/*
+ * Tema editorial untuk halaman pemilihan anggota: putih, dua merah, dan hitam; tanpa mode gelap.
+ * Token app dipetakan ulang supaya komponen bersama (navigasi, tombol, dialog)
+ * ikut memakai palet yang sama.
+ */
+.editorial,
+[data-theme="dark"] .editorial {
+  --paper: #ffffff;
+  --cream: #fafbdf;
+  --red-main: #bf2130;
+  --red-deep: #8f1420;
+  --ink: #000000;
+
+  --bg: var(--paper);
+  --surface: var(--paper);
+  --surface-hover: var(--paper);
+  --surface-active: var(--paper);
+  --border: var(--red-deep);
+  --border-strong: var(--red-deep);
+  --text-primary: var(--ink);
+  --text-secondary: var(--ink);
+  --text-disabled: var(--ink);
+  --text-inverse: var(--paper);
+  --accent: var(--red-main);
+  --accent-hover: var(--red-deep);
+  --accent-subtle: transparent;
+  --success: var(--red-main);
+  --warning: var(--red-main);
+  --danger: var(--red-main);
+  --info: var(--red-main);
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: var(--paper);
+  --card-foreground: var(--ink);
+  --popover: var(--paper);
+  --popover-foreground: var(--ink);
+  --primary: var(--red-main);
+  --primary-foreground: var(--paper);
+  --muted: var(--paper);
+  --muted-foreground: var(--ink);
+  --ring: var(--ink);
+  --radius-card: 0px;
+  --radius-control: 0px;
+
+  /* Palet portal (--landing-*) di komponen bersama ikut memakai palet ini. */
+  --landing-bg: transparent;
+  --landing-surface: var(--paper);
+  --landing-border: var(--ink);
+  --landing-cream: var(--paper);
+  --landing-cream-muted: var(--ink);
+  --landing-fg: var(--ink);
+  --landing-fg-soft: var(--ink);
+  --landing-burgundy: var(--red-main);
+  --landing-burgundy-hover: var(--red-deep);
+  --landing-lamp-glow: var(--red-main);
+
+  color-scheme: light;
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-adventor), sans-serif;
+  font-feature-settings: normal;
 }
 
 @layer base {
@@ -725,6 +798,851 @@
     color: var(--danger) !important;
   }
 
+  /* Tombol editorial. !important menandingi aturan tombol global di atas. */
+  .editorial :is(a, button)[class*="rounded-xl"] {
+    border-radius: 0 !important;
+    border-width: 2px;
+    font-weight: 700 !important;
+    min-height: 2.75rem;
+  }
+
+  .editorial :is(a, button)[class*="rounded-xl"]:not([class*="font-poster"]) {
+    font-size: 1rem !important;
+  }
+
+  .editorial button[class*="rounded-xl"][class*="font-poster"] {
+    font-size: clamp(1.375rem, 6vw, 2.25rem) !important;
+    font-weight: 400 !important;
+  }
+
+  /* Aspal dan cat putih yang sudah aus. */
+  .editorial .aspal {
+    background: var(--ink) url("/pemilihan/aspal.webp") center / cover;
+  }
+
+  /* Sobekan sampul ditempel satu per satu saat halaman dibuka. */
+  @media (prefers-reduced-motion: no-preference) {
+    .editorial .tempel {
+      animation-duration: 320ms;
+      animation-fill-mode: backwards;
+      animation-name: tempel;
+      animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+
+    /* Selama layar pembuka portal-link.tsx masih menutupi sampulnya. */
+    [data-tirai] .editorial .tempel {
+      animation-play-state: paused;
+    }
+
+    /* Terlihat di balik bilah alamat Safari, jadi menunggu `reopen-link.tsx` selesai. */
+    #suara-aman > * {
+      transition: opacity 600ms ease-out;
+    }
+
+    [data-tirai="balik"] #suara-aman > * {
+      opacity: 0;
+      transition: none;
+    }
+  }
+
+  @keyframes tempel {
+    from {
+      opacity: 0;
+      scale: 1.12;
+      translate: 0 -4%;
+    }
+  }
+
+  /* Sungai kertas bergeser pelan mengikuti gulir; gambarnya lebih lebar dari wadah. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .editorial .arus {
+        animation: arus linear both;
+        animation-timeline: view();
+      }
+
+      .editorial .mekar {
+        animation: mekar linear both;
+        animation-timeline: view();
+      }
+
+      .editorial .melayang {
+        animation: melayang linear both;
+        animation-timeline: view();
+      }
+
+      /* Isi sampul turun lebih pelan, jadi halaman berikutnya menutupinya. */
+      .editorial [data-halaman="panjang"] .tertinggal {
+        animation: tertinggal linear both;
+        animation-range: exit-crossing 0% exit-crossing 100%;
+        animation-timeline: view();
+      }
+    }
+  }
+
+  /* Poster bertumpuk; lihat pinned-poster.tsx. `--u` satu persen lebar poster. */
+  .editorial .tumpuk {
+    --layar: 100svh;
+    position: relative;
+  }
+
+  @media (min-width: 48rem) {
+    .editorial .tumpuk {
+      --layar: calc(100svh - 4rem);
+      scroll-margin-top: 4rem;
+    }
+  }
+
+  .editorial .tumpuk-isi {
+    position: relative;
+  }
+
+  .editorial .tumpuk-bingkai {
+    --u: min(1cqw, 0.8cqh);
+    container-type: size;
+    height: var(--layar);
+    position: relative;
+  }
+
+  /* Tanpa gerak, tiga lembarnya berurutan ke bawah dan posternya memanjang. */
+  .editorial .tumpuk-bingkai:has(.kalender) {
+    container-type: inline-size;
+    height: auto;
+  }
+
+  .editorial .kalender-alas {
+    padding: var(--atas) 8cqw max(var(--bawah), 6rem);
+    position: relative;
+  }
+
+  /* Kertasnya memantulkan sedikit warna halaman. */
+  .editorial .kalender-alas {
+    --kertas: color-mix(in srgb, color-mix(in srgb, var(--cream), var(--paper)) 94%, var(--ink));
+    --jilid: max(2.75rem, min(11cqw, 7cqh));
+  }
+
+  .editorial .kalender-jilid {
+    align-items: center;
+    background: var(--red-main) center / 46rem;
+    background-blend-mode: soft-light;
+    box-shadow: 0 0.35rem 0.6rem -0.2rem color-mix(in srgb, var(--ink) 45%, transparent);
+    color: var(--cream);
+    display: flex;
+    font-size: max(0.9375rem, min(3.8cqw, 2.6cqh));
+    font-weight: 700;
+    height: var(--jilid);
+    justify-content: space-between;
+    padding-inline: 5%;
+    position: relative;
+    z-index: 5;
+  }
+
+  /* Lubang paku dengan cincin logam. */
+  .editorial .kalender-jilid > span {
+    aspect-ratio: 1;
+    background: radial-gradient(circle closest-side, var(--ink) 62%, var(--paper) 66% 78%, color-mix(in srgb, var(--paper) 55%, var(--ink)) 94%, transparent);
+    height: 58%;
+  }
+
+  .editorial .kalender {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .editorial .kalender > li {
+    position: relative;
+  }
+
+  .editorial .kalender-lembar {
+    display: block;
+    height: 28rem;
+    position: relative;
+  }
+
+  .editorial :is(.kalender-sisa, .kalender-tumpukan, .kalender-udara) {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .editorial .tumpuk {
+        view-timeline: --lembar block;
+      }
+
+      .editorial .tumpuk:not([data-lepas]) {
+        height: calc(var(--layar) * 2 + var(--diam) * 1svh);
+      }
+
+      .editorial .tumpuk[data-akhir] {
+        height: calc(var(--layar) + var(--diam) * 1svh);
+      }
+
+      .editorial .tumpuk:not([data-lepas]) > .tumpuk-isi {
+        position: sticky;
+        top: calc(100svh - var(--layar));
+      }
+
+      .editorial .tumpuk + .tumpuk {
+        margin-top: calc(var(--layar) * -1);
+      }
+
+      /* Sampulnya di desktop lebih tinggi dari layar, jadi hanya bertumpuk di HP. */
+      @media (max-width: 47.999rem) {
+        .editorial .tumpuk-sampul {
+          height: calc(200svh + 2rem);
+          view-timeline: --lembar block;
+        }
+
+        /* !important: kelas `relative` di sampulnya. */
+        .editorial .tumpuk-sampul > header {
+          position: sticky !important;
+          top: 0;
+        }
+
+        .editorial .tumpuk-sampul + .tumpuk {
+          margin-top: -100svh;
+        }
+
+        /* Mataharinya terbenam di balik jembatan selagi sampulnya ditutup. */
+        .editorial .tumpuk-sampul [data-lapis="matahari"] {
+          --x1: 0 72%;
+        }
+
+        .editorial .tumpuk-sampul [data-lapis="kabut"] {
+          --x1: 0 14%;
+        }
+
+        .editorial .tumpuk-sampul [data-lapis="orang"] {
+          --x1: 0 -9%;
+        }
+
+        .editorial .tumpuk-sampul :is([data-lapis="matahari"], [data-lapis="kabut"], [data-lapis="orang"]) {
+          animation: gulir-pergi linear both;
+          animation-range: contain 0% contain 100%;
+          animation-timeline: --lembar;
+        }
+      }
+
+      /* Yang sudah ditutup mundur dan menggelap. */
+      .editorial .tumpuk:not([data-akhir], [data-lepas]) .tumpuk-bingkai {
+        animation: tumpuk-mundur linear both;
+        animation-range: contain calc(100% * var(--diam) / (var(--diam) + 100)) contain 100%;
+        animation-timeline: --lembar;
+      }
+
+      .editorial .tumpuk-redup {
+        animation: tumpuk-redup linear both;
+        animation-range: contain calc(100% * var(--diam) / (var(--diam) + 100)) contain 100%;
+        animation-timeline: --lembar;
+      }
+
+      .editorial .gulir {
+        animation: gulir linear both;
+        animation-range: var(--mulai) var(--akhir);
+        animation-timeline: --lembar;
+      }
+
+      /* Terbuka dari satu sisi: `--tutup` potongan awalnya. */
+      .editorial .gulir-buka {
+        animation: gulir-buka linear both;
+        animation-range: var(--mulai) var(--akhir);
+        animation-timeline: --lembar;
+      }
+
+      /* Turus ditulis satu per satu; `data-ditulis` dipasang paper-tear.ts saat lembar di atasnya jatuh. */
+      .editorial .goresan {
+        --tinta: -14%;
+        mask-image: linear-gradient(180deg, var(--ink) var(--tinta), transparent calc(var(--tinta) + 14%));
+      }
+
+      .editorial .goresan:last-child {
+        mask-image: linear-gradient(63deg, var(--ink) var(--tinta), transparent calc(var(--tinta) + 14%));
+      }
+
+      .editorial [data-ditulis] .goresan {
+        --tinta: 100%;
+        transition: --tinta 0.42s cubic-bezier(0.5, 0.05, 0.2, 1) calc(var(--urut) * 0.22s);
+      }
+
+      /* Coretannya datang setelah jeda sebentar, lebih panjang dan lebih bertenaga. */
+      .editorial [data-ditulis] .goresan:last-child {
+        transition: --tinta 0.6s cubic-bezier(0.6, 0, 0.15, 1) 1.02s;
+      }
+
+      .editorial [data-ditulis] .turus {
+        animation: turus-dicoret 0.5s cubic-bezier(0.3, 0, 0.3, 1) 1.12s;
+      }
+
+      /* Kalender: lembarnya bertumpuk, lalu disobek satu per satu. */
+      .editorial .tumpuk-bingkai:has(.kalender) {
+        container-type: size;
+        height: var(--layar);
+      }
+
+      .editorial .kalender-alas {
+        inset: var(--atas) 8cqw var(--bawah);
+        padding: 0;
+        position: absolute;
+      }
+
+      /* Di piksel utuh, supaya lembar 3D-nya menggantikan yang asli tanpa bergeser. */
+      @supports (width: round(1px, 1px)) {
+        .editorial .kalender-alas {
+          --jilid: round(max(2.75rem, min(11cqw, 7cqh)), 1px);
+          inset: round(var(--atas), 1px) round(8cqw, 1px) round(var(--bawah), 1px);
+        }
+      }
+
+      .editorial .kalender {
+        display: block;
+        inset: var(--jilid) 0 0;
+        position: absolute;
+      }
+
+      .editorial .kalender > li {
+        inset: 0;
+        position: absolute;
+      }
+
+      .editorial .kalender-lembar {
+        height: 100%;
+      }
+
+      .editorial .kalender-tumpukan {
+        box-shadow:
+          0 0.3cqw 0 color-mix(in srgb, var(--kertas) 60%, var(--ink)),
+          0 0.9cqw 0 var(--kertas),
+          0 1.2cqw 0 color-mix(in srgb, var(--kertas) 60%, var(--ink)),
+          0 1.8cqw 0 var(--kertas),
+          0 2.1cqw 0 color-mix(in srgb, var(--kertas) 60%, var(--ink)),
+          0 2.9cqw 0 var(--red-deep),
+          0 5cqw 7cqw color-mix(in srgb, var(--ink) 38%, transparent);
+        display: block;
+        inset: 0;
+        position: absolute;
+      }
+
+      /* Sisa kertas di penjilid; digambar paper-tear.ts dan terlihat setelah lembarnya lepas. */
+      .editorial .kalender-sisa {
+        display: block;
+        filter: drop-shadow(0 0.4cqw 0.5cqw color-mix(in srgb, var(--ink) 42%, transparent));
+        inset: 0 0 auto;
+        position: absolute;
+        width: 100%;
+      }
+
+      /* Ruang lembar yang sedang disobek, seluas posternya; di balik penjilid. */
+      .editorial .kalender-udara {
+        display: block;
+        height: 115svh;
+        left: -8cqw;
+        pointer-events: none;
+        position: absolute;
+        top: calc(var(--atas) * -1);
+        width: 100cqw;
+        z-index: 5;
+      }
+      /* Lingkaran spidol mengikuti arah goresannya. */
+      .editorial .gulir-lingkar {
+        animation: gulir-lingkar linear both;
+        animation-range: var(--mulai) var(--akhir);
+        animation-timeline: --lembar;
+        mask-image: conic-gradient(from -8deg, var(--ink) var(--sapu), transparent calc(var(--sapu) + 1deg));
+      }
+    }
+  }
+
+  @keyframes gulir {
+    from {
+      opacity: var(--o0);
+      rotate: var(--r0);
+      scale: var(--s0);
+      translate: var(--x0);
+    }
+  }
+
+  @keyframes gulir-pergi {
+    to {
+      translate: var(--x1);
+    }
+  }
+
+  @keyframes gulir-buka {
+    from {
+      clip-path: inset(var(--tutup));
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+
+  @keyframes tumpuk-mundur {
+    to {
+      scale: 0.92;
+      translate: 0 -5%;
+    }
+  }
+
+  @keyframes tumpuk-redup {
+    to {
+      opacity: 0.6;
+    }
+  }
+
+  /* Turusnya ikut terdorong saat dicoret, lalu kembali. */
+  @keyframes turus-dicoret {
+    40% {
+      rotate: -1.6deg;
+      scale: 1.035;
+    }
+  }
+
+  @keyframes gulir-lingkar {
+    from {
+      --sapu: 0deg;
+    }
+    to {
+      --sapu: 360deg;
+    }
+  }
+
+  @keyframes melayang {
+    from {
+      translate: 0 7%;
+    }
+    to {
+      translate: 0 -7%;
+    }
+  }
+
+  /* Lapisan poster condong ke arah kursor atau jari; --d jauhnya dalam piksel. */
+  @media (prefers-reduced-motion: no-preference) {
+    .editorial .dalam {
+      transform: translate3d(calc(var(--x, 0) * var(--d) * 1px), calc(var(--y, 0) * var(--d) * 0.6px), 0);
+      transition: transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+  }
+
+  /* Tujuan tautan hanya menerima fokus lewat skrip, jadi tidak perlu garis fokus. */
+  .editorial [data-halaman] [tabindex="-1"]:focus {
+    outline: none;
+  }
+
+  /* Paku mencoblos pilihan yang diketuk, lalu terangkat lagi bila dibatalkan. */
+  .editorial .paku {
+    opacity: 0;
+    translate: 40% -30%;
+    transition:
+      opacity 180ms ease-in,
+      translate 220ms ease-in;
+  }
+
+  .editorial .lubang {
+    scale: 0;
+  }
+
+  .editorial [data-tercoblos="true"] :is(.paku, .lubang) {
+    opacity: 1;
+    scale: 1;
+    translate: 0 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .editorial [data-tercoblos="true"] .paku {
+      animation: coblos 520ms;
+    }
+
+    .editorial [data-tercoblos="true"] .lubang {
+      transition: scale 160ms 200ms ease-out;
+    }
+
+    .editorial [data-tercoblos="true"] .bilah {
+      animation: hentak 420ms 190ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .editorial .denyut {
+      animation: denyut 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+  }
+
+  @keyframes coblos {
+    0% {
+      opacity: 0;
+      translate: 55% -42%;
+      animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5);
+    }
+    40% {
+      opacity: 1;
+      translate: -2% 1.5%;
+      animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+    }
+    65% {
+      translate: 3% -2%;
+      animation-timing-function: ease-in-out;
+    }
+  }
+
+  @keyframes hentak {
+    20% {
+      translate: -1% 2%;
+    }
+  }
+
+  @keyframes denyut {
+    from {
+      scale: 0.4;
+    }
+  }
+
+  @keyframes tertinggal {
+    to {
+      translate: 0 38%;
+    }
+  }
+
+  @keyframes mekar {
+    from {
+      translate: 0 2.5%;
+    }
+    to {
+      translate: 0 -2.5%;
+    }
+  }
+
+  /* Gelombang sebagai lapisan kertas: selembar merah tua mengintip, lalu bayangan. */
+  .editorial .lapis-atas {
+    clip-path: inset(-1px 0 -2rem);
+    filter: drop-shadow(0 0.5rem 0 var(--red-deep))
+      drop-shadow(0 0.375rem 0.375rem color-mix(in srgb, var(--ink) 55%, transparent));
+  }
+
+  .editorial .lapis-bawah {
+    clip-path: inset(-2rem 0 -1px);
+    filter: drop-shadow(0 -0.5rem 0 var(--red-deep))
+      drop-shadow(0 -0.25rem 0.375rem color-mix(in srgb, var(--ink) 55%, transparent));
+  }
+
+  /* Nama yang menimpa gambar: bayangan hitam tergeser supaya selalu terbaca. */
+  .editorial .cetak-geser {
+    text-shadow: 0.02em 0.02em 0 var(--ink), 0.04em 0.04em 0 var(--ink), 0.06em 0.06em 0 var(--ink);
+  }
+
+  /* Serpihan kertas di halaman terima kasih; tanpa gerak, tidak ditampilkan. */
+  .editorial .serpih {
+    clip-path: polygon(4% 9%, 58% 0, 97% 12%, 91% 57%, 100% 94%, 40% 100%, 0 88%, 8% 46%);
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .editorial .serpih {
+      animation: serpih linear infinite;
+      display: block;
+    }
+  }
+
+  @keyframes serpih {
+    from {
+      transform: translate3d(0, -12svh, 0) rotate(0deg) rotateX(0deg);
+    }
+    50% {
+      transform: translate3d(7cqw, 38svh, 0) rotate(150deg) rotateX(200deg);
+    }
+    to {
+      transform: translate3d(-2cqw, 88svh, 0) rotate(320deg) rotateX(420deg);
+    }
+  }
+
+  /* Bintik cetak merah tua di latar merah, memudar ke kiri. */
+  .editorial .raster-merah {
+    background: radial-gradient(circle, var(--red-deep) 30%, transparent 33%) 0 0 / 11px 11px;
+    mask-image: linear-gradient(100deg, transparent 35%, var(--ink) 125%);
+  }
+
+  @keyframes arus {
+    to {
+      translate: -6% 0;
+    }
+  }
+
+  /* Kilap plastik di atas sampul merah. */
+  .editorial .kilap {
+    --sinar: color-mix(in srgb, var(--paper) 16%, transparent);
+    background:
+      linear-gradient(108deg, transparent 12%, var(--sinar) 15%, transparent 21%),
+      linear-gradient(111deg, transparent 57%, var(--sinar) 58%, transparent 59%, transparent 64%, var(--sinar) 69%, transparent 70%),
+      linear-gradient(105deg, transparent 84%, var(--sinar) 87%, transparent 88%);
+  }
+
+  /* Tutup kotak suara, sedikit lebih terang dari mukanya. */
+  .editorial .kotak-tutup {
+    fill: color-mix(in srgb, var(--ink) 74%, var(--paper));
+  }
+
+  /* Gambar pilihan di surat suara: hitam putih seperti cetakan, bertepi kertas. */
+  .editorial .gambar-cetak {
+    filter: grayscale(1) contrast(1.15) drop-shadow(2px 0 0 var(--cream))
+      drop-shadow(-2px 0 0 var(--cream)) drop-shadow(0 -2px 0 var(--cream))
+      drop-shadow(3px 3px 0 var(--ink));
+  }
+
+  /* Lembar kertas alas tulisan. Gambarnya dari scripts/lembar-kertas.py; sengaja bukan
+     filter SVG, karena filter selebar halaman membekukan layar HP. */
+  /* Empat jalur krem di bawah isinya menambal sambungan sudut `border-image`, yang di layar
+     HP terlihat sebagai garis rambut. */
+  .editorial .lembar::before {
+    --jalur: no-repeat linear-gradient(var(--cream), var(--cream));
+    background:
+      url("/pemilihan/lembar-isi.webp") 0 0 / 640px content-box,
+      linear-gradient(var(--cream), var(--cream)) content-box,
+      var(--jalur) 24px 0 / 6px 100%,
+      var(--jalur) calc(100% - 24px) 0 / 6px 100%,
+      var(--jalur) 0 24px / 100% 6px,
+      var(--jalur) 0 calc(100% - 24px) / 100% 6px;
+    content: "";
+    inset: 1px;
+    padding: 5px;
+    position: absolute;
+  }
+
+  .editorial .lembar::after {
+    border: 1px solid transparent;
+    border-image: url("/pemilihan/lembar-tepi.webp") 80 / 40px / 12px round;
+    content: "";
+    inset: 0;
+    position: absolute;
+  }
+
+  .editorial :is(.daftar-misi, .daftar-program) :is(ol, ul) {
+    counter-reset: butir;
+    list-style: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .editorial :is(.daftar-misi, .daftar-program) li {
+    margin: 0 !important;
+    position: relative;
+  }
+
+  /* Kalimat tebal di awal butir menjadi judulnya. */
+  .editorial :is(.daftar-misi, .daftar-program) li > p > strong:first-child {
+    color: inherit;
+    display: block;
+    font-size: max(1.25rem, 4.6cqw);
+    font-weight: 700;
+    line-height: 1.25;
+    margin-bottom: 0.25rem;
+  }
+
+  /* Kalimat pembuka misi; kata tebal di awalnya menjadi label. */
+  .editorial .daftar-misi > p {
+    font-size: max(1.1875rem, 4.4cqw);
+    font-weight: 700;
+    line-height: 1.375;
+    margin-bottom: 5cqw;
+    text-wrap: pretty;
+  }
+
+  .editorial .daftar-misi > p > strong:first-child {
+    background: var(--ink);
+    color: var(--cream) !important;
+    display: inline-block;
+    font-family: var(--font-anton), sans-serif;
+    font-size: 1.5em;
+    font-weight: 400 !important;
+    line-height: 1.2;
+    margin-right: 0.15em;
+    padding: 0.05em 0.35em;
+    rotate: -2deg;
+  }
+
+  /* Misi: dua kolom bila muat, angka dan judul tiap butir memakai huruf judul. */
+  .editorial .daftar-misi :is(ol, ul) {
+    display: grid;
+    gap: 6cqw 5cqw;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr));
+  }
+
+  .editorial .daftar-misi li {
+    border-top: 3px solid var(--ink);
+    counter-increment: butir;
+    padding-top: 2cqw;
+  }
+
+  .editorial .daftar-misi li::before {
+    color: var(--red-main);
+    content: counter(butir);
+    display: block;
+    font-family: var(--font-anton), sans-serif;
+    font-size: max(2.75rem, 12cqw);
+    line-height: 1.15;
+  }
+
+  .editorial .daftar-misi li > p > strong:first-child {
+    font-family: var(--font-anton), sans-serif;
+    font-size: max(1.75rem, 6.4cqw);
+    font-weight: 400 !important;
+    line-height: 1.2;
+    margin-bottom: 0.5rem;
+    text-transform: uppercase;
+  }
+
+  /* Program kerja: judul tiap butir di atas pita hitam, seperti label di sampul. */
+  .editorial .daftar-program li {
+    padding: 1.5cqw 0;
+  }
+
+  .editorial .daftar-program li > p > strong:first-child {
+    background: var(--ink);
+    color: var(--cream) !important;
+    margin-bottom: 0.5rem;
+    padding: 0.3em 0.6em;
+    rotate: -0.8deg;
+    width: fit-content;
+  }
+
+  .editorial .daftar-program li:nth-child(even) > p > strong:first-child {
+    rotate: 0.8deg;
+  }
+
+  /* Huruf bergaris tepi. Garisnya dilukis dulu supaya sambungan huruf tertutup. */
+  .editorial .garis-tepi {
+    -webkit-text-stroke: 0.09em var(--paper);
+    paint-order: stroke fill;
+  }
+
+  /* Paragraf pembuka: lebih tebal dari Bold. */
+  .editorial .teks-tebal {
+    font-weight: 700;
+    -webkit-text-stroke: 0.025em currentColor;
+  }
+
+  .editorial :is(a, button)[class*="border-primary"] {
+    background-color: var(--red-main) !important;
+    border-color: var(--red-main) !important;
+    color: var(--paper) !important;
+  }
+
+  .editorial :is(a, button)[class*="border-primary"]:hover {
+    background-color: var(--red-deep) !important;
+    border-color: var(--red-deep) !important;
+    color: var(--paper) !important;
+  }
+
+  .editorial :is(a, button)[class*="bg-transparent"][class*="border-border"] {
+    background-color: transparent !important;
+    border: 2px solid var(--ink) !important;
+    color: var(--ink) !important;
+  }
+
+  .editorial :is(a, button)[class*="bg-transparent"][class*="border-border"]:hover {
+    background-color: var(--ink) !important;
+    color: var(--paper) !important;
+  }
+
+  .editorial button[class*="rounded-xl"]:disabled {
+    background-color: transparent !important;
+    border: 2px solid var(--ink) !important;
+    color: var(--ink) !important;
+    opacity: 1 !important;
+  }
+
+  /* Di muka kotak suara yang hitam, tombol nonaktif bergaris krem. */
+  .editorial .muka-kotak button[class*="rounded-xl"]:disabled {
+    border-color: var(--cream) !important;
+    color: var(--cream) !important;
+  }
+
+  .editorial [data-slot="skeleton"] {
+    background-color: transparent;
+    border: 1px solid var(--red-deep);
+    border-radius: 0;
+  }
+
+  .editorial .font-poster {
+    font-synthesis: none;
+  }
+
+  /* Grain dan cahaya latar portal tidak dipakai di sini. */
+  .editorial .landing-grain::after,
+  .editorial .landing-grain > .fixed[aria-hidden] {
+    display: none;
+  }
+
+  /* Kepala halaman desktop: kertas pejal supaya judul tidak tembus di baliknya. */
+  .editorial header.sticky {
+    background-color: var(--paper) !important;
+  }
+
+  .editorial header.sticky a[class*="rounded-xl"] {
+    background-color: transparent !important;
+    border: 0 !important;
+  }
+
+  /* Navigasi app: sebaris kapital seperti kaki halaman majalah, tanpa ikon. */
+  .editorial nav[class*="backdrop-blur"] {
+    background-color: var(--paper) !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    backdrop-filter: none !important;
+    box-shadow: none !important;
+  }
+
+  .editorial nav[class*="backdrop-blur"] a {
+    color: var(--ink) !important;
+    flex: 1 1 auto !important;
+    font-size: clamp(0.625rem, 2.9vw, 0.75rem) !important;
+    font-weight: 700 !important;
+    min-height: 2.75rem !important;
+    text-transform: uppercase !important;
+  }
+
+  .editorial nav[class*="backdrop-blur"] a:is(:hover, [aria-current]) {
+    color: var(--red-main) !important;
+  }
+
+  .editorial nav[class*="backdrop-blur"] a + a::before {
+    background: var(--ink) !important;
+    content: "" !important;
+    height: 0.75rem !important;
+    left: 0 !important;
+    position: absolute !important;
+    width: 1.5px !important;
+  }
+
+  .editorial nav[class*="backdrop-blur"] a span {
+    font-size: inherit !important;
+    font-weight: inherit !important;
+    letter-spacing: 0 !important;
+  }
+
+  .editorial nav[class*="backdrop-blur"] a :is(svg, span.absolute),
+  .editorial nav[class*="backdrop-blur"] a > div {
+    display: none !important;
+  }
+
+  .editorial [data-slot="alert-dialog-footer"] button {
+    border-radius: 0 !important;
+    border-width: 2px !important;
+    font-size: 1rem !important;
+    font-weight: 700 !important;
+    height: 3rem !important;
+  }
+
+  .editorial [data-slot="dialog-title"],
+  .editorial [data-slot="alert-dialog-title"] {
+    font-family: var(--font-judul), var(--font-adventor), sans-serif !important;
+    font-size: 1.75rem !important;
+    font-weight: 400 !important;
+    line-height: 1.05 !important;
+    text-transform: uppercase;
+  }
+
+  .editorial [data-slot="dialog-description"],
+  .editorial [data-slot="alert-dialog-description"] {
+    font-size: 1rem !important;
+  }
+
   .prose {
     color: var(--text-secondary);
   }
@@ -900,4 +1818,17 @@ html.vaul-circular-indicator {
   .ppi-loader-sweep {
     animation: none;
   }
+}
+
+@property --sapu {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 360deg;
+}
+
+/* Sejauh mana goresan turusnya sudah ditulis. */
+@property --tinta {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 100%;
 }

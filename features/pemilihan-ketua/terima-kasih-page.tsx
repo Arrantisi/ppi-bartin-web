@@ -1,29 +1,42 @@
 "use client";
 
+import { IconArrowRight } from "@tabler/icons-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { IconCircleCheck, IconEyeOff, IconLock } from "@tabler/icons-react";
 import type { ReactNode } from "react";
 
 import { HomeLayoutComponent } from "@/components/layout/home-layout";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
-import { BackLink, InfoList, Notice } from "@/features/pemilihan-ketua/election-ui";
+import { EditorialCover, PaperSheet } from "@/features/pemilihan-ketua/editorial-cover";
+import { BackLink, Notice } from "@/features/pemilihan-ketua/election-ui";
+import { ReopenLink } from "@/features/pemilihan-ketua/reopen-link";
+import { ThankYouPoster } from "@/features/pemilihan-ketua/thank-you-poster";
 import {
   useElectionBySlug,
   useElectionResults,
   useMyElectionState,
 } from "@/hooks/use-pemilihan-ketua";
 import { cn } from "@/lib/utils";
-import { formatMemberElectionDateTime } from "@/utils/pemilihan-ketua";
 
+const ACTION =
+  "group flex min-h-14 items-center justify-between gap-3 bg-cream px-[min(calc(50%-45.5cqw),calc(50%-8.25rem))] pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] font-sampul text-[max(1.5rem,4.4cqw)] leading-tight text-ink uppercase -outline-offset-6 transition-colors duration-300 hover:bg-ink hover:text-cream focus-visible:outline-3 focus-visible:outline-current";
+
+const ActionArrow = () => (
+  <IconArrowRight
+    className="size-8 transition-transform duration-300 ease-out group-hover:translate-x-1"
+    stroke={2.5}
+    aria-hidden
+  />
+);
+
+/** Kerangka saat memuat, gagal, atau belum ada suara. */
 function Shell({ children }: { children: ReactNode }) {
   return (
     <HomeLayoutComponent>
-      <div className="mx-auto w-full max-w-2xl space-y-4">
+      <PaperSheet cover={<EditorialCover title="Pemilihan Ketua" />}>
         <BackLink />
         {children}
-      </div>
+      </PaperSheet>
     </HomeLayoutComponent>
   );
 }
@@ -44,22 +57,22 @@ const TerimaKasihPage = () => {
 
   const {
     data: myState,
-    isLoading: isMyStateLoading,
+    isFetching: isMyStateFetching,
     isError: isMyStateError,
     refetch: refetchMyState,
   } = useMyElectionState(activeElectionId);
 
-  const { data: results, isLoading: isResultsLoading } =
-    useElectionResults(activeElectionId);
+  const { data: results } = useElectionResults(activeElectionId);
 
-  if (isLoading || isMyStateLoading) {
+  // Tepat setelah memilih, status di cache masih yang lama sampai selesai dimuat ulang.
+  // Biasanya tertutup tirai; tanpa tirai, latarnya merah polos dulu.
+  if (isLoading || (isMyStateFetching && !myState?.voted)) {
     return (
-      <Shell>
-        <div className="space-y-4" aria-busy="true">
-          <Skeleton className="h-24 w-full rounded-2xl" />
-          <Skeleton className="h-28 w-full rounded-2xl" />
+      <HomeLayoutComponent>
+        <div data-halaman="gelap" aria-busy="true" className="-mx-4 -mt-4 -mb-28 flex-1 bg-red-main md:mx-[calc(50%-50vw)] md:-mt-6 md:-mb-12">
+          <p className="sr-only">Memuat</p>
         </div>
-      </Shell>
+      </HomeLayoutComponent>
     );
   }
 
@@ -70,7 +83,7 @@ const TerimaKasihPage = () => {
           title="Gagal memuat pemilihan"
           description="Periksa koneksi, lalu coba lagi."
           action={
-            <Button className="min-h-11 px-5" onClick={() => void refetchElection()}>
+            <Button className="min-h-12 px-5 text-base" onClick={() => void refetchElection()}>
               Coba lagi
             </Button>
           }
@@ -105,12 +118,12 @@ const TerimaKasihPage = () => {
           }
           action={
             <>
-              <Button className="min-h-11 px-5" onClick={() => void refetchMyState()}>
+              <Button className="min-h-12 px-5 text-base" onClick={() => void refetchMyState()}>
                 Muat ulang
               </Button>
               <Link
                 href={`/home/pemilihan/${slug}`}
-                className={cn(buttonVariants({ variant: "outline" }), "min-h-11 px-5")}
+                className={cn(buttonVariants({ variant: "outline" }), "min-h-12 px-5 text-base")}
               >
                 Kembali ke pemilihan
               </Link>
@@ -121,65 +134,27 @@ const TerimaKasihPage = () => {
     );
   }
 
-  const closeAt = formatMemberElectionDateTime(election.closeAt);
   const resultsPublished = !!results?.published;
 
-  const resultDescription = isResultsLoading
-    ? "Memuat status hasil..."
-    : resultsPublished
-      ? "Hasil sudah tersedia dan bisa kamu buka."
-      : election.resultVisibility === "ADMIN_ONLY"
-        ? "Hasil pemilihan ini hanya dapat dilihat oleh pengurus."
-        : election.status === "OPEN"
-          ? `Hasil dipublikasikan pengurus setelah voting ditutup${closeAt ? ` pada ${closeAt}` : ""}.`
-          : "Hasil sedang direkap dan belum dipublikasikan.";
-
   return (
-    <Shell>
-      <header className="space-y-3">
-        <IconCircleCheck className="size-10 text-success" stroke={1.75} aria-hidden />
-        <h1
-          className="font-display text-3xl font-normal leading-[1.08] tracking-[-0.025em] text-landing-fg sm:text-4xl"
-          style={{ fontVariationSettings: '"opsz" 144, "SOFT" 50' }}
-        >
-          Terima kasih sudah memilih
-        </h1>
-        <p className="text-sm leading-relaxed text-landing-cream-muted sm:text-[0.9375rem]">
-          Suaramu untuk {election.title} sudah tercatat.
-        </p>
-      </header>
-
-      <div className="space-y-6 pt-2">
-        <Notice
-          title="Hasil pemilihan"
-          description={resultDescription}
-          action={
-            <Link
-              href={
-                resultsPublished
-                  ? `/home/pemilihan/${slug}/hasil`
-                  : "/home/pemilihan"
-              }
-              className={cn(
-                buttonVariants(),
-                "h-11 w-full rounded-full border-landing-burgundy bg-landing-burgundy text-sm font-medium text-landing-cream hover:bg-landing-burgundy-hover sm:w-fit sm:px-6",
-              )}
-            >
-              {resultsPublished ? "Lihat hasil" : "Kembali ke pemilihan"}
+    <HomeLayoutComponent>
+      <ThankYouPoster
+        period={election.period}
+        action={
+          resultsPublished ? (
+            <Link href={`/home/pemilihan/${slug}/hasil`} className={ACTION}>
+              Lihat hasil
+              <ActionArrow />
             </Link>
-          }
-        />
-        <InfoList
-          items={[
-            {
-              icon: IconEyeOff,
-              text: "Pilihanmu rahasia. Yang dicatat hanya bahwa kamu sudah memilih.",
-            },
-            { icon: IconLock, text: "Suara yang sudah dikirim tidak bisa diubah." },
-          ]}
-        />
-      </div>
-    </Shell>
+          ) : (
+            <ReopenLink className={ACTION}>
+              Apa selanjutnya?
+              <ActionArrow />
+            </ReopenLink>
+          )
+        }
+      />
+    </HomeLayoutComponent>
   );
 };
 

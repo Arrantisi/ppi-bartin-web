@@ -165,12 +165,6 @@ export type TsetElectionVoterScopeSchema = z.infer<
   typeof setElectionVoterScopeSchema
 >;
 
-export const resetVoterVoteSchema = z.object({
-  electionId: z.string().min(1),
-  voterId: z.string().min(1),
-});
-
-export type TresetVoterVoteSchema = z.infer<typeof resetVoterVoteSchema>;
 
 export const syncElectionVotersSheetSchema = z.object({
   electionId: z.string().min(1, "Pemilihan tidak valid"),

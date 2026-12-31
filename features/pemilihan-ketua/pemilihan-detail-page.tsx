@@ -6,7 +6,6 @@ import {
   IconAlertTriangle,
   IconCalendarEvent,
   IconChartBar,
-  IconCircleCheck,
   IconClock,
   IconLock,
   IconTrophy,
@@ -18,57 +17,44 @@ import type { ReactNode } from "react";
 import { HomeLayoutComponent } from "@/components/layout/home-layout";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Ballot } from "@/features/pemilihan-ketua/ballot";
+import { Ballot, BallotRules } from "@/features/pemilihan-ketua/ballot";
 import { BackLink, Notice } from "@/features/pemilihan-ketua/election-ui";
+import {
+  CoverJump,
+  EditorialCover,
+  EditorialSpread,
+  PaperSheet,
+} from "@/features/pemilihan-ketua/editorial-cover";
 import { ResultSummary } from "@/features/pemilihan-ketua/result-summary";
-import { VotingDeadline } from "@/features/pemilihan-ketua/voting-deadline";
+import { VotedPage } from "@/features/pemilihan-ketua/voted-story";
+import { CoverInfo } from "@/features/pemilihan-ketua/voting-deadline";
 import {
   useElectionBySlug,
   useElectionResults,
   useMyElectionState,
 } from "@/hooks/use-pemilihan-ketua";
-import { cn } from "@/lib/utils";
-import { formatMemberElectionDateTime } from "@/utils/pemilihan-ketua";
-
-type TPanelTone = "success" | "warning" | "info" | "neutral" | "danger";
-
-const PANEL_TONE: Record<TPanelTone, { border: string; icon: string }> = {
-  success: { border: "border-success/40", icon: "text-success" },
-  warning: { border: "border-warning/40", icon: "text-warning" },
-  info: { border: "border-info/40", icon: "text-info" },
-  neutral: { border: "border-landing-border", icon: "text-landing-lamp-glow" },
-  danger: { border: "border-danger/40", icon: "text-danger" },
-};
+import { electionDay, formatMemberElectionDateTime } from "@/utils/pemilihan-ketua";
 
 function StatePanel({
-  tone,
   icon,
   title,
   description,
   action,
 }: {
-  tone: TPanelTone;
   icon: ReactNode;
   title: string;
   description: ReactNode;
   action?: ReactNode;
 }) {
-  const styles = PANEL_TONE[tone];
-
   return (
-    <section
-      className={cn(
-        "rounded-2xl border bg-landing-surface/75 p-4 sm:p-5",
-        styles.border,
-      )}
-    >
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+    <section className="border-t-[3px] border-red-main pt-3">
+      <div className="flex flex-col gap-4">
         <div className="min-w-0 flex-1">
-          <p className="flex items-center gap-2 font-display text-lg font-medium text-landing-fg">
-            <span className={cn("shrink-0", styles.icon)}>{icon}</span>
+          <p className="flex items-start gap-2 font-poster text-2xl leading-none text-ink uppercase">
+            <span className="shrink-0 text-red-main [&_svg]:size-6">{icon}</span>
             {title}
           </p>
-          <div className="mt-1 max-w-2xl text-sm leading-relaxed text-landing-cream-muted">
+          <div className="mt-2 text-base leading-relaxed text-ink">
             {description}
           </div>
         </div>
@@ -101,14 +87,15 @@ const PemilihanDetailPage = () => {
 
   const { data: results } = useElectionResults(activeElectionId);
 
-  if (isLoading) {
+  // Sampulnya berbeda untuk yang sudah memilih, jadi statusnya ditunggu dulu.
+  if (isLoading || isMyStateLoading) {
     return (
       <HomeLayoutComponent>
-        <div className="mx-auto w-full max-w-2xl space-y-4">
-          <Skeleton className="h-8 w-36 rounded-full bg-landing-fg/10" />
-          <Skeleton className="h-36 w-full rounded-2xl bg-landing-fg/10" />
-          <Skeleton className="h-24 w-full rounded-2xl bg-landing-fg/10" />
-          <Skeleton className="h-64 w-full rounded-2xl bg-landing-fg/10" />
+        <div className="-mx-4 -mt-4 space-y-4 bg-paper p-3 md:mx-0 md:mt-0 md:p-8">
+          <Skeleton className="h-8 w-40" />
+          <Skeleton className="h-48 w-full" />
+          <Skeleton className="h-24 w-full" />
+          <Skeleton className="h-64 w-full" />
         </div>
       </HomeLayoutComponent>
     );
@@ -117,7 +104,7 @@ const PemilihanDetailPage = () => {
   if (isError) {
     return (
       <HomeLayoutComponent>
-        <div className="mx-auto w-full max-w-2xl space-y-4">
+        <PaperSheet cover={<EditorialCover title="Pemilihan Ketua" />}>
           <BackLink />
           <Notice
             title="Gagal memuat pemilihan"
@@ -131,7 +118,7 @@ const PemilihanDetailPage = () => {
               </Button>
             }
           />
-        </div>
+        </PaperSheet>
       </HomeLayoutComponent>
     );
   }
@@ -139,13 +126,21 @@ const PemilihanDetailPage = () => {
   if (!election || election.status === "DRAFT") {
     return (
       <HomeLayoutComponent>
-        <div className="mx-auto w-full max-w-2xl space-y-4">
+        <PaperSheet cover={<EditorialCover title="Pemilihan Ketua" />}>
           <BackLink />
           <Notice
             title="Pemilihan tidak tersedia"
             description="Pemilihan ini belum dibuka untuk anggota atau tidak ditemukan."
           />
-        </div>
+        </PaperSheet>
+      </HomeLayoutComponent>
+    );
+  }
+
+  if (myState?.voted) {
+    return (
+      <HomeLayoutComponent>
+        <VotedPage election={election} hasResults={!!results?.published} />
       </HomeLayoutComponent>
     );
   }
@@ -154,16 +149,16 @@ const PemilihanDetailPage = () => {
   const showResults = !!results?.published;
   const resultsAdminOnly = election.resultVisibility === "ADMIN_ONLY";
   const canVote = !!myState?.canVote && candidates.length > 0;
-  const requireQrScan = Boolean(
-    election.requireQrScan || myState?.requireQrScan,
-  );
   const closeAt = formatMemberElectionDateTime(election.closeAt);
-  const openAt = formatMemberElectionDateTime(election.openAt);
+  const day = electionDay(election.openAt, election.closeAt);
+  const openAt = day
+    ? `${day.weekday}, ${day.date}${day.hours ? `, pukul ${day.hours}` : ""}`
+    : formatMemberElectionDateTime(election.openAt);
 
   const resultLink = showResults ? (
     <Link
       href={`/home/pemilihan/${slug}/hasil`}
-      className={buttonVariants({ size: "sm", variant: "outline" })}
+      className={buttonVariants({ size: "xl", variant: "outline" })}
     >
       <IconChartBar className="size-4" aria-hidden />
       Lihat hasil
@@ -171,20 +166,15 @@ const PemilihanDetailPage = () => {
   ) : null;
 
   const voteState = (() => {
-    if (isMyStateLoading) {
-      return <Skeleton className="h-24 w-full" />;
-    }
-
     if (isMyStateError || !myState) {
       return (
         <StatePanel
-          tone="warning"
           icon={<IconAlertTriangle className="size-5" aria-hidden />}
           title="Gagal memeriksa status pemilih"
           description="Status hak pilih kamu belum bisa dipastikan. Coba muat ulang."
           action={
             <Button
-              size="sm"
+              size="xl"
               variant="outline"
               onClick={() => void refetchMyState()}
             >
@@ -195,47 +185,24 @@ const PemilihanDetailPage = () => {
       );
     }
 
-    if (myState.voted) {
-      return (
-        <StatePanel
-          tone="success"
-          icon={<IconCircleCheck className="size-5" aria-hidden />}
-          title="Suara kamu sudah tercatat"
-          description="Terima kasih sudah menggunakan hak suaramu. Suara bersifat rahasia dan tidak bisa diubah."
-          action={resultLink}
-        />
-      );
-    }
-
     if (!myState.eligible) {
       return (
         <StatePanel
-          tone="warning"
           icon={<IconUserCheck className="size-5" aria-hidden />}
           title="Kamu belum terdaftar sebagai pemilih"
           description={
             <>
               {myState.reason}.{" "}
-              {requireQrScan
-                ? "Kamu tetap dapat melihat profil calon di bawah, tetapi tombol Scan QR dikunci sampai datamu terdaftar di daftar pemilih KPU."
+              {election.requireQrScan
+                ? "Scan QR terkunci sampai namamu masuk daftar pemilih. Hubungi panitia kalau kamu sudah mendaftar."
                 : "Pastikan NIM dan email sudah terverifikasi. Jika kamu merasa seharusnya terdaftar, hubungi pengurus."}
             </>
           }
           action={
-            requireQrScan ? (
-              <Button
-                size="sm"
-                variant="outline"
-                disabled
-                className="h-9 rounded-full border-landing-border bg-landing-surface/65 px-4 text-landing-cream-muted sm:h-9"
-              >
-                <IconLock className="size-4 shrink-0" aria-hidden />
-                Scan QR terkunci
-              </Button>
-            ) : (
+            !election.requireQrScan && (
               <Link
                 href="/home/profile"
-                className={buttonVariants({ size: "sm", variant: "outline" })}
+                className={buttonVariants({ size: "xl", variant: "outline" })}
               >
                 Lengkapi profil
               </Link>
@@ -248,7 +215,6 @@ const PemilihanDetailPage = () => {
     if (candidates.length === 0) {
       return (
         <StatePanel
-          tone="neutral"
           icon={<IconUsers className="size-5" aria-hidden />}
           title="Belum ada calon"
           description="Pengurus belum menambahkan calon pada pemilihan ini. Voting baru bisa dilakukan setelah daftar calon tersedia."
@@ -256,18 +222,17 @@ const PemilihanDetailPage = () => {
       );
     }
 
-    // Status voting terbuka (termasuk tombol Scan QR bila aktif) sudah ditangani di Ballot & kartu atas.
+    // Status voting terbuka sudah dijelaskan di kartu atas.
     if (canVote) return null;
 
     if (election.status === "SCHEDULED") {
       return (
         <StatePanel
-          tone="info"
           icon={<IconCalendarEvent className="size-5" aria-hidden />}
           title="Voting belum dibuka"
           description={
             openAt
-              ? `Dijadwalkan mulai ${openAt}. Voting baru bisa dilakukan setelah pengurus membuka pemilihan.`
+              ? `Dijadwalkan ${day ? "hanya" : "mulai"} ${openAt}. Voting baru bisa dilakukan setelah pengurus membuka pemilihan.`
               : "Jadwal buka belum ditentukan. Voting baru bisa dilakukan setelah pengurus membuka pemilihan."
           }
         />
@@ -277,7 +242,6 @@ const PemilihanDetailPage = () => {
     if (election.status === "OPEN") {
       return (
         <StatePanel
-          tone="warning"
           icon={<IconClock className="size-5" aria-hidden />}
           title="Waktu voting sudah berakhir"
           description={
@@ -292,7 +256,6 @@ const PemilihanDetailPage = () => {
     if (election.status === "PUBLISHED" || election.status === "ARCHIVED") {
       return (
         <StatePanel
-          tone="neutral"
           icon={<IconTrophy className="size-5" aria-hidden />}
           title={
             election.status === "ARCHIVED"
@@ -313,7 +276,6 @@ const PemilihanDetailPage = () => {
 
     return (
       <StatePanel
-        tone="neutral"
         icon={<IconLock className="size-5" aria-hidden />}
         title="Voting sudah ditutup"
         description={
@@ -330,38 +292,48 @@ const PemilihanDetailPage = () => {
 
   return (
     <HomeLayoutComponent>
-      <div className="mx-auto w-full max-w-2xl space-y-6">
-        <div className="mx-auto w-full max-w-2xl space-y-4">
-          <BackLink />
-
-          <header className="space-y-4">
-            <h1
-              className="text-balance font-display text-3xl font-normal leading-[1.08] tracking-[-0.025em] text-landing-fg sm:text-4xl"
-              style={{ fontVariationSettings: '"opsz" 144, "SOFT" 50' }}
-            >
-              {election.title}
-              {election.period &&
-                !election.title.includes(election.period) &&
-                ` ${election.period}`}
-            </h1>
-            <VotingDeadline
-              status={election.status}
-              openAt={election.openAt}
-              closeAt={election.closeAt}
-              closedAt={election.closedAt}
-              lead={canVote ? "Kamu belum memilih" : undefined}
-            />
-          </header>
-        </div>
-
-        {voteState}
-
-        {candidates.length > 0 && !isMyStateLoading && (
+      <EditorialSpread
+        aside={
+          <>
+            <EditorialCover
+            full
+            title={election.title}
+            period={election.period}
+            action={
+              canVote ? (
+                <CoverJump href="#surat-suara">Pilih sekarang</CoverJump>
+              ) : (
+                <CoverJump href="#aturan" className="bg-ink text-cream md:hidden">Mulai baca</CoverJump>
+              )
+            }
+          >
+              <CoverInfo
+                status={election.status}
+                openAt={election.openAt}
+                closeAt={election.closeAt}
+                closedAt={election.closedAt}
+                lead={canVote ? "Kamu belum memilih" : undefined}
+              />
+            </EditorialCover>
+            <div className="relative -mt-px space-y-4 bg-cream px-4 py-4">
+              {/* Daftarnya hanya memuat yang dibuka dan terjadwal. */}
+              {(election.status === "OPEN" || election.status === "SCHEDULED") && <BackLink />}
+              {voteState}
+            </div>
+          </>
+        }
+        article={<BallotRules election={election} />}
+      >
+        {candidates.length > 0 && (
           <Ballot election={election} canVote={canVote} />
         )}
 
-        {showResults && results && <ResultSummary results={results} />}
-      </div>
+        {showResults && results && (
+          <div className="px-3 py-8 md:px-8">
+            <ResultSummary results={results} />
+          </div>
+        )}
+      </EditorialSpread>
     </HomeLayoutComponent>
   );
 };

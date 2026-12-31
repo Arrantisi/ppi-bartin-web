@@ -35,7 +35,6 @@ import {
   removeElectionVoter,
   syncVotersFromGoogleSheet,
   publishResults,
-  resetVoterVote,
   getElectionQrToken,
   castVote,
   getMyVoteStatus,
@@ -223,28 +222,18 @@ export const useRemoveElectionVoter = () =>
 export const usePublishResults = () =>
   useAdminAction(publishResults, "Hasil dipublikasikan", [["pemilihan-results"], ["pemilihan-election"], ["pemilihan-elections"]]);
 
-export const useResetVoterVote = () =>
-  useAdminAction(
-    (vars: { electionId: string; voterId: string }) => resetVoterVote(vars.electionId, vars.voterId),
-    "Hak pilih dibuka",
-    [
-      ["pemilihan-voted"],
-      ["pemilihan-voter-pool"],
-      ["pemilihan-election-voters"],
-      ["pemilihan-results"],
-      ["pemilihan-election"],
-    ],
-  );
-
 export const useCastVote = () => {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: castVote,
     onSuccess: (result: any) => {
       if (result?.success) {
-        toast.success(result.message ?? "Suara tercatat");
-        void qc.invalidateQueries({ queryKey: ["pemilihan-my-state"] });
-        void qc.invalidateQueries({ queryKey: ["pemilihan-results"] });
+        // Tanpa toast: peralihan dan halaman terima kasih yang mengabarkannya.
+        // Hanya ditandai basi; halaman terima kasih yang memuat ulang. Kalau dimuat
+        // di sini, server action-nya berjalan bersamaan dengan router.push dan
+        // Next.js bisa mengembalikan anggota ke halaman pemilihan.
+        void qc.invalidateQueries({ queryKey: ["pemilihan-my-state"], refetchType: "none" });
+        void qc.invalidateQueries({ queryKey: ["pemilihan-results"], refetchType: "none" });
         return;
       }
       const first = Object.values(result?.fieldErrors ?? {}).flat()[0] as string | undefined;

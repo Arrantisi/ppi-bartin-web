@@ -11,6 +11,7 @@ import { deleteUploadedFile } from "./delete-upload";
 import { sendPushToAll } from "@/lib/push/server";
 import { createSlug } from "@/utils/slug";
 import { formatWibDateTime } from "@/utils/date-format";
+import { electionDay } from "@/utils/pemilihan-ketua";
 import {
   generateElectionQrSecret,
   signElectionQrToken,
@@ -326,9 +327,13 @@ export async function setElectionStatus(
 
     if (to === "SCHEDULED" && election.openAt && election.closeAt) {
       try {
+        const day = electionDay(election.openAt, election.closeAt);
+        const schedule = day
+          ? `hanya ${day.weekday}, ${day.date}, ${day.hours ? `pukul ${day.hours} waktu Bartın` : "jam menyusul"}`
+          : `${formatWibDateTime(election.openAt)} WIB sampai ${formatWibDateTime(election.closeAt)} WIB`;
         await sendPushToAll({
           title: "Pemilihan Ketua PPI Bartin dijadwalkan",
-          message: `Pemilihan "${election.title}" dijadwalkan ${formatWibDateTime(election.openAt)} WIB sampai ${formatWibDateTime(election.closeAt)} WIB.`,
+          message: `Pemilihan "${election.title}" dijadwalkan ${schedule}.`,
           url: `/home/pemilihan/${election.slug}`,
         });
       } catch (e) {
@@ -730,43 +735,6 @@ export async function publishResults(id: string): Promise<TServerPrompt> {
   }
 }
 
-export async function resetVoterVote(
-  electionId: string,
-  voterId: string,
-): Promise<TServerPrompt> {
-  if (!isElectionEnabled) return ELECTION_DISABLED;
-  try {
-    const session = await requireElectionManager();
-    if (!session) return UNAUTH;
-
-    // Hapus receipt agar pemilih bisa memilih ulang.
-    // Catatan: suara anonim (Vote) tidak bisa diidentifikasi/dihapus per pemilih,
-    // sehingga reset ini hanya membuka kembali hak pilih; hasil mungkin bias.
-    await prisma.voteReceipt.delete({
-      where: { electionId_voterId: { electionId, voterId } },
-    });
-
-    await audit(electionId, session.user.id, "RESET_VOTER_VOTE", { voterId });
-
-    const election = await prisma.election.findUnique({
-      where: { id: electionId },
-      select: { slug: true },
-    });
-    if (election) {
-      revalidateElectionAdmin(election.slug);
-      revalidatePath(`/home/pemilihan/${election.slug}`);
-    }
-    return {
-      success: true,
-      data: undefined,
-      message: "Hak pilih pemilih dibuka kembali (suara anonim sebelumnya tidak bisa dihapus)",
-    };
-  } catch (e) {
-    console.error("resetVoterVote", e);
-    return { success: false, error: "Terjadi kesalahan server" };
-  }
-}
-
 // ---------- Admin: Sync Pemilih Google Sheet ----------
 
 export async function syncVotersFromGoogleSheet(
@@ -1090,7 +1058,9 @@ export async function castVote(
         data: { electionId, voterId: session.user.id },
       });
       await tx.vote.create({
-        data: { electionId, candidateId },
+        // Waktunya sengaja disamakan untuk semua suara: waktu asli bisa dicocokkan dengan
+        // tanda terima, sehingga pilihan tiap orang ketahuan.
+        data: { electionId, candidateId, createdAt: new Date(0) },
       });
 
       return { receiptId: receipt.id, slug: election.slug };

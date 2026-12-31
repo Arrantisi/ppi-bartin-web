@@ -5,10 +5,11 @@ import { useEffect, useRef, useState } from "react";
 import {
   IconAlertTriangle,
   IconCamera,
-  IconQrcode,
   IconRefresh,
 } from "@tabler/icons-react";
 
+import { editorialTheme } from "@/features/pemilihan-ketua/editorial-theme";
+import { cn } from "@/lib/utils";
 import { isElectionQrFormatValidForElection } from "@/utils/election-qr";
 import { Button } from "@/components/ui/button";
 import {
@@ -258,27 +259,21 @@ export default function ElectionQrScanner({
         if (!nextOpen) onClose();
       }}
     >
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className={cn(editorialTheme, "rounded-none border-[3px] border-ink sm:max-w-md")}>
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <IconQrcode className="size-5 text-accent" aria-hidden />
-            Scan QR Pemilu
-          </DialogTitle>
+          <DialogTitle>Scan QR</DialogTitle>
           <DialogDescription>
-            Arahkan kamera ke layar QR dinamis yang ditampilkan KPU di panggung.
+            Arahkan kamera ke QR di layar panitia.
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-3">
           {cameraError ? (
-            <div className="space-y-3 rounded-xl border border-danger/40 bg-surface p-5 text-center">
-              <span className="mx-auto flex size-10 items-center justify-center rounded-full border border-danger/40 text-danger">
-                <IconAlertTriangle className="size-5" aria-hidden />
-              </span>
-              <p className="text-sm text-text-primary">{cameraError}</p>
+            <div className="space-y-3 border-[3px] border-red-main p-5 text-center">
+              <IconAlertTriangle className="mx-auto size-9 text-red-main" aria-hidden />
+              <p className="text-base">{cameraError}</p>
               <Button
-                size="sm"
-                variant="outline"
+                className="h-12 px-5 text-base font-bold sm:h-12"
                 onClick={() => setRetryTick((t) => t + 1)}
               >
                 <IconRefresh className="size-4" aria-hidden />
@@ -286,7 +281,7 @@ export default function ElectionQrScanner({
               </Button>
             </div>
           ) : (
-            <div className="relative aspect-square w-full overflow-hidden rounded-xl border border-border bg-black">
+            <div className="relative aspect-square w-full overflow-hidden border-[3px] border-ink bg-ink">
               <video
                 ref={videoRef}
                 className="size-full object-cover"
@@ -298,30 +293,30 @@ export default function ElectionQrScanner({
 
               {/* Bingkai panduan tengah */}
               <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                <div className="size-56 rounded-2xl border-2 border-white/80" />
+                <svg viewBox="0 0 100 100" className="size-3/5 fill-none stroke-paper stroke-[4]" aria-hidden>
+                  <path d="M3 24V3H24M76 3H97V24M97 76V97H76M24 97H3V76" />
+                </svg>
               </div>
 
               {!cameraReady && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/70 text-white">
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-ink/70 text-paper">
                   <IconCamera className="size-6 animate-pulse" aria-hidden />
-                  <p className="text-xs">Membuka kamera...</p>
+                  <p className="text-base">Membuka kamera...</p>
                 </div>
               )}
             </div>
           )}
 
           {scanHint && (
-            <div className="flex items-start gap-2 rounded-lg border border-warning/40 bg-surface px-3 py-2 text-xs text-warning">
-              <IconAlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
+            <div className="flex items-start gap-2 text-base font-bold text-red-main">
+              <IconAlertTriangle className="mt-0.5 size-5 shrink-0" aria-hidden />
               <span>{scanHint}</span>
             </div>
           )}
 
-          <div className="flex justify-end">
-            <Button variant="outline" size="sm" onClick={onClose}>
-              Tutup
-            </Button>
-          </div>
+          <Button variant="outline" className="h-12 w-full text-base font-bold sm:h-12" onClick={onClose}>
+            Tutup
+          </Button>
         </div>
       </DialogContent>
     </Dialog>

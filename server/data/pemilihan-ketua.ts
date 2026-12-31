@@ -19,9 +19,18 @@ const ELIGIBLE_WHERE = {
 
 const ELECTION_MANAGER_ROLES = new Set(["ADMIN", "KPU"]);
 
+async function isElectionManager() {
+  return ELECTION_MANAGER_ROLES.has(await getCurrentUserRole());
+}
+
 async function assertElectionManager() {
-  const role = await getCurrentUserRole();
-  if (!ELECTION_MANAGER_ROLES.has(role)) throw new Error("Forbidden");
+  if (!(await isElectionManager())) throw new Error("Forbidden");
+}
+
+/** Draft hanya untuk pengelola; bagi yang lain dianggap tidak ada. */
+async function hideDraft<T extends { status: string }>(election: T | null) {
+  if (election?.status === "DRAFT" && !(await isElectionManager())) return null;
+  return election;
 }
 
 const _getElections = cache(async (includeDrafts: boolean) => {
@@ -56,7 +65,7 @@ const _getElectionBySlug = cache(async (slug: string) => {
 
 export async function getElectionBySlug(slug: string) {
   if (!isElectionEnabled) return null;
-  return _getElectionBySlug(slug);
+  return hideDraft(await _getElectionBySlug(slug));
 }
 
 const _getElectionById = cache(async (id: string) => {
@@ -73,13 +82,14 @@ const _getElectionById = cache(async (id: string) => {
 
 export async function getElectionById(id: string) {
   if (!isElectionEnabled) return null;
-  return _getElectionById(id);
+  return hideDraft(await _getElectionById(id));
 }
 
 const _getCandidates = cache(async (electionId: string) => {
   if (!electionId) return [];
+  const drafts = await isElectionManager();
   return prisma.candidate.findMany({
-    where: { electionId },
+    where: { electionId, ...(drafts ? {} : { election: { status: { not: "DRAFT" as const } } }) },
     orderBy: [{ number: "asc" }, { order: "asc" }],
   });
 });
@@ -272,11 +282,22 @@ const _getResults = cache(async (electionId: string): Promise<TElectionResult | 
   }) as TElectionResult;
 });
 
+/**
+ * Hasil untuk anggota yang login. Selama belum boleh dilihat, angkanya tidak dikirim sama
+ * sekali (`null`), karena fungsi ini bisa dipanggil langsung dari browser. Pengelola selalu dapat.
+ */
 export async function getResults(
   electionId: string,
 ): Promise<TElectionResult | null> {
   if (!isElectionEnabled) return null;
-  return _getResults(electionId);
+  try {
+    await studentAccount();
+  } catch {
+    return null;
+  }
+  const results = await _getResults(electionId);
+  if (!results?.published && !(await isElectionManager())) return null;
+  return results;
 }
 
 const VOTER_SELECT = {
