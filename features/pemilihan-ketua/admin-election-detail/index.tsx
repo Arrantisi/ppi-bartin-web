@@ -108,7 +108,7 @@ const AdminElectionDetail = () => {
           onEdit={startEdit}
         />
 
-        {editable && formState.open && (
+        {formState.open && (editable || formState.candidate !== null) && (
           <CandidateForm
             // key memaksa form di-reset saat berpindah calon / mode
             key={formState.candidate?.id ?? "new"}

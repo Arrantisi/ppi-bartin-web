@@ -19,6 +19,7 @@ import { HomeLayoutComponent } from "@/components/layout/home-layout";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Ballot } from "@/features/pemilihan-ketua/ballot";
+import { CountingResultsState } from "@/features/pemilihan-ketua/counting-results-state";
 import { BackLink, Notice } from "@/features/pemilihan-ketua/election-ui";
 import { ResultSummary } from "@/features/pemilihan-ketua/result-summary";
 import { VotingDeadline } from "@/features/pemilihan-ketua/voting-deadline";
@@ -354,13 +355,22 @@ const PemilihanDetailPage = () => {
           </header>
         </div>
 
-        {voteState}
+        {election.status === "CLOSED" && !showResults ? (
+          <CountingResultsState
+            backHref="/home/pemilihan"
+            backLabel="Kembali ke daftar pemilihan"
+          />
+        ) : (
+          <>
+            {voteState}
 
-        {candidates.length > 0 && !isMyStateLoading && (
-          <Ballot election={election} canVote={canVote} />
+            {candidates.length > 0 && !isMyStateLoading && (
+              <Ballot election={election} canVote={canVote} />
+            )}
+
+            {showResults && results && <ResultSummary results={results} />}
+          </>
         )}
-
-        {showResults && results && <ResultSummary results={results} />}
       </div>
     </HomeLayoutComponent>
   );

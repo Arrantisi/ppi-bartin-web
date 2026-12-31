@@ -8,6 +8,7 @@ import type { ReactNode } from "react";
 import { HomeLayoutComponent } from "@/components/layout/home-layout";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { CountingResultsState } from "@/features/pemilihan-ketua/counting-results-state";
 import { BackLink, InfoList, Notice } from "@/features/pemilihan-ketua/election-ui";
 import { ResultSummary } from "@/features/pemilihan-ketua/result-summary";
 import {
@@ -140,18 +141,25 @@ const HasilPage = () => {
           }
         />
       ) : !results?.published ? (
-        <Notice
-          title="Hasil belum tersedia"
-          description={lockedDescription}
-          action={
-            <Link
-              href={`/home/pemilihan/${slug}`}
-              className={cn(buttonVariants({ variant: "outline" }), "min-h-11 px-5")}
-            >
-              Lihat calon
-            </Link>
-          }
-        />
+        election.status === "CLOSED" && election.resultVisibility !== "ADMIN_ONLY" ? (
+          <CountingResultsState
+            backHref="/home/pemilihan"
+            backLabel="Kembali ke daftar pemilihan"
+          />
+        ) : (
+          <Notice
+            title="Hasil belum tersedia"
+            description={lockedDescription}
+            action={
+              <Link
+                href={`/home/pemilihan/${slug}`}
+                className={cn(buttonVariants({ variant: "outline" }), "min-h-11 px-5")}
+              >
+                Lihat calon
+              </Link>
+            }
+          />
+        )
       ) : (
         <div className="space-y-6">
           <ResultSummary results={results} />

@@ -145,6 +145,7 @@ export type TcastVoteSchema = z.infer<typeof castVoteSchema>;
 export const setElectionStatusSchema = z.object({
   electionId: z.string().min(1),
   to: electionStatusSchema,
+  closeAt: z.string().optional().nullable(),
 });
 
 export type TsetElectionStatusSchema = z.infer<typeof setElectionStatusSchema>;

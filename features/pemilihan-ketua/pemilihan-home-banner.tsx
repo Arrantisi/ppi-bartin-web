@@ -21,7 +21,7 @@ import { formatVotePercent } from "@/utils/pemilihan-ketua";
 // Banner muncul saat ada pemilihan non-Draft dan belum diarsipkan.
 // Tidak bergantung pada apakah user ini sudah memilih / eligible.
 const BANNER_STATUSES = new Set(["SCHEDULED", "OPEN", "CLOSED", "PUBLISHED"]);
-const RESULT_STATUSES = new Set(["CLOSED", "PUBLISHED"]);
+const RESULT_STATUSES = new Set(["PUBLISHED"]);
 
 const STATUS_PHRASE: Record<string, string> = {
   SCHEDULED: "Akan datang",

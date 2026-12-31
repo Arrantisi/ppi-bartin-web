@@ -250,7 +250,7 @@ export async function updateElection(
 }
 
 export async function setElectionStatus(
-  input: { electionId: string; to: string },
+  input: { electionId: string; to: string; closeAt?: string | null },
 ): Promise<TServerPrompt> {
   if (!isElectionEnabled) return ELECTION_DISABLED;
   try {
@@ -261,7 +261,7 @@ export async function setElectionStatus(
     if (!parsed.success) {
       return { success: false, error: "Validasi gagal", fieldErrors: parsed.error.flatten().fieldErrors };
     }
-    const { electionId, to } = parsed.data;
+    const { electionId, to, closeAt: closeAtInput } = parsed.data;
 
     const election = await prisma.election.findUnique({
       where: { id: electionId },
@@ -271,12 +271,12 @@ export async function setElectionStatus(
 
     const now = new Date();
 
-    // status final tidak bisa dibatalkan kembali
-    if (election.status === "ARCHIVED") {
-      return { success: false, error: "Pemilihan yang diarsipkan tidak bisa diubah statusnya" };
+    // status final tidak bisa diubah, kecuali menyalakan voting kembali dengan jadwal tutup baru
+    if (election.status === "ARCHIVED" && to !== "OPEN") {
+      return { success: false, error: "Pemilihan yang diarsipkan hanya bisa dibuka kembali untuk voting" };
     }
-    if (election.status === "PUBLISHED" && to !== "ARCHIVED") {
-      return { success: false, error: "Pemilihan dipublikasikan hanya bisa diarsipkan" };
+    if (election.status === "PUBLISHED" && to !== "ARCHIVED" && to !== "OPEN") {
+      return { success: false, error: "Pemilihan dipublikasikan hanya bisa diarsipkan atau dibuka kembali" };
     }
     if (to === "DRAFT") {
       return { success: false, error: "Tidak bisa kembali ke status Draft" };
@@ -297,7 +297,14 @@ export async function setElectionStatus(
         return { success: false, error: "Batas buka harus sebelum batas tutup" };
       }
     }
-    if (to === "OPEN" && election.status !== "SCHEDULED" && election.status !== "DRAFT") {
+    if (
+      to === "OPEN" &&
+      election.status !== "SCHEDULED" &&
+      election.status !== "DRAFT" &&
+      election.status !== "CLOSED" &&
+      election.status !== "PUBLISHED" &&
+      election.status !== "ARCHIVED"
+    ) {
       return { success: false, error: "Transisi status tidak valid" };
     }
     if (to === "CLOSED" && election.status !== "OPEN") {
@@ -307,7 +314,33 @@ export async function setElectionStatus(
       return { success: false, error: "Publikasikan hasil setelah pemilihan ditutup" };
     }
 
-    if (to === "OPEN" && election.closeAt && election.closeAt <= now) {
+    let nextCloseAt: Date | null | undefined;
+    if (to === "OPEN" && closeAtInput !== undefined) {
+      if (!closeAtInput) {
+        return { success: false, error: "Pilih tanggal & jam batas tutup voting" };
+      }
+      const parsedCloseAt = new Date(closeAtInput);
+      if (Number.isNaN(parsedCloseAt.getTime())) {
+        return { success: false, error: "Format tanggal tutup tidak valid" };
+      }
+      if (parsedCloseAt <= now) {
+        return { success: false, error: "Batas tutup voting harus di masa depan" };
+      }
+      nextCloseAt = parsedCloseAt;
+    }
+
+    const isReopening =
+      election.status === "CLOSED" ||
+      election.status === "PUBLISHED" ||
+      election.status === "ARCHIVED";
+    const effectiveCloseAt = nextCloseAt ?? election.closeAt;
+    if (to === "OPEN" && isReopening && !nextCloseAt) {
+      return {
+        success: false,
+        error: "Perbarui batas tanggal tutup voting sebelum menyalakan voting kembali.",
+      };
+    }
+    if (to === "OPEN" && effectiveCloseAt && effectiveCloseAt <= now) {
       return {
         success: false,
         error: "Jadwal tutup sudah lewat. Perbarui jadwal sebelum membuka voting.",
@@ -316,13 +349,23 @@ export async function setElectionStatus(
 
     const data: any = { status: to };
     // Buka voting berarti voting dimulai sekarang, bukan menunggu openAt lama.
-    if (to === "OPEN") data.openAt = now;
+    if (to === "OPEN") {
+      data.openAt = now;
+      data.closedAt = null;
+      if (election.status === "PUBLISHED" || election.status === "ARCHIVED") {
+        data.resultPublishedAt = null;
+      }
+      if (nextCloseAt) data.closeAt = nextCloseAt;
+    }
     if (to === "CLOSED") data.closedAt = now;
     if (to === "PUBLISHED") data.resultPublishedAt = now;
 
     await prisma.election.update({ where: { id: electionId }, data });
 
-    await audit(electionId, session.user.id, `SET_STATUS_${to}`, { from: election.status });
+    await audit(electionId, session.user.id, `SET_STATUS_${to}`, {
+      from: election.status,
+      ...(nextCloseAt ? { closeAt: nextCloseAt.toISOString() } : {}),
+    });
 
     if (to === "SCHEDULED" && election.openAt && election.closeAt) {
       try {
@@ -490,8 +533,8 @@ export async function updateCandidate(
       include: { election: true },
     });
     if (!cand) return { success: false, error: "Calon tidak ditemukan" };
-    if (cand.election.status !== "DRAFT" && cand.election.status !== "SCHEDULED") {
-      return { success: false, error: "Calon hanya bisa diubah saat DRAFT/SCHEDULED" };
+    if (cand.election.status === "ARCHIVED") {
+      return { success: false, error: "Calon tidak bisa diubah saat pemilihan diarsipkan" };
     }
 
     const parsed = candidateSchema.safeParse(input);
