@@ -35,7 +35,6 @@ const ElectionQrScanner = dynamic(
 export function Ballot({
   election,
   canVote,
-  ticketPanel,
 }: {
   election: Pick<
     TElectionWithCandidates,
@@ -48,7 +47,6 @@ export function Ballot({
     | "requireQrScan"
   >;
   canVote: boolean;
-  ticketPanel?: ReactNode;
 }) {
   return (
     <>
