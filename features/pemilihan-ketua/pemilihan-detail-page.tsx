@@ -65,7 +65,7 @@ function StatePanel({
         <IconLock className="size-3.5" aria-hidden />
         Pilihanmu bersifat rahasia
       </p>
-    </aside>
+    </section>
   );
 }
 

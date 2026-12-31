@@ -104,7 +104,7 @@ export function ResultSummary({ results }: { results: TElectionResult }) {
                 </li>
               );
             })}
-          </div>
+          </ul>
         )}
         <p className="mt-8 text-base leading-relaxed text-ink">
           {results.totalVotes} dari {results.eligibleCount} pemilih memberikan suara (
