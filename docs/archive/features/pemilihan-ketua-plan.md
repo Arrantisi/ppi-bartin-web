@@ -4,6 +4,11 @@ status: done
 
 ## Changelog
 
+### 2026-12-31 (revisi 89) — Perbaikan sisa konflik PR #50
+
+- `pemilihan-detail-page.tsx`, `ballot.tsx`, dan `result-summary.tsx` dikembalikan ke desain revisi 88. Penggabungan PR #50 meninggalkan tag JSX yang tidak cocok, sehingga build gagal.
+- Fitur KPU dari PR #50 (menyalakan voting kembali, mengubah calon kapan saja, hasil anggota menunggu publikasi) tidak diubah.
+
 ### 2026-12-31 (revisi 88) — Kerahasiaan suara dan tombol mundur
 
 - `getResults` hanya untuk yang login, dan mengembalikan `null` selama hasilnya belum boleh dilihat anggota. Sebelumnya jumlah suara ikut terkirim ke browser, bahkan tanpa login. ADMIN/KPU tetap menerima angkanya.

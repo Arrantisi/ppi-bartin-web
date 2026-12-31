@@ -60,11 +60,6 @@ function StatePanel({
         </div>
         {action && <div className="shrink-0">{action}</div>}
       </div>
-      {action && <div className="mt-5">{action}</div>}
-      <p className="mt-3.5 flex items-center justify-center gap-1.5 text-xs text-landing-cream-muted">
-        <IconLock className="size-3.5" aria-hidden />
-        Pilihanmu bersifat rahasia
-      </p>
     </section>
   );
 }
@@ -181,7 +176,6 @@ const PemilihanDetailPage = () => {
             <Button
               size="xl"
               variant="outline"
-              className="h-11 w-full justify-center rounded-xl border-landing-border bg-landing-bg/70 px-5 text-landing-fg hover:border-landing-fg/25 md:w-auto"
               onClick={() => void refetchMyState()}
             >
               Coba lagi
@@ -245,7 +239,7 @@ const PemilihanDetailPage = () => {
       );
     }
 
-    if (election.status === "OPEN" && !canVote) {
+    if (election.status === "OPEN") {
       return (
         <StatePanel
           icon={<IconClock className="size-5" aria-hidden />}
@@ -268,7 +262,7 @@ const PemilihanDetailPage = () => {
               ? "Pemilihan sudah diarsipkan"
               : resultsAdminOnly
                 ? "Pemilihan sudah selesai"
-                : "Hasil sudah dipublikasikan"
+                : "Hasil pemilihan sudah dipublikasikan"
           }
           description={
             resultsAdminOnly
