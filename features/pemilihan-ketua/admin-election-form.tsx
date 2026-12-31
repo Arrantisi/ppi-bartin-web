@@ -416,7 +416,8 @@ const AdminElectionForm = ({
                       onChange={(d) => field.handleChange(d)}
                     />
                     <FieldDescription>
-                      Tanggal dan jam voting mulai dibuka untuk anggota.
+                      Tanggal dan jam voting mulai dibuka untuk anggota. Jam belum pasti? Isi 00:00, lalu
+                      tutup 23:59 di hari yang sama. Anggota akan melihat &quot;Jam menyusul&quot;.
                     </FieldDescription>
                     {isInvalid && <FieldError errors={field.state.meta.errors} />}
                   </Field>

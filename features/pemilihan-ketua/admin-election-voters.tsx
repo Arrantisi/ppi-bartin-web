@@ -22,7 +22,6 @@ import {
   useElectionBySlug,
   useElectionVoters,
   useRemoveElectionVoter,
-  useResetVoterVote,
   useSetElectionVoterScope,
   useVotedVoters,
   useVoterPool,
@@ -160,17 +159,12 @@ const AdminElectionVoters = () => {
   const setScope = useSetElectionVoterScope();
   const addVoters = useAddElectionVoters();
   const removeVoter = useRemoveElectionVoter();
-  const resetVote = useResetVoterVote();
 
   const [selected, setSelected] = useState<string[]>([]);
   const [searchList, setSearchList] = useState("");
   const [searchAdd, setSearchAdd] = useState("");
   const [tab, setTab] = useState("daftar");
   const [removeTarget, setRemoveTarget] = useState<{
-    id: string;
-    label: string;
-  } | null>(null);
-  const [resetTarget, setResetTarget] = useState<{
     id: string;
     label: string;
   } | null>(null);
@@ -624,28 +618,13 @@ const AdminElectionVoters = () => {
                         Sudah memilih
                       </Badge>
                     }
-                    action={
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        disabled={resetVote.isPending}
-                        onClick={() =>
-                          setResetTarget({
-                            id: u.id,
-                            label: u.name ?? u.email ?? "pemilih ini",
-                          })
-                        }
-                      >
-                        Reset
-                      </Button>
-                    }
                   />
                 ))}
               </div>
             )}
             <p className="text-xs text-text-secondary">
-              Reset membuka kembali hak pilih, tetapi suara anonim yang sudah
-              masuk tidak bisa dihapus per pemilih.
+              Hak pilih tidak bisa dibuka lagi setelah memilih, karena suara
+              anonimnya tidak bisa dicari dan dihapus.
             </p>
           </TabsContent>
         </Tabs>
@@ -683,44 +662,6 @@ const AdminElectionVoters = () => {
               className="border-danger bg-danger text-white hover:bg-danger/90"
             >
               {removeVoter.isPending ? "Menghapus..." : "Hapus pemilih"}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-
-      <AlertDialog
-        open={resetTarget !== null}
-        onOpenChange={(open) => {
-          if (!open) setResetTarget(null);
-        }}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Reset hak pilih pemilih?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Hak pilih{" "}
-              <strong className="text-landing-fg">{resetTarget?.label}</strong>{" "}
-              akan dibuka kembali agar dapat memilih ulang. Suara anonim yang
-              sudah masuk sebelumnya tidak dapat dihapus per pemilih.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={resetVote.isPending}>
-              Batal
-            </AlertDialogCancel>
-            <AlertDialogAction
-              variant="destructive"
-              disabled={resetVote.isPending}
-              onClick={() => {
-                if (!resetTarget) return;
-                resetVote.mutate(
-                  { electionId, voterId: resetTarget.id },
-                  { onSettled: () => setResetTarget(null) },
-                );
-              }}
-              className="border-danger bg-danger text-white hover:bg-danger/90"
-            >
-              {resetVote.isPending ? "Mereset..." : "Ya, reset hak pilih"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

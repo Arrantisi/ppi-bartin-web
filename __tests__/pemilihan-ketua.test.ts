@@ -5,6 +5,7 @@ import {
   candidateAssetUrl,
   candidateSectionTitle,
   computeResults,
+  electionDay,
   electionStageIndex,
   formatElectionDate,
   getScheduleReadiness,
@@ -284,5 +285,25 @@ describe("resolveElectionAdminBasePath", () => {
       "/dashboard/pemilihan",
     );
     expect(resolveElectionAdminBasePath(null)).toBe("/dashboard/pemilihan");
+  });
+});
+
+describe("electionDay", () => {
+  it("satu hari penuh menurut waktu Bartın berarti jamnya menyusul", () => {
+    expect(electionDay("2027-01-27T21:00:00Z", "2027-01-28T20:59:00Z")).toEqual({
+      date: "28 Januari 2027",
+      short: "28 Jan",
+      weekday: "Kamis",
+      hours: null,
+    });
+  });
+
+  it("menampilkan jam bila sudah diisi", () => {
+    expect(electionDay("2027-01-28T06:00:00Z", "2027-01-28T14:30:00Z")?.hours).toBe("09.00 sampai 17.30");
+  });
+
+  it("null bila lebih dari satu hari atau jadwalnya belum lengkap", () => {
+    expect(electionDay("2027-01-28T06:00:00Z", "2027-01-29T06:00:00Z")).toBeNull();
+    expect(electionDay("2027-01-28T06:00:00Z", null)).toBeNull();
   });
 });

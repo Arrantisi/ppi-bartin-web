@@ -6,7 +6,6 @@ import {
   IconAlertTriangle,
   IconCalendarEvent,
   IconChartBar,
-  IconCircleCheck,
   IconClock,
   IconLock,
   IconTrophy,
@@ -59,8 +58,6 @@ function TicketStatePanel({
   description: ReactNode;
   action?: ReactNode;
 }) {
-  const styles = PANEL_TONE[tone];
-
   return (
     <aside className="rounded-2xl border border-landing-border bg-landing-surface/85 p-6 sm:p-7">
       <p
@@ -110,7 +107,8 @@ const PemilihanDetailPage = () => {
 
   const { data: results } = useElectionResults(activeElectionId);
 
-  if (isLoading) {
+  // Sampulnya berbeda untuk yang sudah memilih, jadi statusnya ditunggu dulu.
+  if (isLoading || isMyStateLoading) {
     return (
       <HomeLayoutComponent>
         <div className="mx-auto w-full max-w-[1230px] space-y-6">
@@ -140,7 +138,7 @@ const PemilihanDetailPage = () => {
               </Button>
             }
           />
-        </div>
+        </PaperSheet>
       </HomeLayoutComponent>
     );
   }
@@ -154,7 +152,15 @@ const PemilihanDetailPage = () => {
             title="Pemilihan tidak tersedia"
             description="Pemilihan ini belum dibuka untuk anggota atau tidak ditemukan."
           />
-        </div>
+        </PaperSheet>
+      </HomeLayoutComponent>
+    );
+  }
+
+  if (myState?.voted) {
+    return (
+      <HomeLayoutComponent>
+        <VotedPage election={election} hasResults={!!results?.published} />
       </HomeLayoutComponent>
     );
   }
@@ -163,9 +169,6 @@ const PemilihanDetailPage = () => {
   const showResults = !!results?.published;
   const resultsAdminOnly = election.resultVisibility === "ADMIN_ONLY";
   const canVote = !!myState?.canVote && candidates.length > 0;
-  const requireQrScan = Boolean(
-    election.requireQrScan || myState?.requireQrScan,
-  );
   const closeAt = formatMemberElectionDateTime(election.closeAt);
   const openAt = formatMemberElectionDateTime(election.openAt);
   const remaining =
@@ -287,7 +290,7 @@ const PemilihanDetailPage = () => {
           title="Voting belum dibuka"
           description={
             openAt
-              ? `Dijadwalkan mulai ${openAt}. Voting baru bisa dilakukan setelah pengurus membuka pemilihan.`
+              ? `Dijadwalkan ${day ? "hanya" : "mulai"} ${openAt}. Voting baru bisa dilakukan setelah pengurus membuka pemilihan.`
               : "Jadwal buka belum ditentukan. Voting baru bisa dilakukan setelah pengurus membuka pemilihan."
           }
         />
