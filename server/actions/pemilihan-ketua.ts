@@ -4,9 +4,9 @@
 import { revalidatePath } from "next/cache";
 
 import { prisma } from "@/lib/db";
-import { isElectionEnabled } from "@/lib/env";
 import { Prisma } from "@/lib/generated/prisma/client";
 import { studentAccount, getCurrentUserRole } from "@/server/actions/account";
+import { isElectionEnabledForMembers } from "@/server/data/election-setting";
 import { deleteUploadedFile } from "./delete-upload";
 import { sendPushToAll } from "@/lib/push/server";
 import { createSlug } from "@/utils/slug";
@@ -30,6 +30,7 @@ import {
   candidateSchema,
   castVoteSchema,
   setElectionStatusSchema,
+  setElectionEnabledSchema,
   addElectionVotersSchema,
   setElectionVoterScopeSchema,
   syncElectionVotersSheetSchema,
@@ -54,7 +55,7 @@ import type {
 const UNAUTH = { success: false, error: "Unauthorized" } as const;
 const ELECTION_DISABLED = {
   success: false,
-  error: "Fitur pemilihan sedang dinonaktifkan",
+  error: "Pemilihan sedang disembunyikan dari anggota",
 } as const;
 
 const ELECTION_MANAGER_ROLES = new Set(["ADMIN", "KPU"]);
@@ -120,10 +121,53 @@ function isEligibleUser(u: {
 
 // ---------- Admin: Election ----------
 
+export async function setElectionEnabled(
+  input: { enabled: boolean },
+): Promise<TServerPrompt<{ enabled: boolean }>> {
+  try {
+    const role = await getCurrentUserRole();
+    if (role !== "ADMIN") {
+      return { success: false, error: "Hanya admin yang dapat mengubah pengaturan ini" };
+    }
+
+    const parsed = setElectionEnabledSchema.safeParse(input);
+    if (!parsed.success) {
+      return {
+        success: false,
+        error: "Validasi gagal",
+        fieldErrors: parsed.error.flatten().fieldErrors,
+      };
+    }
+
+    const setting = await prisma.electionSetting.upsert({
+      where: { id: 1 },
+      create: { id: 1, enabled: parsed.data.enabled },
+      update: { enabled: parsed.data.enabled },
+      select: { enabled: true },
+    });
+
+    revalidatePath("/dashboard/settings");
+    revalidatePath("/home");
+    revalidatePath("/home/pemilihan", "layout");
+    revalidatePath("/home/kelola-pemilihan", "layout");
+    revalidatePath("/dashboard/pemilihan", "layout");
+
+    return {
+      success: true,
+      data: { enabled: setting.enabled },
+      message: setting.enabled
+        ? "Pemilihan ditampilkan ke anggota"
+        : "Pemilihan disembunyikan dari anggota",
+    };
+  } catch (e) {
+    console.error("setElectionEnabled", e);
+    return { success: false, error: "Terjadi kesalahan server" };
+  }
+}
+
 export async function createElection(
   input: TcreateElectionSchema,
 ): Promise<TServerPrompt<{ id: string; slug: string }>> {
-  if (!isElectionEnabled) return ELECTION_DISABLED;
   try {
     const session = await requireElectionManager();
     if (!session) return UNAUTH;
@@ -191,7 +235,6 @@ export async function updateElection(
   id: string,
   input: Partial<TcreateElectionSchema> & { status?: string },
 ): Promise<TServerPrompt> {
-  if (!isElectionEnabled) return ELECTION_DISABLED;
   try {
     const session = await requireElectionManager();
     if (!session) return UNAUTH;
@@ -253,7 +296,6 @@ export async function updateElection(
 export async function setElectionStatus(
   input: { electionId: string; to: string; closeAt?: string | null },
 ): Promise<TServerPrompt> {
-  if (!isElectionEnabled) return ELECTION_DISABLED;
   try {
     const session = await requireElectionManager();
     if (!session) return UNAUTH;
@@ -368,7 +410,8 @@ export async function setElectionStatus(
       ...(nextCloseAt ? { closeAt: nextCloseAt.toISOString() } : {}),
     });
 
-    if (to === "SCHEDULED" && election.openAt && election.closeAt) {
+    const notifyMembers = await isElectionEnabledForMembers();
+    if (notifyMembers && to === "SCHEDULED" && election.openAt && election.closeAt) {
       try {
         const day = electionDay(election.openAt, election.closeAt);
         const schedule = day
@@ -383,7 +426,7 @@ export async function setElectionStatus(
         console.error("push scheduled", e);
       }
     }
-    if (to === "OPEN") {
+    if (notifyMembers && to === "OPEN") {
       try {
         await sendPushToAll({
           title: "Pemilihan Ketua PPI Bartin dibuka",
@@ -394,7 +437,7 @@ export async function setElectionStatus(
         console.error("push open", e);
       }
     }
-    if (to === "CLOSED") {
+    if (notifyMembers && to === "CLOSED") {
       try {
         await sendPushToAll({
           title: "Voting Pemilihan Ketua ditutup",
@@ -405,7 +448,7 @@ export async function setElectionStatus(
         console.error("push closed", e);
       }
     }
-    if (to === "PUBLISHED") {
+    if (notifyMembers && to === "PUBLISHED") {
       try {
         await sendPushToAll({
           title: "Hasil Pemilihan Ketua PPI Bartin",
@@ -427,7 +470,6 @@ export async function setElectionStatus(
 }
 
 export async function deleteElection(id: string): Promise<TServerPrompt> {
-  if (!isElectionEnabled) return ELECTION_DISABLED;
   try {
     const session = await requireElectionManager();
     if (!session) return UNAUTH;
@@ -486,7 +528,6 @@ export async function createCandidate(
   electionId: string,
   input: TcandidateInput,
 ): Promise<TServerPrompt> {
-  if (!isElectionEnabled) return ELECTION_DISABLED;
   try {
     const session = await requireElectionManager();
     if (!session) return UNAUTH;
@@ -528,7 +569,6 @@ export async function updateCandidate(
   id: string,
   input: TcandidateInput,
 ): Promise<TServerPrompt> {
-  if (!isElectionEnabled) return ELECTION_DISABLED;
   try {
     const session = await requireElectionManager();
     if (!session) return UNAUTH;
@@ -573,7 +613,6 @@ export async function updateCandidate(
 }
 
 export async function deleteCandidate(id: string): Promise<TServerPrompt> {
-  if (!isElectionEnabled) return ELECTION_DISABLED;
   try {
     const session = await requireElectionManager();
     if (!session) return UNAUTH;
@@ -612,7 +651,6 @@ export async function setElectionVoterScope(input: {
   electionId: string;
   scope: "MEMBERS" | "PENGURUS" | "CUSTOM";
 }): Promise<TServerPrompt> {
-  if (!isElectionEnabled) return ELECTION_DISABLED;
   try {
     const session = await requireElectionManager();
     if (!session) return UNAUTH;
@@ -664,7 +702,6 @@ export async function setElectionVoterScope(input: {
 export async function addElectionVoters(
   input: { electionId: string; voterIds: string[] },
 ): Promise<TServerPrompt<{ added: number }>> {
-  if (!isElectionEnabled) return ELECTION_DISABLED;
   try {
     const session = await requireElectionManager();
     if (!session) return UNAUTH;
@@ -706,7 +743,6 @@ export async function removeElectionVoter(
   electionId: string,
   voterId: string,
 ): Promise<TServerPrompt> {
-  if (!isElectionEnabled) return ELECTION_DISABLED;
   try {
     const session = await requireElectionManager();
     if (!session) return UNAUTH;
@@ -741,7 +777,6 @@ export async function removeElectionVoter(
 }
 
 export async function publishResults(id: string): Promise<TServerPrompt> {
-  if (!isElectionEnabled) return ELECTION_DISABLED;
   try {
     const session = await requireElectionManager();
     if (!session) return UNAUTH;
@@ -759,14 +794,16 @@ export async function publishResults(id: string): Promise<TServerPrompt> {
 
     await audit(id, session.user.id, "PUBLISH_RESULTS", {});
 
-    try {
-      await sendPushToAll({
-        title: "Hasil Pemilihan Ketua PPI Bartin",
-        message: `Hasil "${election.title}" sudah dipublikasikan.`,
-        url: `/home/pemilihan/${election.slug}/hasil`,
-      });
-    } catch (e) {
-      console.error("push publish", e);
+    if (await isElectionEnabledForMembers()) {
+      try {
+        await sendPushToAll({
+          title: "Hasil Pemilihan Ketua PPI Bartin",
+          message: `Hasil "${election.title}" sudah dipublikasikan.`,
+          url: `/home/pemilihan/${election.slug}/hasil`,
+        });
+      } catch (e) {
+        console.error("push publish", e);
+      }
     }
 
     revalidateElectionAdmin(election.slug);
@@ -783,7 +820,6 @@ export async function publishResults(id: string): Promise<TServerPrompt> {
 export async function syncVotersFromGoogleSheet(
   input: TsyncElectionVotersSheetSchema,
 ): Promise<TServerPrompt<TSyncVotersSheetResult>> {
-  if (!isElectionEnabled) return ELECTION_DISABLED;
   try {
     const session = await requireElectionManager();
     if (!session) return UNAUTH;
@@ -978,7 +1014,6 @@ export async function syncVotersFromGoogleSheet(
 export async function getElectionQrToken(
   electionId: string,
 ): Promise<TServerPrompt<TElectionQrToken>> {
-  if (!isElectionEnabled) return ELECTION_DISABLED;
   try {
     const session = await requireElectionManager();
     if (!session) return UNAUTH;
@@ -1013,7 +1048,7 @@ export async function getElectionQrToken(
 export async function castVote(
   input: { electionId: string; candidateId: string; qrToken?: string },
 ): Promise<TServerPrompt<TCastVoteResult>> {
-  if (!isElectionEnabled) return ELECTION_DISABLED;
+  if (!(await isElectionEnabledForMembers())) return ELECTION_DISABLED;
   let session;
   try {
     session = await studentAccount();
@@ -1137,7 +1172,7 @@ export async function castVote(
 }
 
 export async function getMyVoteStatus(electionId: string): Promise<TServerPrompt<{ voted: boolean }>> {
-  if (!isElectionEnabled) return ELECTION_DISABLED;
+  if (!(await isElectionEnabledForMembers())) return ELECTION_DISABLED;
   try {
     const session = await studentAccount();
     const receipt = await prisma.voteReceipt.findUnique({

@@ -57,6 +57,7 @@ docs/
 - [kabinet-plan.md](./archive/features/kabinet-plan.md) — Section tree kabinet di landing, daftar `/kabinet`, portofolio anggota & unduh PDF
 - [news-plan.md](./archive/features/news-plan.md) — Manajemen & tampilan berita
 - [pemilihan-ketua-plan.md](./archive/features/pemilihan-ketua-plan.md) — Sistem pemilihan ketua & QR voting
+- [pemilihan-visibilitas-anggota-plan.md](./archive/features/pemilihan-visibilitas-anggota-plan.md) — Toggle admin untuk visibilitas modul pemilihan ke anggota & penahanan notifikasi
 
 ### Keuangan / DKE (`archive/finance/`)
 

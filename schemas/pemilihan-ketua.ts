@@ -167,6 +167,12 @@ export type TsetElectionVoterScopeSchema = z.infer<
 >;
 
 
+export const setElectionEnabledSchema = z.object({
+  enabled: z.boolean(),
+});
+
+export type TsetElectionEnabledSchema = z.infer<typeof setElectionEnabledSchema>;
+
 export const syncElectionVotersSheetSchema = z.object({
   electionId: z.string().min(1, "Pemilihan tidak valid"),
   sheetUrlOrId: z

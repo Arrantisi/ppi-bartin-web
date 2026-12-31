@@ -14,10 +14,13 @@ import {
 import { IconBellRinging } from "@tabler/icons-react";
 import { registerPushSubscription } from "@/lib/push/client";
 import { toast } from "sonner";
-import { isElectionEnabled } from "@/lib/env";
 import { saveNotificationSubscription } from "@/server/actions/subscribe-notification";
 
-export function NotificationAlert() {
+export function NotificationAlert({
+  electionEnabled = false,
+}: {
+  electionEnabled?: boolean;
+}) {
   const [isOpen, setIsOpen] = useState(false);
 
   useEffect(() => {
@@ -75,7 +78,7 @@ export function NotificationAlert() {
           </span>
           <AlertDialogTitle>Aktifkan Notifikasi?</AlertDialogTitle>
           <AlertDialogDescription>
-            {isElectionEnabled
+            {electionEnabled
               ? "Jangan ketinggalan info kegiatan, berita penting, dan jadwal pemilihan PPI Bartın langsung di perangkatmu."
               : "Jangan ketinggalan info kegiatan dan berita penting PPI Bartın langsung di perangkatmu."}
           </AlertDialogDescription>
